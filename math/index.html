@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<title>연산 10문제</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap">
+<style>
+  /* 색과 글꼴 */
+  :root {
+    --bg: #f3f1ea; --card: #ffffff; --fg: #1f2a2e; --muted: #6b7478;
+    --accent: #2f6f62; --right: #2f8a4f; --wrong: #c8442f;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121a1c; --card: #1c2629; --fg: #e8ecea; --muted: #94a0a3;
+      --accent: #6fbfa9; --right: #6cc58a; --wrong: #ef7a63;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121a1c; --card: #1c2629; --fg: #e8ecea; --muted: #94a0a3;
+    --accent: #6fbfa9; --right: #6cc58a; --wrong: #ef7a63;
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Noto Sans KR", sans-serif;
+  }
+  .card {
+    max-width: 420px;
+    margin: 40px auto;
+    padding: 28px 24px;
+    background: var(--card);
+    border-radius: 20px;
+    text-align: center;
+  }
+  .wrap {
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  h1 { margin: 0 0 4px; font-family: "Jua", sans-serif; font-weight: 400; font-size: 2rem; color: var(--accent); }
+  .count { margin: 0 0 24px; color: var(--muted); }
+  .problem { margin: 0 0 20px; font-family: "Jua", sans-serif; font-size: 3.2rem; font-variant-numeric: tabular-nums; }
+  input {
+    width: 100%; box-sizing: border-box;
+    padding: 14px; font-size: 1.6rem; text-align: center;
+    border: 2px solid var(--muted); border-radius: 12px;
+    background: var(--bg); color: var(--fg);
+  }
+  input:focus { outline: none; border-color: var(--accent); }
+  button {
+    width: 100%; margin-top: 12px; padding: 14px;
+    border: 0; border-radius: 12px;
+    background: var(--accent); color: var(--card);
+    font-size: 1.1rem; font-weight: 700; cursor: pointer;
+  }
+  button:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+  .message { min-height: 1.6em; margin: 16px 0 0; font-weight: 700; }
+  .right { color: var(--right); }
+  .wrong { color: var(--wrong); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main class="card">
+    <h1>연산 10문제</h1>
+    <p class="count" id="count">1 / 10 · 0점</p>
+    <p class="problem" id="problem">3 + 4</p>
+    <input id="answer" type="number" inputmode="numeric" placeholder="답을 입력하세요" aria-label="답">
+    <button id="check" type="button">확인</button>
+    <p class="message" id="message" aria-live="polite"></p>
+  </main>
+</div>
+
+<script>
+  // ① 상태: 지금 몇 번째 문제인지, 몇 개 맞혔는지, 지금 문제의 정답
+  let number = 1;
+  let score = 0;
+  let correctAnswer = 0;
+
+  // ② 1부터 max까지 무작위 숫자 하나 만들기
+  function random(max) {
+    return Math.floor(Math.random() * max) + 1;
+  }
+
+  // ③ 새 문제 만들기 (+, −, ×, ÷ 중 하나)
+  function newProblem() {
+    const type = random(4);
+    let a = random(20);
+    let b = random(20);
+    let text;
+
+    if (type === 1) {        // 덧셈
+      correctAnswer = a + b;
+      text = `${a} + ${b}`;
+    } else if (type === 2) { // 뺄셈: 답이 음수가 안 되게 큰 수에서 뺌
+      if (a < b) [a, b] = [b, a];
+      correctAnswer = a - b;
+      text = `${a} − ${b}`;
+    } else if (type === 3) { // 곱셈: 구구단 범위
+      a = random(9); b = random(9);
+      correctAnswer = a * b;
+      text = `${a} × ${b}`;
+    } else {                 // 나눗셈: 나누어떨어지게 만듦
+      b = random(9);
+      correctAnswer = random(9);
+      a = b * correctAnswer;
+      text = `${a} ÷ ${b}`;
+    }
+
+    document.getElementById("problem").textContent = text;
+    document.getElementById("count").textContent = `${number} / 10 · ${score}점`;
+    document.getElementById("answer").value = "";
+    document.getElementById("answer").focus();
+  }
+
+  // ④ 확인 버튼을 눌렀을 때
+  function check() {
+    const input = document.getElementById("answer");
+    const message = document.getElementById("message");
+    const button = document.getElementById("check");
+
+    // 10문제가 끝난 뒤에는 버튼이 '다시 하기'
+    if (number > 10) {
+      number = 1; score = 0;
+      button.textContent = "확인";
+      message.textContent = "";
+      newProblem();
+      return;
+    }
+    if (input.value === "") return; // 빈칸이면 무시
+
+    if (Number(input.value) === correctAnswer) {
+      score++;
+      message.textContent = "정답!";
+      message.className = "message right";
+    } else {
+      message.textContent = `아쉬워요. 정답은 ${correctAnswer}`;
+      message.className = "message wrong";
+    }
+
+    number++;
+    if (number > 10) {
+      document.getElementById("problem").textContent = `${score}점`;
+      document.getElementById("count").textContent = "끝! 10문제 중 맞힌 개수";
+      button.textContent = "다시 하기";
+    } else {
+      newProblem();
+    }
+  }
+
+  // ⑤ 버튼 클릭과 엔터 키를 check에 연결하고, 첫 문제 시작
+  document.getElementById("check").addEventListener("click", check);
+  document.getElementById("answer").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") check();
+  });
+  newProblem();
+</script>
+</body>
+</html>

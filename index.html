@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>연습 앱 모음</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<style>
+  /* 레이아웃: 앱 서랍. 제목 아래에 앱 카드가 격자로 놓이고, 카드마다 그 앱의 색을 띰 */
+  :root {
+    --bg: #f6f3ee; --card: #ffffff; --fg: #2b2620; --muted: #7c7368; --line: #e6dfd5;
+    --font-display: "Jua", "Apple SD Gothic Neo", sans-serif;
+    --font-body: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1b1916; --card: #26231f; --fg: #f3ede4; --muted: #b3a999; --line: #3a352e; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); }
+  .wrap {
+    max-width: 880px; margin: 0 auto;
+    padding-block: 48px 64px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  header { display: grid; gap: 6px; margin-bottom: 32px; }
+  .eyebrow { margin: 0; font-size: .85rem; letter-spacing: .18em; color: var(--muted); }
+  h1 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(2.2rem, 7vw, 3rem); }
+  .sub { margin: 0; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 16px; }
+  .app {
+    display: grid; grid-template-rows: auto auto 1fr auto; gap: 8px;
+    padding: 22px; border-radius: 18px;
+    background: var(--card); border: 1px solid var(--line);
+    color: inherit; text-decoration: none;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .app:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0,0,0,.08); }
+  .app:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .icon {
+    width: 52px; height: 52px; border-radius: 14px;
+    display: grid; place-items: center; font-size: 1.7rem;
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+  .app h2 { margin: 6px 0 0; font-family: var(--font-display); font-weight: 400; font-size: 1.45rem; }
+  .app p { margin: 0; color: var(--muted); line-height: 1.6; font-size: .95rem; }
+  .go { color: var(--accent); font-weight: 700; font-size: .9rem; }
+  footer { margin-top: 36px; color: var(--muted); font-size: .85rem; }
+  @media (prefers-reduced-motion: reduce) { .app { transition: none; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <p class="eyebrow">MY APPS</p>
+    <h1>연습 앱 모음</h1>
+    <p class="sub">Claude Code에게 말로 지시하며 만든 웹앱들이에요.</p>
+  </header>
+
+  <div class="grid">
+    <a class="app" href="dessert/" style="--accent:#e2456b">
+      <span class="icon" aria-hidden="true">🍰</span>
+      <h2>오늘의 디저트</h2>
+      <p>돌리다가 원하는 순간에 멈추면 오늘 먹을 디저트를 골라줘요.</p>
+      <span class="go">열기 →</span>
+    </a>
+    <a class="app" href="graph/" style="--accent:#3b6fd8">
+      <span class="icon" aria-hidden="true">📈</span>
+      <h2>이차함수 그래프 놀이터</h2>
+      <p>a, b, c를 움직이면 y = ax² + bx + c 그래프가 실시간으로 바뀌어요.</p>
+      <span class="go">열기 →</span>
+    </a>
+    <a class="app" href="grades/" style="--accent:#2f8a6a">
+      <span class="icon" aria-hidden="true">📊</span>
+      <h2>수학 성적 기록장</h2>
+      <p>시험 점수를 기록하면 학생별 점수 변화를 그래프로 보여줘요. (예시 데이터)</p>
+      <span class="go">열기 →</span>
+    </a>
+    <a class="app" href="math/" style="--accent:#6a4fc4">
+      <span class="icon" aria-hidden="true">➗</span>
+      <h2>연산 10문제</h2>
+      <p>사칙연산 10문제를 풀면 바로 채점해요.</p>
+      <span class="go">열기 →</span>
+    </a>
+    <a class="app" href="food/" style="--accent:#e0592a">
+      <span class="icon" aria-hidden="true">🍚</span>
+      <h2>오늘 뭐 먹지</h2>
+      <p>버튼 한 번이면 오늘의 메뉴를 골라줘요.</p>
+      <span class="go">열기 →</span>
+    </a>
+  </div>
+
+  <footer>연습용 프로젝트 · HTML · CSS · JavaScript</footer>
+</main>
+</body>
+</html>

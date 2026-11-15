@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>수학 성적 기록장</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: 시험지 묶음 느낌. 위에 입력 줄, 아래에 그래프(모눈종이)와 기록표. 휴대폰은 입력 + 탭 하나로 한 화면에. */
+:root {
+  --bg: #eef2f7;
+  --paper: #ffffff;
+  --ink: #142033;
+  --ink-2: #47546a;
+  --muted: #7b8698;
+  --line: #d9e0ea;
+  --grid: #e7ecf3;
+  --grid-minor: #f1f4f8;
+  --accent: #1f4fbf;      /* 파란 볼펜 */
+  --accent-soft: #e3ebfb;
+  --red: #cf3326;         /* 빨간 채점펜 */
+  --red-soft: #fbe6e3;
+  --up: #1f4fbf;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100;
+  --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948; --s0: #9aa3b2;
+  --font: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e131b; --paper: #161d28; --ink: #e9eef6; --ink-2: #b2bccc; --muted: #8590a3;
+    --line: #2a3445; --grid: #232c3a; --grid-minor: #1b2330;
+    --accent: #7fa2f2; --accent-soft: #1d2a45; --red: #f2766b; --red-soft: #3a1f1f; --up: #7fa2f2;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500;
+    --s5: #d55181; --s6: #0ca30c; --s7: #9085e9; --s8: #e66767; --s0: #6b7486;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e131b; --paper: #161d28; --ink: #e9eef6; --ink-2: #b2bccc; --muted: #8590a3;
+  --line: #2a3445; --grid: #232c3a; --grid-minor: #1b2330;
+  --accent: #7fa2f2; --accent-soft: #1d2a45; --red: #f2766b; --red-soft: #3a1f1f; --up: #7fa2f2;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500;
+  --s5: #d55181; --s6: #0ca30c; --s7: #9085e9; --s8: #e66767; --s0: #6b7486;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--bg); }
+body {
+  margin: 0; color: var(--ink); font-family: var(--font); font-size: 14px; line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+}
+.wrap {
+  max-width: 1180px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 14px 24px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.brand { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-width: 0; }
+h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+h1 .x { color: var(--accent); font-family: var(--mono); font-weight: 600; margin-right: 2px; }
+.sub { color: var(--muted); font-size: 12.5px; }
+.tag {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--red);
+  border: 1px solid currentColor; border-radius: 999px; padding: 2px 9px; font-weight: 600; white-space: nowrap;
+}
+.saved { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.saved::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--s6); }
+.saved.off::before { background: var(--red); }
+
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); min-width: 0; }
+.card-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px 0; flex-wrap: wrap; }
+.card-h h2 { margin: 0; font-size: 14px; font-weight: 600; }
+.hint { color: var(--muted); font-size: 12px; }
+
+/* 입력 */
+form.entry {
+  display: grid; gap: 8px 10px; padding: 12px 14px;
+  grid-template-columns: minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,1fr) minmax(0,.7fr) auto;
+  align-items: end;
+}
+.field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.field label { font-size: 11.5px; color: var(--ink-2); font-weight: 500; letter-spacing: .02em; }
+.field input {
+  width: 100%; min-width: 0; height: 38px; padding: 0 10px; font: inherit; font-size: 15px; color: var(--ink);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+}
+.field input[type="date"] { font-size: 14px; padding-right: 4px; }
+.field input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; background: var(--paper); }
+.score-in input { font-family: var(--mono); font-weight: 600; text-align: right; }
+.btn {
+  height: 38px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper);
+  color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.danger { color: var(--red); border-color: var(--red); }
+.btn.sm { height: 30px; padding: 0 10px; font-size: 12.5px; font-weight: 500; }
+.msg { grid-column: 1 / -1; font-size: 12.5px; margin-top: -2px; color: var(--ink-2); }
+.msg:empty { display: none; }
+.msg.err { color: var(--red); }
+.msg.ok { color: var(--accent); }
+
+/* 탭 (휴대폰 전용) */
+.tabs { display: none; background: var(--paper); border: 1px solid var(--line); border-radius: 9px; padding: 3px; gap: 3px; }
+.tabs button {
+  flex: 1; height: 34px; border: 0; border-radius: 7px; background: transparent; color: var(--ink-2);
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+.tabs button[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); }
+
+.main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+
+/* 그래프 */
+.legend { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px 0; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px 0 8px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 12.5px; cursor: pointer; font-variant-numeric: tabular-nums;
+}
+.chip .sw { width: 14px; height: 3px; border-radius: 2px; background: var(--c); flex: none; }
+.chip .sw.dash { background: repeating-linear-gradient(90deg, var(--muted) 0 4px, transparent 4px 7px); }
+.chip b { font-family: var(--mono); font-weight: 600; }
+.chip .d { font-family: var(--mono); font-size: 11.5px; }
+.chip .d.up { color: var(--up); } .chip .d.down { color: var(--red); } .chip .d.flat { color: var(--muted); }
+.chip[aria-pressed="false"] { opacity: .45; }
+.chip[aria-pressed="false"] .sw { background: var(--muted); }
+.chart-box { position: relative; padding: 4px 6px 8px; }
+.chart-box svg { display: block; width: 100%; height: auto; max-width: 100%; touch-action: pan-y; }
+.chart-box text { font-family: var(--font); }
+.tip {
+  position: absolute; pointer-events: none; z-index: 5; min-width: 150px; max-width: 220px;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(10, 20, 40, .14); padding: 8px 10px; font-size: 12.5px;
+}
+.tip .t { font-weight: 600; margin-bottom: 4px; }
+.tip .t span { color: var(--muted); font-weight: 400; margin-left: 4px; font-size: 11.5px; }
+.tip .row { display: flex; align-items: center; gap: 7px; font-variant-numeric: tabular-nums; }
+.tip .row i { width: 10px; height: 3px; border-radius: 2px; background: var(--c); flex: none; }
+.tip .row .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tip .row b { font-family: var(--mono); font-weight: 600; }
+.tip .row.avg { color: var(--muted); border-top: 1px dashed var(--line); margin-top: 3px; padding-top: 3px; }
+
+/* 기록표 */
+.tools { display: flex; gap: 8px; align-items: center; }
+.tools select {
+  height: 30px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--ink);
+  font: inherit; font-size: 12.5px; padding: 0 6px; max-width: 140px;
+}
+.table-scroll { overflow: auto; max-height: 470px; margin-top: 8px; border-top: 1px solid var(--line); }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { position: sticky; top: 0; background: var(--paper); font-size: 11.5px; color: var(--muted); font-weight: 500; letter-spacing: .03em; z-index: 1; box-shadow: 0 1px 0 var(--line); }
+td.num, th.num { text-align: right; }
+td.sc { font-family: var(--mono); font-weight: 600; font-size: 14.5px; }
+td.sc.low { color: var(--red); }
+td.dt { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+td.nm { font-weight: 500; }
+td.nm i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 6px; vertical-align: 1px; }
+td.tst { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+td.chg { font-family: var(--mono); font-size: 12px; }
+td.chg.up { color: var(--up); } td.chg.down { color: var(--red); } td.chg.flat { color: var(--muted); }
+td.del { width: 1%; padding-right: 8px; }
+.x-btn {
+  height: 26px; min-width: 26px; padding: 0 6px; border: 1px solid transparent; border-radius: 6px; background: transparent;
+  color: var(--muted); font: inherit; font-size: 13px; cursor: pointer;
+}
+.x-btn:hover { border-color: var(--line); color: var(--red); }
+.x-btn.armed { background: var(--red-soft); color: var(--red); border-color: var(--red); font-size: 12px; font-weight: 600; }
+.empty { padding: 28px 16px; text-align: center; color: var(--muted); }
+.foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 14px 12px; }
+.foot .count { color: var(--muted); font-size: 12px; }
+.confirm { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; background: var(--red-soft); color: var(--red); font-size: 13px; border-radius: 0 0 var(--r) var(--r); }
+.confirm span { flex: 1 1 160px; }
+
+.note { color: var(--muted); font-size: 12px; text-align: center; }
+
+@media (max-width: 760px) {
+  .wrap { padding-block: 10px 16px; gap: 8px; }
+  h1 { font-size: 18px; }
+  .sub, .saved, #chart-hint, .card-h h2.opt { display: none; }
+  header { flex-wrap: nowrap; }
+  .tag { font-size: 11px; padding: 1px 8px; }
+  form.entry { grid-template-columns: minmax(0,1fr) minmax(0,1fr); padding: 10px 12px; gap: 6px 8px; }
+  form.entry .f-test { grid-column: 1 / -1; }
+  form.entry .btn.primary { grid-column: 1 / -1; }
+  form.entry { grid-template-areas: none; }
+  .field input { height: 36px; }
+  .btn { height: 36px; }
+  .msg { font-size: 12px; margin-top: -1px; }
+  .tabs { display: flex; }
+  .main { grid-template-columns: minmax(0, 1fr); }
+  .main > [data-panel][data-hide="1"] { display: none; }
+  .card-h { padding: 8px 12px 0; }
+  #panel-chart .card-h { display: none; }
+  .field label { font-size: 11px; }
+  .legend { padding: 8px 12px 0; gap: 5px; }
+  .chip { height: 28px; font-size: 12px; padding: 0 8px 0 7px; }
+  .table-scroll { max-height: 250px; }
+  th, td { padding: 6px 8px; }
+  td.tst { max-width: 96px; }
+  .foot { padding: 8px 12px 10px; }
+  .note { display: none; }
+}
+@media (max-width: 760px) and (min-width: 0px) {
+  /* 휴대폰: 이름·점수 / 시험 / 날짜·추가 순서 */
+  form.entry .f-name { order: 1; } form.entry .f-score { order: 2; }
+  form.entry .f-test { order: 3; } form.entry .f-date { order: 4; }
+  form.entry .btn.primary { order: 5; grid-column: auto; align-self: end; }
+  form.entry .msg { order: 6; }
+}
+@media (max-width: 360px) {
+  .field label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  form.entry { gap: 6px; }
+  .chip { font-size: 11.5px; gap: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chart-box path.series { transition: opacity .15s; }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1><span class="x">f(x)</span> 수학 성적 기록장</h1>
+      <span class="sub">중등 심화반 · 100점 만점</span>
+    </div>
+    <div class="tools">
+      <span class="tag" title="실제 학생 정보가 아닙니다">연습용 예시 데이터</span>
+      <span class="saved" id="saved">이 기기에 저장됨</span>
+    </div>
+  </header>
+
+  <section class="card">
+    <form class="entry" id="entry" autocomplete="off" novalidate>
+      <div class="field f-name">
+        <label for="in-name">학생 이름</label>
+        <input id="in-name" list="dl-names" placeholder="이름 (예: 학생E)" maxlength="20" enterkeyhint="next">
+      </div>
+      <div class="field f-test">
+        <label for="in-test">시험 이름</label>
+        <input id="in-test" list="dl-tests" placeholder="시험 이름 (예: 기말고사)" maxlength="30" enterkeyhint="next">
+      </div>
+      <div class="field f-date">
+        <label for="in-date">시험 날짜</label>
+        <input id="in-date" type="date">
+      </div>
+      <div class="field f-score score-in">
+        <label for="in-score">점수</label>
+        <input id="in-score" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="점수" enterkeyhint="done">
+      </div>
+      <button class="btn primary" id="add-btn" type="submit">기록 추가</button>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+      <datalist id="dl-names"></datalist>
+      <datalist id="dl-tests"></datalist>
+    </form>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="보기 선택">
+    <button id="tab-chart" role="tab" aria-selected="true" aria-controls="panel-chart" type="button">점수 변화 그래프</button>
+    <button id="tab-table" role="tab" aria-selected="false" aria-controls="panel-table" type="button">기록표 <span id="tab-count"></span></button>
+  </div>
+
+  <div class="main">
+    <section class="card" id="panel-chart" data-panel="chart" role="tabpanel" aria-labelledby="tab-chart">
+      <div class="card-h">
+        <h2 class="opt">학생별 점수 변화</h2>
+        <span class="hint" id="chart-hint">이름을 누르면 선을 켜고 끕니다</span>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="chart-box" id="chart-box">
+        <svg id="chart" role="img" aria-label="학생별 시험 점수 꺾은선 그래프"></svg>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+    </section>
+
+    <section class="card" id="panel-table" data-panel="table" role="tabpanel" aria-labelledby="tab-table">
+      <div class="card-h">
+        <h2>기록표</h2>
+        <div class="tools">
+          <label class="hint" for="filter">학생</label>
+          <select id="filter"><option value="">전체</option></select>
+        </div>
+      </div>
+      <div class="table-scroll" id="table-scroll">
+        <table>
+          <thead><tr><th>날짜</th><th>시험</th><th>학생</th><th class="num">점수</th><th class="num">변화</th><th><span hidden>삭제</span></th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div class="empty" id="table-empty" hidden>아직 기록이 없어요. 위 칸에 이름과 점수를 넣고 ‘기록 추가’를 눌러 보세요.</div>
+      </div>
+      <div class="foot" id="foot">
+        <span class="count" id="count"></span>
+        <div class="tools">
+          <button class="btn sm" type="button" id="reset-btn">예시로 되돌리기</button>
+          <button class="btn sm danger" type="button" id="clear-btn">모두 지우기</button>
+        </div>
+      </div>
+      <div class="confirm" id="confirm" hidden>
+        <span id="confirm-text"></span>
+        <button class="btn sm danger" type="button" id="confirm-yes">확인</button>
+        <button class="btn sm" type="button" id="confirm-no">취소</button>
+      </div>
+    </section>
+  </div>
+  <p class="note">기록은 이 컴퓨터의 브라우저에 저장되어, 창을 닫았다 다시 열어도 남아 있습니다. 60점 미만은 빨간색으로 표시합니다.</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "math-gradebook-v1";
+  var MAX_SLOTS = 8;
+
+  // 연습용 예시 데이터 (실제 학생 아님)
+  var EXAMPLE_TESTS = [
+    ["진단평가", "2026-03-09"], ["일차함수 단원평가", "2026-04-13"], ["1학기 중간고사", "2026-05-04"],
+    ["이차함수 단원평가", "2026-06-08"], ["1학기 기말고사", "2026-07-06"]
+  ];
+  var EXAMPLE_SCORES = {
+    "학생A": [72, 78, 81, 85, 92],
+    "학생B": [88, 84, 90, 79, 86],
+    "학생C": [55, 63, 58, 70, 74],
+    "학생D": [64, 61, 72, 76, 69]
+  };
+  function exampleState() {
+    var recs = [], id = 1, slots = {}, s = 0;
+    Object.keys(EXAMPLE_SCORES).forEach(function (name) {
+      slots[name] = s++;
+      EXAMPLE_SCORES[name].forEach(function (sc, i) {
+        recs.push({ id: id++, name: name, test: EXAMPLE_TESTS[i][0], date: EXAMPLE_TESTS[i][1], score: sc });
+      });
+    });
+    return { records: recs, slots: slots, hidden: [], nextId: id, showAvg: true };
+  }
+
+  var state = load() || exampleState();
+  var ui = { tab: "chart", filter: "", armedId: null, armTimer: null, confirm: null, hoverIdx: -1 };
+  try { var t = localStorage.getItem(KEY + ":tab"); if (t === "table" || t === "chart") ui.tab = t; } catch (e) {}
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      if (!s || !Array.isArray(s.records)) return null;
+      s.slots = s.slots || {}; s.hidden = s.hidden || []; s.nextId = s.nextId || (s.records.length + 1);
+      if (s.showAvg === undefined) s.showAvg = true;
+      return s;
+    } catch (e) { return null; }
+  }
+  var savedEl = document.getElementById("saved");
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      savedEl.textContent = "이 기기에 저장됨"; savedEl.classList.remove("off");
+    } catch (e) {
+      savedEl.textContent = "저장 안 됨 (브라우저가 막음)"; savedEl.classList.add("off");
+    }
+  }
+
+  // ---------- 계산 ----------
+  function students() {
+    var seen = {}, out = [];
+    state.records.forEach(function (r) { if (!seen[r.name]) { seen[r.name] = 1; out.push(r.name); } });
+    out.sort(function (a, b) { return slotOf(a) - slotOf(b) || a.localeCompare(b, "ko"); });
+    return out;
+  }
+  function slotOf(name) {
+    if (state.slots[name] === undefined) {
+      var used = {}; Object.keys(state.slots).forEach(function (k) { used[state.slots[k]] = 1; });
+      var i = 0; while (used[i]) i++;
+      state.slots[name] = i;
+    }
+    return state.slots[name];
+  }
+  function colorOf(name) { var s = slotOf(name); return s < MAX_SLOTS ? "var(--s" + (s + 1) + ")" : "var(--s0)"; }
+  function tests() {
+    var map = {};
+    state.records.forEach(function (r) {
+      var m = map[r.test];
+      if (!m) map[r.test] = { name: r.test, date: r.date, first: r.id };
+      else { if (r.date < m.date) m.date = r.date; if (r.id < m.first) m.first = r.id; }
+    });
+    return Object.keys(map).map(function (k) { return map[k]; })
+      .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.first - b.first; });
+  }
+  function scoreTable() {
+    var t = {};
+    state.records.forEach(function (r) { (t[r.name] = t[r.name] || {})[r.test] = r.score; });
+    return t;
+  }
+  function fmt(n) { return (Math.round(n * 10) / 10).toString(); }
+  function shortDate(d) { if (!d) return ""; var p = d.split("-"); return (+p[1]) + "/" + (+p[2]); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function today() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+
+  // 학생별 직전 시험 대비 변화
+  function changes() {
+    var T = tests(), order = {}, out = {};
+    T.forEach(function (t, i) { order[t.name] = i; });
+    var byName = {};
+    state.records.forEach(function (r) { (byName[r.name] = byName[r.name] || []).push(r); });
+    Object.keys(byName).forEach(function (n) {
+      var list = byName[n].slice().sort(function (a, b) { return order[a.test] - order[b.test]; });
+      list.forEach(function (r, i) { out[r.id] = i === 0 ? null : r.score - list[i - 1].score; });
+      var last = list[list.length - 1];
+      out["last:" + n] = { score: last.score, delta: out[last.id] };
+    });
+    return out;
+  }
+
+  // ---------- 그리기 ----------
+  var svgNS = "http://www.w3.org/2000/svg";
+  var chartBox = document.getElementById("chart-box");
+  var svg = document.getElementById("chart");
+  var tip = document.getElementById("tip");
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(svgNS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  var geo = null;
+  function drawChart() {
+    var W = Math.max(260, Math.floor(chartBox.clientWidth - 12));
+    var phone = W < 520;
+    var H = phone ? Math.round(Math.min(240, Math.max(190, W * 0.6))) : Math.round(Math.min(380, Math.max(260, W * 0.52)));
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("width", W); svg.setAttribute("height", H);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    var T = tests(), S = students(), tbl = scoreTable();
+    var visible = S.filter(function (n) { return state.hidden.indexOf(n) < 0; });
+    var m = { l: 30, r: phone ? 50 : 62, t: 12, b: 38 };
+    var pw = W - m.l - m.r, ph = H - m.t - m.b;
+    var y = function (v) { return m.t + ph - (v / 100) * ph; };
+    var n = T.length;
+    var x = function (i) { return n <= 1 ? m.l + pw / 2 : m.l + (pw * i) / (n - 1); };
+    geo = { T: T, x: x, y: y, m: m, W: W, H: H, pw: pw, ph: ph, visible: visible, tbl: tbl };
+
+    // 모눈
+    var g = el("g", {}, svg);
+    for (var v = 0; v <= 100; v += 10) {
+      el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v % 20 === 0 ? "var(--grid)" : "var(--grid-minor)", "stroke-width": 1, "shape-rendering": "crispEdges" }, g);
+      if (v % 20 === 0) {
+        var tx = el("text", { x: m.l - 7, y: y(v) + 4, "text-anchor": "end", "font-size": 11, fill: "var(--muted)", "font-family": "var(--mono)" }, g);
+        tx.textContent = v;
+      }
+    }
+    el("line", { x1: m.l, x2: W - m.r, y1: y(0), y2: y(0), stroke: "var(--line)", "stroke-width": 1.2, "shape-rendering": "crispEdges" }, g);
+    // 60점 기준선
+    el("line", { x1: m.l, x2: W - m.r, y1: y(60), y2: y(60), stroke: "var(--red)", "stroke-width": 1, "stroke-dasharray": "2 4", opacity: .55 }, g);
+
+    if (!n) {
+      var et = el("text", { x: W / 2, y: H / 2, "text-anchor": "middle", "font-size": 13, fill: "var(--muted)" }, svg);
+      et.textContent = "기록을 추가하면 여기에 꺾은선이 그려져요";
+      return;
+    }
+
+    // x축 이름
+    var slotW = n <= 1 ? pw : pw / (n - 1);
+    var maxChars = Math.max(3, Math.floor(Math.min(slotW, 150) * 0.7 / (phone ? 10.5 : 11.5)));
+    T.forEach(function (t, i) {
+      var anchor = n > 1 && i === 0 ? "start" : n > 1 && i === n - 1 ? "end" : "middle";
+      var xx = x(i) + (anchor === "start" ? -4 : anchor === "end" ? 4 : 0);
+      var label = t.name.length > maxChars ? t.name.slice(0, maxChars - 1) + "…" : t.name;
+      var a = el("text", { x: xx, y: H - m.b + 17, "text-anchor": anchor, "font-size": phone ? 10.5 : 12, fill: "var(--ink-2)" }, svg);
+      a.textContent = label;
+      var b = el("text", { x: xx, y: H - m.b + 31, "text-anchor": anchor, "font-size": 10.5, fill: "var(--muted)", "font-family": "var(--mono)" }, svg);
+      b.textContent = shortDate(t.date);
+      el("line", { x1: x(i), x2: x(i), y1: y(0), y2: y(0) + 4, stroke: "var(--line)" }, svg);
+    });
+
+    // 평균선
+    var avgPts = [];
+    T.forEach(function (t, i) {
+      var sum = 0, c = 0;
+      S.forEach(function (s) { var v = tbl[s] && tbl[s][t.name]; if (v !== undefined) { sum += v; c++; } });
+      if (c) avgPts.push([x(i), y(sum / c), sum / c]);
+    });
+    geo.avg = avgPts;
+    if (state.showAvg && avgPts.length > 1) {
+      el("path", { d: "M" + avgPts.map(function (p) { return p[0] + "," + p[1]; }).join("L"), fill: "none", stroke: "var(--muted)", "stroke-width": 1.5, "stroke-dasharray": "5 4" }, svg);
+    }
+
+    // 학생 선
+    var ends = [];
+    visible.forEach(function (s) {
+      var pts = [];
+      T.forEach(function (t, i) { var v = tbl[s][t.name]; if (v !== undefined) pts.push([x(i), y(v)]); });
+      if (!pts.length) return;
+      var c = colorOf(s);
+      if (pts.length > 1) el("path", { class: "series", d: "M" + pts.map(function (p) { return p[0] + "," + p[1]; }).join("L"), fill: "none", stroke: c, "stroke-width": 2.25, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+      pts.forEach(function (p) { el("circle", { cx: p[0], cy: p[1], r: 4, fill: c, stroke: "var(--paper)", "stroke-width": 2 }, svg); });
+      var lp = pts[pts.length - 1];
+      ends.push({ name: s, x: lp[0], y: lp[1], ly: lp[1], c: c });
+    });
+    if (state.showAvg && avgPts.length) {
+      var la = avgPts[avgPts.length - 1];
+      ends.push({ name: "평균", x: la[0], y: la[1], ly: la[1], c: "var(--muted)", avg: true });
+    }
+    // 끝 이름표 겹침 피하기
+    ends.sort(function (a, b) { return a.y - b.y; });
+    var gap = 13;
+    for (var i = 1; i < ends.length; i++) if (ends[i].ly - ends[i - 1].ly < gap) ends[i].ly = ends[i - 1].ly + gap;
+    var over = ends.length ? ends[ends.length - 1].ly - (H - m.b - 2) : 0;
+    if (over > 0) ends.forEach(function (e) { e.ly -= over; });
+    for (var j = ends.length - 2; j >= 0; j--) if (ends[j + 1].ly - ends[j].ly < gap) ends[j].ly = ends[j + 1].ly - gap;
+    var lx = (n <= 1 ? x(0) : W - m.r) + 8;
+    ends.forEach(function (e) {
+      var lab = el("text", { x: lx, y: e.ly + 4, "font-size": phone ? 11 : 12, fill: e.avg ? "var(--muted)" : "var(--ink)", "font-weight": e.avg ? 400 : 600 }, svg);
+      var maxLen = phone ? 4 : 6;
+      lab.textContent = e.name.length > maxLen ? e.name.slice(0, maxLen - 1) + "…" : e.name;
+      el("circle", { cx: lx - 4, cy: e.ly, r: 0 }, svg);
+    });
+
+    // 세로 안내선 + 터치 영역
+    geo.guide = el("line", { x1: 0, x2: 0, y1: m.t, y2: y(0), stroke: "var(--ink-2)", "stroke-width": 1, opacity: 0 }, svg);
+    el("rect", { x: 0, y: 0, width: W, height: H, fill: "transparent", id: "hit" }, svg);
+    if (ui.hoverIdx >= 0 && ui.hoverIdx < n) showTip(ui.hoverIdx);
+  }
+
+  function nearest(px) {
+    if (!geo || !geo.T.length) return -1;
+    var best = 0, bd = Infinity;
+    geo.T.forEach(function (t, i) { var d = Math.abs(geo.x(i) - px); if (d < bd) { bd = d; best = i; } });
+    return best;
+  }
+  function showTip(i) {
+    var t = geo.T[i]; if (!t) return hideTip();
+    ui.hoverIdx = i;
+    var rows = geo.visible.map(function (s) { return { n: s, v: geo.tbl[s][t.name], c: colorOf(s) }; })
+      .filter(function (r) { return r.v !== undefined; }).sort(function (a, b) { return b.v - a.v; });
+    var avg = null; geo.avg.forEach(function (p) { if (Math.abs(p[0] - geo.x(i)) < 0.5) avg = p[2]; });
+    var h = '<div class="t">' + esc(t.name) + "<span>" + shortDate(t.date) + "</span></div>";
+    if (!rows.length) h += '<div class="row">보이는 학생 기록 없음</div>';
+    rows.forEach(function (r) { h += '<div class="row" style="--c:' + r.c + '"><i></i><span class="n">' + esc(r.n) + "</span><b>" + fmt(r.v) + "</b></div>"; });
+    if (avg !== null) h += '<div class="row avg"><span class="n">반 평균</span><b>' + fmt(avg) + "</b></div>";
+    tip.innerHTML = h; tip.hidden = false;
+    var gx = geo.x(i);
+    geo.guide.setAttribute("x1", gx); geo.guide.setAttribute("x2", gx); geo.guide.setAttribute("opacity", .35);
+    var scale = svg.getBoundingClientRect().width / geo.W;
+    var bw = tip.offsetWidth, boxW = chartBox.clientWidth;
+    var left = 6 + gx * scale + 12;
+    if (left + bw > boxW - 4) left = 6 + gx * scale - bw - 12;
+    if (left < 4) left = 4;
+    tip.style.left = left + "px"; tip.style.top = "10px";
+  }
+  function hideTip() { tip.hidden = true; ui.hoverIdx = -1; if (geo && geo.guide) geo.guide.setAttribute("opacity", 0); }
+  function svgX(ev) { var r = svg.getBoundingClientRect(); return (ev.clientX - r.left) * (geo.W / r.width); }
+  svg.addEventListener("pointermove", function (ev) { if (ev.pointerType === "mouse") showTip(nearest(svgX(ev))); });
+  svg.addEventListener("pointerleave", function (ev) { if (ev.pointerType === "mouse") hideTip(); });
+  svg.addEventListener("pointerdown", function (ev) { if (ev.pointerType !== "mouse") { var i = nearest(svgX(ev)); if (i === ui.hoverIdx) hideTip(); else showTip(i); } });
+  document.addEventListener("pointerdown", function (ev) { if (!chartBox.contains(ev.target)) hideTip(); });
+
+  // ---------- 범례 ----------
+  var legend = document.getElementById("legend");
+  function drawLegend(ch) {
+    var S = students();
+    var h = "";
+    S.forEach(function (s) {
+      var on = state.hidden.indexOf(s) < 0, l = ch["last:" + s];
+      var d = l && l.delta !== null && l.delta !== undefined ? l.delta : null;
+      var dh = d === null ? "" : '<span class="d ' + (d > 0 ? "up" : d < 0 ? "down" : "flat") + '">' + (d > 0 ? "▲" + fmt(d) : d < 0 ? "▼" + fmt(-d) : "–") + "</span>";
+      h += '<button type="button" class="chip" data-name="' + esc(s) + '" aria-pressed="' + on + '" style="--c:' + colorOf(s) + '" title="' + esc(s) + ' 선 켜기/끄기"><span class="sw"></span>' + esc(s) + " <b>" + (l ? fmt(l.score) : "") + "</b>" + dh + "</button>";
+    });
+    if (S.length) h += '<button type="button" class="chip" data-avg="1" aria-pressed="' + state.showAvg + '" title="반 평균 선 켜기/끄기"><span class="sw dash"></span>반 평균</button>';
+    legend.innerHTML = h;
+  }
+  legend.addEventListener("click", function (ev) {
+    var b = ev.target.closest(".chip"); if (!b) return;
+    if (b.dataset.avg) state.showAvg = !state.showAvg;
+    else {
+      var nm = b.dataset.name, k = state.hidden.indexOf(nm);
+      if (k < 0) state.hidden.push(nm); else state.hidden.splice(k, 1);
+    }
+    save(); render();
+  });
+
+  // ---------- 기록표 ----------
+  var tbody = document.getElementById("tbody");
+  var filterSel = document.getElementById("filter");
+  function drawTable(ch) {
+    var S = students();
+    var opts = '<option value="">전체</option>';
+    if (ui.filter && S.indexOf(ui.filter) < 0) ui.filter = "";
+    S.forEach(function (s) { opts += '<option value="' + esc(s) + '"' + (s === ui.filter ? " selected" : "") + ">" + esc(s) + "</option>"; });
+    filterSel.innerHTML = opts;
+    var order = {}; tests().forEach(function (t, i) { order[t.name] = i; });
+    var rows = state.records.filter(function (r) { return !ui.filter || r.name === ui.filter; })
+      .sort(function (a, b) { return order[b.test] - order[a.test] || slotOf(a.name) - slotOf(b.name); });
+    var h = "";
+    rows.forEach(function (r) {
+      var d = ch[r.id];
+      var dc = d === null || d === undefined ? "flat" : d > 0 ? "up" : d < 0 ? "down" : "flat";
+      var dt = d === null || d === undefined ? "처음" : d > 0 ? "▲ " + fmt(d) : d < 0 ? "▼ " + fmt(-d) : "–";
+      var armed = ui.armedId === r.id;
+      h += "<tr><td class=\"dt\">" + shortDate(r.date) + '</td><td class="tst" title="' + esc(r.test) + '">' + esc(r.test) +
+        '</td><td class="nm" style="--c:' + colorOf(r.name) + '"><i></i>' + esc(r.name) +
+        '</td><td class="num sc' + (r.score < 60 ? " low" : "") + '">' + fmt(r.score) +
+        '</td><td class="num chg ' + dc + '">' + dt +
+        '</td><td class="del"><button type="button" class="x-btn' + (armed ? " armed" : "") + '" data-id="' + r.id + '" aria-label="' + esc(r.name + " " + r.test + " 기록 삭제") + '">' + (armed ? "삭제?" : "✕") + "</button></td></tr>";
+    });
+    tbody.innerHTML = h;
+    document.getElementById("table-empty").hidden = rows.length > 0;
+    document.getElementById("count").textContent = "학생 " + S.length + "명 · 시험 " + tests().length + "회 · 기록 " + state.records.length + "개";
+    document.getElementById("tab-count").textContent = state.records.length ? "(" + state.records.length + ")" : "";
+  }
+  filterSel.addEventListener("change", function () { ui.filter = filterSel.value; render(); });
+  tbody.addEventListener("click", function (ev) {
+    var b = ev.target.closest(".x-btn"); if (!b) return;
+    var id = +b.dataset.id;
+    clearTimeout(ui.armTimer);
+    if (ui.armedId === id) {
+      var r = state.records.filter(function (x) { return x.id === id; })[0];
+      state.records = state.records.filter(function (x) { return x.id !== id; });
+      ui.armedId = null; save(); render();
+      if (r) say(r.name + "의 ‘" + r.test + "’ 기록을 지웠어요.", "ok");
+    } else {
+      ui.armedId = id; render();
+      ui.armTimer = setTimeout(function () { ui.armedId = null; render(); }, 3000);
+    }
+  });
+
+  // ---------- 확인 창 (모두 지우기 / 예시로 되돌리기) ----------
+  var confirmBox = document.getElementById("confirm"), foot = document.getElementById("foot");
+  function ask(kind) {
+    ui.confirm = kind;
+    document.getElementById("confirm-text").textContent = kind === "clear"
+      ? "모든 기록을 지울까요? 되돌릴 수 없어요."
+      : "지금 기록을 지우고 처음 예시 데이터로 바꿀까요?";
+    confirmBox.hidden = false; foot.hidden = true;
+    document.getElementById("confirm-no").focus();
+  }
+  function closeAsk() { ui.confirm = null; confirmBox.hidden = true; foot.hidden = false; }
+  document.getElementById("clear-btn").addEventListener("click", function () { ask("clear"); });
+  document.getElementById("reset-btn").addEventListener("click", function () { ask("reset"); });
+  document.getElementById("confirm-no").addEventListener("click", closeAsk);
+  document.getElementById("confirm-yes").addEventListener("click", function () {
+    if (ui.confirm === "clear") { state = { records: [], slots: {}, hidden: [], nextId: 1, showAvg: true }; say("모든 기록을 지웠어요.", "ok"); }
+    else { state = exampleState(); say("예시 데이터로 되돌렸어요.", "ok"); }
+    closeAsk(); save(); render();
+  });
+
+  // ---------- 입력 ----------
+  var form = document.getElementById("entry");
+  var inName = document.getElementById("in-name"), inTest = document.getElementById("in-test");
+  var inDate = document.getElementById("in-date"), inScore = document.getElementById("in-score");
+  var msg = document.getElementById("msg");
+  inDate.value = today();
+  function say(text, kind) { msg.textContent = text; msg.className = "msg" + (kind ? " " + kind : ""); }
+  inTest.addEventListener("change", function () {
+    var t = tests().filter(function (x) { return x.name === inTest.value.trim(); })[0];
+    if (t) inDate.value = t.date;
+  });
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var name = inName.value.trim(), test = inTest.value.trim(), date = inDate.value || today();
+    var raw = inScore.value.trim().replace(",", ".");
+    if (!name) { say("학생 이름을 입력해 주세요.", "err"); inName.focus(); return; }
+    if (!test) { say("시험 이름을 입력해 주세요. 예: 기말고사", "err"); inTest.focus(); return; }
+    var score = Number(raw);
+    if (raw === "" || !isFinite(score) || score < 0 || score > 100) { say("점수는 0부터 100 사이의 숫자로 입력해 주세요.", "err"); inScore.focus(); return; }
+    var known = tests().filter(function (x) { return x.name === test; })[0];
+    if (known) date = known.date;
+    var dup = state.records.filter(function (r) { return r.name === name && r.test === test; })[0];
+    if (dup) {
+      var old = dup.score; dup.score = score;
+      say(name + "의 ‘" + test + "’ 점수를 " + fmt(old) + "점에서 " + fmt(score) + "점으로 바꿨어요.", "ok");
+    } else {
+      slotOf(name);
+      state.records.push({ id: state.nextId++, name: name, test: test, date: date, score: score });
+      var k = state.hidden.indexOf(name); if (k >= 0) state.hidden.splice(k, 1);
+      say(name + " · " + test + " · " + fmt(score) + "점을 기록했어요.", "ok");
+    }
+    save(); render();
+    inName.value = ""; inScore.value = "";
+    inName.focus();
+  });
+
+  // ---------- 탭 ----------
+  var tabChart = document.getElementById("tab-chart"), tabTable = document.getElementById("tab-table");
+  var pChart = document.getElementById("panel-chart"), pTable = document.getElementById("panel-table");
+  function setTab(t) {
+    ui.tab = t;
+    try { localStorage.setItem(KEY + ":tab", t); } catch (e) {}
+    tabChart.setAttribute("aria-selected", t === "chart"); tabTable.setAttribute("aria-selected", t === "table");
+    pChart.dataset.hide = t === "chart" ? "0" : "1"; pTable.dataset.hide = t === "table" ? "0" : "1";
+    if (t === "chart") drawChart();
+  }
+  tabChart.addEventListener("click", function () { setTab("chart"); });
+  tabTable.addEventListener("click", function () { setTab("table"); });
+
+  // ---------- 전체 그리기 ----------
+  function render() {
+    var S = students(), T = tests();
+    document.getElementById("dl-names").innerHTML = S.map(function (s) { return '<option value="' + esc(s) + '">'; }).join("");
+    document.getElementById("dl-tests").innerHTML = T.map(function (t) { return '<option value="' + esc(t.name) + '">'; }).join("");
+    var ch = changes();
+    drawLegend(ch); drawTable(ch); drawChart();
+  }
+
+  var lastW = 0;
+  function onResize() { var w = chartBox.clientWidth; if (w && w !== lastW) { lastW = w; drawChart(); } }
+  if (window.ResizeObserver) new ResizeObserver(onResize).observe(chartBox);
+  window.addEventListener("resize", onResize);
+
+  setTab(ui.tab);
+  render();
+  save();
+})();
+</script>
+
+</body>
+</html>

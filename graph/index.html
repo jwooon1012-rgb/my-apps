@@ -1,0 +1,1770 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>이차함수 그래프 놀이터</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&family=Nanum+Myeongjo:wght@700;800&family=STIX+Two+Text:ital,wght@0,500;0,600;1,500;1,600&display=swap">
+<style>
+/* Layout: 교재 한 쪽처럼. 수식과 그래프가 한 덩어리, 옆(휴대폰에선 아래)에 조절판. 발표 모드에선 조절판을 숨기고 칠판처럼 */
+:root {
+  --bg: #eff3f8;
+  --surface: #fcfdff;
+  --ink: #17223a;
+  --muted: #5d6677;
+  --faint: #8a91a0;
+  --hair: #d8e0ea;
+  --chip: #e7edf4;
+  --grid: #e8eef5;
+  --grid-major: #cfd9e6;
+  --axis: #3a4559;
+  --curve: #1e3d8f;
+  --vertex: #c25611;
+  --roots: #13805a;
+  --co-a: #6a3dc0;
+  --co-b: #0a767c;
+  --co-c: #b3305f;
+  --ln: #9a6a00;
+  --g1: #9686c7; --g2: #5fa39b; --g3: #c98aa3; --g4: #a8996c;
+  --shadow: rgba(23, 34, 58, 0.16);
+  --font-title: "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
+  --font-body: "IBM Plex Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-math: "STIX Two Text", "Cambria Math", "Times New Roman", serif;
+  --font-num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e131d; --surface: #151c2a; --ink: #e8ecf3; --muted: #9aa4b6; --faint: #6c768a; --hair: #253045;
+    --chip: #1c2536; --grid: #19212f; --grid-major: #263145; --axis: #909cb3; --curve: #8fb5ff;
+    --vertex: #ffa05c; --roots: #52d4a2; --co-a: #bc9fff; --co-b: #4fcbd1; --co-c: #ff8ab6; --ln: #f0be4f;
+    --g1: #9d8fd6; --g2: #5fb3a9; --g3: #d991ad; --g4: #b7a876; --shadow: rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e131d; --surface: #151c2a; --ink: #e8ecf3; --muted: #9aa4b6; --faint: #6c768a; --hair: #253045;
+  --chip: #1c2536; --grid: #19212f; --grid-major: #263145; --axis: #909cb3; --curve: #8fb5ff;
+  --vertex: #ffa05c; --roots: #52d4a2; --co-a: #bc9fff; --co-b: #4fcbd1; --co-c: #ff8ab6; --ln: #f0be4f;
+  --g1: #9d8fd6; --g2: #5fb3a9; --g3: #d991ad; --g4: #b7a876; --shadow: rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+/* 발표 모드의 칠판 화면 (어떤 테마에서든 같은 모습) */
+:root.chalk {
+  --bg: #161f1a; --surface: #1c2721; --ink: #eef0e6; --muted: #b8c2b4; --faint: #85948a; --hair: #2e3c34;
+  --chip: #26332c; --grid: #222e27; --grid-major: #31423a; --axis: #c8d0c2; --curve: #f6f3e6;
+  --vertex: #ffb070; --roots: #9fe3c0; --co-a: #d0baff; --co-b: #8fe0e4; --co-c: #ffa3c6; --ln: #f2cf6b;
+  --g1: #a99cd9; --g2: #7fc0b6; --g3: #e0a3ba; --g4: #c9ba8a; --shadow: rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--bg);
+}
+.page {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding-block: 22px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; }
+h1 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: clamp(1.35rem, 1.1rem + 1vw, 1.85rem);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 370px;
+  gap: 22px;
+  align-items: start;
+}
+
+/* ── 수식 + 그래프 ───────────────── */
+.stage {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.formula { display: flex; flex-direction: column; gap: 4px; padding: 2px 4px 0; }
+.eq {
+  font-family: var(--font-math);
+  font-weight: 500;
+  font-size: clamp(1.6rem, 1.1rem + 2.4vw, 2.9rem);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.eq::-webkit-scrollbar { display: none; }
+i { font-style: italic; }
+sup { font-size: 0.58em; vertical-align: 0.62em; line-height: 0; }
+.eq .eqsign { margin: 0 0.18em; color: var(--muted); }
+.scrub {
+  display: inline-block;
+  padding: 0 0.12em;
+  border-radius: 6px;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 100% 1.5px;
+  background-position: 0 96%;
+  background-repeat: no-repeat;
+  transition: background-color 0.15s;
+}
+.scrub:hover, .scrub.active { background-color: var(--chip); }
+.eq .term { transition: opacity 0.2s; }
+.eq .term.zero { opacity: 0.22; }
+.eq .term.zero:hover, .eq .term.zero:focus-within { opacity: 0.7; }
+.faint1 { opacity: 0.25; transition: opacity 0.2s; }
+.scrub:hover .faint1, .scrub:focus .faint1, .scrub.active .faint1 { opacity: 0.8; }
+.scrub:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.ca { color: var(--co-a); } .cb { color: var(--co-b); } .cc { color: var(--co-c); } .cl { color: var(--ln); }
+.eq-sub {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 2px 22px;
+  font-family: var(--font-math); font-size: 1.08rem; color: var(--muted); min-height: 2.1em;
+}
+.eq-sub .tag { font-family: var(--font-body); font-size: 0.74rem; letter-spacing: 0.04em; margin-right: 6px; color: var(--faint); }
+
+/* 분수와 루트 */
+.frac {
+  display: inline-flex; flex-direction: column; vertical-align: middle;
+  text-align: center; font-size: 0.78em; line-height: 1.08; margin: 0 0.08em;
+}
+.frac > span { padding: 0 0.18em; white-space: nowrap; }
+.frac > span:first-child { border-bottom: 1px solid currentColor; }
+.rad { border-top: 1px solid currentColor; padding: 0 0.06em 0 0.04em; margin-left: 0.02em; }
+
+.graph-card {
+  position: relative;
+  background: var(--surface);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--hair), 0 18px 40px -26px var(--shadow);
+}
+.graph-box {
+  position: relative;
+  height: min(64vh, 620px);
+  min-height: 360px;
+  touch-action: none;
+  cursor: grab;
+}
+.graph-box.dragging { cursor: grabbing; }
+.graph-box.on-vertex { cursor: move; }
+canvas { display: block; width: 100%; height: 100%; }
+.tools {
+  position: absolute; top: 10px; right: 10px;
+  display: flex;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(6px);
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--hair), 0 6px 16px -10px var(--shadow);
+}
+.tool {
+  width: 38px; height: 36px; border: 0; background: transparent; color: var(--ink);
+  font-family: var(--font-num); font-size: 17px; cursor: pointer; display: grid; place-items: center;
+}
+.tool + .tool { border-left: 1px solid var(--hair); }
+.tool:hover { background: var(--chip); }
+.tool[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.caption { margin: 0; font-size: 0.8rem; color: var(--faint); padding: 0 4px; }
+.caption b { color: var(--vertex); font-weight: 600; }
+.caption b.k { color: var(--ink); font-family: var(--font-num); font-size: 0.75rem; padding: 1px 5px; border-radius: 4px; box-shadow: 0 0 0 1px var(--hair); }
+
+/* 발표 모드 아래 조절 막대 */
+.dock { display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; padding: 2px 4px; }
+.dock-rows { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+.dk { display: flex; align-items: center; gap: 6px; }
+.dk .name { font-family: var(--font-math); font-style: italic; font-weight: 600; font-size: 1.6rem; width: 1.1em; text-align: center; line-height: 1; }
+.dk .val { width: 7ch; height: 40px; font-size: 1.15rem; }
+.dk .mini { height: 40px; min-width: 40px; font-size: 1.1rem; }
+.dock-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+kbd { font-family: var(--font-num); font-size: 0.72rem; padding: 1px 5px; border-radius: 4px; margin-left: 4px; box-shadow: 0 0 0 1px currentColor; opacity: 0.7; }
+
+/* ── 조절판 ───────────────── */
+.side {
+  background: var(--surface);
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--hair), 0 18px 40px -30px var(--shadow);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sec { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+.sec + .sec { border-top: 1px solid var(--hair); }
+.sec h2 {
+  margin: 0; font-size: 0.74rem; font-weight: 600; letter-spacing: 0.12em; color: var(--faint);
+  display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+}
+.sec h2 small { letter-spacing: 0; font-weight: 400; font-size: 0.74rem; text-align: right; }
+.sec h2 small.eqsmall { font-family: var(--font-math); font-size: 0.98rem; color: var(--ln); }
+.mobile-hint { display: none; margin: 0; font-size: 0.8rem; color: var(--muted); }
+.mobile-hint b { color: var(--vertex); font-weight: 600; }
+.rows { display: flex; flex-direction: column; gap: 14px; }
+
+.coef { display: grid; grid-template-columns: 1.5em minmax(0, 1fr) 7ch; align-items: center; gap: 2px 10px; }
+.coef .name { font-family: var(--font-math); font-style: italic; font-size: 1.45rem; font-weight: 600; line-height: 1; }
+.coef .row2 { grid-column: 2 / -1; display: flex; align-items: center; gap: 6px; }
+.coef .what { flex: 1; min-width: 0; font-size: 0.8rem; color: var(--muted); }
+.note { grid-column: 2 / -1; margin: -2px 0 0; font-size: 0.76rem; color: var(--co-c); }
+.note:empty { display: none; }
+.val {
+  width: 100%; height: 34px; padding: 0 8px; border-radius: 8px;
+  border: 1px solid var(--hair); background: var(--bg);
+  font-family: var(--font-num); font-weight: 600; font-size: 1.05rem; text-align: right; font-variant-numeric: tabular-nums;
+}
+.val:hover { border-color: var(--grid-major); }
+.val:focus { outline: none; border-color: currentColor; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 18%, transparent); }
+.val[aria-invalid="true"] { border-color: var(--co-c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--co-c) 18%, transparent); }
+.mini {
+  height: 30px; min-width: 30px; padding: 0 8px; border-radius: 8px;
+  border: 1px solid var(--hair); background: transparent; color: var(--ink);
+  font-family: var(--font-num); font-size: 0.9rem; cursor: pointer;
+}
+.mini:hover { background: var(--chip); }
+.mini.on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+
+input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 30px; margin: 0; background: transparent; cursor: pointer;
+  --c: var(--curve); --f0: 50%; --f1: 50%;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--grid-major) 0 var(--f0), var(--c) var(--f0) var(--f1), var(--grid-major) var(--f1) 100%);
+}
+input[type="range"]::-moz-range-track {
+  height: 4px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--grid-major) 0 var(--f0), var(--c) var(--f0) var(--f1), var(--grid-major) var(--f1) 100%);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%;
+  background: var(--surface); border: 2px solid var(--c); box-shadow: 0 2px 6px -2px var(--shadow);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--surface); border: 2px solid var(--c); box-shadow: 0 2px 6px -2px var(--shadow);
+}
+
+.stepper { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.84rem; color: var(--muted); }
+.seg { display: flex; border-radius: 8px; box-shadow: 0 0 0 1px var(--hair); overflow: hidden; }
+.seg button {
+  width: 48px; height: 30px; border: 0; background: transparent; color: var(--ink);
+  font-family: var(--font-num); font-size: 0.85rem; cursor: pointer;
+}
+.seg.wide button { width: auto; padding: 0 12px; font-family: var(--font-body); font-size: 0.82rem; }
+.seg.full button { flex: 1; height: 36px; }
+.seg.full i { font-family: var(--font-math); font-size: 1rem; margin-left: 4px; }
+.seg button + button { border-left: 1px solid var(--hair); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+
+.traits { display: flex; flex-wrap: wrap; gap: 6px; }
+.traits:empty { display: none; }
+.trait {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 28px; padding: 0 10px; border-radius: 14px;
+  background: var(--chip); font-size: 0.82rem; white-space: nowrap;
+}
+.trait .sym { font-family: var(--font-math); font-size: 1.05rem; line-height: 1; }
+
+.facts { display: flex; flex-direction: column; gap: 2px; }
+.facts:empty { display: none; }
+.fact {
+  display: grid; grid-template-columns: 14px 5.2em minmax(0, 1fr) auto; align-items: center; gap: 8px;
+  min-height: 36px; padding: 5px 8px; margin: 0 -8px; width: calc(100% + 16px);
+  border: 0; border-radius: 8px; background: transparent; color: var(--ink);
+  font: inherit; font-size: 0.88rem; text-align: left;
+}
+button.fact { cursor: pointer; }
+button.fact:hover { background: var(--chip); }
+.fact .k { color: var(--muted); }
+.fact .v { font-family: var(--font-math); font-size: 1.02rem; font-variant-numeric: lining-nums tabular-nums; overflow-wrap: anywhere; min-width: 0; }
+.fact .v small { display: block; font-family: var(--font-num); font-size: 0.74rem; color: var(--faint); }
+.fact .v .t { font-family: var(--font-body); font-size: 0.84rem; }
+.fact .eye { font-size: 0.72rem; color: var(--faint); }
+.fact[aria-pressed="false"] .v, .fact[aria-pressed="false"] .k { opacity: 0.45; }
+.fact[aria-pressed="false"] .sw { opacity: 0.25; }
+.sw { width: 10px; height: 10px; border-radius: 50%; }
+.sw.line { height: 0; border-radius: 0; border-top: 2px dashed var(--vertex); background: none !important; width: 12px; }
+.sw.arrow { width: 12px; height: 10px; border-radius: 0; background: none !important; color: var(--vertex); font-size: 12px; line-height: 10px; display: grid; place-items: center; }
+
+.line-body { display: flex; flex-direction: column; gap: 14px; }
+
+.ghosts { display: flex; flex-direction: column; gap: 4px; }
+.ghost {
+  display: flex; align-items: center; gap: 10px; padding: 4px 4px 4px 8px; border-radius: 8px;
+  font-family: var(--font-math); font-size: 1rem;
+}
+.ghost .gl { width: 22px; flex: none; border-top: 2.5px dashed var(--gc); }
+.ghost .t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ghost .x {
+  width: 28px; height: 28px; border: 0; border-radius: 7px; background: transparent;
+  color: var(--faint); font-size: 1rem; cursor: pointer;
+}
+.ghost .x:hover { background: var(--chip); color: var(--ink); }
+.empty { margin: 0; font-size: 0.82rem; color: var(--faint); }
+
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn {
+  height: 36px; padding: 0 14px; border-radius: 9px;
+  border: 1px solid var(--hair); background: transparent; color: var(--ink);
+  font: inherit; font-size: 0.86rem; cursor: pointer;
+}
+.btn:hover { background: var(--chip); }
+.btn.primary { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.btn.primary:hover { opacity: 0.9; }
+.btn.line-toggle[aria-pressed="true"] { background: var(--ln); color: var(--surface); border-color: var(--ln); }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.preset {
+  min-height: 32px; padding: 2px 10px; border-radius: 8px; border: 1px solid var(--hair);
+  background: transparent; color: var(--ink); font-family: var(--font-math); font-size: 0.98rem; cursor: pointer;
+}
+.preset:hover { background: var(--chip); }
+
+button:focus-visible, input:focus-visible { outline: 2px solid var(--curve); outline-offset: 2px; }
+
+/* 아이콘 버튼과 설명 말풍선 */
+.tool svg, .icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tool:first-child { border-radius: 10px 0 0 10px; }
+.tool:last-child { border-radius: 0 10px 10px 0; }
+.tool { position: relative; }
+.tool[data-tip]:hover::after, .tool[data-tip]:focus-visible::after {
+  content: attr(data-tip); position: absolute; top: calc(100% + 8px); right: 0; z-index: 20;
+  white-space: nowrap; padding: 5px 9px; border-radius: 7px; background: var(--ink); color: var(--surface);
+  font: 500 0.76rem/1.3 var(--font-body); pointer-events: none;
+}
+@media (hover: none) { .tool[data-tip]:hover::after { display: none; } }
+.top-actions { display: flex; gap: 8px; }
+.icon-btn { display: inline-flex; align-items: center; gap: 7px; }
+.icon-btn svg { width: 17px; height: 17px; }
+
+/* 범례 */
+.legend {
+  position: absolute; left: 10px; bottom: 10px; z-index: 2;
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 7px 10px; border-radius: 9px;
+  background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(6px);
+  box-shadow: 0 0 0 1px var(--hair);
+  font-size: 0.74rem; color: var(--muted); pointer-events: none;
+}
+.legend:empty { display: none; }
+.legend div { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.legend svg { width: 24px; height: 8px; flex: none; }
+.legend i { font-family: var(--font-math); font-size: 0.92rem; color: var(--ink); }
+
+/* 접는 칸 */
+details.sec { display: block; padding: 0; }
+details.sec > summary {
+  list-style: none; cursor: pointer; padding: 18px 20px;
+  display: flex; align-items: center; gap: 10px; border-radius: 14px;
+}
+details.sec > summary::-webkit-details-marker { display: none; }
+details.sec > summary h2 { flex: 1; min-width: 0; transition: color 0.15s; }
+details.sec > summary::after {
+  content: ""; flex: none; width: 7px; height: 7px; margin-top: -3px;
+  border-right: 1.5px solid var(--faint); border-bottom: 1.5px solid var(--faint);
+  transform: rotate(45deg); transition: transform 0.2s;
+}
+details.sec[open] > summary { padding-bottom: 14px; }
+details.sec[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+details.sec > summary:hover h2 { color: var(--ink); }
+details.sec > summary:focus-visible { outline: 2px solid var(--curve); outline-offset: -4px; }
+.sec-body { display: flex; flex-direction: column; gap: 14px; padding: 0 20px 18px; }
+
+/* 발표 화면의 핵심 값 */
+.pfacts {
+  display: none; flex-wrap: wrap; gap: 4px 26px; padding: 4px 4px 0;
+  font-family: var(--font-math); font-size: clamp(1.05rem, 0.8rem + 0.9vw, 1.55rem); color: var(--ink);
+}
+.pfacts .tag { font-family: var(--font-body); font-size: 0.55em; letter-spacing: 0.04em; margin-right: 8px; color: var(--faint); }
+.pfacts small { display: none; }
+.pfacts .t { font-family: var(--font-body); font-size: 0.75em; }
+
+/* 사용법 창 */
+.overlay {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--ink) 45%, transparent);
+  padding-block: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.dialog {
+  width: min(720px, 100%); max-height: 100%; overflow-y: auto;
+  background: var(--surface); border-radius: 16px; padding: 24px;
+  box-shadow: 0 0 0 1px var(--hair), 0 30px 80px -30px var(--shadow);
+  display: flex; flex-direction: column; gap: 18px;
+}
+.dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dialog h2 { margin: 0; font-family: var(--font-title); font-weight: 800; font-size: 1.35rem; letter-spacing: -0.02em; }
+.help-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.help-card { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 14px; align-items: center; padding: 14px; border-radius: 12px; background: var(--bg); }
+.help-card svg { width: 80px; height: 62px; }
+.help-card b { display: block; font-size: 0.92rem; margin-bottom: 3px; }
+.help-card p { margin: 0; font-size: 0.82rem; color: var(--muted); line-height: 1.55; }
+.keys { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; font-size: 0.82rem; color: var(--muted); }
+.keys b { color: var(--ink); font-weight: 600; margin-right: 6px; }
+.dialog-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.dialog-foot p { margin: 0; font-size: 0.8rem; color: var(--faint); }
+.il-curve { fill: none; stroke: var(--curve); stroke-width: 3; stroke-linecap: round; }
+.il-soft { fill: none; stroke: var(--faint); stroke-width: 1.6; stroke-dasharray: 2 4; stroke-linecap: round; }
+.il-acc { fill: none; stroke: var(--vertex); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.il-dot { fill: var(--vertex); stroke: var(--surface); stroke-width: 2; }
+.il-box { fill: var(--surface); stroke: var(--hair); stroke-width: 1.5; }
+.il-line { fill: none; stroke: var(--axis); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.il-text { font-family: var(--font-math); fill: var(--ink); }
+.il-a { fill: var(--co-a); }
+@media (max-width: 600px) {
+  .help-grid, .keys { grid-template-columns: minmax(0, 1fr); }
+  .dialog { padding: 18px; }
+}
+
+/* ── 발표 모드 ───────────────── */
+:root.present .side, :root.present .top, :root.present .caption { display: none; }
+:root.present .app { grid-template-columns: minmax(0, 1fr); }
+:root.present .stage { position: static; }
+:root.present .eq { font-size: clamp(2.2rem, 1.2rem + 3.4vw, 4.4rem); }
+:root.present .eq-sub { font-size: clamp(1.1rem, 0.9rem + 0.8vw, 1.6rem); }
+:root.present .dock { display: flex; }
+:root.present .pfacts { display: flex; }
+
+/* ── 휴대폰 ───────────────── */
+@media (max-width: 900px) {
+  .page { padding-block: 14px 32px; gap: 12px; }
+  .app { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .stage {
+    top: env(safe-area-inset-top, 0px);
+    background: var(--bg);
+    margin: 0 calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    padding: 8px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
+    gap: 8px;
+    box-shadow: 0 10px 14px -14px var(--shadow);
+  }
+  .eq { font-size: 1.55rem; }
+  .eq-sub { font-size: 0.92rem; gap: 0 14px; }
+  .graph-box { height: 40vh; height: 40svh; min-height: 220px; }
+  :root.present .graph-box { height: 56vh; height: 56svh; }
+  :root.present .stage { margin: 0; padding: 0; box-shadow: none; }
+  .dock-rows { width: 100%; justify-content: space-between; gap: 8px; }
+  .dk { gap: 4px; }
+  .dk .mini { display: none; }
+  .dk .name { font-size: 1.35rem; }
+  .dk .val { width: 6.2ch; height: 42px; }
+  .dock-actions { width: 100%; }
+  .dock-actions .btn { flex: 1; height: 40px; }
+  .caption { display: none; }
+  .mobile-hint { display: block; }
+  .tool { width: 34px; height: 32px; font-size: 15px; }
+  .legend { font-size: 0.68rem; padding: 5px 8px; left: 8px; bottom: 8px; }
+  .legend svg { width: 18px; }
+  .top-actions .btn { height: 34px; padding: 0 11px; }
+}
+/* ── 컴퓨터: 한 화면에 꽉 차게 ───────────────── */
+@media (min-width: 901px) and (min-height: 460px) {
+  html, body { height: 100%; overflow: hidden; }
+  .page { height: 100%; padding-block: 20px; }
+  .app { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .stage { position: static; min-height: 0; }
+  .graph-card { flex: 1; min-height: 0; }
+  .graph-box { height: 100%; min-height: 200px; }
+  .side { min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+}
+/* 높이가 낮은 노트북 화면: 위쪽을 좁게 */
+@media (min-width: 901px) and (max-height: 780px) {
+  .page { padding-block: 12px; gap: 10px; }
+  h1 { font-size: 1.25rem; }
+  .top .btn { height: 32px; }
+  .stage { gap: 8px; }
+  .eq { font-size: clamp(1.4rem, 1rem + 1.5vw, 2.2rem); }
+  .eq-sub { font-size: 0.95rem; min-height: 0; }
+  .caption { display: none; }
+  .sec-body { gap: 12px; }
+  details.sec > summary { padding-block: 14px; }
+  :root.present .eq { font-size: clamp(1.8rem, 1rem + 2.6vw, 3.2rem); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head><body>
+
+<div class="page">
+  <header class="top">
+    <h1>이차함수 그래프 놀이터</h1>
+    <div class="top-actions">
+      <button class="btn icon-btn" id="helpBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17.2h.01"/></svg>사용법</button>
+      <button class="btn icon-btn" id="presentBtn" title="조절판을 숨기고 수식과 그래프만 크게"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.6"/><path d="M12 16v4M8 20h8"/><path d="M7.5 7.5c1.5 6 7.5 6 9 0"/></svg>발표 모드</button>
+    </div>
+  </header>
+
+  <main class="app">
+    <section class="stage" aria-label="수식과 그래프">
+      <div class="formula">
+        <div class="eq" id="eq"></div>
+        <div class="eq-sub" aria-live="polite">
+          <span><span class="tag" id="tag1">정리하면</span><span id="sub1"></span></span>
+          <span><span class="tag" id="tag2">꼭짓점 꼴</span><span id="sub2"></span></span>
+        </div>
+        <div class="pfacts" id="pfacts" aria-live="polite"></div>
+      </div>
+
+      <div class="graph-card" id="graphCard">
+        <div class="graph-box" id="graphBox">
+          <canvas id="cv" aria-label="이차함수 그래프"></canvas>
+          <div class="tools" id="tools">
+            <button class="tool" id="zoomIn" data-tip="확대 (Ctrl + 휠)" aria-label="확대"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l4.5 4.5M8 10.5h5M10.5 8v5"/></svg></button>
+            <button class="tool" id="zoomOut" data-tip="축소" aria-label="축소"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l4.5 4.5M8 10.5h5"/></svg></button>
+            <button class="tool" id="gridBtn" data-tip="모눈 촘촘하게" aria-label="모눈 촘촘하게" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></svg></button>
+            <button class="tool" id="home" data-tip="그래프에 맞추기" aria-label="그래프에 맞추기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/><circle cx="12" cy="12" r="2.2"/></svg></button>
+            <button class="tool" id="full" data-tip="발표 모드" aria-label="발표 모드"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.6"/><path d="M12 16v4M8 20h8"/><path d="M7.5 7.5c1.5 6 7.5 6 9 0"/></svg></button>
+          </div>
+          <div class="legend" id="legend" aria-label="선 설명"></div>
+        </div>
+      </div>
+
+      <div class="dock" id="dock">
+        <div class="dock-rows" id="dockRows"></div>
+        <div class="dock-actions">
+          <button class="btn" id="chalkBtn">밝은 화면</button>
+          <button class="btn primary" id="exitPresent">발표 끝내기<kbd>Esc</kbd></button>
+        </div>
+      </div>
+      <p class="caption"><b>주황색 꼭짓점</b>을 끌면 그래프가 옮겨져요. 휠이나 빈 곳 끌기로 화면 이동, <b class="k">Ctrl</b> + 휠(터치패드는 두 손가락 벌리기)로 확대해요.</p>
+    </section>
+
+    <aside class="side">
+      <details class="sec" data-sec="coef" open>
+        <summary><h2>계수 <small>칸에 숫자 입력 후 Enter · 분수(1/2)도 돼요</small></h2></summary>
+        <div class="sec-body">
+          <div class="seg wide full" role="group" aria-label="식의 꼴" id="modeSeg">
+            <button data-mode="std" aria-pressed="true">일반형<i>a, b, c</i></button>
+            <button data-mode="vtx" aria-pressed="false">꼭짓점 꼴<i>a, p, q</i></button>
+          </div>
+          <p class="mobile-hint">칸에 숫자를 입력하거나 <b>주황색 꼭짓점</b>을 끌어 보세요. 그래프 빈 곳을 길게 누르면 좌표가 보여요.</p>
+          <div class="rows" id="coefRows"></div>
+          <div class="stepper">
+            <span>한 번에 움직이는 간격</span>
+            <div class="seg" role="group" aria-label="움직이는 간격" id="stepSeg">
+              <button data-step="1" aria-pressed="false">1</button>
+              <button data-step="0.5" aria-pressed="true">0.5</button>
+              <button data-step="0.1" aria-pressed="false">0.1</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="sec" data-sec="read" open>
+        <summary><h2>그래프 읽기 <small>줄을 누르면 그래프에서 켜고 꺼요</small></h2></summary>
+        <div class="sec-body">
+          <div class="stepper">
+            <span>값 표시</span>
+            <div class="seg wide" role="group" aria-label="값 표시 방법" id="exactSeg">
+              <button data-exact="1" aria-pressed="true">분수 · 루트</button>
+              <button data-exact="0" aria-pressed="false">소수</button>
+            </div>
+          </div>
+          <div class="traits" id="traits"></div>
+          <div class="facts">
+            <button class="fact" data-show="vertex"><span class="sw" style="background: var(--vertex)"></span><span class="k">꼭짓점</span><span class="v" id="fVertex"></span><span class="eye"></span></button>
+            <button class="fact" data-show="axis"><span class="sw line"></span><span class="k">대칭축</span><span class="v" id="fAxis"></span><span class="eye"></span></button>
+            <button class="fact" data-show="yint"><span class="sw" style="background: var(--co-c)"></span><span class="k">y절편</span><span class="v" id="fY"></span><span class="eye"></span></button>
+            <button class="fact" data-show="roots"><span class="sw" style="background: var(--roots)"></span><span class="k">x절편</span><span class="v" id="fX"></span><span class="eye"></span></button>
+            <button class="fact" data-show="shift"><span class="sw arrow">➜</span><span class="k">평행이동</span><span class="v" id="fShift"></span><span class="eye"></span></button>
+            <div class="fact"><span></span><span class="k">판별식</span><span class="v" id="fD"></span><span></span></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="sec" data-sec="line">
+        <summary><h2>직선과 만나는 점 <small class="eqsmall" id="lineEq"></small></h2></summary>
+        <div class="sec-body">
+          <div class="row"><button class="btn line-toggle" id="lineBtn" aria-pressed="false">직선 함께 보기</button></div>
+          <div class="line-body" id="lineBody" hidden>
+            <div class="rows" id="lineRows"></div>
+            <div class="traits" id="lineTraits"></div>
+            <div class="facts" id="lineFacts"></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="sec" data-sec="cmp">
+        <summary><h2>비교하기 <small id="cmpCount">최대 4개</small></h2></summary>
+        <div class="sec-body">
+          <div class="ghosts" id="ghosts"></div>
+          <div class="row">
+            <button class="btn primary" id="pin">지금 그래프 남기기</button>
+            <button class="btn" id="clearPins">모두 지우기</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="sec" data-sec="ex">
+        <summary><h2>예시 <small>누르면 그 식으로 바뀌어요</small></h2></summary>
+        <div class="sec-body">
+          <div class="presets" id="presets"></div>
+          <div class="row"><button class="btn" id="reset">처음으로 (모두 초기화)</button></div>
+        </div>
+      </details>
+    </aside>
+  </main>
+
+  <div class="overlay" id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+    <div class="dialog">
+      <div class="dialog-head">
+        <h2 id="helpTitle">이렇게 써요</h2>
+        <button class="btn" id="helpClose" aria-label="사용법 닫기">닫기</button>
+      </div>
+      <div class="help-grid">
+        <div class="help-card">
+          <svg viewBox="0 0 80 62" aria-hidden="true">
+            <path class="il-soft" d="M8 6 Q34 86 60 6"/>
+            <path class="il-curve" d="M20 6 Q46 86 72 6"/>
+            <path class="il-acc" d="M34 46 L42 46 M38 42 L42 46 L38 50"/>
+            <circle class="il-dot" cx="46" cy="46" r="5"/>
+          </svg>
+          <div><b>꼭짓점 끌기</b><p>주황색 꼭짓점을 끌면 그래프가 통째로 옮겨지고 식도 함께 바뀌어요.</p></div>
+        </div>
+        <div class="help-card">
+          <svg viewBox="0 0 80 62" aria-hidden="true">
+            <rect class="il-box" x="6" y="18" width="44" height="26" rx="6"/>
+            <text class="il-text il-a" x="38" y="37" font-size="17" text-anchor="end">1/2</text>
+            <rect class="il-box" x="54" y="18" width="20" height="26" rx="5"/>
+            <path class="il-line" d="M69 26v8h-9M63 31l-3 3 3 3"/>
+          </svg>
+          <div><b>숫자 입력</b><p>계수 옆 칸에 숫자를 쓰고 Enter. 1/2 같은 분수도 돼요. 휴대폰에선 ± 버튼으로 부호를 바꿔요.</p></div>
+        </div>
+        <div class="help-card">
+          <svg viewBox="0 0 80 62" aria-hidden="true">
+            <text class="il-text" x="6" y="38" font-size="20" font-style="italic">y =</text>
+            <text class="il-text il-a" x="40" y="38" font-size="22">2</text>
+            <text class="il-text" x="53" y="38" font-size="20" font-style="italic">x²</text>
+            <path class="il-line" d="M38 44h16" style="stroke: var(--co-a)"/>
+            <path class="il-acc" d="M34 54h24M38 50l-4 4 4 4M54 50l4 4-4 4"/>
+          </svg>
+          <div><b>수식의 숫자 끌기</b><p>맨 위 수식의 밑줄 친 숫자를 좌우로 끌면 값이 바뀌어요. 누르기만 하면 입력칸으로 가요.</p></div>
+        </div>
+        <div class="help-card">
+          <svg viewBox="0 0 80 62" aria-hidden="true">
+            <rect class="il-box" x="6" y="6" width="68" height="40" rx="4"/>
+            <path class="il-curve" d="M22 10 Q40 64 58 10" style="stroke-width: 2.4"/>
+            <path class="il-line" d="M40 46v8M30 56h20"/>
+          </svg>
+          <div><b>발표 모드</b><p>조절판을 숨기고 수식, 그래프, 핵심 값을 크게 보여줘요. 칠판 화면도 있고 Esc로 끝내요.</p></div>
+        </div>
+      </div>
+      <ul class="keys">
+        <li><b>휠</b>그래프 위아래 이동 (Shift + 휠: 좌우)</li>
+        <li><b>Ctrl + 휠</b>확대 · 축소 (터치패드는 두 손가락 벌리기)</li>
+        <li><b>휴대폰</b>두 손가락으로 확대 · 축소</li>
+        <li><b>길게 누르기</b>휴대폰에서 그 위치의 좌표 보기</li>
+        <li><b>직선 · 비교 · 예시</b>조절판 제목을 눌러 펼쳐요</li>
+        <li><b>처음 화면</b>그래프 오른쪽 위 네모 모서리 버튼</li>
+      </ul>
+      <div class="dialog-foot">
+        <p>마지막 식과 설정은 이 기기에 저장돼요. ‘처음으로’를 누르면 초기화돼요.</p>
+        <button class="btn primary" id="helpOk">시작하기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const root = document.documentElement;
+  const cv = $("cv"), ctx = cv.getContext("2d"), box = $("graphBox");
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isPhone = () => matchMedia("(max-width: 900px)").matches;
+  const TYPE_MAX = 100;
+
+  const PARAM = {
+    a: { lim: [-5, 5], cls: "ca", tok: "--co-a", what: "열린 방향과 폭" },
+    b: { lim: [-10, 10], cls: "cb", tok: "--co-b", what: "꼭짓점이 비스듬히 이동" },
+    c: { lim: [-10, 10], cls: "cc", tok: "--co-c", what: "위아래 이동 (y절편)" },
+    p: { lim: [-10, 10], cls: "cb", tok: "--co-b", what: "좌우 이동 (x축 방향)" },
+    q: { lim: [-10, 10], cls: "cc", tok: "--co-c", what: "위아래 이동 (y축 방향)" },
+    m: { lim: [-10, 10], cls: "cl", tok: "--ln", what: "직선의 기울기" },
+    n: { lim: [-10, 10], cls: "cl", tok: "--ln", what: "직선의 y절편" },
+  };
+  const SLOTS = { std: ["a", "b", "c"], vtx: ["a", "p", "q"] };
+  const GHOST_COLORS = ["--g1", "--g2", "--g3", "--g4"];
+  const state = {
+    a: 1, b: 0, c: 0, vp: 0, vq: 0, mode: "std", step: 0.5, exact: true,
+    show: { vertex: true, axis: true, roots: true, yint: true, shift: false }, fineGrid: false,
+    ghosts: [], playing: null, line: { on: false, m: 1, n: 1 }, present: false, chalk: true,
+  };
+  // touched: 선생님이 직접 옮기거나 확대했는지. 안 했으면 창 크기가 바뀔 때마다 보기 좋은 화면으로 맞춤
+  const view = { cx: 0, cy: 1, scale: 40, touched: false };
+  let W = 0, H = 0, dpr = 1, tracer = null, hoverVertex = false;
+
+  // ---------- 숫자 ----------
+  const round = (v, d = 2) => { const p = 10 ** d; const r = Math.round(v * p) / p; return Object.is(r, -0) ? 0 : r; };
+  const fmt = (v, d = 2) => { const r = round(v, d); return (r < 0 ? "−" : "") + Math.abs(r); };
+  const snapTo = (v, s) => round(Math.round(v / s) * s, 6);
+  const isZero = (v) => Math.abs(v) < 1e-9;
+
+  // ---------- 분수와 루트 ----------
+  const gcd = (x, y) => { x = Math.abs(x); y = Math.abs(y); while (y) [x, y] = [y, x % y]; return x || 1; };
+  const lcm = (x, y) => Math.abs(x * y) / gcd(x, y);
+  function R(n, d) { if (n === 0) return { n: 0, d: 1 }; if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); return { n: n / g, d: d / g }; }
+  function toR(x) {
+    if (!isFinite(x)) return null;
+    const sign = x < 0 ? -1 : 1, v = Math.abs(x);
+    let h0 = 0, h1 = 1, k0 = 1, k1 = 0, f = v;
+    for (let i = 0; i < 32; i++) {
+      const ai = Math.floor(f), h2 = ai * h1 + h0, k2 = ai * k1 + k0;
+      if (k2 > 100000) break;
+      h0 = h1; h1 = h2; k0 = k1; k1 = k2;
+      if (Math.abs(v - h1 / k1) < 1e-6 * Math.max(1, v)) return R(sign * h1, k1);
+      const fr = f - ai; if (fr < 1e-12) break; f = 1 / fr;
+    }
+    return null;
+  }
+  const nice = (r) => !!r && r.d <= 999 && Math.abs(r.n) <= 9999999;
+  const rText = (r) => (r.n < 0 ? "−" : "") + Math.abs(r.n) + (r.d === 1 ? "" : "/" + r.d);
+  const rHTML = (r) => r.d === 1 ? (r.n < 0 ? "−" : "") + Math.abs(r.n)
+    : (r.n < 0 ? "−" : "") + `<span class="frac"><span>${Math.abs(r.n)}</span><span>${r.d}</span></span>`;
+  // 좌표값: 분수 모드면 분수, 아니면 소수
+  function coord(x, html) {
+    if (state.exact) { const r = toR(x); if (nice(r)) return html ? rHTML(r) : rText(r); }
+    return fmt(x);
+  }
+  // 계수: 소수 둘째 자리로 딱 떨어지면 소수(0.5), 아니면 분수(1/3)
+  function coefAbs(v, html) {
+    const abs = Math.abs(v);
+    if (state.exact) { const r = toR(abs); if (nice(r) && r.d > 1 && 100 % r.d !== 0) return html ? rHTML(r) : rText(r); }
+    return String(round(abs, 2));
+  }
+  function inputStr(v) {
+    const r = toR(v);
+    if (r && r.d > 1 && r.d <= 999 && 100 % r.d !== 0) return (r.n < 0 ? "-" : "") + Math.abs(r.n) + "/" + r.d;
+    return String(round(v, 4));
+  }
+  function simplifySqrt(m) {
+    let k = 1, r = m;
+    for (let i = 2; i * i <= r; i++) while (r % (i * i) === 0) { r /= i * i; k *= i; }
+    return [k, r];
+  }
+  // pv + sv·√r 을 교과서 꼴로 (pm이면 ±)
+  function surd(pv, sv, r, html, pm) {
+    if (isZero(sv)) return coord(pv, html);
+    const pR = toR(pv), sR = toR(sv);
+    if (!nice(pR) || !nice(sR)) return null;
+    let L = lcm(pR.d, sR.d), Pn = (pR.n * L) / pR.d, Sn = (sR.n * L) / sR.d;
+    const g = gcd(gcd(Pn, Sn), L); Pn /= g; Sn /= g; L /= g;
+    const Sa = Math.abs(Sn);
+    const sq = (Sa === 1 ? "" : Sa) + (html ? `√<span class="rad">${r}</span>` : `√${r}`);
+    const num = Pn === 0 ? (pm ? "±" : Sn < 0 ? "−" : "") + sq
+      : (Pn < 0 ? "−" : "") + Math.abs(Pn) + (pm ? " ± " : Sn < 0 ? " − " : " + ") + sq;
+    if (L === 1) return num;
+    if (html) return `<span class="frac"><span>${num}</span><span>${L}</span></span>`;
+    return (Pn === 0 ? num : `(${num})`) + "/" + L;
+  }
+
+  // ---------- 이차방정식 풀기 ----------
+  function solve(A, B, C) {
+    const o = { xs: [] };
+    if (isZero(A)) {
+      o.linear = true;
+      if (!isZero(B)) o.xs = [-C / B]; else o.all = isZero(C);
+      return o;
+    }
+    o.p = -B / (2 * A); o.q = C - (B * B) / (4 * A);
+    o.D = round(B * B - 4 * A * C, 9);
+    if (o.D < 0) return o;
+    if (o.D === 0) { o.xs = [o.p]; return o; }
+    const h = Math.sqrt(o.D) / Math.abs(2 * A);
+    o.xs = [o.p - h, o.p + h];
+    const Dr = toR(o.D);
+    if (nice(Dr) && Dr.n * Dr.d <= 1e9) {
+      const [k, r] = simplifySqrt(Dr.n * Dr.d);
+      if (r !== 1) o.surd = { s: k / (Dr.d * Math.abs(2 * A)), r };
+    }
+    return o;
+  }
+  const analyze = () => solve(state.a, state.b, state.c);
+
+  // ---------- 수식 글자 ----------
+  function poly(a, b, c, html) {
+    const X2 = html ? "<i>x</i><sup>2</sup>" : "x²", X = html ? "<i>x</i>" : "x", parts = [];
+    [[a, X2], [b, X], [c, ""]].forEach(([v, t]) => {
+      if (isZero(v)) return;
+      const neg = v < 0, one = t && isZero(Math.abs(v) - 1);
+      parts.push((parts.length ? (neg ? " − " : " + ") : (neg ? "−" : "")) + (one ? "" : coefAbs(v, html)) + t);
+    });
+    return (html ? "<i>y</i> = " : "y = ") + (parts.length ? parts.join("") : "0");
+  }
+  function vform(a, p, q, html) {
+    const Y = html ? "<i>y</i>" : "y", X = html ? "<i>x</i>" : "x", SQ = html ? "<sup>2</sup>" : "²";
+    if (isZero(a)) return `${Y} = ${coord(q, html)}`;
+    const aStr = isZero(a - 1) ? "" : isZero(a + 1) ? "−" : (a < 0 ? "−" : "") + coefAbs(a, html);
+    const inner = isZero(p) ? X + SQ : `(${X} ${p > 0 ? "−" : "+"} ${coord(Math.abs(p), html)})${SQ}`;
+    const qStr = isZero(q) ? "" : ` ${q > 0 ? "+" : "−"} ${coord(Math.abs(q), html)}`;
+    return `${Y} = ${aStr}${inner}${qStr}`;
+  }
+  const modeForm = (a, b, c, html) => {
+    if (state.mode === "vtx" && !isZero(a)) { const o = solve(a, b, c); return vform(a, o.p, o.q, html); }
+    return poly(a, b, c, html);
+  };
+
+  // ---------- 값 읽고 쓰기 ----------
+  const getK = (k) => k === "p" ? state.vp : k === "q" ? state.vq : (k === "m" || k === "n") ? state.line[k] : state[k];
+  function fromVertex() {
+    state.b = round(-2 * state.a * state.vp, 9);
+    state.c = round(state.a * state.vp * state.vp + state.vq, 9);
+  }
+  function syncVertex() {
+    if (!isZero(state.a)) { state.vp = round(-state.b / (2 * state.a), 9); state.vq = round(state.c - (state.b * state.b) / (4 * state.a), 9); }
+    else { state.vp = 0; state.vq = state.c; }
+  }
+  let tween = null;
+  function setK(k, v, opts = {}) {
+    if (!opts.keepPlay && state.playing) stopPlay();
+    if (!opts.keepTween) tween = null;
+    v = round(Math.min(TYPE_MAX, Math.max(-TYPE_MAX, v)), 9);
+    if (k === "a") { state.a = v; state.mode === "vtx" ? fromVertex() : syncVertex(); }
+    else if (k === "b" || k === "c") { state[k] = v; syncVertex(); }
+    else if (k === "p" || k === "q") { state[k === "p" ? "vp" : "vq"] = v; fromVertex(); }
+    else state.line[k] = v;
+    render();
+  }
+  function animateTo(t, ms = 600) {
+    stopPlay();
+    const from = { a: state.a, b: state.b, c: state.c };
+    if (reduceMotion) { Object.assign(state, t); syncVertex(); render(); return; }
+    const t0 = performance.now(), id = {};
+    tween = id;
+    const ease = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+    const step = (now) => {
+      if (tween !== id) return;
+      const u = Math.min(1, (now - t0) / ms), e = ease(u);
+      ["a", "b", "c"].forEach((k) => { state[k] = u === 1 ? t[k] : round(from[k] + (t[k] - from[k]) * e, 9); });
+      syncVertex(); render();
+      if (u < 1) requestAnimationFrame(step); else tween = null;
+    };
+    requestAnimationFrame(step);
+  }
+
+  // ---------- 조절 줄 (조절판·발표 막대 공용) ----------
+  function parseNum(str) {
+    const t = str
+      .replace(/[！-～]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+      .replace(/[‐-―−﹣­]/g, "-")
+      .replace(/[,·]/g, ".").replace(/\s+/g, "");
+    if (!t) return null;
+    const fr = t.match(/^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/);
+    if (fr) { const d = +fr[2]; return d === 0 ? null : +fr[1] / d; }
+    if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(t)) return null;
+    return +t;
+  }
+  function bindInput(inp, keyFn, note) {
+    const say = (t) => { if (note) note.textContent = t; inp.title = t || "숫자를 입력하고 Enter"; };
+    const shown = () => inputStr(getK(keyFn()));
+    const apply = (final) => {
+      const v = parseNum(inp.value);
+      if (v === null) {
+        const typing = /^[-−+]?$|\/$|\.$/.test(inp.value.trim());
+        if (final || !typing) { inp.setAttribute("aria-invalid", "true"); say("숫자만 입력할 수 있어요. 예: 2, −1.5, 1/2"); }
+        return false;
+      }
+      inp.removeAttribute("aria-invalid");
+      const k = keyFn();
+      if (Math.abs(v) > TYPE_MAX) say(`−${TYPE_MAX}부터 ${TYPE_MAX}까지만 돼요. ${v > 0 ? TYPE_MAX : -TYPE_MAX}(으)로 맞췄어요.`);
+      else if (k === "a" && v === 0) say("a = 0이면 x²이 사라져서 직선이 돼요.");
+      else say("");
+      setK(k, v);
+      if (final) keepInView();
+      return true;
+    };
+    inp.addEventListener("focus", () => inp.select());
+    inp.addEventListener("input", () => apply(false));
+    inp.addEventListener("change", () => { if (inp.value !== shown()) apply(true); });
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { if (apply(true)) inp.value = shown(); inp.select(); }
+      else if (e.key === "Escape") { e.stopPropagation(); inp.removeAttribute("aria-invalid"); say(""); inp.value = shown(); inp.blur(); }
+      else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        e.preventDefault();
+        setK(keyFn(), snapTo(getK(keyFn()), state.step) + (e.key === "ArrowUp" ? 1 : -1) * state.step);
+        inp.value = shown(); inp.select();
+      }
+    });
+    inp.addEventListener("blur", () => {
+      if (inp.value !== shown() && !apply(true)) { inp.removeAttribute("aria-invalid"); say(""); }
+      inp.value = shown();
+    });
+  }
+
+  const rows = [];
+  const VAL = `<input class="val" type="text" inputmode="decimal" autocomplete="off" spellcheck="false">`;
+  function makeRow(container, keyFn, dock) {
+    const el = document.createElement("div");
+    el.className = dock ? "dk" : "coef";
+    el.innerHTML = dock
+      ? `<span class="name"></span><button class="mini dec">−</button>${VAL}<button class="mini inc">+</button>`
+      : `<span class="name"></span><input type="range" class="rng">${VAL}
+         <div class="row2"><span class="what"></span>
+           <button class="mini sign" title="부호 바꾸기 (+ ↔ −)">±</button><button class="mini dec">−</button><button class="mini inc">+</button><button class="mini play">▶</button>
+         </div><p class="note" aria-live="polite"></p>`;
+    container.appendChild(el);
+    const q = (s) => el.querySelector(s);
+    const r = { el, keyFn, k: null, name: q(".name"), rng: q(".rng"), val: q(".val"), what: q(".what"), note: q(".note"), play: q(".play"), sign: q(".sign"), dec: q(".dec"), inc: q(".inc") };
+    const nudge = (d) => {
+      const k = keyFn(), s = state.step, v = getK(k);
+      const onGrid = Math.abs(snapTo(v, s) - v) < 1e-9;
+      setK(k, onGrid ? v + d * s : (d > 0 ? Math.ceil(v / s) : Math.floor(v / s)) * s);
+    };
+    r.dec.addEventListener("click", () => { nudge(-1); keepInView(); });
+    r.inc.addEventListener("click", () => { nudge(1); keepInView(); });
+    if (r.sign) r.sign.addEventListener("click", () => { const k = keyFn(); setK(k, -getK(k)); keepInView(); });
+    if (r.rng) {
+      r.rng.addEventListener("input", () => setK(keyFn(), snapTo(+r.rng.value, state.step)));
+      r.rng.addEventListener("change", keepInView);
+    }
+    if (r.play) r.play.addEventListener("click", () => togglePlay(keyFn()));
+    bindInput(r.val, keyFn, r.note);
+    rows.push(r);
+    return r;
+  }
+  function setFill(input, v) {
+    const lo = +input.min, hi = +input.max, pct = (x) => ((Math.min(hi, Math.max(lo, x)) - lo) / (hi - lo)) * 100;
+    const z = pct(0), p = pct(v);
+    input.style.setProperty("--f0", Math.min(z, p) + "%");
+    input.style.setProperty("--f1", Math.max(z, p) + "%");
+  }
+  function refreshRows() {
+    rows.forEach((r) => {
+      const k = r.keyFn(), P = PARAM[k], v = getK(k);
+      if (r.k !== k) {
+        r.k = k;
+        r.name.textContent = k; r.name.className = "name " + P.cls;
+        r.val.className = "val " + P.cls; r.val.setAttribute("aria-label", `${k} 값 직접 입력`);
+        r.dec.setAttribute("aria-label", `${k} 줄이기`); r.inc.setAttribute("aria-label", `${k} 늘리기`);
+        if (r.what) r.what.textContent = P.what;
+        if (r.sign) r.sign.setAttribute("aria-label", `${k} 부호 바꾸기`);
+        if (r.play) r.play.setAttribute("aria-label", `${k} 자동으로 움직이기`);
+        if (r.rng) { r.rng.min = P.lim[0]; r.rng.max = P.lim[1]; r.rng.setAttribute("aria-label", `${k} 값`); r.rng.style.setProperty("--c", `var(${P.tok})`); }
+        if (r.note) r.note.textContent = "";
+      }
+      if (r.rng) { r.rng.step = state.step; r.rng.value = v; setFill(r.rng, v); }
+      if (document.activeElement !== r.val) r.val.value = inputStr(v);
+      if (r.play) { const on = state.playing === k; r.play.classList.toggle("on", on); r.play.textContent = on ? "❚❚" : "▶"; }
+    });
+  }
+
+  for (let i = 0; i < 3; i++) {
+    makeRow($("coefRows"), () => SLOTS[state.mode][i], false);
+    makeRow($("dockRows"), () => SLOTS[state.mode][i], true);
+  }
+  makeRow($("lineRows"), () => "m", false);
+  makeRow($("lineRows"), () => "n", false);
+
+  function focusInput(k) {
+    const r = rows.find((x) => x.keyFn() === k && x.el.offsetParent !== null);
+    if (r) { r.val.focus({ preventScroll: isPhone() }); r.val.select(); }
+  }
+
+  // ---------- 큰 수식 (숫자 끌기) ----------
+  const eqEl = $("eq");
+  const chip = (k) => `<span class="scrub ${PARAM[k].cls}" data-k="${k}" tabindex="0" role="slider" aria-label="${k} 값" title="좌우로 끌거나, 눌러서 숫자 입력"></span>`;
+  function buildEq() {
+    const term = (k, inner) => `<span class="term" data-t="${k}">${inner}</span>`;
+    eqEl.innerHTML = state.mode === "std"
+      ? `<i>y</i><span class="eqsign">=</span>${term("a", `${chip("a")}<i>x</i><sup>2</sup>`)} ${term("b", `${chip("b")}<i>x</i>`)} ${term("c", chip("c"))}`
+      : `<i>y</i><span class="eqsign">=</span>${chip("a")}(<i>x</i> ${term("p", chip("p"))})<sup>2</sup> ${term("q", chip("q"))}`;
+  }
+  function updateChips() {
+    eqEl.querySelectorAll(".scrub").forEach((el) => {
+      const k = el.dataset.k, v = getK(k), abs = coefAbs(v, true);
+      // 계수 1은 숫자를, 0인 항은 통째로 흐리게 (눈에는 y = x² 처럼 읽히게)
+      const one = k === "a" && isZero(Math.abs(v) - 1);
+      el.innerHTML = k === "a" ? (v < 0 ? "−" : "") + (one ? `<span class="faint1">1</span>` : abs)
+        : k === "p" ? (v < 0 ? "+ " : "− ") + abs : (v < 0 ? "− " : "+ ") + abs;
+      el.setAttribute("aria-valuenow", round(v, 4));
+      const t = el.closest(".term");
+      if (t) t.classList.toggle("zero", isZero(v));
+    });
+  }
+  let sc = null;
+  eqEl.addEventListener("pointerdown", (e) => {
+    const el = e.target.closest(".scrub"); if (!el) return;
+    sc = { el, k: el.dataset.k, x: e.clientX, v: snapTo(getK(el.dataset.k), state.step), moved: false };
+    el.setPointerCapture(e.pointerId); el.classList.add("active"); e.preventDefault();
+  });
+  eqEl.addEventListener("pointermove", (e) => {
+    if (!sc) return;
+    if (Math.abs(e.clientX - sc.x) > 4) sc.moved = true;
+    if (sc.moved) setK(sc.k, sc.v + Math.round((e.clientX - sc.x) / 14) * state.step);
+  });
+  const scEnd = (tap) => { if (!sc) return; const s = sc; sc = null; s.el.classList.remove("active"); if (tap && !s.moved) focusInput(s.k); else if (s.moved) keepInView(); };
+  eqEl.addEventListener("pointerup", () => scEnd(true));
+  eqEl.addEventListener("pointercancel", () => scEnd(false));
+  eqEl.addEventListener("keydown", (e) => {
+    const el = e.target.closest(".scrub"); if (!el) return;
+    const k = el.dataset.k;
+    if (e.key === "Enter") { e.preventDefault(); focusInput(k); return; }
+    const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
+    if (!d) return;
+    e.preventDefault(); e.stopPropagation();
+    setK(k, snapTo(getK(k), state.step) + d * state.step);
+  });
+
+  // ---------- 글/정보 ----------
+  const cmpSign = (D) => (D > 0 ? "&gt; 0" : D < 0 ? "&lt; 0" : "= 0");
+  function rootsHTML(o) {
+    if (o.linear) return o.xs.length ? `(${coord(o.xs[0], true)}, 0)` : o.all ? '<span class="t">x축 전체</span>' : '<span class="t">없음</span>';
+    if (!o.xs.length) return '<span class="t">없음</span>';
+    if (o.surd && state.exact) {
+      const s = surd(o.p, o.surd.s, o.surd.r, true, true);
+      if (s) return `<i>x</i> = ${s}<small>≈ ${o.xs.map((x) => fmt(x)).join(", ")}</small>`;
+    }
+    return o.xs.map((x) => `(${coord(x, true)}, 0)`).join(", ");
+  }
+  function rootLabel(o, i) {
+    if (o.surd && state.exact) { const s = surd(o.p, (i ? 1 : -1) * o.surd.s, o.surd.r, false, false); if (s) return `(${s}, 0)`; }
+    return `(${coord(o.xs[i], false)}, 0)`;
+  }
+  // 직선과의 교점
+  function lineSolve() {
+    const { m, n } = state.line, o = solve(state.a, state.b - m, state.c - n);
+    o.pts = o.xs.map((x, i) => {
+      let xt, yt, xh, yh;
+      if (o.surd && state.exact) {
+        const sg = i ? 1 : -1;
+        xt = surd(o.p, sg * o.surd.s, o.surd.r, false); yt = surd(n + m * o.p, sg * m * o.surd.s, o.surd.r, false);
+        xh = surd(o.p, sg * o.surd.s, o.surd.r, true); yh = surd(n + m * o.p, sg * m * o.surd.s, o.surd.r, true);
+      }
+      if (!xt || !yt) { xt = coord(x, false); yt = coord(m * x + n, false); xh = coord(x, true); yh = coord(m * x + n, true); }
+      return { x, y: m * x + n, text: `(${xt}, ${yt})`, html: `(${xh}, ${yh})` };
+    });
+    return o;
+  }
+
+  function updateText() {
+    refreshRows(); updateChips();
+    const { a, b, c } = state, o = analyze(), std = state.mode === "std";
+    $("tag1").textContent = std ? "정리하면" : "전개하면";
+    $("sub1").innerHTML = poly(a, b, c, true);
+    $("tag2").textContent = std ? "꼭짓점 꼴" : "꼭짓점";
+    $("sub2").innerHTML = o.linear ? "직선이라 없음" : std ? vform(a, o.p, o.q, true) : `(${coord(o.p, true)}, ${coord(o.q, true)})`;
+
+    const tr = [];
+    if (o.linear) {
+      tr.push(["―", "a = 0 이라서 직선"]);
+      $("fVertex").innerHTML = $("fAxis").innerHTML = $("fShift").innerHTML = '<span class="t">없음</span>';
+      $("fD").innerHTML = '<span class="t">이차함수일 때만 써요</span>';
+    } else {
+      const absA = Math.abs(a);
+      tr.push(a > 0 ? ["∪", "아래로 볼록"] : ["∩", "위로 볼록"]);
+      tr.push(["", absA > 1 + 1e-9 ? "y = x²보다 폭 좁음" : absA < 1 - 1e-9 ? "y = x²보다 폭 넓음" : "y = x²와 같은 폭"]);
+      tr.push(["", o.D > 0 ? "x축과 두 점에서 만남" : o.D === 0 ? "x축에 접함" : "x축과 안 만남"]);
+      tr.push(["", `${a > 0 ? "최솟값" : "최댓값"} ${coord(o.q, false)}`]);
+      $("fVertex").innerHTML = `(${coord(o.p, true)}, ${coord(o.q, true)})`;
+      $("fAxis").innerHTML = `<i>x</i> = ${coord(o.p, true)}`;
+      $("fShift").innerHTML = `${vform(a, 0, 0, true)}<span class="t">을</span><br><span class="t">x축 방향</span> ${coord(o.p, true)}<span class="t">, y축 방향</span> ${coord(o.q, true)}<span class="t">만큼</span>`;
+      $("fD").innerHTML = `<i>b</i><sup>2</sup> − 4<i>ac</i> = ${coord(o.D, true)} ${cmpSign(o.D)}`;
+    }
+    $("traits").innerHTML = tr.map(([s, t]) => `<span class="trait">${s ? `<span class="sym">${s}</span>` : ""}${t}</span>`).join("");
+    $("fY").innerHTML = `(0, ${coord(c, true)})`;
+    $("fX").innerHTML = rootsHTML(o);
+    document.querySelectorAll("button.fact").forEach((btn) => {
+      const on = state.show[btn.dataset.show];
+      btn.setAttribute("aria-pressed", String(on));
+      btn.querySelector(".eye").textContent = on ? "표시" : "숨김";
+    });
+
+    // 직선
+    const L = state.line;
+    $("lineBtn").setAttribute("aria-pressed", String(L.on));
+    $("lineBtn").textContent = L.on ? "직선 숨기기" : "직선 함께 보기";
+    $("lineBody").hidden = !L.on;
+    $("lineEq").innerHTML = L.on ? poly(0, L.m, L.n, true) : "";
+    if (L.on) {
+      const lo = lineSolve();
+      let rel;
+      if (lo.linear) rel = !isZero(state.b - L.m) ? "한 점에서 만나요" : lo.all ? "완전히 겹쳐요" : "평행해서 만나지 않아요";
+      else rel = lo.D > 0 ? "두 점에서 만나요" : lo.D === 0 ? "한 점에서 만나요 (접해요)" : "만나지 않아요";
+      $("lineTraits").innerHTML = `<span class="trait">${rel}</span>`;
+      const f = [];
+      if (!lo.linear) f.push(`<div class="fact"><span></span><span class="k">판별식</span><span class="v">(<i>b</i> − <i>m</i>)<sup>2</sup> − 4<i>a</i>(<i>c</i> − <i>n</i>) = ${coord(lo.D, true)} ${cmpSign(lo.D)}</span><span></span></div>`);
+      lo.pts.forEach((pt, i) => f.push(`<div class="fact"><span class="sw" style="background: var(--ln)"></span><span class="k">교점${lo.pts.length > 1 ? " " + (i + 1) : ""}</span><span class="v">${pt.html}</span><span></span></div>`));
+      if (!lo.pts.length) f.push(`<div class="fact"><span></span><span class="k">교점</span><span class="v"><span class="t">없음</span></span><span></span></div>`);
+      $("lineFacts").innerHTML = f.join("");
+    }
+
+    // 발표 화면에 크게 보여줄 핵심 값
+    const pf = [];
+    if (!o.linear) {
+      pf.push(`<span><span class="tag">꼭짓점</span>(${coord(o.p, true)}, ${coord(o.q, true)})</span>`);
+      pf.push(`<span><span class="tag">대칭축</span><i>x</i> = ${coord(o.p, true)}</span>`);
+      pf.push(`<span><span class="tag">판별식</span><i>D</i> = ${coord(o.D, true)} ${cmpSign(o.D)}</span>`);
+    }
+    pf.push(`<span><span class="tag">x절편</span>${rootsHTML(o)}</span>`);
+    if (L.on) {
+      const lo = lineSolve();
+      pf.push(`<span><span class="tag">직선과 교점</span>${lo.pts.length ? lo.pts.map((pt) => pt.html).join(", ") : '<span class="t">없음</span>'}</span>`);
+    }
+    $("pfacts").innerHTML = pf.join("");
+
+    // 범례: 지금 켜져 있는 선만
+    const seg = (stroke, dash, w = 2.6) => `<svg viewBox="0 0 24 8" aria-hidden="true"><line x1="2" y1="4" x2="22" y2="4" style="stroke: ${stroke}; stroke-width: ${w}; stroke-linecap: round;${dash ? ` stroke-dasharray: ${dash};` : ""}"/></svg>`;
+    const lg = [[seg("var(--curve)", null, 3), "지금 그래프"]];
+    if (!o.linear && state.show.axis) lg.push([seg("var(--vertex)", "3 3", 1.6), "대칭축"]);
+    if (!o.linear && state.show.shift) lg.push([seg("var(--faint)", "1 4", 2), "원래 그래프 <i>y</i> = <i>ax</i><sup>2</sup>"]);
+    if (L.on) lg.push([seg("var(--ln)"), "직선"]);
+    if (state.ghosts.length) lg.push([seg(`var(${state.ghosts[0].color})`, "5 4", 2.2), "남긴 그래프"]);
+    $("legend").innerHTML = lg.length > 1 ? lg.map(([sv, t]) => `<div>${sv}<span>${t}</span></div>`).join("") : "";
+    $("cmpCount").textContent = state.ghosts.length ? `${state.ghosts.length}개 남김 · 최대 4개` : "최대 4개";
+  }
+
+  // ---------- 좌표 ----------
+  const css = (n) => getComputedStyle(root).getPropertyValue(n).trim();
+  const toPx = (x) => W / 2 + (x - view.cx) * view.scale;
+  const toPy = (y) => H / 2 - (y - view.cy) * view.scale;
+  const toX = (px) => (px - W / 2) / view.scale + view.cx;
+  const toY = (py) => -(py - H / 2) / view.scale + view.cy;
+
+  function resize() {
+    const r = box.getBoundingClientRect();
+    dpr = window.devicePixelRatio || 1;
+    W = Math.max(1, r.width); H = Math.max(1, r.height);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    if (!view.touched) { viewAnim = null; Object.assign(view, fitTarget("full")); }
+    draw();
+  }
+  // 교재처럼: 꼭짓점·절편·교점이 칸 안에 여유 있게, 꼭짓점 기준 좌우 대칭, 포물선 팔이 보이게
+  const easeIO = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+  function fitBounds(A, B, Cc) {
+    const o = solve(A, B, Cc), xs = [0], ys = [0];
+    const add = (x, y) => { if (isFinite(x) && isFinite(y)) { xs.push(x); ys.push(y); } };
+    add(0, Cc);
+    if (!o.linear) add(o.p, o.q);
+    o.xs.forEach((x) => add(x, 0));
+    if (state.line.on) {
+      const { m, n } = state.line, lo = solve(A, B - m, Cc - n);
+      lo.xs.forEach((x) => add(x, m * x + n));
+    }
+    const key = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+    let { x0, x1, y0, y1 } = key;
+    if (!o.linear) { const half = Math.max(o.p - x0, x1 - o.p); x0 = o.p - half; x1 = o.p + half; }
+    const padX = Math.max(1.5, (x1 - x0) * 0.2);
+    x0 -= padX; x1 += padX;
+    if (x1 - x0 < 8) { const mx = (x0 + x1) / 2; x0 = mx - 4; x1 = mx + 4; }
+    if (!o.linear) {
+      const half = (x1 - x0) / 2, rise = Math.abs(A) * half * half;
+      const head = Math.min(rise, Math.max(3, (y1 - y0) * 0.6));
+      if (A > 0) y1 = Math.max(y1, o.q + head); else y0 = Math.min(y0, o.q - head);
+    }
+    const padY = Math.max(1, (y1 - y0) * 0.15);
+    y0 -= padY; y1 += padY;
+    if (y1 - y0 < 6) { const my = (y0 + y1) / 2; y0 = my - 3; y1 = my + 3; }
+    return { key, x0, x1, y0, y1 };
+  }
+  // mode "full": 딱 맞게 (확대도 함), "keep": 배율은 그대로 두고 벗어났을 때만 옮김 (그래도 안 되면 축소)
+  function fitTarget(mode, A = state.a, B = state.b, Cc = state.c) {
+    const f = fitBounds(A, B, Cc);
+    const fitScale = Math.min(160, Math.max(6, Math.min(W / (f.x1 - f.x0), H / (f.y1 - f.y0))));
+    const center = { cx: (f.x0 + f.x1) / 2, cy: (f.y0 + f.y1) / 2 };
+    if (mode === "full") return { ...center, scale: fitScale };
+    const m = 36 / view.scale, k = f.key;
+    const inView = k.x0 >= toX(0) + m && k.x1 <= toX(W) - m && k.y0 >= toY(H) + m && k.y1 <= toY(0) - m;
+    if (inView) return null;
+    if ((f.x1 - f.x0) * view.scale <= W && (f.y1 - f.y0) * view.scale <= H) return { ...center, scale: view.scale };
+    return { ...center, scale: Math.min(view.scale, fitScale) };
+  }
+  let viewAnim = null;
+  function animateView(t, ms = 550) {
+    if (!t) return;
+    if (reduceMotion || !W) { viewAnim = null; Object.assign(view, t); redraw(); return; }
+    const f = { cx: view.cx, cy: view.cy, scale: view.scale }, t0 = performance.now(), id = {};
+    viewAnim = id;
+    const step = (now) => {
+      if (viewAnim !== id) return;
+      const u = Math.min(1, (now - t0) / ms), e = easeIO(u);
+      view.cx = f.cx + (t.cx - f.cx) * e; view.cy = f.cy + (t.cy - f.cy) * e;
+      view.scale = f.scale * Math.pow(t.scale / f.scale, e);
+      draw();
+      if (u < 1) requestAnimationFrame(step); else viewAnim = null;
+    };
+    requestAnimationFrame(step);
+  }
+  function homeView(target) { view.touched = false; animateView(fitTarget("full", ...(target ? [target.a, target.b, target.c] : []))); }
+  function keepInView() { animateView(fitTarget("keep")); }
+
+  // ---------- 그리기 ----------
+  let C = {}, placed = [], reserved = [];
+  const overlaps = (r) => placed.concat(reserved).some((o) => r.x < o.x + o.w && r.x + r.w > o.x && r.y < o.y + o.h && r.y + r.h > o.y);
+  const inside = (r) => r.x >= 4 && r.y >= 4 && r.x + r.w <= W - 4 && r.y + r.h <= H - 4;
+  function placeLabel(text, px, py, color, prefer, side, optional) {
+    if (px < -2 || px > W + 2 || py < -2 || py > H + 2) return;
+    ctx.font = `600 12.5px ${C.num}`;
+    const w = ctx.measureText(text).width + 12, h = 21;
+    const all = [[12, -h - 6], [12, 8], [-w - 12, -h - 6], [-w - 12, 8], [-w / 2, -h - 14], [-w / 2, 14], [16, -h - 30], [16, 32], [-w - 16, -h - 30], [-w - 16, 32]];
+    let cands = prefer ? [prefer, ...all] : all;
+    if (side === "left") cands = cands.filter(([dx]) => dx + w <= 0);
+    if (side === "right") cands = cands.filter(([dx]) => dx >= 0);
+    let pick = null;
+    for (const [dx, dy] of cands) {
+      const r = { x: px + dx, y: py + dy, w, h };
+      if (inside(r) && !overlaps(r)) { pick = r; break; }
+    }
+    if (!pick) {
+      if (optional) return;
+      const [dx, dy] = cands[0];
+      pick = { x: Math.min(Math.max(px + dx, 4), W - w - 4), y: Math.min(Math.max(py + dy, 4), H - h - 4), w, h };
+    }
+    placed.push(pick);
+    ctx.save();
+    ctx.fillStyle = C.surface; ctx.globalAlpha = 0.92;
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(pick.x, pick.y, w, h, 6); else ctx.rect(pick.x, pick.y, w, h); ctx.fill();
+    ctx.globalAlpha = 1; ctx.fillStyle = color; ctx.textBaseline = "middle";
+    ctx.fillText(text, pick.x + 6, pick.y + h / 2 + 0.5);
+    ctx.restore();
+  }
+  function dot(x, y, color, r = 5.5) {
+    const px = toPx(x), py = toPy(y);
+    ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2);
+    ctx.fillStyle = color; ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = C.surface; ctx.stroke();
+    placed.push({ x: px - r - 2, y: py - r - 2, w: 2 * r + 4, h: 2 * r + 4 });
+    return [px, py];
+  }
+  function drawCurve(a, b, c, color, width, dash) {
+    ctx.save();
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []);
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    ctx.beginPath();
+    let pen = false;
+    for (let px = -2; px <= W + 2; px += 1) {
+      const x = toX(px), py = toPy(a * x * x + b * x + c);
+      if (py < -H * 4 || py > H * 5) { pen = false; continue; }
+      if (!pen) { ctx.moveTo(px, py); pen = true; } else ctx.lineTo(px, py);
+    }
+    ctx.stroke(); ctx.restore();
+  }
+  function arrow(x0, y0, x1, y1, color) {
+    const X0 = toPx(x0), Y0 = toPy(y0), X1 = toPx(x1), Y1 = toPy(y1);
+    if (Math.hypot(X1 - X0, Y1 - Y0) < 16) return false;
+    const ang = Math.atan2(Y1 - Y0, X1 - X0), hx = X1 - 9 * Math.cos(ang), hy = Y1 - 9 * Math.sin(ang);
+    ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.2; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(X0, Y0); ctx.lineTo(hx, hy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X1, Y1);
+    ctx.lineTo(X1 - 12 * Math.cos(ang - 0.42), Y1 - 12 * Math.sin(ang - 0.42));
+    ctx.lineTo(X1 - 12 * Math.cos(ang + 0.42), Y1 - 12 * Math.sin(ang + 0.42));
+    ctx.closePath(); ctx.fill(); ctx.restore();
+    return true;
+  }
+  // 테두리 가까이에서 선이 부드럽게 사라지게 (뚝 잘려 보이지 않게)
+  function rgba(hex, al) {
+    const h = hex.replace("#", ""), v = h.length === 3 ? h.split("").map((ch) => ch + ch).join("") : h.slice(0, 6);
+    const n = parseInt(v, 16);
+    return isNaN(n) ? `rgba(255,255,255,${al})` : `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${al})`;
+  }
+  function edgeFade() {
+    const f = Math.min(34, W * 0.06, H * 0.08), solid = rgba(C.surface, 1), clear = rgba(C.surface, 0);
+    const band = (x0, y0, x1, y1, rx, ry, rw, rh) => {
+      const g = ctx.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, solid); g.addColorStop(1, clear);
+      ctx.fillStyle = g; ctx.fillRect(rx, ry, rw, rh);
+    };
+    band(0, 0, 0, f, 0, 0, W, f);
+    band(0, H, 0, H - f, 0, H - f, W, f);
+    band(0, 0, f, 0, 0, 0, f, H);
+    band(W, 0, W - f, 0, W - f, 0, f, H);
+  }
+  function niceStep(minPx) {
+    const raw = minPx / view.scale, p = 10 ** Math.floor(Math.log10(raw));
+    for (const m of [1, 2, 5, 10]) if (m * p >= raw) return { step: m * p, lead: m === 10 ? 1 : m };
+    return { step: 10 * p, lead: 1 };
+  }
+
+  function draw() {
+    if (!W) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    C = {
+      surface: css("--surface"), grid: css("--grid"), major: css("--grid-major"), axis: css("--axis"),
+      faint: css("--faint"), curve: css("--curve"), vertex: css("--vertex"), roots: css("--roots"),
+      yint: css("--co-c"), ln: css("--ln"), num: css("--font-num"), math: css("--font-math"),
+    };
+    placed = [];
+    const tr = $("tools").getBoundingClientRect(), br = box.getBoundingClientRect();
+    reserved = [{ x: tr.left - br.left - 6, y: tr.top - br.top - 6, w: tr.width + 12, h: tr.height + 12 }];
+    const lg = $("legend");
+    if (lg.childElementCount) { const lr = lg.getBoundingClientRect(); reserved.push({ x: lr.left - br.left - 4, y: lr.top - br.top - 4, w: lr.width + 8, h: lr.height + 8 }); }
+    ctx.fillStyle = C.surface; ctx.fillRect(0, 0, W, H);
+
+    // 모눈
+    const { step, lead } = niceStep(52);
+    const minor = step / (lead === 2 ? 4 : 5);
+    const x0 = toX(0), x1 = toX(W), y0 = toY(H), y1 = toY(0);
+    const lines = (s, color) => {
+      ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.beginPath();
+      for (let x = Math.ceil(x0 / s) * s; x <= x1; x += s) { const p = Math.round(toPx(x)) + 0.5; ctx.moveTo(p, 0); ctx.lineTo(p, H); }
+      for (let y = Math.ceil(y0 / s) * s; y <= y1; y += s) { const p = Math.round(toPy(y)) + 0.5; ctx.moveTo(0, p); ctx.lineTo(W, p); }
+      ctx.stroke();
+    };
+    if (state.fineGrid) lines(minor, C.grid);
+    lines(step, state.fineGrid ? C.major : C.grid);
+
+    const ax = toPx(0), ay = toPy(0);
+    // 축과 눈금 (테두리 흐림 효과 위에 또렷하게 그림)
+    const drawAxes = () => {
+      ctx.strokeStyle = C.axis; ctx.fillStyle = C.axis; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(0, ay); ctx.lineTo(W - 2, ay); ctx.moveTo(ax, H); ctx.lineTo(ax, 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(W - 1, ay); ctx.lineTo(W - 10, ay - 4.5); ctx.lineTo(W - 10, ay + 4.5); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(ax, 1); ctx.lineTo(ax - 4.5, 10); ctx.lineTo(ax + 4.5, 10); ctx.fill();
+
+      // 눈금 숫자
+      ctx.font = `500 11.5px ${C.num}`; ctx.fillStyle = C.faint; ctx.textBaseline = "alphabetic";
+      const dec = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+      const inRes = (px, py) => reserved.some((o) => px > o.x && px < o.x + o.w && py > o.y - 4 && py < o.y + o.h + 4);
+      const labY = Math.min(Math.max(ay + 16, 16), H - 6);
+      ctx.textAlign = "center";
+      for (let x = Math.ceil(x0 / step) * step; x <= x1; x += step) {
+        if (Math.abs(x) < step / 2) continue;
+        const px = toPx(x); if (px > W - 22 || inRes(px, labY)) continue;
+        ctx.fillText(fmt(x, dec), px, labY);
+      }
+      ctx.textAlign = "right";
+      const labX = Math.min(Math.max(ax - 7, 32), W - 4);
+      for (let y = Math.ceil(y0 / step) * step; y <= y1; y += step) {
+        if (Math.abs(y) < step / 2) continue;
+        const py = toPy(y); if (py < 22 || inRes(labX - 10, py)) continue;
+        ctx.fillText(fmt(y, dec), labX, py + 4);
+      }
+      ctx.textAlign = "left";
+      ctx.font = `italic 600 16px ${C.math}`; ctx.fillStyle = C.axis;
+      if (ax > 0 && ax < W && ay > 0 && ay < H) ctx.fillText("O", ax - 15, ay + 17);
+      ctx.fillText("x", W - 16, Math.min(Math.max(ay - 9, 16), H - 8));
+      if (!inRes(ax + 10, 18)) ctx.fillText("y", Math.min(Math.max(ax + 9, 6), W - 14), 18);
+    };
+
+    // 남긴 그래프
+    state.ghosts.forEach((g) => drawCurve(g.a, g.b, g.c, css(g.color), 2.2, [8, 6]));
+
+    const { a, b, c } = state, o = analyze();
+    const showShift = !o.linear && state.show.shift;
+
+    // 평행이동: 원래 그래프 y = ax²
+    if (showShift) drawCurve(a, 0, 0, C.faint, 1.8, [2, 6]);
+
+    // 대칭축
+    if (!o.linear && state.show.axis) {
+      ctx.save(); ctx.strokeStyle = C.vertex; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.4; ctx.setLineDash([5, 5]);
+      const px = toPx(o.p); ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke(); ctx.restore();
+    }
+
+    // 직선
+    let lo = null;
+    if (state.line.on) {
+      const { m, n } = state.line;
+      ctx.save(); ctx.strokeStyle = C.ln; ctx.lineWidth = 2.6; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(0, toPy(m * toX(0) + n)); ctx.lineTo(W, toPy(m * toX(W) + n)); ctx.stroke(); ctx.restore();
+      lo = lineSolve();
+    }
+
+    // 지금 그래프
+    drawCurve(a, b, c, C.curve, 3.4);
+    edgeFade(); drawAxes();
+
+    // 평행이동 화살표
+    const Lb = [];
+    if (showShift) {
+      ctx.save(); ctx.strokeStyle = C.faint; ctx.lineWidth = 2; ctx.fillStyle = C.surface;
+      ctx.beginPath(); ctx.arc(ax, ay, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+      if (arrow(0, 0, o.p, 0, C.vertex)) Lb.push([`x축 방향 ${coord(o.p, false)}`, (ax + toPx(o.p)) / 2, ay, C.vertex, [-40, 8], undefined, true]);
+      if (arrow(o.p, 0, o.p, o.q, C.vertex)) Lb.push([`y축 방향 ${coord(o.q, false)}`, toPx(o.p), (ay + toPy(o.q)) / 2, C.vertex, [10, -10], undefined, true]);
+    }
+
+    // 점 먼저, 이름표는 나중에 (글자가 점을 가리지 않게)
+    const L = [];
+    if (!o.linear && state.show.vertex) {
+      const px = toPx(o.p), py = toPy(o.q), big = hoverVertex || drag.mode === "vertex";
+      ctx.save(); ctx.fillStyle = C.vertex; ctx.globalAlpha = big ? 0.22 : 0.12;
+      ctx.beginPath(); ctx.arc(px, py, big ? 20 : 15, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      dot(o.p, o.q, C.vertex, 7.5);
+      L.push([`꼭짓점 (${coord(o.p, false)}, ${coord(o.q, false)})`, px, py, C.vertex, a > 0 ? [14, 10] : [14, -31]]);
+    }
+    const vShown = !o.linear && state.show.vertex;
+    if (state.show.roots) o.xs.forEach((r, i) => {
+      if (vShown && o.D === 0) return;
+      const [px, py] = dot(r, 0, C.roots);
+      const two = o.xs.length > 1;
+      L.push([o.linear ? `(${coord(r, false)}, 0)` : rootLabel(o, i), px, py, C.roots, null, two ? (i === 0 ? "left" : "right") : undefined]);
+    });
+    if (state.show.yint) {
+      const sameV = vShown && isZero(o.p) && isZero(o.q - c), sameR = state.show.roots && isZero(c) && o.xs.some((x) => isZero(x));
+      if (!sameV) { const [px, py] = dot(0, c, C.yint); if (!sameR) L.push([`(0, ${coord(c, false)})`, px, py, C.yint, null]); }
+    }
+    if (lo) lo.pts.forEach((pt, i) => {
+      const dup = state.show.roots && isZero(round(pt.y, 6)) && o.xs.some((x) => isZero(round(x - pt.x, 6)));
+      const [px, py] = dot(pt.x, pt.y, C.ln);
+      if (dup) return;
+      L.push([pt.text, px, py, C.ln, null, lo.pts.length > 1 ? (i === 0 ? "left" : "right") : undefined]);
+    });
+    if (!o.linear && state.show.axis) L.push([`x = ${coord(o.p, false)}`, toPx(o.p), H - 14, C.vertex, [6, -24], undefined, true]);
+    L.concat(Lb).forEach((l) => placeLabel(...l));
+
+    // 직선 이름표
+    if (state.line.on) {
+      const { m, n } = state.line;
+      for (let px = W - 70; px > W * 0.3; px -= 8) {
+        const py = toPy(m * toX(px) + n);
+        if (py > 40 && py < H - 40) { placeLabel(poly(0, m, n, false), px, py, C.ln, [-30, 12], undefined, true); break; }
+      }
+    }
+    // 남긴 그래프 이름표
+    state.ghosts.forEach((g) => {
+      for (let px = W - 40; px > W * 0.35; px -= 6) {
+        const x = toX(px), py = toPy(g.a * x * x + g.b * x + g.c);
+        if (py > 34 && py < H - 34) { placeLabel(modeForm(g.a, g.b, g.c, false), px, py, css(g.color), [-40, -28], undefined, true); break; }
+      }
+    });
+    // 마우스 따라가는 점
+    if (tracer !== null && !hoverVertex && (drag.mode === null || drag.mode === "trace")) {
+      const ty = a * tracer * tracer + b * tracer + c, py = toPy(ty), tpx = toPx(tracer);
+      if (!(py > 0 && py < H)) {
+        const up = py <= 0, ey = up ? 14 : H - 14;
+        ctx.save(); ctx.strokeStyle = C.curve; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.2; ctx.setLineDash([3, 4]);
+        ctx.beginPath(); ctx.moveTo(tpx, ay); ctx.lineTo(tpx, ey); ctx.stroke(); ctx.restore();
+        placeLabel(`${up ? "↑" : "↓"} (${fmt(tracer, 1)}, ${fmt(ty)})`, tpx, ey, C.curve, up ? [8, 2] : [8, -24]);
+      } else {
+        ctx.save(); ctx.strokeStyle = C.curve; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.2; ctx.setLineDash([3, 4]);
+        ctx.beginPath(); ctx.moveTo(tpx, py); ctx.lineTo(tpx, ay); ctx.moveTo(tpx, py); ctx.lineTo(ax, py); ctx.stroke(); ctx.restore();
+        const [px] = dot(tracer, ty, C.curve, drag.mode === "trace" ? 6 : 4.5);
+        placeLabel(`(${fmt(tracer, 1)}, ${fmt(ty)})`, px, py, C.curve, null);
+      }
+    }
+  }
+  let raf = 0;
+  const redraw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
+  function render() { updateText(); redraw(); save(); }
+
+  // ---------- 마지막 상태 기억 (이 기기의 브라우저에만) ----------
+  const SAVE_KEY = "parabola-playground-v1";
+  let saveT = 0;
+  function save() {
+    clearTimeout(saveT);
+    saveT = setTimeout(() => {
+      try {
+        const { a, b, c, mode, step, exact, show, fineGrid, ghosts, line, chalk } = state;
+        const open = [...document.querySelectorAll("details.sec")].map((d) => d.open);
+        localStorage.setItem(SAVE_KEY, JSON.stringify({ a, b, c, mode, step, exact, show, fineGrid, ghosts, line, chalk, open }));
+      } catch (e) {}
+    }, 300);
+  }
+  function load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+      if (!d || typeof d !== "object") return;
+      const num = (v, def) => (typeof v === "number" && isFinite(v) && Math.abs(v) <= TYPE_MAX ? v : def);
+      const bool = (v, def) => (typeof v === "boolean" ? v : def);
+      state.a = num(d.a, 1); state.b = num(d.b, 0); state.c = num(d.c, 0);
+      state.mode = d.mode === "vtx" ? "vtx" : "std";
+      state.step = [1, 0.5, 0.1].includes(d.step) ? d.step : 0.5;
+      state.exact = bool(d.exact, true);
+      state.fineGrid = bool(d.fineGrid, false);
+      state.chalk = bool(d.chalk, true);
+      if (d.show) Object.keys(state.show).forEach((k) => { state.show[k] = bool(d.show[k], state.show[k]); });
+      if (d.line) state.line = { on: bool(d.line.on, false), m: num(d.line.m, 1), n: num(d.line.n, 1) };
+      if (Array.isArray(d.ghosts)) state.ghosts = d.ghosts
+        .filter((g) => g && GHOST_COLORS.includes(g.color) && [g.a, g.b, g.c].every((v) => num(v, null) !== null))
+        .slice(0, 4).map((g) => ({ a: g.a, b: g.b, c: g.c, color: g.color }));
+      if (Array.isArray(d.open)) document.querySelectorAll("details.sec").forEach((el, i) => { if (typeof d.open[i] === "boolean") el.open = d.open[i]; });
+      syncVertex();
+    } catch (e) {}
+  }
+  function syncControls() {
+    document.querySelectorAll("#modeSeg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === state.mode)));
+    document.querySelectorAll("#stepSeg button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.step === state.step)));
+    document.querySelectorAll("#exactSeg button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.exact === "1") === state.exact)));
+    $("gridBtn").setAttribute("aria-pressed", String(state.fineGrid));
+    $("gridBtn").dataset.tip = state.fineGrid ? "모눈 단순하게" : "모눈 촘촘하게";
+  }
+  document.querySelectorAll("details.sec").forEach((d) => d.addEventListener("toggle", save));
+
+  // ---------- 자동으로 움직이기 ----------
+  let playT0 = 0, playBase = 0;
+  const AMP = { a: 3, b: 6, c: 6, p: 5, q: 5, m: 4, n: 6 };
+  function stopPlay() { if (!state.playing) return; state.playing = null; refreshRows(); }
+  function tick(t) {
+    if (!state.playing) return;
+    const k = state.playing;
+    setK(k, playBase + AMP[k] * Math.sin((t - playT0) / 1400), { keepPlay: true });
+    requestAnimationFrame(tick);
+  }
+  function togglePlay(k) {
+    if (state.playing === k) { stopPlay(); return; }
+    stopPlay(); tween = null;
+    const [lo, hi] = PARAM[k].lim;
+    state.playing = k;
+    playBase = k === "a" ? 0 : Math.max(lo + AMP[k], Math.min(hi - AMP[k], getK(k)));
+    const start = Math.max(-1, Math.min(1, (getK(k) - playBase) / AMP[k]));
+    playT0 = performance.now() - Math.asin(start) * 1400;
+    refreshRows();
+    requestAnimationFrame(tick);
+  }
+
+  // ---------- 버튼들 ----------
+  function setMode(m) {
+    if (state.mode === m) return;
+    stopPlay();
+    state.mode = m;
+    syncVertex();
+    if (m === "vtx") state.show.shift = true;
+    document.querySelectorAll("#modeSeg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
+    buildEq(); renderPresets(); renderGhosts(); render();
+  }
+  document.querySelectorAll("#modeSeg button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+  document.querySelectorAll("#stepSeg button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.step = +btn.dataset.step;
+      document.querySelectorAll("#stepSeg button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      refreshRows();
+    });
+  });
+  document.querySelectorAll("#exactSeg button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.exact = btn.dataset.exact === "1";
+      document.querySelectorAll("#exactSeg button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      renderPresets(); renderGhosts(); render();
+    });
+  });
+  document.querySelectorAll("button.fact").forEach((btn) => {
+    btn.addEventListener("click", () => { const k = btn.dataset.show; state.show[k] = !state.show[k]; render(); });
+  });
+  $("lineBtn").addEventListener("click", () => { state.line.on = !state.line.on; render(); if (state.line.on) keepInView(); });
+
+  // 비교하기
+  function renderGhosts() {
+    const g = $("ghosts");
+    if (!state.ghosts.length) { g.innerHTML = `<p class="empty">남긴 그래프가 없어요. 버튼을 누르면 지금 그래프가 점선으로 남아요.</p>`; return; }
+    g.innerHTML = "";
+    state.ghosts.forEach((gh, i) => {
+      const row = document.createElement("div");
+      row.className = "ghost"; row.style.setProperty("--gc", `var(${gh.color})`);
+      row.innerHTML = `<span class="gl"></span><span class="t">${modeForm(gh.a, gh.b, gh.c, true)}</span><button class="x" aria-label="이 그래프 지우기">×</button>`;
+      row.querySelector(".x").addEventListener("click", () => { state.ghosts.splice(i, 1); renderGhosts(); render(); });
+      g.appendChild(row);
+    });
+  }
+  $("pin").addEventListener("click", () => {
+    const { a, b, c } = state;
+    if (state.ghosts.some((g) => isZero(g.a - a) && isZero(g.b - b) && isZero(g.c - c))) return;
+    if (state.ghosts.length >= 4) state.ghosts.shift();
+    const used = state.ghosts.map((g) => g.color);
+    state.ghosts.push({ a, b, c, color: GHOST_COLORS.find((cl) => !used.includes(cl)) });
+    renderGhosts(); render();
+  });
+  $("clearPins").addEventListener("click", () => { state.ghosts = []; renderGhosts(); render(); });
+
+  // 예시
+  const PRESETS = [[1, 0, 0], [-1, 0, 0], [2, 0, 0], [0.5, 0, 0], [1, 0, -4], [1, -4, 4], [1, -2, -3], [-1, 4, -1], [2, 4, 3], [1, -2, -1]];
+  function renderPresets() {
+    const wrap = $("presets"); wrap.innerHTML = "";
+    PRESETS.forEach(([a, b, c]) => {
+      const el = document.createElement("button");
+      el.className = "preset"; el.innerHTML = modeForm(a, b, c, true);
+      el.addEventListener("click", () => { animateTo({ a, b, c }); homeView({ a, b, c }); });
+      wrap.appendChild(el);
+    });
+  }
+  $("reset").addEventListener("click", () => {
+    stopPlay();
+    Object.assign(state, { mode: "std", step: 0.5, exact: true, fineGrid: false, ghosts: [], line: { on: false, m: 1, n: 1 } });
+    state.show = { vertex: true, axis: true, roots: true, yint: true, shift: false };
+    syncControls(); buildEq(); renderPresets(); renderGhosts();
+    animateTo({ a: 1, b: 0, c: 0 }); homeView({ a: 1, b: 0, c: 0 });
+  });
+
+  // 발표 모드
+  let fsByPresent = false;
+  function setPresent(on) {
+    state.present = on;
+    root.classList.toggle("present", on);
+    root.classList.toggle("chalk", on && state.chalk);
+    $("full").setAttribute("aria-pressed", String(on));
+    $("full").dataset.tip = on ? "발표 끝내기" : "발표 모드";
+    $("chalkBtn").textContent = state.chalk ? "밝은 화면" : "칠판 화면";
+    if (on) {
+      try {
+        if (!document.fullscreenElement && root.requestFullscreen) root.requestFullscreen().then(() => { fsByPresent = true; }).catch(() => {});
+      } catch (e) {}
+    } else if (fsByPresent && document.fullscreenElement) {
+      fsByPresent = false;
+      try { document.exitFullscreen().catch(() => {}); } catch (e) {}
+    }
+    render();
+  }
+  $("presentBtn").addEventListener("click", () => setPresent(true));
+  $("full").addEventListener("click", () => setPresent(!state.present));
+  $("exitPresent").addEventListener("click", () => setPresent(false));
+  $("chalkBtn").addEventListener("click", () => { state.chalk = !state.chalk; setPresent(true); });
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement && fsByPresent) { fsByPresent = false; if (state.present) setPresent(false); }
+  });
+
+  // ---------- 사용법 창 ----------
+  const help = $("help");
+  let helpReturn = null;
+  function openHelp() { helpReturn = document.activeElement; help.hidden = false; $("helpOk").focus(); }
+  function closeHelp() { help.hidden = true; if (helpReturn && helpReturn.focus) helpReturn.focus(); }
+  $("helpBtn").addEventListener("click", openHelp);
+  $("helpClose").addEventListener("click", closeHelp);
+  $("helpOk").addEventListener("click", closeHelp);
+  help.addEventListener("click", (e) => { if (e.target === help) closeHelp(); });
+
+  // ---------- 그래프 위 손동작 ----------
+  function zoomAt(f, px = W / 2, py = H / 2) {
+    const x = toX(px), y = toY(py);
+    view.touched = true; viewAnim = null;
+    view.scale = Math.min(900, Math.max(4, view.scale * f));
+    view.cx = x - (px - W / 2) / view.scale;
+    view.cy = y + (py - H / 2) / view.scale;
+    redraw();
+  }
+  $("zoomIn").addEventListener("click", () => zoomAt(1.25));
+  $("zoomOut").addEventListener("click", () => zoomAt(0.8));
+  $("home").addEventListener("click", () => homeView());
+  $("gridBtn").addEventListener("click", (e) => {
+    state.fineGrid = !state.fineGrid;
+    e.currentTarget.setAttribute("aria-pressed", String(state.fineGrid));
+    syncControls(); redraw(); save();
+  });
+
+  box.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const r = box.getBoundingClientRect();
+    const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? H : 1;
+    if (e.ctrlKey || e.metaKey) {
+      zoomAt(Math.exp(-e.deltaY * k * (e.ctrlKey && Math.abs(e.deltaY) < 50 ? 0.01 : 0.0015)), e.clientX - r.left, e.clientY - r.top);
+      return;
+    }
+    let dx = e.deltaX * k, dy = e.deltaY * k;
+    if (e.shiftKey && !dx) { dx = dy; dy = 0; }
+    view.cx += dx / view.scale;
+    view.cy -= dy / view.scale;
+    view.touched = true; viewAnim = null; tracer = null; redraw();
+  }, { passive: false });
+
+  function nearVertex(px, py, touch) {
+    const o = analyze();
+    if (o.linear || !state.show.vertex) return false;
+    return Math.hypot(px - toPx(o.p), py - toPy(o.q)) < (touch ? 30 : 20);
+  }
+  const pointers = new Map();
+  const drag = { mode: null };
+  let pinchDist = 0, traceHide = 0;
+  box.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".tools")) return;
+    const r = box.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    try { box.setPointerCapture(e.pointerId); } catch (err) {}
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1 && nearVertex(px, py, e.pointerType !== "mouse")) {
+      drag.mode = "vertex"; stopPlay(); tween = null;
+      const o = analyze();
+      drag.ox = toPx(o.p) - px; drag.oy = toPy(o.q) - py;
+    } else {
+      drag.mode = "pan";
+      box.classList.add("dragging");
+      if (e.pointerType !== "mouse" && pointers.size === 1) {
+        drag.sx = e.clientX; drag.sy = e.clientY; drag.far = false;
+        clearTimeout(drag.lp);
+        drag.lp = setTimeout(() => {
+          if (drag.mode === "pan" && pointers.size === 1 && !drag.far) {
+            drag.mode = "trace"; clearTimeout(traceHide);
+            tracer = snapTo(toX(px), 0.1); redraw();
+          }
+        }, 450);
+      }
+    }
+    if (pointers.size === 2) {
+      clearTimeout(drag.lp);
+      drag.mode = "pan";
+      const [p, q] = [...pointers.values()];
+      pinchDist = Math.hypot(p.x - q.x, p.y - q.y);
+    }
+    redraw();
+  });
+  box.addEventListener("pointermove", (e) => {
+    const r = box.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    if (!pointers.has(e.pointerId)) {
+      if (e.pointerType === "mouse") {
+        hoverVertex = nearVertex(px, py, false);
+        box.classList.toggle("on-vertex", hoverVertex);
+        tracer = snapTo(toX(px), 0.1); redraw();
+      }
+      return;
+    }
+    const prev = pointers.get(e.pointerId), cur = { x: e.clientX, y: e.clientY };
+    pointers.set(e.pointerId, cur);
+    if (drag.sx !== undefined && Math.hypot(cur.x - drag.sx, cur.y - drag.sy) > 8) drag.far = true;
+    if (drag.mode === "trace") { tracer = snapTo(toX(px), 0.1); redraw(); return; }
+    if (drag.mode === "vertex" && pointers.size === 1) {
+      state.vp = snapTo(toX(px + drag.ox), state.step);
+      state.vq = snapTo(toY(py + drag.oy), state.step);
+      fromVertex(); render();
+    } else if (pointers.size === 1) {
+      view.cx -= (cur.x - prev.x) / view.scale;
+      view.cy += (cur.y - prev.y) / view.scale;
+      view.touched = true; viewAnim = null; tracer = null; redraw();
+    } else if (pointers.size === 2) {
+      const [p, q] = [...pointers.values()];
+      const d = Math.hypot(p.x - q.x, p.y - q.y);
+      if (pinchDist > 0) zoomAt(d / pinchDist, (p.x + q.x) / 2 - r.left, (p.y + q.y) / 2 - r.top);
+      pinchDist = d;
+    }
+  });
+  const endPtr = (e) => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinchDist = 0;
+    if (pointers.size === 0) {
+      clearTimeout(drag.lp); drag.sx = undefined;
+      if (drag.mode === "trace") traceHide = setTimeout(() => { tracer = null; redraw(); }, 2500);
+      drag.mode = null; box.classList.remove("dragging"); redraw();
+    }
+  };
+  box.addEventListener("pointerup", endPtr);
+  box.addEventListener("pointercancel", endPtr);
+  box.addEventListener("pointerleave", (e) => {
+    if (e.pointerType === "mouse" && !pointers.size) { tracer = null; hoverVertex = false; box.classList.remove("on-vertex"); redraw(); }
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (!help.hidden) { if (e.key === "Escape") closeHelp(); return; }
+    if (e.target.closest && e.target.closest("input, .scrub")) return;
+    if (e.key === "Escape" && state.present) { setPresent(false); return; }
+    const m = 40 / view.scale;
+    if (e.key === "ArrowLeft") view.cx -= m; else if (e.key === "ArrowRight") view.cx += m;
+    else if (e.key === "ArrowUp") view.cy += m; else if (e.key === "ArrowDown") view.cy -= m;
+    else return;
+    view.touched = true; viewAnim = null; e.preventDefault(); redraw();
+  });
+
+  new ResizeObserver(resize).observe(box);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
+  new MutationObserver(redraw).observe(root, { attributes: true, attributeFilter: ["data-theme", "class"] });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
+
+  load(); syncControls(); buildEq(); renderPresets(); renderGhosts(); updateText(); resize();
+})();
+</script>
+</body></html>

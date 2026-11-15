@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<title>오늘 뭐 먹지</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;700&display=swap">
+<style>
+  /* 색과 글꼴 */
+  :root {
+    --bg: #fbf3e6; --card: #ffffff; --fg: #2b2118; --muted: #8a7a69;
+    --accent: #e0592a; --soft: #fde3d4;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1c1612; --card: #2a211b; --fg: #f5ebe0; --muted: #b3a291;
+      --accent: #ff8a5c; --soft: #3d2a20;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1c1612; --card: #2a211b; --fg: #f5ebe0; --muted: #b3a291;
+    --accent: #ff8a5c; --soft: #3d2a20;
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Noto Sans KR", sans-serif;
+    text-align: center;
+  }
+  .wrap {
+    max-width: 420px;
+    margin: 0 auto;
+    padding-block: 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  h1 { margin: 0; font-family: "Do Hyeon", sans-serif; font-weight: 400; font-size: 2.6rem; }
+  .sub { margin: 4px 0 28px; color: var(--muted); }
+  .plate {
+    display: grid; place-items: center;
+    aspect-ratio: 1; max-width: 100%;
+    margin: 0 auto 28px; width: 260px;
+    border-radius: 50%;
+    background: var(--card);
+    box-shadow: 0 0 0 14px var(--soft);
+  }
+  #menu { font-family: "Do Hyeon", sans-serif; font-size: 2.8rem; color: var(--accent); padding: 0 20px; }
+  button {
+    width: 100%; padding: 16px;
+    border: 0; border-radius: 99px;
+    background: var(--accent); color: var(--card);
+    font-size: 1.15rem; font-weight: 700; cursor: pointer;
+  }
+  button:disabled { opacity: .6; cursor: default; }
+  button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+  .list { margin: 24px 0 0; color: var(--muted); font-size: .9rem; line-height: 1.7; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>오늘 뭐 먹지?</h1>
+  <p class="sub">고민될 땐 버튼 한 번</p>
+  <div class="plate"><span id="menu">?</span></div>
+  <button id="pick" type="button">골라줘!</button>
+  <p class="list" id="list"></p>
+</main>
+
+<script>
+  // ① 메뉴 목록: 여기에 먹고 싶은 메뉴를 넣거나 빼면 됩니다.
+  const menus = ["김치찌개", "된장찌개", "제육볶음", "돈까스", "짜장면", "짬뽕",
+                 "초밥", "라멘", "떡볶이", "치킨", "피자", "햄버거", "국밥", "비빔밥", "쌀국수"];
+
+  const menuText = document.getElementById("menu");
+  const button = document.getElementById("pick");
+
+  // ② 메뉴 목록을 화면 아래에 보여주기
+  document.getElementById("list").textContent = "후보: " + menus.join(" · ");
+
+  // ③ 목록에서 무작위로 하나 고르기
+  function randomMenu() {
+    return menus[Math.floor(Math.random() * menus.length)];
+  }
+
+  // ④ 버튼을 누르면 메뉴가 빠르게 바뀌다가 1초 뒤에 하나로 멈춤
+  button.addEventListener("click", () => {
+    button.disabled = true;
+    const rolling = setInterval(() => { menuText.textContent = randomMenu(); }, 70);
+
+    setTimeout(() => {
+      clearInterval(rolling);
+      menuText.textContent = randomMenu();
+      button.textContent = "다시 골라줘!";
+      button.disabled = false;
+    }, 1000);
+  });
+</script>
+</body>
+</html>
