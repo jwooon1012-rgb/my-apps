@@ -280,6 +280,9 @@
   .segc button[aria-pressed="true"].ok { background: var(--ok-soft); color: var(--ok); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok) 35%, transparent); }
   .segc button[aria-pressed="true"].warn { background: var(--warn-soft); color: var(--warn); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 35%, transparent); }
   .segc button[aria-pressed="true"].danger { background: var(--danger-soft); color: var(--danger); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 35%, transparent); }
+  .rq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+  .rq .btn { flex-direction: column; gap: 0; white-space: normal; line-height: 1.3; min-height: 56px; padding: 8px 10px; }
+  .rq .btn small { font-size: 12px; font-weight: 400; opacity: .85; white-space: nowrap; }
   .nmbtn { border: 0; background: none; padding: 2px 0; text-align: left; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 700; color: inherit; min-height: 30px; }
   .nmbtn .more { font-size: 12px; font-weight: 500; color: var(--accent); white-space: nowrap; }
   .nmbtn .tag { font-weight: 500; }
@@ -373,7 +376,10 @@
       <input type="search" id="stu-q" placeholder="이름·학교 검색" aria-label="학생 이름이나 학교로 검색" autocomplete="off">
       <select id="stu-class" aria-label="반 고르기"></select>
     </div>
-    <button class="btn block" id="report-queue" style="margin-top:12px;white-space:normal"></button>
+    <div class="rq" id="rq-wrap">
+      <button class="btn" id="week-queue"></button>
+      <button class="btn" id="report-queue"></button>
+    </div>
     <div class="sec-head">
       <h2>학생 <span class="count" id="stu-count"></span></h2>
       <div style="display:flex;gap:6px">
@@ -734,8 +740,17 @@
     var left = act.filter(function (x) { return !lastContact(x.id, "report", rym); });
     reportQueue = (left.length ? left : act).map(function (x) { return x.id; });
     var rb = $("#report-queue"); rb.hidden = !act.length;
-    rb.textContent = left.length ? (+rym.slice(5)) + "월 리포트 자동 작성 · " + left.length + "명 차례로 보내기" : "✓ " + (+rym.slice(5)) + "월 리포트 " + act.length + "명 모두 보냄 · 다시 보기";
+    rb.innerHTML = "<b>월간 리포트</b><small>" + (+rym.slice(5)) + "월 · " + (left.length ? left.length + "명" : "✓ 모두 보냄") + "</small>";
     rb.classList.toggle("ghost", !left.length);
+    // 주간 리포트
+    var wk = batchWeek(), wact = state.students.filter(function (x) { return x.status === "active" && weekLessons(x.id, wk).length; }).sort(byName);
+    var wleft = wact.filter(function (x) { return !lastContact(x.id, "week", "W" + wk); });
+    weekQueue = (wleft.length ? wleft : wact).map(function (x) { return x.id; }); weekNow = wk;
+    var wb = $("#week-queue"); wb.hidden = !wact.length;
+    wb.innerHTML = "<b>주간 리포트</b><small>" + weekLabel(wk) + " · " + (wleft.length ? wleft.length + "명" : "✓ 모두 보냄") + "</small>";
+    wb.classList.toggle("ghost", !wleft.length);
+    $("#rq-wrap").hidden = !act.length && !wact.length;
+    $("#rq-wrap").style.gridTemplateColumns = act.length && wact.length ? "" : "1fr";
     renderStuList();
   }
   function renderStuList() {
@@ -1296,12 +1311,60 @@
     return hi + "\n" + out.join("\n\n") + "\n\n" + sum;
   }
 
-  var MSG_TYPES = { report: "월간 리포트", absence: "결석 안내", makeup: "보강 안내", fee: "수업료 안내" };
+  /* ===== 주간 리포트 자동 작성 ===== */
+  var msgWk = "";
+  function mondayOf(d) { return ymd(addDays(d, -((d.getDay() + 6) % 7))); }
+  function weekLabel(mon) { var a = parse(mon), b = addDays(a, 6); return short(mon) + "~" + (a.getMonth() === b.getMonth() ? b.getDate() : short(ymd(b))); }
+  function weekLessons(sid, mon) {
+    var end = ymd(addDays(parse(mon), 6));
+    return realLessons().filter(function (l) { return l.att[sid] && l.date >= mon && l.date <= end; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  }
+  function batchWeek() {
+    var cw = mondayOf(today()), any = state.students.some(function (x) { return x.status === "active" && weekLessons(x.id, cw).length; });
+    return any ? cw : ymd(addDays(parse(cw), -7));
+  }
+  function defaultWeek(s) { var cw = mondayOf(today()); return weekLessons(s.id, cw).length ? cw : ymd(addDays(parse(cw), -7)); }
+  var WPOS = { focus: "수업 시간에 집중을 잘했어요", ask: "모르는 부분을 적극적으로 질문했어요", fast: "새로운 개념을 빨리 이해했어요",
+    fewer: "계산 실수가 눈에 띄게 줄었어요", sincere: "수업에 성실하게 참여했어요", challenge: "어려운 문제에도 끝까지 도전했어요" };
+  function writeWeekly(s, mon) {
+    var A = state.settings.academy || "공부방", T = state.settings.teacher ? state.settings.teacher + " " : "";
+    var nm = callName(s.name), title = /어머|엄마/.test(s.parent || "") ? "어머님" : /아버|아빠/.test(s.parent || "") ? "아버님" : "";
+    var hi = "안녕하세요, " + (title ? nm + " " + title : s.name + " 학생 학부모님") + ". " + A + " " + T + "선생님입니다.\n\n";
+    var ls = weekLessons(s.id, mon), isCur = mon === mondayOf(today()), wname = isCur ? "이번 주" : "지난주";
+    if (!ls.length) return hi + wname + "(" + weekLabel(mon) + ")에는 수업 기록이 없어요.\n\n감사합니다.";
+    var lines = ls.map(function (l) {
+      var a = l.att[s.id], h = l.hw && l.hw[s.id], sc = l.score && l.score[s.id];
+      var mk = a === "x" ? state.makeups.filter(function (k) { return k.studentId === s.id && k.lessonId === l.id; })[0] : null;
+      return "· " + short(l.date) + "(" + DOW[parse(l.date).getDay()] + ") " + ATT[a][0] +
+        (a === "x" ? (mk ? (mk.done ? " (보강 완료)" : mk.date ? " (보강 " + short(mk.date) + ")" : " (보강 예정)") : "") : "") +
+        (h ? " · 숙제 " + ({ done: "해 옴", part: "일부", none: "안 해 옴" })[h] : "") +
+        (sc != null ? " · 테스트 " + sc + "점" : "") +
+        (l.progress ? "\n   " + l.progress : "");
+    });
+    var cnt = {}; ls.forEach(function (l) { ((l.obs && l.obs[s.id]) || []).forEach(function (k) { cnt[k] = (cnt[k] || 0) + 1; }); });
+    if (cnt.fewer) delete cnt.mistake;
+    var pos = topBy(cnt, Object.keys(WPOS)).slice(0, 2), neg = topBy(cnt, Object.keys(NEG_TXT))[0], talk = [];
+    if (pos.length === 2) talk.push(wname + " " + nm + "는 " + POS_TXT[pos[0]][0] + ", " + WPOS[pos[1]] + ".");
+    else if (pos.length) talk.push(wname + " " + nm + "는 " + WPOS[pos[0]] + ".");
+    if (neg) {
+      var last = ls.filter(function (l) { return l.progress; }).pop();
+      var topic = last ? "‘" + last.progress.replace(/\s*p\.?\s*\d+(\s*[~\-]\s*\d+)?\s*$/i, "").trim() + "’" : "이번 단원";
+      talk.push((talk.length ? "다만 " : "") + NEG_TXT[neg].replace("{t}", topic));
+    }
+    var hwNext = ls.filter(function (l) { return l.homework; }).pop();
+    return hi + wname + "(" + weekLabel(mon) + ") " + nm + "의 수업 소식 전해 드려요.\n\n" + lines.join("\n") +
+      (talk.length ? "\n\n" + talk.join(" ") : "") +
+      (hwNext ? "\n\n다음 수업까지 숙제: " + hwNext.homework : "") +
+      "\n\n다음 주에도 잘 챙기겠습니다. 감사합니다.";
+  }
+
+  var MSG_TYPES = { week: "주간 리포트", report: "월간 리포트", absence: "결석 안내", makeup: "보강 안내", fee: "수업료 안내" };
   function buildMessage(s, type) {
     var A = state.settings.academy || "공부방", T = state.settings.teacher ? state.settings.teacher + " " : "";
     var hi = "안녕하세요, " + s.name + " 학생 학부모님. " + A + " " + T + "선생님입니다.\n\n";
     var ym = ymOf(today()), m = +ym.slice(5);
     if (type === "report") return writeReport(s, msgYm || defaultReportYm(s));
+    if (type === "week") return writeWeekly(s, msgWk || defaultWeek(s));
     if (type === "absence") {
       var last = state.lessons.filter(function (l) { return l.att[s.id] === "x"; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; })[0];
       var d = last ? last.date : ymd(today());
@@ -1321,10 +1384,18 @@
   }
   function openMessage(sid, type, queue) {
     var s = stu(sid), qi = queue ? queue.indexOf(sid) : -1;
-    if (!queue) msgYm = defaultReportYm(s);
-    function msgKeyYm() { return type === "fee" ? feeMonth : type === "report" ? msgYm : ymOf(today()); }
+    if (!queue) { msgYm = defaultReportYm(s); msgWk = defaultWeek(s); }
+    function msgKeyYm() { return type === "fee" ? feeMonth : type === "report" ? msgYm : type === "week" ? "W" + msgWk : ymOf(today()); }
     var sent = lastContact(sid, type, msgKeyYm());
+    function sentNote() {
+      var k = lastContact(sid, type, msgKeyYm()), e = $("#sent-note");
+      e.hidden = !k; e.textContent = k ? "✓ " + mdw(k.date) + "에 이 안내를 이미 보냈어요." : "";
+    }
     function ymChips() {
+      if (type === "week") {
+        var cw = mondayOf(today()), pw = ymd(addDays(parse(cw), -7));
+        return '<div class="seg" style="margin:0;grid-template-columns:1fr 1fr">' + [[pw, "지난주"], [cw, "이번 주"]].map(function (w) { return '<button type="button" data-act="wk" data-v="' + w[0] + '" aria-pressed="' + (msgWk === w[0]) + '">' + w[1] + " <small style=\"font-weight:400\">" + weekLabel(w[0]) + "</small></button>"; }).join("") + "</div>";
+      }
       if (type !== "report") return "";
       var cur = ymOf(today()), pv = addMonths(cur, -1);
       return '<div class="seg" style="margin:0;grid-template-columns:1fr 1fr">' + [pv, cur].map(function (y) { return '<button type="button" data-act="ym" data-v="' + y + '" aria-pressed="' + (msgYm === y) + '">' + (+y.slice(5)) + "월 리포트</button>"; }).join("") + "</div>";
@@ -1332,10 +1403,10 @@
     function chips() { return Object.keys(MSG_TYPES).map(function (k) { return '<button type="button" data-act="type" data-t="' + k + '" aria-pressed="' + (k === type) + '">' + MSG_TYPES[k] + "</button>"; }).join(""); }
     var phone = (s.phone || "").replace(/[^0-9+]/g, "");
     var html = '<div class="sheet">' + head(esc(s.name) + " 학부모 메시지" + (queue ? ' <span class="muted" style="font-size:14px;font-weight:400">' + (qi + 1) + " / " + queue.length + "</span>" : ""), "내용을 고친 뒤 복사해서 카카오톡이나 문자로 보내세요.") +
-      (sent ? '<p class="legend" style="margin:0;color:var(--accent)">✓ ' + mdw(sent.date) + "에 이 안내를 이미 보냈어요.</p>" : "") +
+      '<p class="legend" id="sent-note" style="margin:0;color:var(--accent)"' + (sent ? "" : " hidden") + ">" + (sent ? "✓ " + mdw(sent.date) + "에 이 안내를 이미 보냈어요." : "") + "</p>" +
       '<div class="chips" id="msg-chips">' + chips() + "</div>" +
       '<div id="msg-ym">' + ymChips() + "</div>" +
-      (type === "report" ? '<p class="legend" style="margin:-4px 0 0">수업 기록(출석·숙제·칭찬·보완·점수)으로 자동으로 쓴 글이에요. 한 번 읽고 고칠 곳만 고쳐 보내세요.</p>' : "") +
+      (type === "report" || type === "week" ? '<p class="legend" style="margin:-4px 0 0">수업 기록(출석·숙제·칭찬·보완·점수)으로 자동으로 쓴 글이에요. 한 번 읽고 고칠 곳만 고쳐 보내세요.</p>' : "") +
       '<textarea class="msg" id="msg-text" aria-label="메시지 내용">' + esc(buildMessage(s, type)) + "</textarea>" +
       (state.settings.academy ? "" : '<p class="legend" style="margin:0">설정에서 공부방 이름과 선생님 이름을 넣으면 메시지에 들어가요.</p>') +
       '<div class="sheet-foot">' + (queue ? '<button type="button" class="btn ghost" data-act="next">' + (qi + 1 < queue.length ? "다음 학생 ›" : "끝내기") + "</button>" : '<button type="button" class="btn ghost" data-act="back">‹ 학생 정보</button>') + '<div class="right">' +
@@ -1344,12 +1415,13 @@
     openSheet(html, {
       click: function (act, el) {
         var text = $("#msg-text").value;
-        if (act === "type") { type = el.dataset.t; $("#msg-chips").innerHTML = chips(); $("#msg-ym").innerHTML = ymChips(); $("#msg-text").value = buildMessage(s, type); }
-        if (act === "ym") { msgYm = el.dataset.v; $("#msg-ym").innerHTML = ymChips(); $("#msg-text").value = buildMessage(s, type); }
+        if (act === "type") { type = el.dataset.t; $("#msg-chips").innerHTML = chips(); $("#msg-ym").innerHTML = ymChips(); $("#msg-text").value = buildMessage(s, type); sentNote(); }
+        if (act === "wk") { msgWk = el.dataset.v; $("#msg-ym").innerHTML = ymChips(); $("#msg-text").value = buildMessage(s, type); sentNote(); }
+        if (act === "ym") { msgYm = el.dataset.v; $("#msg-ym").innerHTML = ymChips(); $("#msg-text").value = buildMessage(s, type); sentNote(); }
         if (act === "back") openStudent(sid);
         if (act === "next") { if (qi + 1 < queue.length) openMessage(queue[qi + 1], type, queue); else { dlg.close(); toast("안내를 마쳤어요"); } }
         if (act === "sms") logContact(sid, type, "sms", msgKeyYm());
-        if (act === "copy") logContact(sid, type, "copy", msgKeyYm());
+        if (act === "copy") { logContact(sid, type, "copy", msgKeyYm()); sentNote(); }
         if (act === "sms") location.href = "sms:" + phone + "?&body=" + encodeURIComponent(text);
         if (act === "copy") {
           var ok = function () { toast("복사했어요. 카톡이나 문자에 붙여 넣으세요"); };
@@ -1376,7 +1448,8 @@
   $("#day-next").addEventListener("click", function () { cursor = ymd(addDays(parse(cursor), 1)); renderToday(); });
   $("#go-today").addEventListener("click", function () { cursor = ymd(today()); renderToday(); });
   $("#add-class").addEventListener("click", function () { classForm(null); });
-  var reportQueue = [], reportYmNow = "";
+  var reportQueue = [], reportYmNow = "", weekQueue = [], weekNow = "";
+  $("#week-queue").addEventListener("click", function () { if (!weekQueue.length) return; msgWk = weekNow; openMessage(weekQueue[0], "week", weekQueue.slice()); });
   $("#report-queue").addEventListener("click", function () { if (!reportQueue.length) return; msgYm = reportYmNow; openMessage(reportQueue[0], "report", reportQueue.slice()); });
   $("#bulk-student").addEventListener("click", function () { bulkForm(); });
   $("#add-student").addEventListener("click", function () {
