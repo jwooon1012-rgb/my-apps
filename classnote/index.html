@@ -285,6 +285,11 @@
     <div class="kpis" id="today-kpis"></div>
     <div class="sec-head"><h2>수업</h2><button class="btn small ghost" id="go-today" hidden>오늘로</button></div>
     <ul class="list" id="today-classes"></ul>
+    <div id="missed-wrap" hidden>
+      <div class="sec-head"><h2>기록 안 한 수업 <span class="count" id="missed-count"></span></h2></div>
+      <p class="legend" style="margin:-4px 2px 8px">최근 2주 동안 수업 요일인데 기록이 없는 날이에요. 수업이 없었던 날은 눌러서 ‘이날 휴강’으로 표시해 주세요.</p>
+      <ul class="list" id="today-missed"></ul>
+    </div>
     <div class="sec-head"><h2>보강 <span class="count" id="mk-count"></span></h2></div>
     <ul class="list" id="today-makeups"></ul>
   </section>
@@ -306,7 +311,10 @@
     </div>
     <div class="sec-head">
       <h2>학생 <span class="count" id="stu-count"></span></h2>
-      <button class="btn small" id="add-student">＋ 학생 추가</button>
+      <div style="display:flex;gap:6px">
+        <button class="btn small ghost" id="bulk-student">여러 명 한꺼번에</button>
+        <button class="btn small" id="add-student">＋ 학생 추가</button>
+      </div>
     </div>
     <ul class="list" id="stu-list"></ul>
   </section>
@@ -324,6 +332,7 @@
       <button data-f="unpaid" aria-pressed="true">미입금</button>
       <button data-f="paid" aria-pressed="false">입금 완료</button>
     </div>
+    <button class="btn block" id="fee-queue" style="margin-top:12px;white-space:normal" hidden></button>
     <p class="legend" style="margin:10px 2px 8px">입금 버튼을 누르면 오늘 날짜로 입금 완료가 돼요. 다시 누르면 취소할 수 있어요.</p>
     <ul class="list" id="fee-list"></ul>
   </section>
@@ -446,15 +455,25 @@
     [0, 3, 6].forEach(function (i, k) { pay[ym][st[i].id] = { date: ymd(addDays(t, -k)) }; });
     var prev = addMonths(ym, -1); pay[prev] = {};
     st.forEach(function (s) { pay[prev][s.id] = { date: prev + "-0" + (1 + (s.payDay % 9)) }; });
-    return { v: 1, settings: { academy: "", teacher: "", lastBackup: "" }, classes: C, students: st, lessons: lessons, makeups: makeups, payments: pay };
+    C.forEach(function (c) { c.created = ymd(addDays(t, -7)); });
+    return { v: 2, settings: { academy: "", teacher: "", lastBackup: "" }, classes: C, students: st, lessons: lessons, makeups: makeups, payments: pay, contacts: [] };
     function att3(list, ci, x, y, z) { var o = {}, cs = list.filter(function (s) { return s.classId === C[ci].id; }); o[cs[0].id] = x; o[cs[1].id] = y; o[cs[2].id] = z; return o; }
   }
 
   /* ---------- 저장 / 불러오기 ---------- */
   var state, canStore = true;
   try { var raw = localStorage.getItem(KEY); state = raw ? JSON.parse(raw) : null; } catch (e) { canStore = false; state = null; }
-  if (!valid(state)) { state = seed(); save(); }
+  if (!valid(state)) { state = seed(); }
+  state = migrate(state); save();
   function valid(s) { return s && Array.isArray(s.students) && Array.isArray(s.classes) && Array.isArray(s.lessons) && s.payments && Array.isArray(s.makeups); }
+  /* 예전 형식(v1) 기록을 지금 형식(v2)으로 옮겨요. 기존 내용은 하나도 지우지 않아요. */
+  function migrate(s) {
+    s.settings = s.settings || { academy: "", teacher: "", lastBackup: "" };
+    if (!Array.isArray(s.contacts)) s.contacts = []; // 학부모 연락 기록 (v2에서 추가)
+    s.lessons.forEach(function (l) { l.att = l.att || {}; l.hw = l.hw || {}; });
+    s.v = 2;
+    return s;
+  }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
     catch (e) { if (canStore) { canStore = false; toast("이 브라우저에서는 저장이 안 돼요"); } }
@@ -477,6 +496,17 @@
   function color(c) { return c ? c.color || COLORS[0] : "#8a8f9c"; }
   function daysText(c) { return c.days.slice().sort(function (a, b) { return ((a + 6) % 7) - ((b + 6) % 7); }).map(function (d) { return DOW[d]; }).join("·"); }
   function isPaid(sid, ym) { return !!(state.payments[ym] && state.payments[ym][sid]); }
+  function lastContact(sid, type, ym) {
+    return state.contacts.filter(function (k) { return k.sid === sid && (!type || k.type === type) && (!ym || k.ym === ym); })
+      .sort(function (a, b) { return a.date < b.date ? 1 : -1; })[0];
+  }
+  function logContact(sid, type, how) {
+    var ym = type === "fee" ? feeMonth : ymOf(today()), d = ymd(today());
+    if (state.contacts.some(function (k) { return k.sid === sid && k.type === type && k.date === d && k.ym === ym; })) return;
+    state.contacts.push({ id: uid(), sid: sid, type: type, ym: ym, date: d, how: how });
+    if (state.contacts.length > 3000) state.contacts = state.contacts.slice(-3000);
+    save();
+  }
   function pendingMakeups(sid) { return state.makeups.filter(function (m) { return !m.done && (!sid || m.studentId === sid); }); }
 
   function feeStatus(s, ym) {
@@ -531,6 +561,16 @@
     var list = state.classes.filter(function (c) { return c.days.indexOf(dow) >= 0; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; });
     var mkToday = state.makeups.filter(function (m) { return m.date === cursor && !m.done; });
     var done = list.filter(function (c) { return lessonOf(c.id, cursor); }).length;
+    var missed = missedLessons();
+    $("#missed-wrap").hidden = !missed.length;
+    $("#missed-count").textContent = missed.length ? missed.length + "건" : "";
+    $("#today-missed").innerHTML = missed.map(function (x) {
+      return '<li><button class="row-card" data-lesson="' + x.c.id + '" data-date="' + x.date + '">' +
+        '<span class="stripe" style="background:' + color(x.c) + '"></span>' +
+        '<span class="main"><span class="title">' + esc(x.c.name) + '</span>' +
+        '<span class="sub" style="display:block">' + mdw(x.date) + " · " + esc(x.c.start) + "~" + esc(x.c.end) + "</span></span>" +
+        '<span class="end"><span class="tag warn">기록하기 ›</span></span></button></li>';
+    }).join("");
     var od = overdueCount(), pend = pendingMakeups().length;
     $("#today-kpis").innerHTML =
       '<div class="kpi"><b>' + done + " / " + list.length + '</b><span>수업 기록</span></div>' +
@@ -545,7 +585,7 @@
         '<span class="time">' + esc(c.start) + "<small>~" + esc(c.end) + "</small></span>" +
         '<span class="main"><span class="title">' + esc(c.name) + (c.example ? ' <span class="tag ex">예시</span>' : "") + '</span>' +
         '<span class="sub" style="display:block">학생 ' + n + "명" + (l && l.progress ? " · " + esc(l.progress) : "") + "</span></span>" +
-        '<span class="end">' + (l ? '<span class="tag ok">기록 완료</span>' + (abs ? '<br><span class="tag danger" style="margin-top:4px">결석 ' + abs + "</span>" : "") : '<span class="tag accent">기록하기 ›</span>') + "</span>" +
+        '<span class="end">' + (l && l.off ? '<span class="tag">휴강</span>' : l ? '<span class="tag ok">기록 완료</span>' + (abs ? '<br><span class="tag danger" style="margin-top:4px">결석 ' + abs + "</span>" : "") : '<span class="tag accent">기록하기 ›</span>') + "</span>" +
         "</button></li>";
     }).join("");
     html += mkToday.map(function (m) { return makeupRow(m, true); }).join("");
@@ -556,6 +596,24 @@
     $("#today-makeups").innerHTML = pm.length ? pm.map(function (m) { return makeupRow(m, false); }).join("") : '<li class="empty">대기 중인 보강이 없어요.<br>수업 기록에서 ‘결석’을 누르면 여기에 자동으로 생겨요.</li>';
   }
   function lessonOf(cid, ds) { return state.lessons.find(function (l) { return l.classId === cid && l.date === ds; }); }
+  function realLessons() { return state.lessons.filter(function (l) { return !l.off; }); }
+  /* 최근 14일 중 수업 요일인데 기록(또는 휴강 표시)이 없는 날 */
+  function missedLessons() {
+    var out = [], t = today(), from = ymd(addDays(t, -14));
+    for (var i = 1; i <= 14; i++) {
+      var d = addDays(t, -i), ds = ymd(d);
+      state.classes.forEach(function (c) {
+        // 반을 만든 날(없으면 첫 수업 기록 날)부터만 확인해요
+        var first = c.created || state.lessons.filter(function (l) { return l.classId === c.id; }).reduce(function (a, l) { return !a || l.date < a ? l.date : a; }, "");
+        if (!first) return;
+        var start = first > from ? first : from;
+        if (ds < start || c.days.indexOf(d.getDay()) < 0 || lessonOf(c.id, ds)) return;
+        if (!activeIn(c.id).length) return;
+        out.push({ c: c, date: ds });
+      });
+    }
+    return out;
+  }
   function makeupRow(m, compact) {
     var s = stu(m.studentId); if (!s) return "";
     var when = m.date ? mdw(m.date) + (m.time ? " " + m.time : "") : "날짜 미정";
@@ -573,7 +631,7 @@
     $("#cls-count").textContent = list.length + "개";
     $("#class-list").innerHTML = list.length ? list.map(function (c) {
       var n = activeIn(c.id).length;
-      var last = state.lessons.filter(function (l) { return l.classId === c.id; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; })[0];
+      var last = realLessons().filter(function (l) { return l.classId === c.id; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; })[0];
       return '<li><button class="row-card" data-class="' + c.id + '"><span class="stripe" style="background:' + color(c) + '"></span>' +
         '<span class="main"><span class="title">' + esc(c.name) + (c.example ? ' <span class="tag ex">예시</span>' : "") + '</span>' +
         '<span class="sub" style="display:block">' + daysText(c) + " " + esc(c.start) + "~" + esc(c.end) + " · 학생 " + n + "명</span>" +
@@ -638,6 +696,12 @@
       '<div class="small muted">받은 수업료</div><div class="big">' + won(got) + ' <span class="muted small" style="font-weight:400">/ ' + won(total) + "</span></div>" +
       '<div class="bar"><i style="width:' + (total ? Math.round(got / total * 100) : 0) + '%"></i></div>' +
       '<div class="small">입금 완료 <b>' + paid.length + "명</b> · 미입금 <b>" + (all.length - paid.length) + "명</b>" + (od ? ' · <span style="color:var(--danger)">납부일 지남 <b>' + od + "명</b></span>" : "") + "</div>";
+    var due = all.filter(function (s) { return feeStatus(s, ym).overdue; }).sort(function (a, b) { return (Number(a.payDay) - Number(b.payDay)) || byName(a, b); });
+    var notYet = due.filter(function (s) { return !lastContact(s.id, "fee", ym); });
+    $("#fee-queue").hidden = !due.length;
+    $("#fee-queue").textContent = notYet.length ? "납부일 지난 " + notYet.length + "명에게 차례로 안내" : "✓ " + due.length + "명 모두 안내함 · 다시 보내기";
+    $("#fee-queue").classList.toggle("ghost", !notYet.length);
+    feeQueue = (notYet.length ? notYet : due).map(function (s) { return s.id; });
     $$("#fee-filter button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.f === feeFilter)); });
     var list = all.filter(function (s) {
       var p = isPaid(s.id, ym);
@@ -652,12 +716,15 @@
       return '<li><div class="row-card">' +
         '<button class="main" data-student="' + s.id + '" style="border:0;background:none;padding:0;text-align:left">' +
         '<span class="title">' + esc(s.name) + (s.example ? ' <span class="tag ex">예시</span>' : "") + '</span>' +
-        '<span class="sub" style="display:block">' + (c ? esc(c.name) + " · " : "") + won(s.fee) + " · 매달 " + esc(s.payDay) + "일</span></button>" +
+        '<span class="sub" style="display:block">' + (c ? esc(c.name) + " · " : "") + won(s.fee) + " · 매달 " + esc(s.payDay) + "일</span>" +
+        (!fs.paid && lastContact(s.id, "fee", ym) ? '<span class="sub" style="display:block;color:var(--accent)">✓ ' + short(lastContact(s.id, "fee", ym).date) + " 안내함</span>" : "") + "</button>" +
         (fs.paid ? "" : '<button class="msgbtn" data-msg="' + s.id + '" data-type="fee" aria-label="' + esc(s.name) + ' 수업료 안내 메시지"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></button>') +
         '<button class="paybtn ' + fs.cls + '" data-pay="' + s.id + '">' + fs.text + "<small>" + esc(fs.sub) + "</small></button>" +
         "</div></li>";
     }).join("") : '<li class="empty">' + (feeFilter === "unpaid" ? "미입금 학생이 없어요 👏" : "해당하는 학생이 없어요") + "</li>";
   }
+  var feeQueue = [];
+  $("#fee-queue").addEventListener("click", function () { if (feeQueue.length) openMessage(feeQueue[0], "fee", feeQueue.slice()); });
   $("#fee-prev").addEventListener("click", function () { feeMonth = addMonths(feeMonth, -1); renderFees(); });
   $("#fee-next").addEventListener("click", function () { feeMonth = addMonths(feeMonth, 1); renderFees(); });
   $("#fee-filter").addEventListener("click", function (e) { var b = e.target.closest("[data-f]"); if (b) { feeFilter = b.dataset.f; renderFees(); } });
@@ -698,7 +765,7 @@
         var data = JSON.parse(r.result);
         if (!valid(data)) throw new Error("bad");
         if (!confirm("백업 파일로 바꿀까요?\n지금 기록은 백업 파일 내용으로 바뀌어요.")) return;
-        state = data; save(); render(); toast("백업을 불러왔어요 (학생 " + state.students.length + "명)");
+        state = migrate(data); save(); render(); toast("백업을 불러왔어요 (학생 " + state.students.length + "명)");
       } catch (err) { alert("이 파일은 수업 노트 백업 파일이 아니에요."); }
       e.target.value = "";
     };
@@ -713,13 +780,14 @@
     state.students = state.students.filter(function (s) { return !s.example; });
     state.lessons = state.lessons.filter(function (l) { return cs.indexOf(l.classId) < 0; });
     state.makeups = state.makeups.filter(function (m) { return ss.indexOf(m.studentId) < 0; });
+    state.contacts = state.contacts.filter(function (k) { return ss.indexOf(k.sid) < 0; });
     Object.keys(state.payments).forEach(function (ym) { ss.forEach(function (id) { delete state.payments[ym][id]; }); });
     save(); render(); toast("예시를 지웠어요. 이제 내 공부방이에요");
   });
   $("#reset-all").addEventListener("click", function () {
     if (!confirm("정말 모든 기록을 지울까요? 되돌릴 수 없어요.")) return;
     if (prompt("확인을 위해 ‘삭제’라고 입력해 주세요.") !== "삭제") { toast("취소했어요"); return; }
-    state = { v: 1, settings: { academy: "", teacher: "", lastBackup: "" }, classes: [], students: [], lessons: [], makeups: [], payments: {} };
+    state = { v: 2, settings: { academy: "", teacher: "", lastBackup: "" }, classes: [], students: [], lessons: [], makeups: [], payments: {}, contacts: [] };
     save(); render(); toast("모두 지웠어요");
   });
 
@@ -749,7 +817,7 @@
   /* ===== 수업 기록 (출석·숙제·진도) ===== */
   function openLesson(cid, ds) {
     var c = cls(cid), ex = lessonOf(cid, ds);
-    var prev = state.lessons.filter(function (l) { return l.classId === cid && l.date < ds; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; })[0];
+    var prev = realLessons().filter(function (l) { return l.classId === cid && l.date < ds; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; })[0];
     var studs = activeIn(cid);
     if (ex) Object.keys(ex.att).forEach(function (id) { var s = stu(id); if (s && studs.indexOf(s) < 0) studs.push(s); });
     var att = Object.assign({}, ex ? ex.att : {}), hw = Object.assign({}, ex ? ex.hw : {});
@@ -763,21 +831,27 @@
       }).join("");
     }
     var html = '<form class="sheet" autocomplete="off">' + head(esc(c.name) + " 수업", mdw(ds) + " · " + esc(c.start) + "~" + esc(c.end)) +
+      (ex && ex.off ? '<div class="notice warn" style="margin:0"><p>이날은 <b>휴강</b>으로 표시돼 있어요. 수업을 했다면 아래에 기록하고 저장하면 휴강 표시가 풀려요.</p></div>' : "") +
       (prev ? '<div class="prev"><b>지난 수업 · ' + mdw(prev.date) + "</b><span>진도: " + esc(prev.progress || "-") + "</span><span>숙제: " + esc(prev.homework || "-") + "</span>" + (prev.note ? "<span>메모: " + esc(prev.note) + "</span>" : "") + "</div>" : '<div class="prev"><b>첫 수업 기록이에요</b><span>오늘 진도와 숙제를 적어 두면 다음 수업 때 여기에 보여요.</span></div>') +
       "<div><h4>출석 · 지난 숙제 확인</h4><p class=\"legend\" style=\"margin:2px 0 4px\">버튼을 누를 때마다 바뀌어요. 출석 → 지각 → 결석 / 숙제 – → ✓ 해 옴 → △ 일부 → ✗ 안 해 옴</p>" +
       (studs.length ? '<div class="att-list" id="att-list">' + rows() + "</div>" : '<p class="empty">이 반에 학생이 없어요. ‘학생’ 탭에서 이 반으로 등록해 주세요.</p>') + "</div>" +
       '<label class="field"><span>오늘 진도</span><input type="text" name="progress" maxlength="80" placeholder="예: 일차함수 기울기 p.48~52" value="' + esc(ex ? ex.progress : "") + '"></label>' +
       '<label class="field"><span>숙제</span><input type="text" name="homework" maxlength="80" placeholder="예: 익힘책 p.20~21" value="' + esc(ex ? ex.homework : "") + '"></label>' +
       '<label class="field"><span>수업 메모 <span class="muted">(나만 보는 메모)</span></span><textarea name="note" maxlength="300" placeholder="다음 시간에 다시 볼 것, 반 분위기 등">' + esc(ex ? ex.note : "") + "</textarea></label>" +
-      '<div class="sheet-foot">' + (ex ? '<button type="button" class="btn danger small" data-act="del">기록 삭제</button>' : "") +
+      (ex ? "" : '<button type="button" class="btn ghost block" data-act="off">이날 휴강 (수업 없었음)</button>') +
+      '<div class="sheet-foot">' + (ex ? '<button type="button" class="btn danger small" data-act="del">' + (ex.off ? "휴강 취소" : "기록 삭제") + '</button>' : "") +
       '<div class="right"><button type="button" class="btn ghost" data-act="close">취소</button><button type="submit" class="btn">저장</button></div></div></form>';
     openSheet(html, {
       click: function (act, el) {
         var id = el.dataset.id;
+        if (act === "off") {
+          state.lessons.push({ id: uid(), classId: cid, date: ds, off: true, progress: "", homework: "", note: "", att: {}, hw: {} });
+          save(); dlg.close(); toast(mdw(ds) + " " + c.name + " 휴강으로 표시했어요"); return;
+        }
         if (act === "att") { att[id] = ATT_ORDER[(ATT_ORDER.indexOf(att[id]) + 1) % 3]; $("#att-list").innerHTML = rows(); }
         if (act === "hw") { hw[id] = HW_ORDER[(HW_ORDER.indexOf(hw[id] || "") + 1) % 4]; $("#att-list").innerHTML = rows(); }
         if (act === "del") {
-          if (!confirm(mdw(ds) + " " + c.name + " 수업 기록을 지울까요?")) return;
+          if (!ex.off && !confirm(mdw(ds) + " " + c.name + " 수업 기록을 지울까요?")) return;
           state.lessons = state.lessons.filter(function (l) { return l !== ex; });
           state.makeups = state.makeups.filter(function (m) { return m.lessonId !== ex.id || m.done || m.date; });
           save(); dlg.close(); toast("기록을 지웠어요");
@@ -787,6 +861,7 @@
         var l = ex || { id: uid(), classId: cid, date: ds };
         l.progress = f.progress.value.trim(); l.homework = f.homework.value.trim(); l.note = f.note.value.trim();
         l.att = att; l.hw = {}; Object.keys(hw).forEach(function (k) { if (hw[k]) l.hw[k] = hw[k]; });
+        delete l.off;
         if (!ex) state.lessons.push(l);
         var absent = Object.keys(att).filter(function (k) { return att[k] === "x"; });
         state.makeups = state.makeups.filter(function (m) { return !(m.lessonId === l.id && !m.done && !m.date && absent.indexOf(m.studentId) < 0); });
@@ -830,6 +905,7 @@
       "<div><h4>학생 " + studs.length + "명</h4>" + (studs.length ? '<div class="chips" style="margin-top:6px">' + studs.map(function (s) { return '<button type="button" data-act="stu" data-id="' + s.id + '">' + esc(s.name) + "</button>"; }).join("") + "</div>" : '<p class="small muted">아직 학생이 없어요.</p>') + "</div>" +
       "<div><h4>진도 기록</h4>" + (hist.length ? '<div class="hist">' + hist.map(function (l) {
         var abs = Object.keys(l.att).filter(function (k) { return l.att[k] === "x"; }).map(function (k) { var s = stu(k); return s ? s.name : ""; });
+        if (l.off) return '<div><b>' + mdw(l.date) + '</b> <span class="tag">휴강</span></div>';
         return '<div><b>' + mdw(l.date) + "</b> " + (abs.length ? '<span class="tag danger">결석 ' + esc(abs.join(", ")) + "</span>" : "") +
           '<br>진도: ' + esc(l.progress || "-") + '<br><span class="muted">숙제: ' + esc(l.homework || "-") + "</span></div>";
       }).join("") + "</div>" : '<p class="small muted">아직 수업 기록이 없어요.</p>') + "</div>" +
@@ -868,7 +944,7 @@
         if (!days.length) { toast("수업 요일을 하나 이상 골라 주세요"); return false; }
         var data = { name: f.name.value.trim(), days: days, start: f.start.value, end: f.end.value };
         if (c) { Object.assign(c, data); c.example = false; toast("반 정보를 수정했어요"); }
-        else { data.id = uid(); data.color = COLORS[state.classes.length % COLORS.length]; state.classes.push(data); toast("‘" + data.name + "’ 반을 만들었어요"); }
+        else { data.id = uid(); data.created = ymd(today()); data.color = COLORS[state.classes.length % COLORS.length]; state.classes.push(data); toast("‘" + data.name + "’ 반을 만들었어요"); }
         save();
       }
     });
@@ -898,6 +974,12 @@
       (mk.length ? "<div><h4>보강</h4><div class=\"hist\">" + mk.slice(0, 5).map(function (m) {
         return '<div>' + md(m.from) + " 결석 → " + (m.done ? '<span class="tag ok">보강 완료</span>' : (m.date ? '<span class="tag accent">' + mdw(m.date) + " " + esc(m.time) + "</span>" : '<span class="tag warn">날짜 미정</span>')) + "</div>";
       }).join("") + "</div></div>" : "") +
+      (function () {
+        var ks = state.contacts.filter(function (k) { return k.sid === id; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 5);
+        return ks.length ? "<div><h4>학부모 연락 기록</h4><div class=\"hist\">" + ks.map(function (k) {
+          return "<div>" + mdw(k.date) + " · " + esc(MSG_TYPES[k.type] || "메시지") + (k.type === "fee" ? " (" + (+k.ym.slice(5)) + "월분)" : "") + ' <span class="muted">' + (k.how === "sms" ? "문자" : "복사") + "</span></div>";
+        }).join("") + "</div></div>" : "";
+      })() +
       "<div><h4>최근 수업</h4>" + (mine.length ? '<div class="hist">' + mine.slice(0, 8).map(function (l) {
         var A = ATT[l.att[id]], H = l.hw && l.hw[id] ? HW[l.hw[id]] : null;
         return "<div><b>" + mdw(l.date) + '</b> <span class="tag ' + A[1] + '">' + A[0] + "</span> " + (H ? '<span class="tag ' + H[1] + '">' + H[0] + "</span>" : "") + "<br>" + esc(l.progress || "-") + "</div>";
@@ -926,6 +1008,7 @@
           if (!confirm("‘" + s.name + "’ 학생을 지울까요?\n그만둔 학생이라면 삭제 대신 ‘휴원’으로 바꾸면 기록이 남아요.")) return;
           state.students = state.students.filter(function (x) { return x !== s; });
           state.makeups = state.makeups.filter(function (m) { return m.studentId !== s.id; });
+          state.contacts = state.contacts.filter(function (k) { return k.sid !== s.id; });
           state.lessons.forEach(function (l) { delete l.att[s.id]; if (l.hw) delete l.hw[s.id]; });
           Object.keys(state.payments).forEach(function (ym) { delete state.payments[ym][s.id]; });
           save(); dlg.close(); toast("학생을 지웠어요");
@@ -938,6 +1021,54 @@
         if (s) { Object.assign(s, data); s.example = false; save(); toast("수정했어요"); openStudent(s.id); return false; }
         data.id = uid(); data.joined = ymOf(today()); state.students.push(data); save(); toast(data.name + " 학생을 등록했어요");
       }
+    });
+  }
+
+  /* ===== 학생 여러 명 한꺼번에 추가 ===== */
+  function parseBulk(text) {
+    return text.split(/\n/).map(function (line) {
+      line = line.trim(); if (!line) return null;
+      var phone = (line.match(/01[0-9][-\s.]?\d{3,4}[-\s.]?\d{4}/) || [""])[0];
+      var rest = line.replace(phone, " ").split(/[\s,\t·/]+/).filter(Boolean);
+      var name = rest.shift() || "";
+      var grade = rest.find(function (w) { return GRADES.indexOf(w) >= 0; }) || "";
+      var parent = rest.find(function (w) { return /^(어머니|아버지|엄마|아빠|보호자|할머니|할아버지)$/.test(w); }) || "";
+      var dg = phone.replace(/\D/g, "");
+      if (dg) phone = dg.slice(0, 3) + "-" + dg.slice(3, dg.length - 4) + "-" + dg.slice(-4);
+      return name ? { name: name.slice(0, 20), phone: phone, grade: grade, parent: parent } : null;
+    }).filter(Boolean);
+  }
+  function bulkForm() {
+    var copts = '<option value="">반 없음</option>' + state.classes.slice().sort(classOrder).map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + "</option>"; }).join("");
+    var gopts = GRADES.map(function (g) { return "<option" + (g === "중1" ? " selected" : "") + ">" + g + "</option>"; }).join("");
+    var html = '<form class="sheet" autocomplete="off">' + head("학생 여러 명 한꺼번에", "같은 반 학생들을 한 번에 등록해요.") +
+      '<label class="field"><span>학생 명단 <span class="muted">(한 줄에 한 명)</span></span><textarea name="list" style="min-height:160px" placeholder="김하늘 010-1234-5678\n이서준 어머니 010-2345-6789\n박지우"></textarea></label>' +
+      '<p class="legend" style="margin:-6px 0 0">이름 뒤에 연락처, ‘어머니/아버지’, 학년(예: 중2)을 띄어 쓰면 함께 들어가요. 엑셀이나 카톡에서 복사해 붙여 넣어도 돼요.</p>' +
+      '<label class="field"><span>반</span><select name="classId">' + copts + "</select></label>" +
+      '<div class="two"><label class="field"><span>학년 <span class="muted">(명단에 없을 때)</span></span><select name="grade">' + gopts + "</select></label>" +
+      '<label class="field"><span>납부일 (매달)</span><select name="payDay">' + Array.from({ length: 31 }, function (_, i) { return '<option value="' + (i + 1) + '">' + (i + 1) + "일</option>"; }).join("") + "</select></label></div>" +
+      '<label class="field"><span>월 수업료 (원)</span><input type="number" name="fee" inputmode="numeric" min="0" step="10000" placeholder="300000"></label>' +
+      '<div class="prev" id="bulk-preview"><b>미리 보기</b><span>명단을 넣으면 여기에 보여요.</span></div>' +
+      '<div class="sheet-foot"><div class="right"><button type="button" class="btn ghost" data-act="close">취소</button><button type="submit" class="btn" id="bulk-save">등록</button></div></div></form>';
+    openSheet(html, {
+      submit: function (f) {
+        var rows = parseBulk(f.list.value);
+        if (!rows.length) { toast("명단에 이름을 한 줄에 한 명씩 넣어 주세요"); return false; }
+        var fee = Math.max(0, Math.round(Number(f.fee.value) || 0));
+        rows.forEach(function (r) {
+          state.students.push({ id: uid(), name: r.name, grade: r.grade || f.grade.value, classId: f.classId.value, parent: r.parent, phone: r.phone,
+            fee: fee, payDay: +f.payDay.value, status: "active", memo: "", joined: ymOf(today()) });
+        });
+        save(); toast(rows.length + "명을 등록했어요");
+      }
+    });
+    var f = $("#sheet-body form");
+    f.list.addEventListener("input", function () {
+      var rows = parseBulk(f.list.value);
+      $("#bulk-save").textContent = rows.length ? rows.length + "명 등록" : "등록";
+      $("#bulk-preview").innerHTML = "<b>미리 보기 · " + rows.length + "명</b>" + (rows.length ? rows.slice(0, 50).map(function (r) {
+        return "<span>" + esc(r.name) + (r.grade ? " · " + esc(r.grade) : "") + (r.parent ? " · " + esc(r.parent) : "") + (r.phone ? " · " + esc(r.phone) : "") + "</span>";
+      }).join("") + (rows.length > 50 ? "<span>… 외 " + (rows.length - 50) + "명</span>" : "") : "<span>명단을 넣으면 여기에 보여요.</span>");
     });
   }
 
@@ -978,15 +1109,17 @@
       "· 금액: " + won(s.fee) + "\n· 납부일: 매달 " + s.payDay + "일\n\n" +
       "이미 보내 주셨다면 이 메시지는 넘겨 주세요. 감사합니다.";
   }
-  function openMessage(sid, type) {
-    var s = stu(sid);
+  function openMessage(sid, type, queue) {
+    var s = stu(sid), qi = queue ? queue.indexOf(sid) : -1;
+    var sent = lastContact(sid, type, type === "fee" ? feeMonth : ymOf(today()));
     function chips() { return Object.keys(MSG_TYPES).map(function (k) { return '<button type="button" data-act="type" data-t="' + k + '" aria-pressed="' + (k === type) + '">' + MSG_TYPES[k] + "</button>"; }).join(""); }
     var phone = (s.phone || "").replace(/[^0-9+]/g, "");
-    var html = '<div class="sheet">' + head(esc(s.name) + " 학부모 메시지", "내용을 고친 뒤 복사해서 카카오톡이나 문자로 보내세요.") +
+    var html = '<div class="sheet">' + head(esc(s.name) + " 학부모 메시지" + (queue ? ' <span class="muted" style="font-size:14px;font-weight:400">' + (qi + 1) + " / " + queue.length + "</span>" : ""), "내용을 고친 뒤 복사해서 카카오톡이나 문자로 보내세요.") +
+      (sent ? '<p class="legend" style="margin:0;color:var(--accent)">✓ ' + mdw(sent.date) + "에 이 안내를 이미 보냈어요.</p>" : "") +
       '<div class="chips" id="msg-chips">' + chips() + "</div>" +
       '<textarea class="msg" id="msg-text" aria-label="메시지 내용">' + esc(buildMessage(s, type)) + "</textarea>" +
       (state.settings.academy ? "" : '<p class="legend" style="margin:0">설정에서 공부방 이름과 선생님 이름을 넣으면 메시지에 들어가요.</p>') +
-      '<div class="sheet-foot"><button type="button" class="btn ghost" data-act="back">‹ 학생 정보</button><div class="right">' +
+      '<div class="sheet-foot">' + (queue ? '<button type="button" class="btn ghost" data-act="next">' + (qi + 1 < queue.length ? "다음 학생 ›" : "끝내기") + "</button>" : '<button type="button" class="btn ghost" data-act="back">‹ 학생 정보</button>') + '<div class="right">' +
       (phone ? '<button type="button" class="btn ghost" data-act="sms">문자</button>' : "") +
       '<button type="button" class="btn" data-act="copy">복사하기</button></div></div></div>';
     openSheet(html, {
@@ -994,6 +1127,9 @@
         var text = $("#msg-text").value;
         if (act === "type") { type = el.dataset.t; $("#msg-chips").innerHTML = chips(); $("#msg-text").value = buildMessage(s, type); }
         if (act === "back") openStudent(sid);
+        if (act === "next") { if (qi + 1 < queue.length) openMessage(queue[qi + 1], type, queue); else { dlg.close(); toast("안내를 마쳤어요"); } }
+        if (act === "sms") logContact(sid, type, "sms");
+        if (act === "copy") logContact(sid, type, "copy");
         if (act === "sms") location.href = "sms:" + phone + "?&body=" + encodeURIComponent(text);
         if (act === "copy") {
           var ok = function () { toast("복사했어요. 카톡이나 문자에 붙여 넣으세요"); };
@@ -1007,7 +1143,7 @@
   /* ===== 화면에서 누르기 ===== */
   document.querySelector(".app").addEventListener("click", function (e) {
     var t;
-    if ((t = e.target.closest("[data-lesson]"))) return openLesson(t.dataset.lesson, cursor);
+    if ((t = e.target.closest("[data-lesson]"))) return openLesson(t.dataset.lesson, t.dataset.date || cursor);
     if ((t = e.target.closest("[data-makeup]"))) return openMakeup(t.dataset.makeup);
     if ((t = e.target.closest("[data-class]"))) return openClass(t.dataset.class);
     if ((t = e.target.closest("[data-pay]"))) return togglePay(t.dataset.pay);
@@ -1020,6 +1156,7 @@
   $("#day-next").addEventListener("click", function () { cursor = ymd(addDays(parse(cursor), 1)); renderToday(); });
   $("#go-today").addEventListener("click", function () { cursor = ymd(today()); renderToday(); });
   $("#add-class").addEventListener("click", function () { classForm(null); });
+  $("#bulk-student").addEventListener("click", function () { bulkForm(); });
   $("#add-student").addEventListener("click", function () {
     if (!state.classes.length && !confirm("아직 반이 없어요. 반 없이 학생부터 추가할까요?")) return;
     studentForm(null);
