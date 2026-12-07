@@ -5,46 +5,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>내 화장품 서랍</title>
 <meta name="description" content="내가 가진 화장품의 사용 기한, 한정판 컬렉션, 구매 기록, 다 쓴 화장품, 루틴과 시술 기록을 한곳에서 관리해요.">
-<meta name="theme-color" content="#f7f3ee">
+<meta name="theme-color" content="#fcf0f3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
   /* ===== 색과 글꼴 (밝은 화면 / 어두운 화면) ===== */
   :root {
-    --bg: #f8f4ef; --card: #fffdfa; --fg: #2a2320; --muted: #857a72; --line: #ece5dc;
-    --accent: #8c4a52; --accent-fg: #fffaf7; --soft: #f4e8e5;
-    --gold: #9a7643;
-    --danger: #b93a33; --danger-soft: #fbe8e5;
-    --warn: #9a6512; --warn-soft: #f7edda;
-    --ok: #7a6450; --ok-soft: #f1eae2;
-    --shadow: 0 1px 1px rgba(60,40,30,.03), 0 8px 24px rgba(80,50,40,.05);
-    --ph: linear-gradient(150deg, #f6ebe6, #ead8d2);
+    --bg: #fcf0f3; --card: #fffafb; --fg: #3a2228; --muted: #957380; --line: #f3dbe2;
+    --accent: #b8446d; --accent-fg: #ffffff; --soft: #fbe1ea;
+    --gold: #b0705e;
+    --danger: #c0303f; --danger-soft: #fde2e5;
+    --warn: #a9611a; --warn-soft: #fcecdc;
+    --ok: #a0607a; --ok-soft: #f9e6ee;
+    --shadow: 0 1px 1px rgba(150,60,90,.04), 0 8px 24px rgba(184,68,109,.08);
+    --ph: linear-gradient(150deg, #fde8ef, #f7cfdc);
     --serif: "Gowun Batang", "AppleMyungjo", serif;
     --sans: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #171413; --card: #221d1b; --fg: #f2ebe6; --muted: #ab9f97; --line: #352e2b;
-      --accent: #e3a3aa; --accent-fg: #2a1416; --soft: #3a2629;
-      --gold: #d2b07c;
-      --danger: #f08a80; --danger-soft: #3f211e;
-      --warn: #e6b866; --warn-soft: #3a2e18;
-      --ok: #d6c3ad; --ok-soft: #2e2722;
+      --bg: #1d1217; --card: #2a1920; --fg: #fbeaf0; --muted: #c49eac; --line: #45293a;
+      --accent: #f49bbb; --accent-fg: #2c0e19; --soft: #4a2235;
+      --gold: #e9b49f;
+      --danger: #ff8c96; --danger-soft: #4a1d24;
+      --warn: #f0bb72; --warn-soft: #402b17;
+      --ok: #eab6c9; --ok-soft: #3d2430;
       --shadow: none;
-      --ph: linear-gradient(150deg, #3a2a2b, #2a2021);
+      --ph: linear-gradient(150deg, #4f2638, #35202a);
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #171413; --card: #221d1b; --fg: #f2ebe6; --muted: #ab9f97; --line: #352e2b;
-    --accent: #e3a3aa; --accent-fg: #2a1416; --soft: #3a2629;
-    --gold: #d2b07c;
-    --danger: #f08a80; --danger-soft: #3f211e;
-    --warn: #e6b866; --warn-soft: #3a2e18;
-    --ok: #d6c3ad; --ok-soft: #2e2722;
+    --bg: #1d1217; --card: #2a1920; --fg: #fbeaf0; --muted: #c49eac; --line: #45293a;
+    --accent: #f49bbb; --accent-fg: #2c0e19; --soft: #4a2235;
+    --gold: #e9b49f;
+    --danger: #ff8c96; --danger-soft: #4a1d24;
+    --warn: #f0bb72; --warn-soft: #402b17;
+    --ok: #eab6c9; --ok-soft: #3d2430;
     --shadow: none;
-    --ph: linear-gradient(150deg, #3a2a2b, #2a2021);
+    --ph: linear-gradient(150deg, #4f2638, #35202a);
     color-scheme: dark;
   }
 
@@ -256,7 +256,7 @@
     max-height: 94vh; max-height: 94dvh; overflow: auto; overscroll-behavior: contain;
     border-radius: 22px 22px 0 0; background: var(--card); color: var(--fg);
   }
-  dialog::backdrop { background: rgba(20,12,10,.45); }
+  dialog::backdrop { background: rgba(60,15,30,.42); }
   @media (min-width: 680px) { dialog { margin: auto; border-radius: 22px; max-width: 500px; max-height: 88vh; } }
   .sheet { padding: 18px max(18px, env(safe-area-inset-right, 0px)) 0 max(18px, env(safe-area-inset-left, 0px)); display: grid; gap: 14px; }
   .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
