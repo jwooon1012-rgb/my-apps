@@ -7,36 +7,46 @@
 <meta name="description" content="공부방·소그룹 수업의 출석, 진도, 숙제, 보강, 수업료, 학부모 연락을 한곳에서 관리해요.">
 <meta name="theme-color" content="#f6f5f1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
 <style>
   /* ===== 색과 글꼴 (밝은 화면 / 어두운 화면) ===== */
   :root {
-    --bg: #f6f5f1; --card: #ffffff; --fg: #1f2430; --muted: #6b7080; --line: #e4e3de;
-    --accent: #2f4b7c; --accent-fg: #ffffff; --soft: #e9eef7;
-    --ok: #2f7d5b; --ok-soft: #e3f2ea;
-    --warn: #9a5f08; --warn-soft: #faefd9;
-    --danger: #bf3a2c; --danger-soft: #fbe7e4;
-    --shadow: 0 1px 2px rgba(20,30,50,.04), 0 4px 14px rgba(20,30,50,.05);
+    --bg: #f4f2ec; --card: #ffffff; --fg: #1b2233; --muted: #6a7082; --line: #e6e2d8;
+    --accent: #1f3a5f; --accent-fg: #ffffff; --soft: #edf1f7;
+    --gold: #a07c45; --gold-soft: #f5eddf;
+    --ok: #2c7a57; --ok-soft: #e2f1e9;
+    --warn: #9c5e0a; --warn-soft: #f8eed9;
+    --danger: #b5392c; --danger-soft: #fae6e2;
+    --hero1: #24426b; --hero2: #15284a; --hero-fg: #ffffff; --hero-muted: rgba(255,255,255,.7);
+    --hero-gold: #e3c48f; --hero-cell: rgba(255,255,255,.09); --hero-line: rgba(255,255,255,.15);
+    --shadow: 0 1px 2px rgba(20,30,50,.04), 0 6px 18px rgba(20,30,50,.05);
     --sans: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --serif: "Noto Serif KR", "AppleMyungjo", "Batang", serif;
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #13161c; --card: #1c2029; --fg: #eceef3; --muted: #9aa1b0; --line: #2d3240;
-      --accent: #8fb0ea; --accent-fg: #0f1a2e; --soft: #233049;
-      --ok: #7cc9a2; --ok-soft: #1a3328;
-      --warn: #e5b45e; --warn-soft: #3a2e17;
-      --danger: #f08b7f; --danger-soft: #3d211d;
+      --bg: #0f1218; --card: #181c24; --fg: #ecedf1; --muted: #9ba1ae; --line: #2a2f3a;
+      --accent: #a9c1ea; --accent-fg: #0d1626; --soft: #1f2839;
+      --gold: #d6b47c; --gold-soft: #2e271b;
+      --ok: #7cc9a2; --ok-soft: #18302a;
+      --warn: #e5b45e; --warn-soft: #382c17;
+      --danger: #f08b7f; --danger-soft: #3b211e;
+      --hero1: #1e2a42; --hero2: #131a29; --hero-fg: #f1f2f6; --hero-muted: rgba(241,242,246,.62);
+      --hero-gold: #d6b47c; --hero-cell: rgba(255,255,255,.06); --hero-line: rgba(214,180,124,.24);
       --shadow: none;
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #13161c; --card: #1c2029; --fg: #eceef3; --muted: #9aa1b0; --line: #2d3240;
-    --accent: #8fb0ea; --accent-fg: #0f1a2e; --soft: #233049;
-    --ok: #7cc9a2; --ok-soft: #1a3328;
-    --warn: #e5b45e; --warn-soft: #3a2e17;
-    --danger: #f08b7f; --danger-soft: #3d211d;
+    --bg: #0f1218; --card: #181c24; --fg: #ecedf1; --muted: #9ba1ae; --line: #2a2f3a;
+    --accent: #a9c1ea; --accent-fg: #0d1626; --soft: #1f2839;
+    --gold: #d6b47c; --gold-soft: #2e271b;
+    --ok: #7cc9a2; --ok-soft: #18302a;
+    --warn: #e5b45e; --warn-soft: #382c17;
+    --danger: #f08b7f; --danger-soft: #3b211e;
+    --hero1: #1e2a42; --hero2: #131a29; --hero-fg: #f1f2f6; --hero-muted: rgba(241,242,246,.62);
+    --hero-gold: #d6b47c; --hero-cell: rgba(255,255,255,.06); --hero-line: rgba(214,180,124,.24);
     --shadow: none;
     color-scheme: dark;
   }
@@ -64,7 +74,8 @@
   }
   .top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
   .eyebrow { margin: 0; font-size: 12px; color: var(--muted); font-weight: 500; overflow-wrap: anywhere; }
-  h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+  h1 { margin: 0; font-family: var(--serif); font-size: 25px; font-weight: 600; letter-spacing: -.01em; }
+  .eyebrow { color: var(--gold) !important; letter-spacing: .02em; }
   .view { display: none; }
   .view.on { display: block; }
 
@@ -106,13 +117,6 @@
     display: grid; place-items: center; padding: 0;
   }
   .icon-btn svg { width: 18px; height: 18px; }
-  .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-  .kpi { padding: 11px 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); text-align: left; min-width: 0; }
-  .kpi b { display: block; font-size: 21px; line-height: 1.25; }
-  .kpi span { font-size: 12px; color: var(--muted); }
-  .kpi.danger b { color: var(--danger); }
-  .kpi.warn b { color: var(--warn); }
-  button.kpi { cursor: pointer; }
 
   .list { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
   .row-card {
@@ -141,8 +145,6 @@
   .badges { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
 
   /* ===== 수업료 ===== */
-  .feebox { padding: 16px; display: grid; gap: 10px; margin-top: 12px; }
-  .feebox .big { font-size: 22px; font-weight: 700; }
   .bar { height: 6px; border-radius: 6px; background: var(--line); overflow: hidden; }
   .bar i { display: block; height: 100%; background: var(--ok); }
   .seg { display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); margin-top: 12px; }
@@ -153,10 +155,37 @@
     border: 1px solid var(--line); background: var(--bg); line-height: 1.25;
   }
   .paybtn small { display: block; font-weight: 400; font-size: 11px; }
+  .paybtn.go { background: var(--card); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
   .paybtn.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
   .paybtn.danger { background: var(--danger-soft); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
   .msgbtn { flex: none; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; padding: 0; }
   .msgbtn svg { width: 18px; height: 18px; }
+
+  /* ===== 남색 머리 카드 (오늘·수업료) ===== */
+  .hero {
+    position: relative; border-radius: 20px; padding: 16px 16px 14px; color: var(--hero-fg); overflow: hidden;
+    background: radial-gradient(120% 140% at 100% 0%, rgba(227,196,143,.20), transparent 55%), linear-gradient(150deg, var(--hero1), var(--hero2));
+    border: 1px solid var(--hero-line); box-shadow: 0 10px 28px rgba(21,40,74,.16);
+  }
+  .hero-date { display: flex; align-items: center; gap: 8px; }
+  .hero-date .d { flex: 1; min-width: 0; text-align: center; font-family: var(--serif); font-size: 22px; font-weight: 600; line-height: 1.3; }
+  .hero-date .d small { display: block; font-family: var(--sans); font-size: 12px; font-weight: 500; color: var(--hero-gold); letter-spacing: .02em; }
+  .hero .nav { width: 38px; height: 38px; flex: none; border-radius: 50%; border: 1px solid var(--hero-line); background: var(--hero-cell); color: var(--hero-fg); display: grid; place-items: center; padding: 0; }
+  .hero .nav svg { width: 18px; height: 18px; }
+  .hero-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 14px; border-top: 1px solid var(--hero-line); padding-top: 12px; }
+  .hero-stats > * { display: block; text-align: left; padding: 2px 10px; border: 0; border-left: 1px solid var(--hero-line); background: none; color: inherit; min-width: 0; border-radius: 0; }
+  .hero-stats > *:first-child { border-left: 0; padding-left: 2px; }
+  .hero-stats b { display: block; font-family: var(--serif); font-size: 21px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .hero-stats span { display: block; font-size: 11.5px; color: var(--hero-muted); }
+  .hero-stats button span::after { content: " ›"; }
+  .hero-stats .warn b { color: #f3c97c; }
+  .hero-stats .danger b { color: #ffa497; }
+  .fee-amt { margin-top: 14px; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .fee-amt span { width: 100%; font-size: 12px; color: var(--hero-gold); font-weight: 500; }
+  .fee-amt b { font-family: var(--serif); font-size: 27px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .fee-amt em { font-style: normal; font-size: 13px; color: var(--hero-muted); }
+  .hbar { height: 6px; border-radius: 6px; background: var(--hero-cell); margin-top: 10px; overflow: hidden; }
+  .hbar i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #c9a46a, #ecd3a0); }
 
   /* ===== 설정 ===== */
   .panel { padding: 16px; display: grid; gap: 12px; margin-bottom: 12px; }
@@ -177,8 +206,10 @@
     padding: 6px 0; min-height: 54px; color: var(--muted); font-size: 11.5px; font-weight: 500;
   }
   nav.tabs button svg { width: 22px; height: 22px; }
+  nav.tabs .ic { display: grid; place-items: center; width: 52px; height: 30px; border-radius: 15px; transition: background .2s; }
   nav.tabs button[aria-selected="true"] { color: var(--accent); font-weight: 700; }
-  nav.tabs .dot { position: absolute; top: 5px; left: calc(50% + 8px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--danger); color: #fff; font-size: 10px; line-height: 16px; font-weight: 700; }
+  nav.tabs button[aria-selected="true"] .ic { background: var(--soft); }
+  nav.tabs .dot { position: absolute; top: 5px; left: calc(50% + 10px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--danger); color: #fff; font-size: 10px; line-height: 16px; font-weight: 700; }
 
   /* ===== 시트 (휴대폰: 아래에서 올라옴 / 컴퓨터: 가운데) ===== */
   dialog {
@@ -189,8 +220,9 @@
   dialog::backdrop { background: rgba(10,14,24,.45); }
   @media (min-width: 680px) { dialog { margin: auto; border-radius: 20px; max-width: 520px; max-height: 88vh; } }
   .sheet { padding: 18px max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 14px; }
+  @media (max-width: 679px) { .sheet::before { content: ""; justify-self: center; width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: -8px 0 -6px; } }
   .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-  .sheet-head h3 { margin: 0; font-size: 19px; overflow-wrap: anywhere; }
+  .sheet-head h3 { margin: 0; font-family: var(--serif); font-size: 20px; font-weight: 600; overflow-wrap: anywhere; }
   .sheet-head p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
   .close { border: 0; background: var(--bg); width: 36px; height: 36px; border-radius: 50%; flex: none; font-size: 18px; line-height: 1; }
   .sheet-foot {
@@ -232,6 +264,26 @@
   .cyc.danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
   .cyc.none { color: var(--muted); }
   .legend { font-size: 12px; color: var(--muted); }
+  .att-head, .att-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 8px; align-items: center; }
+  .att-head { font-size: 12px; color: var(--muted); font-weight: 500; padding: 4px 0 6px; border-bottom: 1px solid var(--line); }
+  .att-head .nm { display: none; }
+  .att-row { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .att-row .nm { grid-column: 1 / -1; font-weight: 700; overflow-wrap: anywhere; }
+  @media (min-width: 430px) {
+    .att-head, .att-row { grid-template-columns: minmax(0, 1fr) 150px 128px; }
+    .att-head .nm { display: block; }
+    .att-row .nm { grid-column: auto; }
+  }
+  .segc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 2px; border-radius: 11px; background: var(--bg); border: 1px solid var(--line); }
+  .segc button { border: 0; background: none; border-radius: 9px; min-height: 36px; padding: 0 2px; font-size: 13px; font-weight: 500; color: var(--muted); }
+  .segc button[aria-pressed="true"] { font-weight: 700; }
+  .segc button[aria-pressed="true"].ok { background: var(--ok-soft); color: var(--ok); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok) 35%, transparent); }
+  .segc button[aria-pressed="true"].warn { background: var(--warn-soft); color: var(--warn); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 35%, transparent); }
+  .segc button[aria-pressed="true"].danger { background: var(--danger-soft); color: var(--danger); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 35%, transparent); }
+  .quick { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 2px; }
+  .quick button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 4px 12px; min-height: 34px; font-size: 13px; font-weight: 500; }
+  .prev .hwline { margin-top: 4px; padding-top: 6px; border-top: 1px dashed color-mix(in srgb, var(--accent) 25%, transparent); }
+  .prev .hwline strong { color: var(--fg); }
 
   .info { display: grid; gap: 6px; font-size: 14px; }
   .info div { display: flex; gap: 10px; }
@@ -268,7 +320,8 @@
   </header>
 
   <div class="notice" id="ex-notice" hidden>
-    <p><span class="tag ex">예시</span> 반·학생은 사용법 예시예요. 다 보셨으면 설정에서 지워 주세요.</p>
+    <p><span class="tag ex">예시</span> 표시가 붙은 반·학생은 사용법을 보여 드리는 예시예요.</p>
+    <button class="btn small ghost" id="ex-clear-top">예시 지우고 시작</button>
   </div>
   <div class="notice warn" id="backup-notice" hidden>
     <p id="backup-text"></p>
@@ -277,17 +330,19 @@
 
   <!-- 1. 오늘 -->
   <section class="view on" id="view-today">
-    <div class="daynav">
-      <button class="icon-btn" id="day-prev" aria-label="전날"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
-      <div class="label" id="day-label"></div>
-      <button class="icon-btn" id="day-next" aria-label="다음 날"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="hero">
+      <div class="hero-date">
+        <button class="nav" id="day-prev" aria-label="전날"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <div class="d" id="day-label"></div>
+        <button class="nav" id="day-next" aria-label="다음 날"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="hero-stats" id="today-kpis"></div>
     </div>
-    <div class="kpis" id="today-kpis"></div>
     <div class="sec-head"><h2>수업</h2><button class="btn small ghost" id="go-today" hidden>오늘로</button></div>
     <ul class="list" id="today-classes"></ul>
     <div id="missed-wrap" hidden>
       <div class="sec-head"><h2>기록 안 한 수업 <span class="count" id="missed-count"></span></h2></div>
-      <p class="legend" style="margin:-4px 2px 8px">최근 2주 동안 수업 요일인데 기록이 없는 날이에요. 수업이 없었던 날은 눌러서 ‘이날 휴강’으로 표시해 주세요.</p>
+      <p class="legend" style="margin:-4px 2px 8px">최근 2주 중 기록이 빠진 수업이에요. 수업이 없던 날은 눌러서 ‘이날 휴강’을 고르세요.</p>
       <ul class="list" id="today-missed"></ul>
     </div>
     <div class="sec-head"><h2>보강 <span class="count" id="mk-count"></span></h2></div>
@@ -321,19 +376,21 @@
 
   <!-- 4. 수업료 -->
   <section class="view" id="view-fees">
-    <div class="daynav">
-      <button class="icon-btn" id="fee-prev" aria-label="이전 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
-      <div class="label" id="fee-label"></div>
-      <button class="icon-btn" id="fee-next" aria-label="다음 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="hero">
+      <div class="hero-date">
+        <button class="nav" id="fee-prev" aria-label="이전 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <div class="d" id="fee-label"></div>
+        <button class="nav" id="fee-next" aria-label="다음 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div id="fee-sum"></div>
     </div>
-    <div class="card feebox" id="fee-sum"></div>
     <div class="seg" id="fee-filter">
       <button data-f="all" aria-pressed="false">전체</button>
       <button data-f="unpaid" aria-pressed="true">미입금</button>
       <button data-f="paid" aria-pressed="false">입금 완료</button>
     </div>
     <button class="btn block" id="fee-queue" style="margin-top:12px;white-space:normal" hidden></button>
-    <p class="legend" style="margin:10px 2px 8px">입금 버튼을 누르면 오늘 날짜로 입금 완료가 돼요. 다시 누르면 취소할 수 있어요.</p>
+    <p class="legend" style="margin:10px 2px 8px">수업료를 받으면 ‘입금 확인’을 누르세요. 오늘 날짜로 기록되고, 잘못 눌렀으면 다시 눌러 취소할 수 있어요.</p>
     <ul class="list" id="fee-list"></ul>
   </section>
 
@@ -372,11 +429,11 @@
 
 <nav class="tabs" aria-label="메뉴">
   <div class="in">
-    <button data-tab="today" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 14.5l2 2 4-4"/></svg>오늘</button>
-    <button data-tab="classes" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="7" height="7" rx="1.8"/><rect x="13.5" y="4" width="7" height="7" rx="1.8"/><rect x="3.5" y="14" width="7" height="7" rx="1.8"/><rect x="13.5" y="14" width="7" height="7" rx="1.8"/></svg>반</button>
-    <button data-tab="students" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14.6c2.2.2 3.6 1.7 4 4.4"/></svg>학생</button>
-    <button data-tab="fees" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/></svg>수업료<span class="dot" id="fee-dot" hidden></span></button>
-    <button data-tab="settings" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg>설정</button>
+    <button data-tab="today" aria-selected="true"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 14.5l2 2 4-4"/></svg></span>오늘</button>
+    <button data-tab="classes" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="7" height="7" rx="1.8"/><rect x="13.5" y="4" width="7" height="7" rx="1.8"/><rect x="3.5" y="14" width="7" height="7" rx="1.8"/><rect x="13.5" y="14" width="7" height="7" rx="1.8"/></svg></span>반</button>
+    <button data-tab="students" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14.6c2.2.2 3.6 1.7 4 4.4"/></svg></span>학생</button>
+    <button data-tab="fees" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/></svg></span>수업료<span class="dot" id="fee-dot" hidden></span></button>
+    <button data-tab="settings" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></span>설정</button>
   </div>
 </nav>
 
@@ -556,7 +613,7 @@
   /* ===== 화면 1: 오늘 ===== */
   function renderToday() {
     var t = ymd(today()), d = parse(cursor), dow = d.getDay();
-    $("#day-label").innerHTML = mdw(cursor) + "<small>" + (cursor === t ? "오늘" : (cursor < t ? "지난 날" : "앞으로")) + "</small>";
+    $("#day-label").innerHTML = "<small>" + (cursor === t ? "오늘" : (cursor < t ? "지난 날" : "앞으로")) + "</small>" + mdw(cursor);
     $("#go-today").hidden = cursor === t;
     var list = state.classes.filter(function (c) { return c.days.indexOf(dow) >= 0; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; });
     var mkToday = state.makeups.filter(function (m) { return m.date === cursor && !m.done; });
@@ -573,9 +630,9 @@
     }).join("");
     var od = overdueCount(), pend = pendingMakeups().length;
     $("#today-kpis").innerHTML =
-      '<div class="kpi"><b>' + done + " / " + list.length + '</b><span>수업 기록</span></div>' +
-      '<button class="kpi ' + (pend ? "warn" : "") + '" data-scroll="mk"><b>' + pend + '건</b><span>보강 대기</span></button>' +
-      '<button class="kpi ' + (od ? "danger" : "") + '" data-go="fees"><b>' + od + '명</b><span>미입금</span></button>';
+      '<div><b>' + done + "/" + list.length + '</b><span>수업 기록</span></div>' +
+      '<button class="' + (pend ? "warn" : "") + '" data-scroll="mk"><b>' + pend + '건</b><span>보강 대기</span></button>' +
+      '<button class="' + (od ? "danger" : "") + '" data-go="fees"><b>' + od + '명</b><span>미입금</span></button>';
 
     var html = list.map(function (c) {
       var l = lessonOf(c.id, cursor), n = activeIn(c.id).length;
@@ -686,16 +743,18 @@
   /* ===== 화면 4: 수업료 ===== */
   function renderFees() {
     var ym = feeMonth;
-    $("#fee-label").innerHTML = ymLabel(ym) + "<small>" + (ym === ymOf(today()) ? "이번 달" : "") + "&nbsp;</small>";
+    $("#fee-label").innerHTML = "<small>" + (ym === ymOf(today()) ? "이번 달" : (ym < ymOf(today()) ? "지난달" : "다음 달")) + "</small>" + ymLabel(ym);
     var all = feeTargets(ym);
     var paid = all.filter(function (s) { return isPaid(s.id, ym); });
     var total = all.reduce(function (a, s) { return a + (Number(s.fee) || 0); }, 0);
     var got = paid.reduce(function (a, s) { return a + (Number(s.fee) || 0); }, 0);
     var od = all.filter(function (s) { return feeStatus(s, ym).overdue; }).length;
     $("#fee-sum").innerHTML =
-      '<div class="small muted">받은 수업료</div><div class="big">' + won(got) + ' <span class="muted small" style="font-weight:400">/ ' + won(total) + "</span></div>" +
-      '<div class="bar"><i style="width:' + (total ? Math.round(got / total * 100) : 0) + '%"></i></div>' +
-      '<div class="small">입금 완료 <b>' + paid.length + "명</b> · 미입금 <b>" + (all.length - paid.length) + "명</b>" + (od ? ' · <span style="color:var(--danger)">납부일 지남 <b>' + od + "명</b></span>" : "") + "</div>";
+      '<div class="fee-amt"><span>받은 수업료</span><b>' + won(got) + "</b><em>/ " + won(total) + "</em></div>" +
+      '<div class="hbar"><i style="width:' + (total ? Math.round(got / total * 100) : 0) + '%"></i></div>' +
+      '<div class="hero-stats"><button data-f="paid"><b>' + paid.length + '명</b><span>입금 완료</span></button>' +
+      '<button data-f="unpaid"><b>' + (all.length - paid.length) + '명</b><span>미입금</span></button>' +
+      '<button class="' + (od ? "danger" : "") + '" data-f="unpaid"><b>' + od + '명</b><span>납부일 지남</span></button></div>';
     var due = all.filter(function (s) { return feeStatus(s, ym).overdue; }).sort(function (a, b) { return (Number(a.payDay) - Number(b.payDay)) || byName(a, b); });
     var notYet = due.filter(function (s) { return !lastContact(s.id, "fee", ym); });
     $("#fee-queue").hidden = !due.length;
@@ -715,11 +774,13 @@
       var c = cls(s.classId), fs = feeStatus(s, ym);
       return '<li><div class="row-card">' +
         '<button class="main" data-student="' + s.id + '" style="border:0;background:none;padding:0;text-align:left">' +
-        '<span class="title">' + esc(s.name) + (s.example ? ' <span class="tag ex">예시</span>' : "") + '</span>' +
+        '<span class="title">' + esc(s.name) + (s.example ? ' <span class="tag ex">예시</span>' : "") + (fs.overdue ? ' <span class="tag danger">' + esc(fs.sub) + "</span>" : "") + '</span>' +
         '<span class="sub" style="display:block">' + (c ? esc(c.name) + " · " : "") + won(s.fee) + " · 매달 " + esc(s.payDay) + "일</span>" +
         (!fs.paid && lastContact(s.id, "fee", ym) ? '<span class="sub" style="display:block;color:var(--accent)">✓ ' + short(lastContact(s.id, "fee", ym).date) + " 안내함</span>" : "") + "</button>" +
         (fs.paid ? "" : '<button class="msgbtn" data-msg="' + s.id + '" data-type="fee" aria-label="' + esc(s.name) + ' 수업료 안내 메시지"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></button>') +
-        '<button class="paybtn ' + fs.cls + '" data-pay="' + s.id + '">' + fs.text + "<small>" + esc(fs.sub) + "</small></button>" +
+        (fs.paid ? '<button class="paybtn ok" data-pay="' + s.id + '" aria-label="' + esc(s.name) + ' 입금 취소">✓ 입금<small>' + esc(fs.sub) + "</small></button>"
+          : fs.before ? '<span class="paybtn" style="display:grid;place-items:center;color:var(--muted)">등록 전</span>'
+          : '<button class="paybtn go" data-pay="' + s.id + '">입금 확인<small>' + (fs.overdue ? "미입금" : "납부일 " + esc(s.payDay) + "일") + "</small></button>") +
         "</div></li>";
     }).join("") : '<li class="empty">' + (feeFilter === "unpaid" ? "미입금 학생이 없어요 👏" : "해당하는 학생이 없어요") + "</li>";
   }
@@ -727,6 +788,7 @@
   $("#fee-queue").addEventListener("click", function () { if (feeQueue.length) openMessage(feeQueue[0], "fee", feeQueue.slice()); });
   $("#fee-prev").addEventListener("click", function () { feeMonth = addMonths(feeMonth, -1); renderFees(); });
   $("#fee-next").addEventListener("click", function () { feeMonth = addMonths(feeMonth, 1); renderFees(); });
+  $("#fee-sum").addEventListener("click", function (e) { var b = e.target.closest("[data-f]"); if (b) { feeFilter = b.dataset.f; renderFees(); } });
   $("#fee-filter").addEventListener("click", function (e) { var b = e.target.closest("[data-f]"); if (b) { feeFilter = b.dataset.f; renderFees(); } });
   function togglePay(sid) {
     var s = stu(sid), ym = feeMonth;
@@ -771,7 +833,9 @@
     };
     r.readAsText(f);
   });
-  $("#clear-ex").addEventListener("click", function () {
+  $("#ex-clear-top").addEventListener("click", function () { clearExamples(); });
+  $("#clear-ex").addEventListener("click", function () { clearExamples(); });
+  function clearExamples() {
     var cs = state.classes.filter(function (c) { return c.example; }).map(function (c) { return c.id; });
     var ss = state.students.filter(function (s) { return s.example; }).map(function (s) { return s.id; });
     if (!cs.length && !ss.length) { toast("지울 예시가 없어요"); return; }
@@ -783,7 +847,7 @@
     state.contacts = state.contacts.filter(function (k) { return ss.indexOf(k.sid) < 0; });
     Object.keys(state.payments).forEach(function (ym) { ss.forEach(function (id) { delete state.payments[ym][id]; }); });
     save(); render(); toast("예시를 지웠어요. 이제 내 공부방이에요");
-  });
+  }
   $("#reset-all").addEventListener("click", function () {
     if (!confirm("정말 모든 기록을 지울까요? 되돌릴 수 없어요.")) return;
     if (prompt("확인을 위해 ‘삭제’라고 입력해 주세요.") !== "삭제") { toast("취소했어요"); return; }
@@ -822,23 +886,29 @@
     if (ex) Object.keys(ex.att).forEach(function (id) { var s = stu(id); if (s && studs.indexOf(s) < 0) studs.push(s); });
     var att = Object.assign({}, ex ? ex.att : {}), hw = Object.assign({}, ex ? ex.hw : {});
     studs.forEach(function (s) { if (!att[s.id]) att[s.id] = "o"; if (hw[s.id] == null) hw[s.id] = ""; });
+    function seg(act, id, cur, opts) {
+      return '<div class="segc" role="group">' + opts.map(function (o) {
+        return '<button type="button" class="' + o[2] + '" data-act="' + act + '" data-id="' + id + '" data-v="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '" aria-label="' + o[3] + '">' + o[1] + "</button>";
+      }).join("") + "</div>";
+    }
     function rows() {
       return studs.map(function (s) {
-        var A = ATT[att[s.id]], H = HW[hw[s.id] || ""];
         return '<div class="att-row"><span class="nm">' + esc(s.name) + "</span>" +
-          '<button type="button" class="cyc ' + H[1] + '" data-act="hw" data-id="' + s.id + '">' + H[0] + "</button>" +
-          '<button type="button" class="cyc ' + A[1] + '" data-act="att" data-id="' + s.id + '">' + A[0] + "</button></div>";
+          seg("att", s.id, att[s.id], [["o", "출석", "ok", "출석"], ["l", "지각", "warn", "지각"], ["x", "결석", "danger", "결석"]]) +
+          seg("hw", s.id, hw[s.id] || "", [["done", "해 옴", "ok", "숙제 해 옴"], ["part", "일부", "warn", "숙제 일부만"], ["none", "안 함", "danger", "숙제 안 해 옴"]]) + "</div>";
       }).join("");
     }
     var html = '<form class="sheet" autocomplete="off">' + head(esc(c.name) + " 수업", mdw(ds) + " · " + esc(c.start) + "~" + esc(c.end)) +
       (ex && ex.off ? '<div class="notice warn" style="margin:0"><p>이날은 <b>휴강</b>으로 표시돼 있어요. 수업을 했다면 아래에 기록하고 저장하면 휴강 표시가 풀려요.</p></div>' : "") +
-      (prev ? '<div class="prev"><b>지난 수업 · ' + mdw(prev.date) + "</b><span>진도: " + esc(prev.progress || "-") + "</span><span>숙제: " + esc(prev.homework || "-") + "</span>" + (prev.note ? "<span>메모: " + esc(prev.note) + "</span>" : "") + "</div>" : '<div class="prev"><b>첫 수업 기록이에요</b><span>오늘 진도와 숙제를 적어 두면 다음 수업 때 여기에 보여요.</span></div>') +
-      "<div><h4>출석 · 지난 숙제 확인</h4><p class=\"legend\" style=\"margin:2px 0 4px\">버튼을 누를 때마다 바뀌어요. 출석 → 지각 → 결석 / 숙제 – → ✓ 해 옴 → △ 일부 → ✗ 안 해 옴</p>" +
-      (studs.length ? '<div class="att-list" id="att-list">' + rows() + "</div>" : '<p class="empty">이 반에 학생이 없어요. ‘학생’ 탭에서 이 반으로 등록해 주세요.</p>') + "</div>" +
+      (!ex && ds < ymd(today()) ? '<button type="button" class="btn ghost block" data-act="off">이날은 수업이 없었어요 (휴강)</button>' : "") +
+      (prev ? '<div class="prev"><b>지난 수업 · ' + mdw(prev.date) + "</b><span>진도: " + esc(prev.progress || "-") + "</span>" + (prev.note ? "<span>메모: " + esc(prev.note) + "</span>" : "") + '<span class="hwline">오늘 확인할 숙제: <strong>' + esc(prev.homework || "없음") + "</strong></span></div>" : '<div class="prev"><b>첫 수업 기록이에요</b><span>오늘 진도와 숙제를 적어 두면 다음 수업 때 여기에 보여요.</span></div>') +
+      "<div><h4>출석 · 숙제 확인</h4><p class=\"legend\" style=\"margin:2px 0 0\">모두 ‘출석’으로 시작해요. 늦거나 빠진 학생만 바꿔 주세요. 숙제는 해 왔는지 골라 주세요(다시 누르면 지워져요).</p>" +
+      (studs.length ? '<div class="quick"><button type="button" data-act="allo">모두 출석</button><button type="button" data-act="allhw">숙제 모두 해 옴</button></div>' +
+        '<div class="att-head"><span class="nm">학생</span><span>출석</span><span>숙제</span></div><div id="att-list">' + rows() + "</div>" : '<p class="empty">이 반에 학생이 없어요. ‘학생’ 탭에서 이 반으로 등록해 주세요.</p>') + "</div>" +
       '<label class="field"><span>오늘 진도</span><input type="text" name="progress" maxlength="80" placeholder="예: 일차함수 기울기 p.48~52" value="' + esc(ex ? ex.progress : "") + '"></label>' +
       '<label class="field"><span>숙제</span><input type="text" name="homework" maxlength="80" placeholder="예: 익힘책 p.20~21" value="' + esc(ex ? ex.homework : "") + '"></label>' +
       '<label class="field"><span>수업 메모 <span class="muted">(나만 보는 메모)</span></span><textarea name="note" maxlength="300" placeholder="다음 시간에 다시 볼 것, 반 분위기 등">' + esc(ex ? ex.note : "") + "</textarea></label>" +
-      (ex ? "" : '<button type="button" class="btn ghost block" data-act="off">이날 휴강 (수업 없었음)</button>') +
+      (ex || ds < ymd(today()) ? "" : '<button type="button" class="btn ghost block" data-act="off">이날 휴강 (수업 없었음)</button>') +
       '<div class="sheet-foot">' + (ex ? '<button type="button" class="btn danger small" data-act="del">' + (ex.off ? "휴강 취소" : "기록 삭제") + '</button>' : "") +
       '<div class="right"><button type="button" class="btn ghost" data-act="close">취소</button><button type="submit" class="btn">저장</button></div></div></form>';
     openSheet(html, {
@@ -848,8 +918,10 @@
           state.lessons.push({ id: uid(), classId: cid, date: ds, off: true, progress: "", homework: "", note: "", att: {}, hw: {} });
           save(); dlg.close(); toast(mdw(ds) + " " + c.name + " 휴강으로 표시했어요"); return;
         }
-        if (act === "att") { att[id] = ATT_ORDER[(ATT_ORDER.indexOf(att[id]) + 1) % 3]; $("#att-list").innerHTML = rows(); }
-        if (act === "hw") { hw[id] = HW_ORDER[(HW_ORDER.indexOf(hw[id] || "") + 1) % 4]; $("#att-list").innerHTML = rows(); }
+        if (act === "att") { att[id] = el.dataset.v; $("#att-list").innerHTML = rows(); }
+        if (act === "hw") { hw[id] = hw[id] === el.dataset.v ? "" : el.dataset.v; $("#att-list").innerHTML = rows(); }
+        if (act === "allo") { studs.forEach(function (x) { att[x.id] = "o"; }); $("#att-list").innerHTML = rows(); toast("모두 출석으로 바꿨어요"); }
+        if (act === "allhw") { studs.forEach(function (x) { hw[x.id] = "done"; }); $("#att-list").innerHTML = rows(); toast("숙제를 모두 ‘해 옴’으로 바꿨어요"); }
         if (act === "del") {
           if (!ex.off && !confirm(mdw(ds) + " " + c.name + " 수업 기록을 지울까요?")) return;
           state.lessons = state.lessons.filter(function (l) { return l !== ex; });
@@ -1149,7 +1221,7 @@
     if ((t = e.target.closest("[data-pay]"))) return togglePay(t.dataset.pay);
     if ((t = e.target.closest("[data-msg]"))) return openMessage(t.dataset.msg, t.dataset.type);
     if ((t = e.target.closest("[data-student]"))) return openStudent(t.dataset.student);
-    if ((t = e.target.closest("[data-go]"))) return show(t.dataset.go);
+    if ((t = e.target.closest("[data-go]"))) { if (t.dataset.go === "fees") { feeMonth = ymOf(today()); feeFilter = "unpaid"; } return show(t.dataset.go); }
     if ((t = e.target.closest("[data-scroll]"))) { var el = $("#today-makeups"); window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: "smooth" }); }
   });
   $("#day-prev").addEventListener("click", function () { cursor = ymd(addDays(parse(cursor), -1)); renderToday(); });
