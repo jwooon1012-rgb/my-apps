@@ -5,46 +5,52 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>내 화장품 서랍</title>
 <meta name="description" content="내가 가진 화장품의 사용 기한, 한정판 컬렉션, 구매 기록, 다 쓴 화장품, 루틴과 시술 기록을 한곳에서 관리해요.">
-<meta name="theme-color" content="#fcf0f3">
+<meta name="theme-color" content="#5b1d36">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
   /* ===== 색과 글꼴 (밝은 화면 / 어두운 화면) ===== */
   :root {
-    --bg: #fcf0f3; --card: #fffafb; --fg: #3a2228; --muted: #957380; --line: #f3dbe2;
-    --accent: #b8446d; --accent-fg: #ffffff; --soft: #fbe1ea;
-    --gold: #b0705e;
-    --danger: #c0303f; --danger-soft: #fde2e5;
-    --warn: #a9611a; --warn-soft: #fcecdc;
-    --ok: #a0607a; --ok-soft: #f9e6ee;
-    --shadow: 0 1px 1px rgba(150,60,90,.04), 0 8px 24px rgba(184,68,109,.08);
-    --ph: linear-gradient(150deg, #fde8ef, #f7cfdc);
+    --bg: #f9f1f2; --card: #fffbfb; --fg: #2b1a1f; --muted: #8c7178; --line: #efe0e4;
+    --accent: #9b3a5e; --accent-fg: #fff8f9; --soft: #f6e7eb;
+    --gold: #a8844f;
+    --danger: #a3263d; --danger-soft: #fae6e9;
+    --warn: #9c6a1e; --warn-soft: #f8eedd;
+    --ok: #8b5a6a; --ok-soft: #f5e9ed;
+    --shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 10px 30px rgba(110,40,65,.06);
+    --ph: linear-gradient(160deg, #fbeef1 0%, #f1d9e0 100%);
+    --hair: linear-gradient(90deg, transparent, #cfae7c, transparent);
+    --band: linear-gradient(135deg, #5b1d36 0%, #8a3557 60%, #a04a6a 100%);
     --serif: "Gowun Batang", "AppleMyungjo", serif;
     --sans: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #1d1217; --card: #2a1920; --fg: #fbeaf0; --muted: #c49eac; --line: #45293a;
-      --accent: #f49bbb; --accent-fg: #2c0e19; --soft: #4a2235;
-      --gold: #e9b49f;
-      --danger: #ff8c96; --danger-soft: #4a1d24;
-      --warn: #f0bb72; --warn-soft: #402b17;
-      --ok: #eab6c9; --ok-soft: #3d2430;
+      --bg: #161013; --card: #20171b; --fg: #f6eaee; --muted: #b59aa4; --line: #3a2a31;
+      --accent: #e6a6bd; --accent-fg: #2a0f1a; --soft: #3a2230;
+      --gold: #d8b984;
+      --danger: #f08a98; --danger-soft: #45202a;
+      --warn: #e9bf7a; --warn-soft: #3d2e1a;
+      --ok: #e2b8c6; --ok-soft: #33232b;
       --shadow: none;
-      --ph: linear-gradient(150deg, #4f2638, #35202a);
+      --ph: linear-gradient(160deg, #3b2530, #271a20);
+      --hair: linear-gradient(90deg, transparent, #8a7048, transparent);
+      --band: linear-gradient(135deg, #2c1320 0%, #46202f 100%);
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #1d1217; --card: #2a1920; --fg: #fbeaf0; --muted: #c49eac; --line: #45293a;
-    --accent: #f49bbb; --accent-fg: #2c0e19; --soft: #4a2235;
-    --gold: #e9b49f;
-    --danger: #ff8c96; --danger-soft: #4a1d24;
-    --warn: #f0bb72; --warn-soft: #402b17;
-    --ok: #eab6c9; --ok-soft: #3d2430;
+    --bg: #161013; --card: #20171b; --fg: #f6eaee; --muted: #b59aa4; --line: #3a2a31;
+    --accent: #e6a6bd; --accent-fg: #2a0f1a; --soft: #3a2230;
+    --gold: #d8b984;
+    --danger: #f08a98; --danger-soft: #45202a;
+    --warn: #e9bf7a; --warn-soft: #3d2e1a;
+    --ok: #e2b8c6; --ok-soft: #33232b;
     --shadow: none;
-    --ph: linear-gradient(150deg, #4f2638, #35202a);
+    --ph: linear-gradient(160deg, #3b2530, #271a20);
+    --hair: linear-gradient(90deg, transparent, #8a7048, transparent);
+    --band: linear-gradient(135deg, #2c1320 0%, #46202f 100%);
     color-scheme: dark;
   }
 
@@ -312,6 +318,80 @@
     opacity: 0; pointer-events: none; transition: .2s; z-index: 100; max-width: calc(100vw - 32px); text-align: center;
   }
   .toast.on { opacity: 1; transform: translateX(-50%); }
+
+  /* ===== 고급스러운 마감 ===== */
+  body { font-weight: 400; letter-spacing: -.005em; }
+  .top { position: relative; padding-bottom: 18px; margin-bottom: 20px; }
+  .top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--hair); }
+  .eyebrow { font-size: 11px; letter-spacing: .32em; color: var(--gold); }
+  h1 { font-weight: 400; font-size: 29px; letter-spacing: -.015em; margin-top: 4px; }
+  h2 { font-weight: 400; font-size: 20px; letter-spacing: -.01em; }
+  .count { font-size: 13px; letter-spacing: .02em; }
+  .icon-btn { background: transparent; border-color: var(--line); }
+  .btn { font-weight: 500; letter-spacing: .02em; box-shadow: 0 6px 16px rgba(155,58,94,.18); }
+  .btn.ghost, .btn.danger { box-shadow: none; }
+  .btn.ghost { background: transparent; }
+  .card, .item, .stat, .tile, .step { box-shadow: var(--shadow); }
+  .card, .item { border-radius: 22px; }
+  .item { padding: 16px; gap: 16px; }
+  .name { font-weight: 500; font-size: 15.5px; }
+  .meta { font-size: 12.5px; letter-spacing: .01em; }
+  .thumb { width: 54px; height: 54px; border-radius: 16px; box-shadow: inset 0 0 0 1px rgba(168,132,79,.25); }
+  .thumb svg { width: 24px; height: 24px; }
+  .pill { font-weight: 500; font-size: 11.5px; letter-spacing: .02em; padding: 3px 10px; background: transparent; border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent); }
+  .pill.warn { background: var(--warn-soft); border-color: transparent; }
+  .pill.none { border-color: var(--line); }
+  .pill.danger { border-color: transparent; }
+  .bar { height: 2px; }
+  .bar i { background: var(--ok); }
+  .bar.warn i { background: var(--gold); }
+  .pill.warn { color: var(--warn); }
+  .stats { gap: 10px; }
+  .stat { padding: 14px 14px 12px; border-radius: 18px; }
+  .stat b { font-weight: 400; font-size: 28px; letter-spacing: -.02em; }
+  .stat span { font-size: 11.5px; letter-spacing: .04em; }
+  .stat[aria-pressed="true"] { border-color: color-mix(in srgb, var(--gold) 70%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 70%, transparent); }
+  .chips button { font-size: 12.5px; letter-spacing: .02em; background: transparent; }
+  .chips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 500; }
+  .search input { border-color: var(--line) !important; box-shadow: var(--shadow); }
+  .first h3, .season h3 { font-weight: 400; }
+  .first h3 { font-size: 17px; }
+  .season h3 { font-size: 18px; }
+  .seg { padding: 4px; border-color: var(--line); background: transparent; }
+  .seg button { font-size: 13.5px; letter-spacing: .02em; }
+  .notice { background: transparent; border: 1px solid var(--line); }
+  .tile { border-radius: 20px; }
+  .tile .ph { box-shadow: inset 0 0 0 10px rgba(255,255,255,.35); }
+  .tile .nm { font-weight: 500; }
+  .tag { font-weight: 500; letter-spacing: .04em; }
+  .tag.ltd { font-family: var(--serif); letter-spacing: .08em; }
+  .hero .num { font-weight: 400; font-size: 32px; }
+  .next .big { font-weight: 400; }
+  .welcome b { font-weight: 400; font-size: 21px; }
+  nav.tabs { border-top: 0; box-shadow: 0 -1px 0 var(--line); }
+  nav.tabs::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--hair); opacity: .7; }
+  nav.tabs button { font-size: 11px; letter-spacing: .03em; font-weight: 400; }
+  nav.tabs button svg { width: 21px; height: 21px; stroke-width: 1.4; }
+  nav.tabs button[aria-selected="true"] { font-weight: 500; }
+  nav.tabs button[aria-selected="true"]::after { content: ""; position: absolute; bottom: 3px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--gold); }
+  nav.tabs button { position: relative; }
+  .sheet-head h3 { font-weight: 400; font-size: 22px; }
+  .group-title { letter-spacing: .2em; font-weight: 500; }
+  .more-btn { background: transparent; border-style: solid; border-color: var(--line); }
+  .disclaimer { letter-spacing: .01em; }
+
+  /* ===== 위쪽 브랜드 띠 (깊은 로즈 + 골드) ===== */
+  .top {
+    margin: calc(-18px - env(safe-area-inset-top, 0px)) calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 22px calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    padding: calc(26px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) 30px max(20px, env(safe-area-inset-left, 0px));
+    background: var(--band); border-radius: 0 0 30px 30px; position: relative; overflow: hidden;
+  }
+  .top::after { content: ""; position: absolute; left: 24px; right: 24px; bottom: 14px; height: 1px; background: linear-gradient(90deg, transparent, rgba(226,192,141,.7), transparent); }
+  .top::before { content: ""; position: absolute; right: -60px; top: -80px; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle, rgba(255,214,228,.22), transparent 70%); }
+  .top .eyebrow { color: #e2c08d; position: relative; }
+  .top h1 { color: #fff4f1; position: relative; }
+  .top .icon-btn { color: #f6e4da; border-color: rgba(226,192,141,.55); background: rgba(255,255,255,.06); position: relative; }
+  @media (min-width: 640px) { .top { border-radius: 0 0 30px 30px; } }
 </style>
 </head>
 <body>
