@@ -298,6 +298,14 @@
   .photo .box img { width: 100%; height: 100%; object-fit: cover; }
   .photo .acts { display: grid; gap: 6px; }
 
+  .more-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; border: 1px dashed var(--line); background: var(--bg); border-radius: 14px; padding: 12px 14px; font-size: 14px; color: var(--accent); font-weight: 500; min-height: 46px; text-align: left; }
+  textarea.bulk { min-height: 170px; line-height: 1.7; }
+  .bulk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 220px; overflow: auto; }
+  .bulk-list li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border-radius: 10px; background: var(--bg); font-size: 14px; }
+  .bulk-list .nm { min-width: 0; overflow-wrap: anywhere; }
+  .welcome { padding: 22px 18px; display: grid; gap: 10px; text-align: center; justify-items: center; }
+  .welcome b { font-family: var(--serif); font-size: 19px; }
+  .welcome .btn { width: 100%; max-width: 320px; }
   .toast {
     position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(10px);
     background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: 13.5px;
@@ -335,7 +343,7 @@
     <div class="chips filter-chips" id="kind-chips"></div>
     <div class="sec-head">
       <h2>내 화장품 <span class="count" id="drawer-count"></span></h2>
-      <button class="btn small" id="add-product">＋ 화장품 추가</button>
+      <div style="display:flex;gap:8px"><button class="btn small ghost" id="add-bulk">여러 개</button><button class="btn small" id="add-product">＋ 화장품 추가</button></div>
     </div>
     <ul class="list" id="product-list"></ul>
   </section>
@@ -347,6 +355,7 @@
       <button data-seg="wish" aria-pressed="false">위시리스트</button>
     </div>
     <div class="stats" id="col-stats"></div>
+    <div class="chips filter-chips" id="col-group" hidden><button data-group="season" aria-pressed="true">시즌별</button><button data-group="brand" aria-pressed="false">브랜드별</button></div>
     <div class="sec-head">
       <h2 id="col-title">시즌별 한정판</h2>
       <button class="btn small" id="add-col">＋ 한정판 추가</button>
@@ -595,6 +604,8 @@
   var KINDS = [["all", "전체"], ["unopened", "미개봉"], ["small", "샘플·미니"], ["pouch", "여행 파우치"], ["limited", "한정판"]];
   function renderDrawer() {
     var all = owned().map(function (p) { return { p: p, s: status(p) }; });
+    var isEmpty = !all.length; // 비어 있으면 숫자·필터·검색을 숨겨서 안내만 보이게
+    $("#view-drawer .search").hidden = isEmpty; $("#stats").hidden = isEmpty; $("#kind-chips").hidden = isEmpty;
     var soon = all.filter(function (x) { return x.s.days >= 0 && x.s.days <= 30; }).length;
     var over = all.filter(function (x) { return x.s.days < 0; }).length;
     $("#stats").innerHTML = [["all", all.length, "전체", ""], ["soon", soon, "30일 이내", soon ? "warn" : ""], ["over", over, "기한 지남", over ? "danger" : ""]].map(function (s) {
@@ -633,7 +644,9 @@
     $("#drawer-count").textContent = list.length + "개";
     var el = $("#product-list");
     if (!list.length) {
-      el.innerHTML = '<li class="empty">' + (all.length ? "해당하는 화장품이 없어요" : "서랍이 비어 있어요.<br>‘화장품 추가’로 첫 화장품을 넣어 보세요.") + "</li>";
+      el.innerHTML = all.length ? '<li class="empty">해당하는 화장품이 없어요</li>' :
+        '<li class="card welcome"><b>서랍이 비어 있어요</b><span class="muted small">화장대를 보면서 이름만 한 줄씩 적으면 한 번에 들어가요. 종류는 이름을 보고 알아서 골라요.</span>' +
+        '<button class="btn" data-bulk>여러 개 한 번에 넣기</button><button class="btn ghost" data-one>하나씩 자세히 넣기</button></li>';
       return;
     }
     el.innerHTML = list.map(function (x) {
@@ -669,7 +682,7 @@
   $("#q").addEventListener("input", function (e) { q = e.target.value; renderDrawer(); });
 
   /* ===== 화면 2: 한정판 컬렉션 ===== */
-  var colSeg = "own";
+  var colSeg = "own", colGroup = "season";
   function renderCollection() {
     $$("#col-seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.seg === colSeg)); });
     var mine = state.products.filter(function (p) { return p.limited && p.status !== "wish"; });
@@ -679,7 +692,9 @@
     $("#col-stats").innerHTML = colSeg === "own"
       ? '<div class="stat"><b>' + mine.length + '</b><span>한정판</span></div><div class="stat"><b>' + Object.keys(seasons).length + '</b><span>시즌</span></div><div class="stat"><b class="money">' + man(spent) + "</b><span>쓴 돈</span></div>"
       : '<div class="stat"><b>' + wish.length + '</b><span>갖고 싶은 것</span></div><div class="stat"><b>' + wish.filter(function (p) { return p.release && p.release >= ymd(today()); }).length + '</b><span>출시 예정</span></div><div class="stat"><b class="money">' + man(wish.reduce(function (a, p) { return a + (Number(p.price) || 0); }, 0)) + "</b><span>모두 사면</span></div>";
-    $("#col-title").textContent = colSeg === "own" ? "시즌별 한정판" : "위시리스트";
+    $("#col-group").hidden = colSeg !== "own";
+    $$("#col-group button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.group === colGroup)); });
+    $("#col-title").textContent = colSeg === "own" ? (colGroup === "brand" ? "브랜드별 한정판" : "시즌별 한정판") : "위시리스트";
     $("#add-col").textContent = colSeg === "own" ? "＋ 한정판 추가" : "＋ 갖고 싶은 것";
     var list = colSeg === "own" ? mine : wish, el = $("#col-list");
     if (!list.length) {
@@ -687,10 +702,12 @@
       return;
     }
     var groups = {};
-    list.forEach(function (p) { var k = p.season || "시즌 미정"; (groups[k] = groups[k] || []).push(p); });
+    var byBrand = colSeg === "own" && colGroup === "brand", NONE = byBrand ? "브랜드 미정" : "시즌 미정";
+    list.forEach(function (p) { var k = (byBrand ? p.brand : p.season) || NONE; (groups[k] = groups[k] || []).push(p); });
     var keyDate = function (p) { return p.release || p.buyDate || ""; };
     var order = Object.keys(groups).sort(function (a, b) {
-      if (a === "시즌 미정") return 1; if (b === "시즌 미정") return -1;
+      if (a === NONE) return 1; if (b === NONE) return -1;
+      if (byBrand) return (groups[b].length - groups[a].length) || a.localeCompare(b, "ko");
       var ma = groups[a].map(keyDate).sort().pop() || "", mb = groups[b].map(keyDate).sort().pop() || "";
       return ma === mb ? b.localeCompare(a, "ko") : (ma < mb ? 1 : -1);
     });
@@ -711,6 +728,7 @@
         }).join("") + "</div>";
     }).join("");
   }
+  $("#col-group").addEventListener("click", function (e) { var b = e.target.closest("[data-group]"); if (b) { colGroup = b.dataset.group; renderCollection(); } });
   $("#col-seg").addEventListener("click", function (e) { var b = e.target.closest("[data-seg]"); if (b) { colSeg = b.dataset.seg; renderCollection(); } });
   $("#add-col").addEventListener("click", function () { if (colSeg === "own") openProduct(null, { limited: true }); else openWish(null); });
 
@@ -922,6 +940,7 @@
     if (handler.click) handler.click(a.dataset.act, a, e);
   });
   dlg.addEventListener("change", function (e) { if (handler.change) handler.change(e); });
+  dlg.addEventListener("input", function (e) { if (handler.input) handler.input(e); });
   dlg.addEventListener("submit", function (e) { e.preventDefault(); if (handler.submit && handler.submit(e.target) !== false) dlg.close(); });
   dlg.addEventListener("close", function () { render(); });
 
@@ -951,45 +970,61 @@
     return list.map(function (s) { return '<button type="button" data-act="season" data-v="' + esc(s) + '" aria-pressed="' + (s === cur) + '">' + esc(s) + "</button>"; }).join("");
   }
 
+  /* ---------- 이름으로 종류 알아맞히기 (입력 수고 줄이기) ---------- */
+  var GUESS = [["아이크림", "아이크림"], ["선크림", "선크림"], ["선스틱", "선크림"], ["선쿠션", "선크림"], ["자외선", "선크림"], ["썬", "선크림"],
+    ["클렌징", "클렌저"], ["클렌저", "클렌저"], ["폼", "클렌저"], ["토너", "토너"], ["미스트", "토너"], ["에센스", "에센스"], ["세럼", "세럼"],
+    ["앰플", "앰플"], ["로션", "로션"], ["에멀전", "로션"], ["쿠션", "베이스"], ["팩트", "베이스"], ["파운데이션", "베이스"],
+    ["프라이머", "베이스"], ["컨실러", "베이스"], ["비비", "베이스"], ["마스크", "마스크팩"], ["팩", "마스크팩"], ["립", "립"], ["틴트", "립"], ["글로스", "립"], ["섀도", "아이섀도"], ["팔레트", "아이섀도"],
+    ["블러셔", "블러셔"], ["치크", "블러셔"], ["하이라이터", "블러셔"], ["향수", "향수"], ["퍼퓸", "향수"], ["크림", "크림"], ["밤", "크림"]];
+  function guessType(name) {
+    var n = (name || "").replace(/\s/g, "");
+    for (var i = 0; i < GUESS.length; i++) if (n.indexOf(GUESS[i][0]) >= 0) return GUESS[i][1];
+    return "";
+  }
+
   /* ===== 화장품 추가 / 수정 ===== */
   function openProduct(p, preset) {
     if (p && p.status === "wish") return openWish(p);
     if (p && p.status === "finished") return openFinished(p);
     var d = blank(Object.assign({ buyDate: ymd(today()), opened: ymd(today()) }, preset || {}, p ? JSON.parse(JSON.stringify(p)) : {}));
-    if (preset && preset.unopened) d.opened = "";
+    var typeTouched = !!p;
+    // 기본은 꼭 필요한 칸만. 이미 적어 둔 정보가 있거나 한정판이면 '더 적기'를 펼쳐 둬요
+    var more = !!(preset && preset.limited) || !!(p && (p.photo || p.brand || p.price || p.shop || p.limited || p.pouch || p.size !== "full"));
     function chips(list, cur, act) { return Object.keys(list).map(function (k) { return '<button type="button" data-act="' + act + '" data-v="' + k + '" aria-pressed="' + (k === cur) + '">' + list[k] + "</button>"; }).join(""); }
     var typeMap = {}; TYPES.forEach(function (t) { typeMap[t] = t; });
     function draw() {
       var s = d.opened ? status(d) : null;
-      var html = '<form class="sheet" autocomplete="off">' + head(p ? "화장품 정보" : (d.limited ? "한정판 추가" : "화장품 추가"), p && s ? s.text : "") +
-        photoBlock(d.photo) +
-        '<div class="two"><label class="field"><span>이름</span><input type="text" name="name" required maxlength="40" placeholder="예: 수분 크림" value="' + esc(d.name) + '"></label>' +
-        '<label class="field"><span>브랜드</span><input type="text" name="brand" maxlength="30" placeholder="선택" value="' + esc(d.brand) + '"></label></div>' +
-        '<div class="field"><span>종류</span><div class="chips">' + chips(typeMap, d.type, "type") + "</div></div>" +
-        '<div class="field"><span>크기</span><div class="chips">' + chips(SIZES, d.size, "size") + "</div></div>" +
-        '<p class="group-title">사용 기한</p><div class="group">' +
+      var html = '<form class="sheet" autocomplete="off">' + head(p ? "화장품 정보" : (d.limited ? "한정판 추가" : "화장품 추가"), p && s ? s.text : (p ? "" : "이름만 적어도 저장돼요")) +
+        '<label class="field"><span>이름</span><input type="text" name="name" required maxlength="40" placeholder="예: 수분 크림" value="' + esc(d.name) + '"></label>' +
+        '<div class="field"><span>종류 <span class="muted" id="type-hint">' + (!p && d.name && !typeTouched ? "· 이름을 보고 골랐어요" : "") + '</span></span><div class="chips" id="type-chips">' + chips(typeMap, d.type, "type") + "</div></div>" +
         '<div class="two"><label class="field"><span>개봉일</span><input type="date" name="opened" value="' + d.opened + '"' + (d.opened ? "" : " disabled") + '></label>' +
         '<label class="field"><span>개봉 후 사용 기한</span><select name="months">' + [3, 6, 9, 12, 18, 24, 36].map(function (m) { return "<option value=\"" + m + "\"" + (+d.months === m ? " selected" : "") + ">" + m + "개월</option>"; }).join("") + "</select></label></div>" +
         '<label class="check"><input type="checkbox" name="unopened"' + (d.opened ? "" : " checked") + "> 아직 개봉 안 했어요</label>" +
-        '<span class="preview" id="exp-preview"></span></div>' +
-        '<p class="group-title">구매 정보</p><div class="group">' +
-        '<div class="two"><label class="field"><span>산 날짜</span><input type="date" name="buyDate" value="' + d.buyDate + '"></label>' +
-        '<label class="field"><span>가격 (원)</span><input type="number" name="price" inputmode="numeric" min="0" step="1000" placeholder="0" value="' + (d.price || "") + '"></label></div>' +
-        '<label class="field"><span>구매처</span><input type="text" name="shop" maxlength="30" placeholder="예: 백화점, 온라인" value="' + esc(d.shop) + '"></label></div>' +
-        '<p class="group-title">한정판 · 파우치</p><div class="group">' +
-        '<label class="check"><input type="checkbox" name="limited"' + (d.limited ? " checked" : "") + "> 시즌 한정판이에요</label>" +
-        (d.limited ? '<label class="field"><span>시즌</span><input type="text" name="season" maxlength="30" placeholder="예: ' + today().getFullYear() + ' 홀리데이" value="' + esc(d.season) + '"></label><div class="chips">' + seasonChips(d.season) + "</div>" : "") +
-        '<label class="check"><input type="checkbox" name="pouch"' + (d.pouch ? " checked" : "") + "> 여행 파우치에 넣기</label></div>" +
+        '<span class="preview" id="exp-preview"></span>' +
+        '<button type="button" class="more-btn" data-act="more" aria-expanded="' + more + '">' + (more ? "간단히 보기" : "사진 · 브랜드 · 가격 · 한정판 더 적기") + '<span aria-hidden="true">' + (more ? "▴" : "▾") + "</span></button>" +
+        (more ?
+          photoBlock(d.photo) +
+          '<label class="field"><span>브랜드</span><input type="text" name="brand" maxlength="30" value="' + esc(d.brand) + '"></label>' +
+          '<div class="field"><span>크기</span><div class="chips">' + chips(SIZES, d.size, "size") + "</div></div>" +
+          '<p class="group-title">구매 정보</p><div class="group">' +
+          '<div class="two"><label class="field"><span>산 날짜</span><input type="date" name="buyDate" value="' + d.buyDate + '"></label>' +
+          '<label class="field"><span>가격 (원)</span><input type="number" name="price" inputmode="numeric" min="0" step="1000" placeholder="0" value="' + (d.price || "") + '"></label></div>' +
+          '<label class="field"><span>구매처</span><input type="text" name="shop" maxlength="30" placeholder="예: 백화점, 온라인" value="' + esc(d.shop) + '"></label></div>' +
+          '<p class="group-title">한정판 · 파우치</p><div class="group">' +
+          '<label class="check"><input type="checkbox" name="limited"' + (d.limited ? " checked" : "") + "> 시즌 한정판이에요</label>" +
+          (d.limited ? '<label class="field"><span>시즌</span><input type="text" name="season" maxlength="30" placeholder="예: ' + today().getFullYear() + ' 홀리데이" value="' + esc(d.season) + '"></label><div class="chips">' + seasonChips(d.season) + "</div>" : "") +
+          '<label class="check"><input type="checkbox" name="pouch"' + (d.pouch ? " checked" : "") + "> 여행 파우치에 넣기</label></div>"
+          : "") +
         foot(p ? '<button type="button" class="btn danger small" data-act="del">삭제</button>' : "", "저장", p ? '<button type="button" class="btn ghost" data-act="finish">다 썼어요</button>' : "") + "</form>";
       var top = dlg.open ? dlg.scrollTop : 0;
       openSheet(html, H); dlg.scrollTop = top; preview();
     }
     function readForm() {
       var f = $("#sheet-body form");
-      d.name = f.name.value; d.brand = f.brand.value; d.months = +f.months.value; d.buyDate = f.buyDate.value;
-      d.price = f.price.value; d.shop = f.shop.value; d.pouch = f.pouch.checked; d.limited = f.limited.checked;
-      if (f.season) d.season = f.season.value;
+      d.name = f.name.value; d.months = +f.months.value;
       d.opened = f.unopened.checked ? "" : (f.opened.value || ymd(today()));
+      if (f.brand) { d.brand = f.brand.value; d.buyDate = f.buyDate.value; d.price = f.price.value; d.shop = f.shop.value; d.pouch = f.pouch.checked; d.limited = f.limited.checked; }
+      if (f.season) d.season = f.season.value;
       return f;
     }
     function preview() {
@@ -1001,7 +1036,9 @@
     }
     var H = {
       click: function (act, el) {
-        if (act === "type" || act === "size") { readForm(); d[act] = el.dataset.v; draw(); }
+        if (act === "type") { readForm(); typeTouched = true; d.type = el.dataset.v; draw(); }
+        if (act === "size") { readForm(); d.size = el.dataset.v; draw(); }
+        if (act === "more") { readForm(); more = !more; draw(); }
         if (act === "season") { readForm(); d.season = el.dataset.v; draw(); }
         if (act === "photo") { readForm(); pickPhoto(function (data) { d.photo = data; draw(); }); }
         if (act === "nophoto") { readForm(); d.photo = ""; draw(); }
@@ -1010,6 +1047,13 @@
           if (!confirm("‘" + p.name + "’을(를) 지울까요?\n루틴에 있는 이 화장품 단계도 함께 지워져요.\n(다 쓴 거라면 ‘다 썼어요’를 누르면 기록이 남아요)")) return;
           removeProduct(p); dlg.close(); toast("삭제했어요");
         }
+      },
+      input: function (e) { // 이름을 적는 동안 종류를 알아서 골라 줘요 (직접 고르면 그대로 둬요)
+        if (e.target.name !== "name" || typeTouched) return;
+        var g = guessType(e.target.value); if (!g || g === d.type) return;
+        d.type = g;
+        $$("#type-chips button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === g)); });
+        $("#type-hint").textContent = "· 이름을 보고 골랐어요";
       },
       submit: function () {
         readForm();
@@ -1027,6 +1071,44 @@
       if (["opened", "months", "unopened"].indexOf(e.target.name) >= 0) preview();
     };
     draw();
+  }
+
+  /* ===== 여러 개 한 번에 넣기 ===== */
+  function openBulk() {
+    var mode = "using";
+    function lines() {
+      var ta = $("#bulk-text"); if (!ta) return [];
+      return ta.value.split(/\n/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 60);
+    }
+    function previewList() {
+      var ls = lines();
+      $("#bulk-count").textContent = ls.length ? ls.length + "개" : "";
+      $("#bulk-preview").innerHTML = ls.map(function (n) {
+        var g = guessType(n) || "기타";
+        return '<li><span class="nm">' + esc(n) + '</span><span class="tag">' + g + "</span></li>";
+      }).join("");
+    }
+    function modeChips() {
+      return [["using", "지금 쓰는 중 (오늘 개봉으로)"], ["unopened", "아직 미개봉"]].map(function (m) {
+        return '<button type="button" data-act="mode" data-v="' + m[0] + '" aria-pressed="' + (mode === m[0]) + '">' + m[1] + "</button>";
+      }).join("");
+    }
+    var html = '<form class="sheet" autocomplete="off">' + head("여러 개 한 번에 넣기", "화장대를 보면서 이름만 한 줄씩 적어 주세요") +
+      '<textarea id="bulk-text" class="bulk" maxlength="2000" placeholder="수분 크림\n비타민 세럼\n톤업 선크림\n홀리데이 립 틴트"></textarea>' +
+      '<div class="field"><span>상태</span><div class="chips" id="mode-chips">' + modeChips() + "</div></div>" +
+      '<div class="field"><span>이렇게 들어가요 <b id="bulk-count"></b></span><ul class="bulk-list" id="bulk-preview"></ul></div>' +
+      '<p class="small muted" style="margin:0">종류는 이름을 보고 알아서 골라요. 개봉일, 가격, 사진은 나중에 하나씩 눌러서 고치면 돼요.</p>' +
+      foot("", "서랍에 넣기") + "</form>";
+    openSheet(html, {
+      click: function (act, el) { if (act === "mode") { mode = el.dataset.v; $("#mode-chips").innerHTML = modeChips(); } },
+      input: function (e) { if (e.target.id === "bulk-text") previewList(); },
+      submit: function () {
+        var ls = lines(); if (!ls.length) { toast("이름을 한 줄에 하나씩 적어 주세요"); return false; }
+        ls.forEach(function (n) { state.products.push(blank({ name: n.slice(0, 40), type: guessType(n) || "기타", opened: mode === "using" ? ymd(today()) : "", buyDate: "" })); });
+        if (save()) toast(ls.length + "개를 서랍에 넣었어요. 하나씩 눌러 자세히 고칠 수 있어요");
+      }
+    });
+    setTimeout(function () { var t = $("#bulk-text"); if (t) t.focus(); }, 50);
   }
   function removeProduct(p) {
     state.products = state.products.filter(function (x) { return x !== p; });
@@ -1161,8 +1243,11 @@
     if ((t = e.target.closest("[data-edit]"))) { openProduct(prod(t.dataset.edit)); return; }
     if ((t = e.target.closest("[data-proc]"))) { openProc(state.procs.find(function (x) { return x.id === t.dataset.proc; })); return; }
     if (e.target.closest("[data-clear-examples]")) clearExamples();
+    if (e.target.closest("[data-bulk]")) openBulk();
+    if (e.target.closest("[data-one]")) openProduct(null);
   });
   $("#add-product").addEventListener("click", function () { openProduct(null); });
+  $("#add-bulk").addEventListener("click", openBulk);
 
   var start = "drawer";
   try { start = sessionStorage.getItem(KEY + "-tab") || "drawer"; } catch (e) {}
