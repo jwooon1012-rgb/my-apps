@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>내 화장품 서랍</title>
-<meta name="description" content="내가 가진 화장품의 사용 기한, 아침·저녁 루틴, 피부과 시술 기록을 한곳에서 관리해요.">
+<meta name="description" content="내가 가진 화장품의 사용 기한, 한정판 컬렉션, 구매 기록, 다 쓴 화장품, 루틴과 시술 기록을 한곳에서 관리해요.">
 <meta name="theme-color" content="#f7f3ee">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
@@ -13,7 +13,7 @@
   :root {
     --bg: #f7f3ee; --card: #fffdfa; --fg: #2a2320; --muted: #857a72; --line: #e9e1d8;
     --accent: #8c4a52; --accent-fg: #fffaf7; --soft: #f4e8e5;
-    --gold: #a8844f;
+    --gold: #9a7643;
     --danger: #b93a33; --danger-soft: #fbe8e5;
     --warn: #9a6210; --warn-soft: #f8eedb;
     --ok: #4c7a5c; --ok-soft: #e6f0e8;
@@ -46,102 +46,153 @@
   }
 
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0; background: var(--bg); color: var(--fg);
     font-family: var(--sans); font-size: 15px; line-height: 1.55;
-    -webkit-tap-highlight-color: transparent;
-    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent; overflow-x: hidden;
   }
   button, input, select, textarea { font: inherit; color: inherit; }
   button { cursor: pointer; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  /* ===== 전체 틀: 휴대폰 폭 기준, 컴퓨터에서는 가운데 정렬 ===== */
+  /* ===== 전체 틀: 휴대폰 폭 기준, 컴퓨터에서는 가운데 ===== */
   .app {
-    max-width: 560px; margin: 0 auto; min-height: 100vh; min-height: 100dvh;
-    padding: calc(20px + env(safe-area-inset-top, 0px))
+    max-width: 600px; margin: 0 auto; min-height: 100vh; min-height: 100dvh;
+    padding: calc(18px + env(safe-area-inset-top, 0px))
              max(16px, env(safe-area-inset-right, 0px))
-             calc(96px + env(safe-area-inset-bottom, 0px))
+             calc(100px + env(safe-area-inset-bottom, 0px))
              max(16px, env(safe-area-inset-left, 0px));
   }
-  .top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+  .top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
   .eyebrow { margin: 0; font-size: 11.5px; letter-spacing: .22em; color: var(--gold); font-weight: 500; }
-  h1 { margin: 2px 0 0; font-family: var(--serif); font-weight: 700; font-size: 26px; letter-spacing: -.01em; }
-  .today { font-size: 13px; color: var(--muted); white-space: nowrap; }
-
+  h1 { margin: 2px 0 0; font-family: var(--serif); font-weight: 700; font-size: 25px; letter-spacing: -.01em; }
   .view { display: none; }
   .view.on { display: block; animation: fade .25s ease; }
   @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { .view.on { animation: none; } }
 
-  .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 22px 0 10px; }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 22px 0 10px; flex-wrap: wrap; }
   h2 { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 19px; }
+  .count { font-family: var(--sans); color: var(--muted); font-weight: 400; font-size: 14px; }
   .btn {
-    border: 0; border-radius: 999px; padding: 9px 16px; min-height: 40px;
+    border: 0; border-radius: 999px; padding: 9px 16px; min-height: 42px;
     background: var(--accent); color: var(--accent-fg); font-weight: 500; font-size: 14px;
-    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
   }
-  .btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+  .btn.ghost { background: var(--card); color: var(--fg); border: 1px solid var(--line); }
   .btn.danger { background: transparent; color: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent); }
   .btn.small { min-height: 34px; padding: 6px 12px; font-size: 13px; }
+  .btn.block { width: 100%; }
   .linkbtn { border: 0; background: none; padding: 4px 2px; color: var(--accent); font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
-
+  .icon-btn {
+    width: 42px; height: 42px; flex: none; border-radius: 50%; border: 1px solid var(--line); background: var(--card);
+    display: grid; place-items: center; padding: 0;
+  }
+  .icon-btn svg { width: 18px; height: 18px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
 
-  /* 예시 안내 띠 */
-  .notice {
-    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-    padding: 12px 14px; border-radius: 14px; margin-bottom: 14px;
-    background: var(--soft); font-size: 13.5px;
+  .notice { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: 14px; margin-bottom: 12px; background: var(--soft); font-size: 13px; }
+  .notice p { margin: 0; flex: 1 1 180px; }
+  .tag {
+    display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px; vertical-align: 1px; white-space: nowrap;
+    color: var(--muted); border: 1px solid var(--line); font-family: var(--sans);
   }
-  .notice p { margin: 0; flex: 1 1 200px; }
-  .tag-ex {
-    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em;
-    padding: 1px 7px; border-radius: 6px; vertical-align: 2px;
-    color: var(--gold); border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
-  }
+  .tag.ex { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 55%, transparent); }
+  .tag.ltd { color: var(--accent-fg); background: var(--accent); border-color: transparent; }
+  .tag.ok { color: var(--ok); background: var(--ok-soft); border-color: transparent; }
+  .tag.warn { color: var(--warn); background: var(--warn-soft); border-color: transparent; }
+  .tag.danger { color: var(--danger); background: var(--danger-soft); border-color: transparent; }
 
-  /* ===== 서랍 요약 ===== */
-  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .stat {
-    padding: 12px 10px; text-align: left; border-radius: 14px;
-    background: var(--card); border: 1px solid var(--line);
-  }
+  /* ===== 서랍 ===== */
+  .search { position: relative; }
+  .search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+  .search input { padding-left: 42px !important; border-radius: 999px !important; background: var(--card) !important; }
+  .found { padding: 14px 16px; margin-top: 10px; display: grid; gap: 6px; font-size: 14px; }
+  .found b.big { font-family: var(--serif); font-size: 18px; }
+  .first { padding: 14px 16px; margin-top: 12px; display: grid; gap: 8px; }
+  .first h3 { margin: 0; font-family: var(--serif); font-size: 16px; }
+  .first-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; border: 0; background: none; padding: 4px 0; text-align: left; width: 100%; }
+  .first-row .nm { min-width: 0; overflow-wrap: anywhere; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .stat { padding: 11px 10px; text-align: left; border-radius: 14px; background: var(--card); border: 1px solid var(--line); min-width: 0; }
   .stat[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-  .stat b { display: block; font-family: var(--serif); font-size: 24px; line-height: 1.2; }
-  .stat span { font-size: 12.5px; color: var(--muted); }
+  .stat b { display: block; font-family: var(--serif); font-size: 22px; line-height: 1.25; overflow-wrap: anywhere; }
+  .stat b.money { font-size: 16px; line-height: 1.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat span { font-size: 12px; color: var(--muted); }
   .stat.warn b { color: var(--warn); }
   .stat.danger b { color: var(--danger); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font-size: 13px; min-height: 34px; }
+  .chips button[aria-pressed="true"] { background: var(--soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .filter-chips { margin-top: 10px; }
 
-  /* ===== 화장품 목록 ===== */
   .list { display: grid; gap: 10px; padding: 0; margin: 0; list-style: none; }
   .item {
-    width: 100%; text-align: left; padding: 14px 16px; display: grid; gap: 10px;
+    width: 100%; text-align: left; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start;
     background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow);
   }
   .item.expired { border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); background: color-mix(in srgb, var(--danger-soft) 55%, var(--card)); }
-  .row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-  .name { font-weight: 700; font-size: 15.5px; overflow-wrap: anywhere; }
-  .meta { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
-  .pill {
-    flex: none; font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
-    background: var(--ok-soft); color: var(--ok);
-  }
+  .item .body { flex: 1; min-width: 0; display: grid; gap: 8px; }
+  .thumb { width: 48px; height: 48px; flex: none; border-radius: 12px; object-fit: cover; display: grid; place-items: center; font-family: var(--serif); font-weight: 700; font-size: 18px; color: #fff; overflow: hidden; }
+  .row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .name { font-weight: 700; font-size: 15px; overflow-wrap: anywhere; }
+  .meta { font-size: 12.5px; color: var(--muted); margin-top: 1px; overflow-wrap: anywhere; }
+  .pill { flex: none; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; background: var(--ok-soft); color: var(--ok); }
   .pill.warn { background: var(--warn-soft); color: var(--warn); }
   .pill.danger { background: var(--danger); color: #fff; }
   .pill.none { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+  .status-row { display: flex; align-items: center; gap: 10px; }
+  .status-row .bar { flex: 1; }
   .bar { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
   .bar i { display: block; height: 100%; background: var(--ok); border-radius: 4px; }
-  .bar.accent i { background: var(--accent); }
   .bar.warn i { background: var(--warn); }
   .bar.danger i { background: var(--danger); }
-  .empty { text-align: center; color: var(--muted); padding: 28px 16px; font-size: 14px; border: 1px dashed var(--line); border-radius: 16px; }
+  .bar.accent i { background: var(--accent); }
+  .empty { text-align: center; color: var(--muted); padding: 26px 16px; font-size: 14px; border: 1px dashed var(--line); border-radius: 16px; }
+
+  /* ===== 컬렉션 ===== */
+  .seg { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
+  .seg button { border: 0; background: none; border-radius: 999px; padding: 8px 0; font-weight: 500; color: var(--muted); min-height: 40px; font-size: 14px; }
+  .seg button[aria-pressed="true"], .seg button[aria-selected="true"] { background: var(--accent); color: var(--accent-fg); }
+  .season { margin: 22px 0 10px; display: flex; align-items: baseline; gap: 8px; }
+  .season h3 { margin: 0; font-family: var(--serif); font-size: 17px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (min-width: 520px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .tile { border: 1px solid var(--line); background: var(--card); border-radius: 16px; padding: 0; overflow: hidden; text-align: left; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+  .tile .ph { aspect-ratio: 1; width: 100%; display: grid; place-items: center; font-family: var(--serif); font-size: 34px; font-weight: 700; color: #fff; position: relative; overflow: hidden; }
+  .tile .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tile .ph .corner { position: absolute; left: 8px; top: 8px; }
+  .tile .tx { padding: 10px 12px 12px; display: grid; gap: 2px; }
+  .tile .nm { font-weight: 700; font-size: 14px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .tile .br { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+
+  /* ===== 기록 (지출 / 다 쓴 것) ===== */
+  .hero { padding: 18px 16px 14px; margin-top: 12px; display: grid; gap: 4px; }
+  .hero .lbl { font-size: 13px; color: var(--muted); }
+  .hero .num { font-family: var(--serif); font-size: 28px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+  .chart { margin-top: 14px; }
+  .readout { font-size: 13px; min-height: 1.6em; }
+  .readout b { font-weight: 700; }
+  .bars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; height: 120px; border-bottom: 1px solid var(--line); margin-top: 6px; }
+  .bars button { border: 0; background: none; padding: 0 1px; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+  .bars i { display: block; width: 100%; max-width: 16px; background: color-mix(in srgb, var(--accent) 45%, var(--card)); border-radius: 4px 4px 0 0; }
+  .bars button[aria-pressed="true"] i { background: var(--accent); }
+  .bars button:hover i { background: var(--accent); }
+  .months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); font-size: 10.5px; color: var(--muted); text-align: center; margin-top: 4px; }
+  .months .on { color: var(--fg); font-weight: 700; }
+  .breakdown { display: grid; gap: 10px; padding: 14px 16px; }
+  .bd-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 13.5px; }
+  .bd-row .bar { height: 8px; }
+  .bd-row .v { font-weight: 500; white-space: nowrap; font-size: 13px; }
+  .yearnav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+  .yearnav b { font-family: var(--serif); font-size: 18px; }
+  .review { font-size: 13.5px; padding: 8px 10px; border-radius: 10px; background: var(--bg); overflow-wrap: anywhere; }
 
   /* ===== 루틴 ===== */
-  .seg { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
-  .seg button { border: 0; background: none; border-radius: 999px; padding: 9px 0; font-weight: 500; color: var(--muted); min-height: 40px; }
-  .seg button[aria-selected="true"] { background: var(--accent); color: var(--accent-fg); }
   .progress { padding: 16px; margin-top: 14px; display: grid; gap: 10px; }
   .progress .row { align-items: center; }
   .progress strong { font-family: var(--serif); font-size: 18px; }
@@ -151,27 +202,19 @@
   .day i.half { background: color-mix(in srgb, var(--accent) 30%, transparent); border-color: transparent; }
   .day i.full { background: var(--accent); border-color: var(--accent); }
   .day.is-today { color: var(--fg); font-weight: 700; }
-
   .step {
     display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
-    padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow);
-    min-height: 60px;
+    padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); min-height: 60px;
   }
-  .step .no {
-    flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
-    font-size: 13px; font-weight: 700; border: 1.5px solid var(--line); color: var(--muted);
-  }
+  .step .no { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; border: 1.5px solid var(--line); color: var(--muted); }
   .step.done .no { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
-  .step.done .name { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent); }
+  .step.done .name { color: var(--muted); text-decoration: line-through; }
   .step .body { flex: 1; min-width: 0; }
   .step .tools { display: flex; gap: 4px; flex: none; }
-  .icon-btn {
-    width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg);
-    display: grid; place-items: center; padding: 0;
-  }
-  .icon-btn:disabled { opacity: .35; cursor: default; }
-  .icon-btn svg { width: 16px; height: 16px; }
-  .icon-btn.del { color: var(--danger); }
+  .sq { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); display: grid; place-items: center; padding: 0; }
+  .sq:disabled { opacity: .35; cursor: default; }
+  .sq svg { width: 16px; height: 16px; }
+  .sq.del { color: var(--danger); }
 
   /* ===== 시술 ===== */
   .next { padding: 16px; display: grid; gap: 4px; background: var(--accent); color: var(--accent-fg); border: 0; }
@@ -180,13 +223,9 @@
   .next .sub { font-size: 13.5px; opacity: .9; }
   .next.none { background: var(--card); color: var(--muted); border: 1px dashed var(--line); }
   .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-  .summary .stat { cursor: default; }
-  .summary .stat b { font-size: 19px; overflow-wrap: anywhere; }
   .date-chip { flex: none; text-align: center; width: 52px; padding: 6px 0; border-radius: 12px; background: var(--soft); }
   .date-chip b { display: block; font-family: var(--serif); font-size: 19px; line-height: 1.1; }
   .date-chip span { font-size: 11px; color: var(--muted); }
-  .proc .row { align-items: center; }
-  .proc .main { flex: 1; min-width: 0; }
   .cost { font-weight: 700; white-space: nowrap; font-size: 14px; }
   .appt { font-size: 12.5px; color: var(--accent); margin-top: 3px; }
 
@@ -198,59 +237,63 @@
     background: color-mix(in srgb, var(--card) 92%, transparent);
     -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
     border-top: 1px solid var(--line);
-    padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+    padding: 4px max(4px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px));
   }
-  nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); }
-  nav.tabs button {
-    border: 0; background: none; display: grid; justify-items: center; gap: 2px;
-    padding: 6px 0; min-height: 54px; color: var(--muted); font-size: 12px; font-weight: 500;
-  }
+  nav.tabs .in { max-width: 600px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  nav.tabs button { border: 0; background: none; display: grid; justify-items: center; gap: 1px; padding: 6px 0; min-height: 54px; color: var(--muted); font-size: 11.5px; font-weight: 500; }
   nav.tabs button svg { width: 22px; height: 22px; }
-  nav.tabs button[aria-selected="true"] { color: var(--accent); }
+  nav.tabs button[aria-selected="true"] { color: var(--accent); font-weight: 700; }
 
-  /* ===== 입력 창 (휴대폰: 아래에서 올라오는 시트 / 컴퓨터: 가운데) ===== */
+  /* ===== 입력 창 (휴대폰: 아래에서 올라옴 / 컴퓨터: 가운데) ===== */
   dialog {
-    border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 560px;
-    max-height: 92vh; max-height: 92dvh;
+    border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 600px;
+    max-height: 94vh; max-height: 94dvh; overflow: auto; overscroll-behavior: contain;
     border-radius: 22px 22px 0 0; background: var(--card); color: var(--fg);
   }
-  dialog::backdrop { background: rgba(20,12,10,.42); }
-  @media (min-width: 640px) {
-    dialog { margin: auto; border-radius: 22px; max-width: 480px; }
+  dialog::backdrop { background: rgba(20,12,10,.45); }
+  @media (min-width: 680px) { dialog { margin: auto; border-radius: 22px; max-width: 500px; max-height: 88vh; } }
+  .sheet { padding: 18px max(18px, env(safe-area-inset-right, 0px)) 0 max(18px, env(safe-area-inset-left, 0px)); display: grid; gap: 14px; }
+  .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .sheet-head h3 { margin: 0; font-family: var(--serif); font-size: 20px; overflow-wrap: anywhere; }
+  .sheet-head p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .close { border: 0; background: var(--bg); width: 36px; height: 36px; border-radius: 50%; flex: none; font-size: 17px; line-height: 1; }
+  .sheet-foot {
+    position: sticky; bottom: 0; background: var(--card); border-top: 1px solid var(--line);
+    margin: 0 calc(-1 * max(18px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(18px, env(safe-area-inset-left, 0px)));
+    padding: 10px max(18px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px));
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
   }
-  .sheet { padding: 20px max(18px, env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px)); display: grid; gap: 14px; }
-  .sheet h3 { margin: 0; font-family: var(--serif); font-size: 20px; }
-  .field { display: grid; gap: 6px; }
+  .sheet-foot .right { margin-left: auto; display: flex; gap: 8px; }
+  .group { display: grid; gap: 12px; padding-top: 4px; }
+  .group-title { font-size: 12px; letter-spacing: .14em; color: var(--gold); font-weight: 700; margin: 4px 0 -4px; }
+  .field { display: grid; gap: 5px; min-width: 0; }
   .field > span { font-size: 13px; color: var(--muted); font-weight: 500; }
-  .field small { font-size: 12px; color: var(--muted); }
-  input[type="text"], input[type="date"], input[type="number"], select, textarea {
+  input[type="text"], input[type="date"], input[type="number"], input[type="search"], select, textarea {
     width: 100%; min-width: 0; font-size: 16px; /* 16px: 아이폰에서 확대되지 않게 */
-    padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg);
+    padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg);
     min-height: 46px; -webkit-appearance: none; appearance: none;
   }
   input[type="date"] { display: block; }
+  input:disabled { opacity: .5; }
   select { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
     background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 34px; }
-  textarea { min-height: 70px; resize: vertical; }
+  textarea { min-height: 64px; resize: vertical; }
   .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chips button { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 6px 12px; font-size: 13px; min-height: 34px; }
-  .chips button[aria-pressed="true"] { background: var(--soft); border-color: var(--accent); color: var(--accent); font-weight: 500; }
+  .sheet .chips button { background: var(--bg); }
   .check { display: flex; align-items: center; gap: 8px; font-size: 14px; }
-  .check input { width: 20px; height: 20px; accent-color: var(--accent); }
-  .actions { display: flex; gap: 8px; justify-content: space-between; align-items: center; margin-top: 4px; flex-wrap: wrap; }
-  .actions .right { display: flex; gap: 8px; margin-left: auto; }
-  .preview { font-size: 13px; color: var(--muted); min-height: 1.5em; }
+  .check input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+  .preview { font-size: 13px; color: var(--muted); }
+  .photo { display: flex; gap: 12px; align-items: center; }
+  .photo .box { width: 84px; height: 84px; border-radius: 16px; flex: none; overflow: hidden; display: grid; place-items: center; background: var(--bg); border: 1px dashed var(--line); color: var(--muted); font-size: 12px; text-align: center; }
+  .photo .box img { width: 100%; height: 100%; object-fit: cover; }
+  .photo .acts { display: grid; gap: 6px; }
 
   .toast {
-    position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(10px);
+    position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(10px);
     background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: 13.5px;
-    opacity: 0; pointer-events: none; transition: .2s; z-index: 30; max-width: calc(100vw - 32px); text-align: center;
+    opacity: 0; pointer-events: none; transition: .2s; z-index: 100; max-width: calc(100vw - 32px); text-align: center;
   }
   .toast.on { opacity: 1; transform: translateX(-50%); }
-
-  [hidden] { display: none !important; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -258,31 +301,77 @@
   <header class="top">
     <div>
       <p class="eyebrow">MY VANITY</p>
-      <h1>내 화장품 서랍</h1>
+      <h1 id="page-title">내 화장품 서랍</h1>
     </div>
-    <div class="today" id="today"></div>
+    <button class="icon-btn" id="open-settings" aria-label="설정과 백업">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+    </button>
   </header>
 
-  <!-- 1. 화장품 서랍 -->
-  <section class="view on" id="view-drawer" aria-labelledby="t-drawer">
-    <div class="notice" data-example-notice hidden>
-      <p><span class="tag-ex">예시</span> 표시가 붙은 건 사용법을 보여주는 예시예요. 익숙해지면 지워 주세요.</p>
-      <button class="btn small ghost" data-clear-examples>예시 모두 지우기</button>
-    </div>
+  <div class="notice" id="ex-notice" hidden>
+    <p><span class="tag ex">예시</span> 표시는 사용법을 보여 주는 예시예요.</p>
+    <button class="btn small ghost" data-clear-examples>예시 모두 지우기</button>
+  </div>
+
+  <!-- 1. 서랍 -->
+  <section class="view on" id="view-drawer">
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+      <input type="search" id="q" placeholder="사기 전에 검색 (예: 선크림)" aria-label="내 서랍에서 검색" autocomplete="off">
+    </label>
+    <div id="found"></div>
+    <div id="first"></div>
     <div class="stats" id="stats"></div>
+    <div class="chips filter-chips" id="kind-chips"></div>
     <div class="sec-head">
-      <h2 id="t-drawer">내 화장품</h2>
-      <button class="btn" id="add-product"><span aria-hidden="true">＋</span> 화장품 추가</button>
+      <h2>내 화장품 <span class="count" id="drawer-count"></span></h2>
+      <button class="btn small" id="add-product">＋ 화장품 추가</button>
     </div>
     <ul class="list" id="product-list"></ul>
   </section>
 
-  <!-- 2. 아침/저녁 루틴 -->
-  <section class="view" id="view-routine" aria-labelledby="t-routine">
-    <div class="notice" data-example-notice hidden>
-      <p><span class="tag-ex">예시</span> 루틴은 예시 화장품으로 만들어져 있어요. 단계를 눌러 체크해 보세요.</p>
-      <button class="btn small ghost" data-clear-examples>예시 모두 지우기</button>
+  <!-- 2. 한정판 컬렉션 -->
+  <section class="view" id="view-collection">
+    <div class="seg" id="col-seg">
+      <button data-seg="own" aria-pressed="true">내 컬렉션</button>
+      <button data-seg="wish" aria-pressed="false">위시리스트</button>
     </div>
+    <div class="stats" id="col-stats"></div>
+    <div class="sec-head">
+      <h2 id="col-title">시즌별 한정판</h2>
+      <button class="btn small" id="add-col">＋ 한정판 추가</button>
+    </div>
+    <div id="col-list"></div>
+  </section>
+
+  <!-- 3. 기록 (지출 / 다 쓴 것) -->
+  <section class="view" id="view-record">
+    <div class="seg" id="rec-seg">
+      <button data-seg="spend" aria-pressed="true">구매 가계부</button>
+      <button data-seg="done" aria-pressed="false">다 쓴 화장품</button>
+    </div>
+    <div id="rec-spend">
+      <div class="yearnav">
+        <button class="icon-btn" id="y-prev" aria-label="작년"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <b id="y-label"></b>
+        <button class="icon-btn" id="y-next" aria-label="다음 해"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="card hero" id="spend-hero"></div>
+      <div class="sec-head"><h2>종류별</h2></div>
+      <div class="card breakdown" id="spend-types"></div>
+      <div class="sec-head"><h2>구매 내역 <span class="count" id="buy-count"></span></h2></div>
+      <ul class="list" id="buy-list"></ul>
+    </div>
+    <div id="rec-done" hidden>
+      <div class="stats" id="done-stats"></div>
+      <div class="chips filter-chips" id="done-chips"></div>
+      <div class="sec-head"><h2>다 쓴 화장품</h2></div>
+      <ul class="list" id="done-list"></ul>
+    </div>
+  </section>
+
+  <!-- 4. 루틴 -->
+  <section class="view" id="view-routine">
     <div class="seg" role="tablist" aria-label="루틴 시간">
       <button role="tab" data-time="am" aria-selected="true">아침 루틴</button>
       <button role="tab" data-time="pm" aria-selected="false">저녁 루틴</button>
@@ -296,129 +385,58 @@
       <div class="week" id="week" aria-label="최근 7일 기록"></div>
     </div>
     <div class="sec-head">
-      <h2 id="t-routine">순서</h2>
+      <h2>순서</h2>
       <div style="display:flex; gap:8px;">
         <button class="btn ghost small" id="edit-order" aria-pressed="false">순서 편집</button>
-        <button class="btn small" id="add-step"><span aria-hidden="true">＋</span> 단계</button>
+        <button class="btn small" id="add-step">＋ 단계</button>
       </div>
     </div>
     <ol class="list" id="step-list"></ol>
   </section>
 
-  <!-- 3. 피부과 시술 기록 -->
-  <section class="view" id="view-clinic" aria-labelledby="t-clinic">
-    <div class="notice" data-example-notice hidden>
-      <p><span class="tag-ex">예시</span> 표시가 붙은 시술은 예시 기록이에요. 내 기록을 추가해 보세요.</p>
-      <button class="btn small ghost" data-clear-examples>예시 모두 지우기</button>
-    </div>
+  <!-- 5. 시술 -->
+  <section class="view" id="view-clinic">
     <div class="card next" id="next-appt"></div>
     <div class="summary" id="clinic-summary"></div>
     <div class="sec-head">
-      <h2 id="t-clinic">시술 기록</h2>
-      <button class="btn" id="add-proc"><span aria-hidden="true">＋</span> 기록 추가</button>
+      <h2>시술 기록</h2>
+      <button class="btn small" id="add-proc">＋ 기록 추가</button>
     </div>
     <ul class="list" id="proc-list"></ul>
   </section>
 
-  <p class="disclaimer">이 앱은 내가 가진 화장품과 받은 시술을 <b>기록하고 관리</b>하는 도구예요. 효과나 의학적인 판단을 알려 주지 않아요. 피부 고민은 전문의와 상담해 주세요.<br>기록은 이 기기의 브라우저에만 저장돼요.</p>
+  <p class="disclaimer">이 앱은 내가 가진 화장품과 받은 시술을 <b>기록하고 관리</b>하는 도구예요. 효과나 의학적인 판단을 알려 주지 않아요. 피부 고민은 전문의와 상담해 주세요.<br>기록과 사진은 이 기기의 브라우저에만 저장돼요. 오른쪽 위 ⋯ 메뉴에서 백업할 수 있어요.</p>
 </div>
 
 <nav class="tabs" aria-label="메뉴">
-  <div class="in" role="tablist">
-    <button role="tab" data-view="drawer" aria-selected="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 12h17M10 8h4M10 16h4"/></svg>
-      서랍
-    </button>
-    <button role="tab" data-view="routine" aria-selected="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11"/><circle cx="5" cy="18" r="1.4"/></svg>
-      루틴
-    </button>
-    <button role="tab" data-view="clinic" aria-selected="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4M10 15h4"/></svg>
-      시술
-    </button>
+  <div class="in">
+    <button data-view="drawer" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 12h17M10 8h4M10 16h4"/></svg>서랍</button>
+    <button data-view="collection" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.5 5.2 5.6.8-4 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-4 5.6-.8z"/></svg>한정판</button>
+    <button data-view="record" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M10 20V5M15 20v-7M20 20V8"/></svg>기록</button>
+    <button data-view="routine" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11"/><circle cx="5" cy="18" r="1.4"/></svg>루틴</button>
+    <button data-view="clinic" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4M10 15h4"/></svg>시술</button>
   </div>
 </nav>
 
-<!-- 화장품 입력 창 -->
-<dialog id="dlg-product" aria-labelledby="dp-title">
-  <form class="sheet" method="dialog" id="form-product">
-    <h3 id="dp-title">화장품 추가</h3>
-    <label class="field"><span>이름</span><input type="text" name="name" required maxlength="40" placeholder="예: 수분 크림" autocomplete="off"></label>
-    <div class="field"><span>종류</span><div class="chips" id="type-chips"></div></div>
-    <div class="two">
-      <label class="field"><span>개봉일</span><input type="date" name="opened"></label>
-      <label class="field"><span>개봉 후 사용 기한</span>
-        <select name="months">
-          <option value="3">3개월</option><option value="6">6개월</option><option value="9">9개월</option>
-          <option value="12" selected>12개월</option><option value="18">18개월</option><option value="24">24개월</option><option value="36">36개월</option>
-        </select>
-      </label>
-    </div>
-    <label class="check"><input type="checkbox" name="unopened"> 아직 개봉 안 했어요</label>
-    <small class="preview" id="dp-preview"></small>
-    <small class="preview">사용 기한은 용기에 있는 개봉 후 사용 기간 표시(예: 12M)를 보고 적어 주세요.</small>
-    <div class="actions">
-      <button type="button" class="btn danger small" id="dp-delete" hidden>삭제</button>
-      <div class="right">
-        <button type="button" class="btn ghost" data-close>취소</button>
-        <button type="submit" class="btn">저장</button>
-      </div>
-    </div>
-  </form>
-</dialog>
-
-<!-- 루틴 단계 입력 창 -->
-<dialog id="dlg-step" aria-labelledby="ds-title">
-  <form class="sheet" method="dialog" id="form-step">
-    <h3 id="ds-title">단계 추가</h3>
-    <label class="field"><span>서랍에서 고르기</span>
-      <select name="productId" id="step-product"></select>
-    </label>
-    <label class="field"><span>또는 직접 적기</span><input type="text" name="label" maxlength="40" placeholder="예: 미온수 세안" autocomplete="off"></label>
-    <div class="actions">
-      <div class="right">
-        <button type="button" class="btn ghost" data-close>취소</button>
-        <button type="submit" class="btn">추가</button>
-      </div>
-    </div>
-  </form>
-</dialog>
-
-<!-- 시술 입력 창 -->
-<dialog id="dlg-proc" aria-labelledby="dc-title">
-  <form class="sheet" method="dialog" id="form-proc">
-    <h3 id="dc-title">시술 기록 추가</h3>
-    <label class="field"><span>시술명</span><input type="text" name="name" required maxlength="40" placeholder="받은 시술 이름" autocomplete="off"></label>
-    <div class="two">
-      <label class="field"><span>받은 날짜</span><input type="date" name="date" required></label>
-      <label class="field"><span>비용 (원)</span><input type="number" name="cost" inputmode="numeric" min="0" step="1000" placeholder="0"></label>
-    </div>
-    <label class="field"><span>다음 예약일 <small>(없으면 비워 두세요)</small></span><input type="date" name="next"></label>
-    <label class="field"><span>메모</span><textarea name="memo" maxlength="200" placeholder="병원 이름, 담당 선생님, 관리 후 메모 등"></textarea></label>
-    <div class="actions">
-      <button type="button" class="btn danger small" id="dc-delete" hidden>삭제</button>
-      <div class="right">
-        <button type="button" class="btn ghost" data-close>취소</button>
-        <button type="submit" class="btn">저장</button>
-      </div>
-    </div>
-  </form>
-</dialog>
-
+<dialog id="sheet"><div id="sheet-body"></div></dialog>
+<input type="file" id="photo-input" accept="image/*" hidden>
+<input type="file" id="import-file" accept="application/json,.json" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function () {
   "use strict";
   var KEY = "skincare-drawer-v1";
-  var TYPES = ["클렌저", "토너", "에센스", "세럼", "앰플", "로션", "크림", "아이크림", "선크림", "마스크팩", "기타"];
+  var TYPES = ["클렌저", "토너", "에센스", "세럼", "앰플", "로션", "크림", "아이크림", "선크림", "마스크팩", "베이스", "립", "아이섀도", "블러셔", "향수", "기타"];
+  var SIZES = { full: "정품", mini: "미니", sample: "샘플" };
+  var REBUY = { yes: ["재구매할래요", "ok"], maybe: ["고민 중", "warn"], no: ["안 살래요", ""] };
   var DOW = ["일", "월", "화", "수", "목", "금", "토"];
+  var TONES = ["#b07a7f", "#9c8a6e", "#7f8f8a", "#8a7fa0", "#b08a6a", "#7a8aa6", "#a07a95", "#8f9a72"];
 
-  /* ---------- 날짜 도우미 ---------- */
+  /* ---------- 날짜·글자 도우미 ---------- */
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
-  function parse(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function parse(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +(p[2] || 1)); }
   function today() { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
   function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
   function addMonths(d, n) {
@@ -428,25 +446,49 @@
   }
   function diffDays(a, b) { return Math.round((b - a) / 86400000); }
   function kDate(d) { return (d.getMonth() + 1) + "월 " + d.getDate() + "일"; }
-  function kDateFull(d) { return String(d.getFullYear()).slice(2) + "." + pad(d.getMonth() + 1) + "." + pad(d.getDate()); }
+  function kShort(d) { return String(d.getFullYear()).slice(2) + "." + pad(d.getMonth() + 1) + "." + pad(d.getDate()); }
   function won(n) { return (Number(n) || 0).toLocaleString("ko-KR") + "원"; }
-  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function man(n) { n = Number(n) || 0; return n >= 10000 ? (Math.round(n / 1000) / 10).toLocaleString("ko-KR") + "만원" : won(n); }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function tone(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return TONES[h % TONES.length]; }
+  function monthsBetween(a, b) { return Math.max(0, Math.round(diffDays(a, b) / 30.4)); }
+
+  /* ---------- 화장품 한 개의 기본 모양 ---------- */
+  function blank(o) {
+    return Object.assign({ id: uid(), name: "", brand: "", type: "크림", size: "full", status: "own", opened: "", months: 12,
+      buyDate: "", price: 0, shop: "", limited: false, season: "", photo: "", pouch: false,
+      finishedDate: "", rebuy: "", review: "", release: "", memo: "", example: false }, o);
+  }
 
   /* ---------- 처음 열었을 때 넣는 예시 ---------- */
+  function extraExamples() {
+    var t = today(), y = t.getFullYear(), B = "예시 브랜드";
+    return [
+      blank({ name: "홀리데이 아이섀도 팔레트", brand: B, type: "아이섀도", limited: true, season: y + " 홀리데이", opened: ymd(addDays(t, -12)), months: 24, buyDate: ymd(addDays(t, -14)), price: 68000, shop: "백화점", example: true }),
+      blank({ name: "봄 한정 립 틴트", brand: B, type: "립", limited: true, season: y + " 봄", opened: ymd(addMonths(t, -7)), months: 18, buyDate: ymd(addMonths(t, -8)), price: 35000, shop: "온라인", example: true }),
+      blank({ name: "톤업 선크림", brand: B, type: "선크림", buyDate: ymd(addMonths(t, -7)), price: 22000, shop: "드럭스토어", example: true }),
+      blank({ name: "수분 마스크팩", brand: B, type: "마스크팩", size: "sample", pouch: true, example: true }),
+      blank({ name: "미니 클렌징 폼", brand: B, type: "클렌저", size: "mini", pouch: true, opened: ymd(addMonths(t, -1)), buyDate: ymd(addMonths(t, -1)), price: 9000, shop: "드럭스토어", example: true }),
+      blank({ name: "산뜻 앰플", brand: B, type: "앰플", status: "finished", opened: ymd(addMonths(t, -4)), buyDate: ymd(addMonths(t, -4)), price: 42000, finishedDate: ymd(addDays(t, -20)), rebuy: "yes", review: "산뜻한 제형이라 여름에 손이 자주 갔어요", example: true }),
+      blank({ name: "컬러 립밤", brand: B, type: "립", status: "finished", opened: ymd(addMonths(t, -5)), buyDate: ymd(addMonths(t, -5)), price: 12000, finishedDate: ymd(addDays(t, -50)), rebuy: "no", review: "향이 취향이 아니었어요", example: true }),
+      blank({ name: "봄 한정 블러셔", brand: B, type: "블러셔", status: "wish", limited: true, season: (y + 1) + " 봄", release: ymd(addDays(t, 10)), price: 38000, example: true }),
+      blank({ name: "홀리데이 코프레 세트", brand: B, type: "기타", status: "wish", limited: true, season: y + " 홀리데이", price: 89000, memo: "온라인 단독이라 오픈 시간 확인하기", example: true })
+    ];
+  }
   function seed() {
-    var t = today();
+    var t = today(), B = "예시 브랜드";
     var p = [
-      { name: "수분 토너", type: "토너", opened: ymd(addMonths(t, -5)), months: 12 },
-      { name: "비타민 세럼", type: "세럼", opened: ymd(addDays(addMonths(t, -6), 21)), months: 6 },
-      { name: "보습 크림", type: "크림", opened: ymd(addDays(addMonths(t, -12), -10)), months: 12 },
-      { name: "데일리 선크림", type: "선크림", opened: ymd(addMonths(t, -2)), months: 12 },
-      { name: "아이크림", type: "아이크림", opened: "", months: 12 }
-    ].map(function (x) { x.id = uid(); x.example = true; return x; });
+      blank({ name: "수분 토너", brand: B, type: "토너", opened: ymd(addMonths(t, -5)), months: 12, buyDate: ymd(addDays(addMonths(t, -5), -3)), price: 28000, shop: "드럭스토어", example: true }),
+      blank({ name: "비타민 세럼", brand: B, type: "세럼", opened: ymd(addDays(addMonths(t, -6), 21)), months: 6, buyDate: ymd(addDays(addMonths(t, -6), 20)), price: 39000, shop: "온라인", example: true }),
+      blank({ name: "보습 크림", brand: B, type: "크림", opened: ymd(addDays(addMonths(t, -12), -10)), months: 12, buyDate: ymd(addDays(addMonths(t, -12), -12)), price: 32000, shop: "온라인", example: true }),
+      blank({ name: "데일리 선크림", brand: B, type: "선크림", opened: ymd(addMonths(t, -2)), months: 12, buyDate: ymd(addMonths(t, -2)), price: 25000, shop: "드럭스토어", example: true }),
+      blank({ name: "아이크림", brand: B, type: "아이크림", months: 12, buyDate: ymd(addDays(t, -25)), price: 45000, shop: "백화점", example: true })
+    ];
     function step(prod) { return { id: uid(), productId: prod.id, label: "", example: true }; }
     return {
-      v: 1,
-      products: p,
+      v: 2,
+      products: p.concat(extraExamples()),
       routine: {
         am: [step(p[0]), step(p[1]), step(p[3])],
         pm: [{ id: uid(), productId: "", label: "클렌징", example: true }, step(p[0]), step(p[1]), step(p[2])]
@@ -455,21 +497,31 @@
       procs: [
         { id: uid(), name: "레이저 토닝", date: ymd(addDays(t, -9)), cost: 99000, next: ymd(addDays(t, 19)), memo: "○○피부과 · 10회 중 3회차", example: true },
         { id: uid(), name: "스킨 보습 관리", date: ymd(addDays(t, -40)), cost: 70000, next: "", memo: "", example: true }
-      ]
+      ],
+      settings: { lastBackup: "" }
     };
   }
 
   /* ---------- 저장 / 불러오기 (앱을 닫아도 남도록) ---------- */
   var state, canStore = true;
-  try {
-    var raw = localStorage.getItem(KEY);
-    state = raw ? JSON.parse(raw) : null;
-  } catch (e) { canStore = false; state = null; }
-  if (!state || !state.products) { state = seed(); save(); }
-
+  try { var raw = localStorage.getItem(KEY); state = raw ? JSON.parse(raw) : null; } catch (e) { canStore = false; state = null; }
+  if (!state || !Array.isArray(state.products)) { state = seed(); save(); }
+  else if (state.v !== 2) { migrate(); save(); }
+  function migrate() { // 1번째 버전에서 쓰던 기록을 그대로 살려서 옮겨요
+    var hadEx = state.products.some(function (p) { return p.example; });
+    state.products = state.products.map(function (p) { return blank(p); });
+    if (hadEx) state.products = state.products.concat(extraExamples());
+    state.procs = state.procs || []; state.routine = state.routine || { am: [], pm: [] }; state.checks = state.checks || {};
+    state.settings = state.settings || { lastBackup: "" };
+    state.v = 2;
+  }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); }
-    catch (e) { if (canStore) { canStore = false; toast("이 브라우저에서는 저장이 안 돼요"); } }
+    try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
+    catch (e) {
+      if (!canStore) return false;
+      toast(e && e.name === "QuotaExceededError" ? "저장 공간이 꽉 찼어요. 사진을 몇 개 빼 주세요" : "이 브라우저에서는 저장이 안 돼요");
+      return false;
+    }
   }
 
   var $ = function (s) { return document.querySelector(s); };
@@ -477,12 +529,17 @@
   var toastTimer;
   function toast(msg) {
     var el = $("#toast"); el.textContent = msg; el.classList.add("on");
-    clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.classList.remove("on"); }, 1800);
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.classList.remove("on"); }, 2000);
   }
+  function prod(id) { return state.products.find(function (p) { return p.id === id; }); }
+  function owned() { return state.products.filter(function (p) { return p.status === "own"; }); }
 
   /* ---------- 남은 기간 계산 ---------- */
   function status(p) {
-    if (!p.opened) return { cls: "none", text: "미개봉", days: Infinity, ratio: 0, sub: "개봉하면 날짜를 적어 주세요" };
+    if (!p.opened) {
+      var held = p.buyDate ? diffDays(parse(p.buyDate), today()) : 0;
+      return { cls: "none", text: "미개봉", days: Infinity, ratio: 0, sub: p.buyDate ? kShort(parse(p.buyDate)) + " 구매 · 아직 개봉 안 함" : "아직 개봉 안 함", held: held };
+    }
     var t = today(), o = parse(p.opened), exp = addMonths(o, Number(p.months) || 12);
     var days = diffDays(t, exp), total = Math.max(1, diffDays(o, exp));
     var ratio = Math.min(1, Math.max(0, diffDays(o, t) / total));
@@ -493,213 +550,257 @@
     else if (days <= 30) { cls = "warn"; text = Math.floor(days / 7) + "주 남았어요"; }
     else if (days < 60) { cls = "ok"; text = Math.floor(days / 7) + "주 남았어요"; }
     else { cls = "ok"; text = Math.floor(days / 30) + "개월 남았어요"; }
-    return { cls: cls, text: text, days: days, ratio: ratio, sub: kDateFull(o) + " 개봉 · " + kDateFull(exp) + "까지", exp: exp };
+    return { cls: cls, text: text, days: days, ratio: ratio, exp: exp, sub: kShort(o) + " 개봉 · " + kShort(exp) + "까지" };
+  }
+  function thumb(p, cls) {
+    if (p.photo) return '<img class="' + cls + '" src="' + p.photo + '" alt="">';
+    return '<span class="' + cls + '" style="background:' + tone(p.name) + '" aria-hidden="true">' + esc(p.name.trim().charAt(0) || "?") + "</span>";
+  }
+  function tags(p) {
+    var t = "";
+    if (p.limited) t += ' <span class="tag ltd">한정</span>';
+    if (p.size !== "full") t += ' <span class="tag">' + SIZES[p.size] + "</span>";
+    if (p.pouch) t += ' <span class="tag">파우치</span>';
+    if (p.example) t += ' <span class="tag ex">예시</span>';
+    return t;
   }
 
-  /* ---------- 화면 1: 서랍 ---------- */
-  var filter = "all";
+  /* ===== 화면 1: 서랍 ===== */
+  var filter = "all", q = "";
+  var KINDS = [["all", "전체"], ["unopened", "미개봉"], ["small", "샘플·미니"], ["pouch", "여행 파우치"], ["limited", "한정판"]];
   function renderDrawer() {
-    var all = state.products.map(function (p) { return { p: p, s: status(p) }; });
+    var all = owned().map(function (p) { return { p: p, s: status(p) }; });
     var soon = all.filter(function (x) { return x.s.days >= 0 && x.s.days <= 30; }).length;
     var over = all.filter(function (x) { return x.s.days < 0; }).length;
-    var stats = [
-      { k: "all", n: all.length, label: "전체", cls: "" },
-      { k: "soon", n: soon, label: "30일 이내", cls: soon ? "warn" : "" },
-      { k: "over", n: over, label: "기한 지남", cls: over ? "danger" : "" }
-    ];
-    $("#stats").innerHTML = stats.map(function (s) {
-      return '<button class="stat ' + s.cls + '" data-filter="' + s.k + '" aria-pressed="' + (filter === s.k) + '"><b>' + s.n + '</b><span>' + s.label + '</span></button>';
+    $("#stats").innerHTML = [["all", all.length, "전체", ""], ["soon", soon, "30일 이내", soon ? "warn" : ""], ["over", over, "기한 지남", over ? "danger" : ""]].map(function (s) {
+      return '<button class="stat ' + s[3] + '" data-filter="' + s[0] + '" aria-pressed="' + (filter === s[0]) + '"><b>' + s[1] + "</b><span>" + s[2] + "</span></button>";
+    }).join("");
+    $("#kind-chips").innerHTML = KINDS.slice(1).map(function (k) {
+      var n = all.filter(function (x) { return match(x, k[0]); }).length;
+      return '<button data-filter="' + k[0] + '" aria-pressed="' + (filter === k[0]) + '">' + k[1] + " " + n + "</button>";
     }).join("");
 
-    var list = all.filter(function (x) {
-      if (filter === "soon") return x.s.days >= 0 && x.s.days <= 30;
-      if (filter === "over") return x.s.days < 0;
-      return true;
-    }).sort(function (a, b) { return a.s.days - b.s.days; });
+    // 사기 전에 검색
+    var qq = q.trim().toLowerCase();
+    var hit = function (p) { return (p.name + " " + p.brand + " " + p.type + " " + p.season + " " + SIZES[p.size]).toLowerCase().indexOf(qq) >= 0; };
+    if (qq) {
+      var mine = all.filter(function (x) { return hit(x.p); });
+      var un = mine.filter(function (x) { return !x.p.opened; }).length;
+      var near = mine.filter(function (x) { return x.s.days >= 0 && x.s.days < Infinity; }).sort(function (a, b) { return a.s.days - b.s.days; })[0];
+      var past = state.products.filter(function (p) { return p.status === "finished" && hit(p); });
+      var wish = state.products.filter(function (p) { return p.status === "wish" && hit(p); });
+      $("#found").innerHTML = '<div class="card found">' +
+        (mine.length ? '<div>‘' + esc(q.trim()) + '’ <b class="big">' + mine.length + "개</b> 있어요" + (un ? " · 그중 미개봉 " + un + "개" : "") + "</div>" +
+          (near ? '<div class="muted small">가장 먼저 쓸 것: ' + esc(near.p.name) + " (" + near.s.text + ")</div>" : "")
+          : '<div>‘' + esc(q.trim()) + "’ 서랍에 <b>없어요</b>.</div>") +
+        (past.length ? '<div class="small">예전에 다 쓴 것: ' + past.map(function (p) { return esc(p.name) + (p.rebuy ? " (" + REBUY[p.rebuy][0] + ")" : ""); }).join(", ") + "</div>" : "") +
+        (wish.length ? '<div class="small">위시리스트: ' + wish.map(function (p) { return esc(p.name); }).join(", ") + "</div>" : "") + "</div>";
+      $("#first").innerHTML = "";
+    } else {
+      $("#found").innerHTML = "";
+      renderFirst(all);
+    }
 
+    var list = all.filter(function (x) { return match(x, filter) && (!qq || hit(x.p)); }).sort(function (a, b) {
+      if (a.s.days !== b.s.days) return a.s.days - b.s.days;
+      return (b.s.held || 0) - (a.s.held || 0);
+    });
+    $("#drawer-count").textContent = list.length + "개";
     var el = $("#product-list");
     if (!list.length) {
-      el.innerHTML = '<li class="empty">' + (all.length ? "해당하는 화장품이 없어요" : "서랍이 비어 있어요.<br>‘화장품 추가’를 눌러 첫 화장품을 넣어 보세요.") + "</li>";
+      el.innerHTML = '<li class="empty">' + (all.length ? "해당하는 화장품이 없어요" : "서랍이 비어 있어요.<br>‘화장품 추가’로 첫 화장품을 넣어 보세요.") + "</li>";
       return;
     }
     el.innerHTML = list.map(function (x) {
       var p = x.p, s = x.s;
-      return '<li><button class="item' + (s.days < 0 ? " expired" : "") + '" data-edit-product="' + p.id + '">' +
-        '<div class="row"><div><div class="name">' + esc(p.name) + (p.example ? ' <span class="tag-ex">예시</span>' : "") + '</div>' +
-        '<div class="meta">' + esc(p.type) + " · " + esc(s.sub) + '</div></div>' +
-        '<span class="pill ' + s.cls + '">' + (s.days < 0 ? "⚠︎ " : "") + s.text + '</span></div>' +
-        (p.opened ? '<div class="bar ' + s.cls + '" aria-hidden="true"><i style="width:' + Math.round(s.ratio * 100) + '%"></i></div>' : "") +
-        "</button></li>";
+      return '<li><button class="item' + (s.days < 0 ? " expired" : "") + '" data-edit="' + p.id + '">' + thumb(p, "thumb") +
+        '<span class="body"><span><span class="name">' + esc(p.name) + "</span>" + tags(p) +
+        '<span class="meta" style="display:block">' + (p.brand ? esc(p.brand) + " · " : "") + esc(p.type) + " · " + esc(s.sub) + "</span></span>" +
+        '<span class="status-row"><span class="pill ' + s.cls + '">' + (s.days < 0 ? "⚠︎ " : "") + s.text + "</span>" +
+        (p.opened ? '<span class="bar ' + s.cls + '" aria-hidden="true"><i style="width:' + Math.round(s.ratio * 100) + '%"></i></span>' : "") +
+        "</span></span></button></li>";
     }).join("");
   }
+  function match(x, f) {
+    var p = x.p;
+    if (f === "soon") return x.s.days >= 0 && x.s.days <= 30;
+    if (f === "over") return x.s.days < 0;
+    if (f === "unopened") return !p.opened;
+    if (f === "small") return p.size !== "full";
+    if (f === "pouch") return p.pouch;
+    if (f === "limited") return p.limited;
+    return true;
+  }
+  function renderFirst(all) { // 먼저 써야 할 것
+    var a = all.filter(function (x) { return x.s.days >= 0 && x.s.days <= 60; }).sort(function (a, b) { return a.s.days - b.s.days; })
+      .map(function (x) { return { p: x.p, why: x.s.text, cls: x.s.cls }; });
+    var b = all.filter(function (x) { return !x.p.opened && x.s.held >= 180; }).sort(function (a, b) { return b.s.held - a.s.held; })
+      .map(function (x) { return { p: x.p, why: "산 지 " + monthsBetween(parse(x.p.buyDate), today()) + "개월 · 미개봉", cls: "none" }; });
+    var list = a.concat(b).slice(0, 3);
+    $("#first").innerHTML = list.length ? '<div class="card first"><h3>먼저 써요</h3>' + list.map(function (x) {
+      return '<button class="first-row" data-edit="' + x.p.id + '"><span class="nm">' + esc(x.p.name) + '</span><span class="pill ' + x.cls + '">' + x.why + "</span></button>";
+    }).join("") + '<span class="muted small">기한이 가까운 것, 오래 묵혀 둔 미개봉부터 보여 줘요.</span></div>' : "";
+  }
+  $("#q").addEventListener("input", function (e) { q = e.target.value; renderDrawer(); });
 
-  /* ---------- 화면 2: 루틴 ---------- */
-  var time = new Date().getHours() < 15 ? "am" : "pm";
-  var editing = false;
-  function stepName(st) {
-    if (st.productId) {
-      var p = state.products.find(function (x) { return x.id === st.productId; });
-      if (p) return { name: p.name, sub: p.type, p: p };
+  /* ===== 화면 2: 한정판 컬렉션 ===== */
+  var colSeg = "own";
+  function renderCollection() {
+    $$("#col-seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.seg === colSeg)); });
+    var mine = state.products.filter(function (p) { return p.limited && p.status !== "wish"; });
+    var wish = state.products.filter(function (p) { return p.status === "wish"; });
+    var seasons = {}; mine.forEach(function (p) { seasons[p.season || "시즌 미정"] = 1; });
+    var spent = mine.reduce(function (a, p) { return a + (Number(p.price) || 0); }, 0);
+    $("#col-stats").innerHTML = colSeg === "own"
+      ? '<div class="stat"><b>' + mine.length + '</b><span>한정판</span></div><div class="stat"><b>' + Object.keys(seasons).length + '</b><span>시즌</span></div><div class="stat"><b class="money">' + man(spent) + "</b><span>쓴 돈</span></div>"
+      : '<div class="stat"><b>' + wish.length + '</b><span>갖고 싶은 것</span></div><div class="stat"><b>' + wish.filter(function (p) { return p.release && p.release >= ymd(today()); }).length + '</b><span>출시 예정</span></div><div class="stat"><b class="money">' + man(wish.reduce(function (a, p) { return a + (Number(p.price) || 0); }, 0)) + "</b><span>모두 사면</span></div>";
+    $("#col-title").textContent = colSeg === "own" ? "시즌별 한정판" : "위시리스트";
+    $("#add-col").textContent = colSeg === "own" ? "＋ 한정판 추가" : "＋ 갖고 싶은 것";
+    var list = colSeg === "own" ? mine : wish, el = $("#col-list");
+    if (!list.length) {
+      el.innerHTML = '<p class="empty">' + (colSeg === "own" ? "아직 한정판이 없어요.<br>시즌 한정 제품을 모아 보세요." : "갖고 싶은 한정판을 적어 두면<br>출시일까지 남은 날을 알려 줘요.") + "</p>";
+      return;
     }
+    var groups = {};
+    list.forEach(function (p) { var k = p.season || "시즌 미정"; (groups[k] = groups[k] || []).push(p); });
+    var keyDate = function (p) { return p.release || p.buyDate || ""; };
+    var order = Object.keys(groups).sort(function (a, b) {
+      if (a === "시즌 미정") return 1; if (b === "시즌 미정") return -1;
+      var ma = groups[a].map(keyDate).sort().pop() || "", mb = groups[b].map(keyDate).sort().pop() || "";
+      return ma === mb ? b.localeCompare(a, "ko") : (ma < mb ? 1 : -1);
+    });
+    var t = ymd(today());
+    el.innerHTML = order.map(function (k) {
+      return '<div class="season"><h3>' + esc(k) + '</h3><span class="count">' + groups[k].length + "개</span></div>" +
+        '<div class="grid">' + groups[k].map(function (p) {
+          var badge;
+          if (p.status === "wish") {
+            if (p.release && p.release >= t) { var d = diffDays(today(), parse(p.release)); badge = '<span class="tag warn">' + (d ? "출시 D-" + d : "오늘 출시") + "</span>"; }
+            else badge = p.release ? '<span class="tag">출시됨</span>' : '<span class="tag">출시일 미정</span>';
+          } else if (p.status === "finished") badge = '<span class="tag">다 씀</span>';
+          else badge = p.opened ? '<span class="tag ok">사용 중</span>' : '<span class="tag">미개봉</span>';
+          return '<button class="tile" data-edit="' + p.id + '"><span class="ph" style="background:' + tone(p.name) + '">' +
+            (p.photo ? '<img src="' + p.photo + '" alt="">' : esc(p.name.trim().charAt(0) || "?")) +
+            (p.example ? '<span class="corner tag ex" style="background:var(--card)">예시</span>' : "") + "</span>" +
+            '<span class="tx"><span class="nm">' + esc(p.name) + '</span><span class="br">' + esc(p.brand || p.type) + (p.price ? " · " + won(p.price) : "") + "</span><span>" + badge + "</span></span></button>";
+        }).join("") + "</div>";
+    }).join("");
+  }
+  $("#col-seg").addEventListener("click", function (e) { var b = e.target.closest("[data-seg]"); if (b) { colSeg = b.dataset.seg; renderCollection(); } });
+  $("#add-col").addEventListener("click", function () { if (colSeg === "own") openProduct(null, { limited: true }); else openWish(null); });
+
+  /* ===== 화면 3: 기록 (구매 가계부 / 다 쓴 화장품) ===== */
+  var recSeg = "spend", year = today().getFullYear(), pickMonth = today().getMonth(), doneFilter = "all";
+  function renderRecord() {
+    $$("#rec-seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.seg === recSeg)); });
+    $("#rec-spend").hidden = recSeg !== "spend"; $("#rec-done").hidden = recSeg !== "done";
+    if (recSeg === "spend") renderSpend(); else renderDone();
+  }
+  function renderSpend() {
+    $("#y-label").textContent = year + "년";
+    var buys = state.products.filter(function (p) { return p.status !== "wish" && p.buyDate && p.buyDate.slice(0, 4) === String(year) && Number(p.price) > 0; })
+      .sort(function (a, b) { return a.buyDate < b.buyDate ? 1 : -1; });
+    var total = buys.reduce(function (a, p) { return a + Number(p.price); }, 0);
+    var by = []; for (var m = 0; m < 12; m++) by.push({ sum: 0, n: 0 });
+    buys.forEach(function (p) { var mm = +p.buyDate.slice(5, 7) - 1; by[mm].sum += Number(p.price); by[mm].n++; });
+    var max = Math.max.apply(null, by.map(function (x) { return x.sum; })) || 1;
+    if (pickMonth > 11) pickMonth = 11;
+    var cur = by[pickMonth];
+    $("#spend-hero").innerHTML = '<span class="lbl">' + year + "년 화장품에 쓴 돈</span>" +
+      '<span class="num">' + won(total) + '</span><span class="small muted">' + buys.length + "개 구매" + (buys.length ? " · 한 개 평균 " + won(Math.round(total / buys.length)) : "") + "</span>" +
+      '<div class="chart"><div class="readout" id="readout"><b>' + (pickMonth + 1) + "월</b> " + won(cur.sum) + " · " + cur.n + "개</div>" +
+      '<div class="bars" role="group" aria-label="월별 지출">' + by.map(function (x, i) {
+        return '<button data-month="' + i + '" aria-pressed="' + (i === pickMonth) + '" aria-label="' + (i + 1) + "월 " + won(x.sum) + " · " + x.n + "개" + '"><i style="height:' + (x.sum ? Math.max(3, Math.round(x.sum / max * 100)) : 0) + '%"></i></button>';
+      }).join("") + '</div><div class="months">' + by.map(function (x, i) { return '<span class="' + (i === pickMonth ? "on" : "") + '">' + (i + 1) + "</span>"; }).join("") + "</div></div>";
+    var types = {}; buys.forEach(function (p) { types[p.type] = (types[p.type] || 0) + Number(p.price); });
+    var tl = Object.keys(types).sort(function (a, b) { return types[b] - types[a]; });
+    var tmax = tl.length ? types[tl[0]] : 1;
+    $("#spend-types").innerHTML = tl.length ? tl.map(function (k) {
+      return '<div class="bd-row"><span>' + esc(k) + '</span><span class="bar accent"><i style="width:' + Math.max(2, Math.round(types[k] / tmax * 100)) + '%"></i></span><span class="v">' + won(types[k]) + "</span></div>";
+    }).join("") : '<p class="muted small" style="margin:0">화장품을 추가할 때 산 날짜와 가격을 적으면 여기 모여요.</p>';
+    $("#buy-count").textContent = buys.length ? buys.length + "개" : "";
+    $("#buy-list").innerHTML = buys.length ? buys.slice(0, 30).map(function (p) {
+      return '<li><button class="item" data-edit="' + p.id + '">' + thumb(p, "thumb") + '<span class="body"><span class="row"><span><span class="name">' + esc(p.name) + "</span>" + tags(p) +
+        '<span class="meta" style="display:block">' + kShort(parse(p.buyDate)) + (p.shop ? " · " + esc(p.shop) : "") + " · " + esc(p.type) + "</span></span>" +
+        '<span class="cost">' + won(p.price) + "</span></span></span></button></li>";
+    }).join("") : '<li class="empty">' + year + "년 구매 기록이 없어요.</li>";
+  }
+  function renderDone() {
+    var all = state.products.filter(function (p) { return p.status === "finished"; }).sort(function (a, b) { return (a.finishedDate || "") < (b.finishedDate || "") ? 1 : -1; });
+    var y = String(today().getFullYear());
+    var thisYear = all.filter(function (p) { return (p.finishedDate || "").slice(0, 4) === y; }).length;
+    var yes = all.filter(function (p) { return p.rebuy === "yes"; }).length;
+    $("#done-stats").innerHTML = '<div class="stat"><b>' + thisYear + '</b><span>올해 다 쓴 것</span></div><div class="stat"><b>' + all.length + '</b><span>전체</span></div><div class="stat"><b style="color:var(--ok)">' + yes + "</b><span>재구매할래요</span></div>";
+    $("#done-chips").innerHTML = [["all", "전체"], ["yes", "재구매할래요"], ["maybe", "고민 중"], ["no", "안 살래요"]].map(function (k) {
+      return '<button data-done="' + k[0] + '" aria-pressed="' + (doneFilter === k[0]) + '">' + k[1] + "</button>";
+    }).join("");
+    var list = all.filter(function (p) { return doneFilter === "all" || p.rebuy === doneFilter; });
+    $("#done-list").innerHTML = list.length ? list.map(function (p) {
+      var used = p.opened && p.finishedDate ? monthsBetween(parse(p.opened), parse(p.finishedDate)) : null;
+      return '<li><button class="item" data-edit="' + p.id + '">' + thumb(p, "thumb") + '<span class="body"><span class="row"><span><span class="name">' + esc(p.name) + "</span>" + tags(p) +
+        '<span class="meta" style="display:block">' + (p.brand ? esc(p.brand) + " · " : "") + (p.finishedDate ? kShort(parse(p.finishedDate)) + " 다 씀" : "다 씀") + (used != null ? " · " + (used ? used + "개월 사용" : "한 달 안에 다 씀") : "") + "</span></span>" +
+        (p.rebuy ? '<span class="tag ' + REBUY[p.rebuy][1] + '">' + REBUY[p.rebuy][0] + "</span>" : "") + "</span>" +
+        (p.review ? '<span class="review">' + esc(p.review) + "</span>" : "") + "</span></button></li>";
+    }).join("") : '<li class="empty">' + (all.length ? "해당하는 화장품이 없어요" : "다 쓴 화장품이 아직 없어요.<br>서랍에서 화장품을 누르고 ‘다 썼어요’를 눌러 보세요.") + "</li>";
+  }
+  $("#rec-seg").addEventListener("click", function (e) { var b = e.target.closest("[data-seg]"); if (b) { recSeg = b.dataset.seg; renderRecord(); } });
+  $("#y-prev").addEventListener("click", function () { year--; renderSpend(); });
+  $("#y-next").addEventListener("click", function () { year++; renderSpend(); });
+  $("#rec-spend").addEventListener("click", function (e) { var b = e.target.closest("[data-month]"); if (b) { pickMonth = +b.dataset.month; renderSpend(); } });
+  $("#rec-spend").addEventListener("mouseover", function (e) {
+    var b = e.target.closest("[data-month]"); if (!b) return;
+    $("#readout").innerHTML = "<b>" + (+b.dataset.month + 1) + "월</b> " + b.getAttribute("aria-label").replace(/^\d+월 /, "");
+  });
+  $("#done-chips").addEventListener("click", function (e) { var b = e.target.closest("[data-done]"); if (b) { doneFilter = b.dataset.done; renderDone(); } });
+
+  /* ===== 화면 4: 루틴 ===== */
+  var time = new Date().getHours() < 15 ? "am" : "pm", editing = false;
+  function stepName(st) {
+    var p = st.productId && prod(st.productId);
+    if (p) return { name: p.name, sub: p.type + (p.status === "finished" ? " · 다 쓴 화장품" : ""), p: p };
     return { name: st.label || "(이름 없음)", sub: "직접 적은 단계", p: null };
   }
-  function checksFor(dateStr) { return (state.checks[dateStr] = state.checks[dateStr] || {}); }
-
   function renderRoutine() {
-    $$(".seg button").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.time === time)); });
-    var steps = state.routine[time];
-    var key = ymd(today()), done = state.checks[key] || {};
+    $$("#view-routine .seg button").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.time === time)); });
+    var steps = state.routine[time], key = ymd(today()), done = state.checks[key] || {};
     var n = steps.filter(function (s) { return done[s.id]; }).length;
     $("#prog-label").textContent = "오늘 " + (time === "am" ? "아침" : "저녁");
     $("#prog-text").textContent = steps.length ? (n === steps.length ? "모두 완료했어요 ✓" : n + " / " + steps.length + " 완료") : "단계를 추가해 주세요";
     $("#prog-bar i").style.width = (steps.length ? Math.round(n / steps.length * 100) : 0) + "%";
-
     var t = today(), w = "";
     for (var i = 6; i >= 0; i--) {
       var d = addDays(t, -i), c = state.checks[ymd(d)] || {};
       var k = steps.filter(function (s) { return c[s.id]; }).length;
-      var cls = steps.length && k === steps.length ? "full" : (k ? "half" : "");
-      w += '<div class="day' + (i === 0 ? " is-today" : "") + '"><i class="' + cls + '"></i>' + (i === 0 ? "오늘" : DOW[d.getDay()]) + "</div>";
+      w += '<div class="day' + (i === 0 ? " is-today" : "") + '"><i class="' + (steps.length && k === steps.length ? "full" : (k ? "half" : "")) + '"></i>' + (i === 0 ? "오늘" : DOW[d.getDay()]) + "</div>";
     }
     $("#week").innerHTML = w;
-
     $("#edit-order").setAttribute("aria-pressed", String(editing));
     $("#edit-order").textContent = editing ? "편집 끝" : "순서 편집";
     var el = $("#step-list");
     if (!steps.length) { el.innerHTML = '<li class="empty">아직 단계가 없어요.<br>‘＋ 단계’를 눌러 순서대로 추가해 보세요.</li>'; return; }
     el.innerHTML = steps.map(function (st, i) {
       var info = stepName(st), isDone = !!done[st.id];
-      var ex = (st.example || (info.p && info.p.example)) ? ' <span class="tag-ex">예시</span>' : "";
-      var inner = '<span class="no" aria-hidden="true">' + (isDone && !editing ? "✓" : i + 1) + '</span>' +
-        '<span class="body"><span class="name">' + esc(info.name) + ex + '</span><span class="meta" style="display:block">' + esc(info.sub) + '</span></span>';
+      var ex = (st.example || (info.p && info.p.example)) ? ' <span class="tag ex">예시</span>' : "";
+      var inner = '<span class="no" aria-hidden="true">' + (isDone && !editing ? "✓" : i + 1) + "</span>" +
+        '<span class="body"><span class="name">' + esc(info.name) + "</span>" + ex + '<span class="meta" style="display:block">' + esc(info.sub) + "</span></span>";
       if (editing) {
         return '<li><div class="step">' + inner + '<span class="tools">' +
-          '<button class="icon-btn" data-move="' + i + '" data-dir="-1" aria-label="위로" ' + (i === 0 ? "disabled" : "") + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg></button>' +
-          '<button class="icon-btn" data-move="' + i + '" data-dir="1" aria-label="아래로" ' + (i === steps.length - 1 ? "disabled" : "") + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>' +
-          '<button class="icon-btn del" data-del-step="' + i + '" aria-label="삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
-          "</span></div></li>";
+          '<button class="sq" data-move="' + i + '" data-dir="-1" aria-label="위로" ' + (i === 0 ? "disabled" : "") + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg></button>' +
+          '<button class="sq" data-move="' + i + '" data-dir="1" aria-label="아래로" ' + (i === steps.length - 1 ? "disabled" : "") + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>' +
+          '<button class="sq del" data-del-step="' + i + '" aria-label="삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div></li>';
       }
       return '<li><button class="step' + (isDone ? " done" : "") + '" data-toggle="' + st.id + '" aria-pressed="' + isDone + '">' + inner + "</button></li>";
     }).join("");
   }
-
-  /* ---------- 화면 3: 시술 ---------- */
-  function renderClinic() {
-    var t = today(), key = ymd(t);
-    var upcoming = state.procs.filter(function (p) { return p.next && p.next >= key; })
-      .sort(function (a, b) { return a.next < b.next ? -1 : 1; });
-    var na = $("#next-appt");
-    if (upcoming.length) {
-      var u = upcoming[0], d = parse(u.next), dd = diffDays(t, d);
-      na.className = "card next";
-      na.innerHTML = '<span class="label">다음 예약</span><span class="big">' + kDate(d) + " (" + DOW[d.getDay()] + ") · " + (dd === 0 ? "오늘" : "D-" + dd) + '</span>' +
-        '<span class="sub">' + esc(u.name) + (u.example ? " (예시)" : "") + (upcoming.length > 1 ? " 외 " + (upcoming.length - 1) + "건" : "") + "</span>";
-    } else {
-      na.className = "card next none";
-      na.innerHTML = '<span class="label">다음 예약</span><span class="sub">잡힌 예약이 없어요. 기록에 다음 예약일을 적으면 여기 보여요.</span>';
-    }
-    var y = String(t.getFullYear());
-    var thisYear = state.procs.filter(function (p) { return p.date.slice(0, 4) === y; });
-    var sum = thisYear.reduce(function (a, p) { return a + (Number(p.cost) || 0); }, 0);
-    $("#clinic-summary").innerHTML =
-      '<div class="stat"><b>' + thisYear.length + '회</b><span>올해 받은 시술</span></div>' +
-      '<div class="stat"><b>' + won(sum) + '</b><span>올해 쓴 비용</span></div>';
-
-    var list = state.procs.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
-    var el = $("#proc-list");
-    if (!list.length) { el.innerHTML = '<li class="empty">아직 시술 기록이 없어요.<br>‘기록 추가’를 눌러 남겨 보세요.</li>'; return; }
-    el.innerHTML = list.map(function (p) {
-      var d = parse(p.date);
-      var appt = p.next ? '<div class="appt">다음 예약 ' + kDateFull(parse(p.next)) + (p.next < key ? " (지남)" : "") + "</div>" : "";
-      return '<li><button class="item proc" data-edit-proc="' + p.id + '"><div class="row">' +
-        '<div class="date-chip"><b>' + d.getDate() + '</b><span>' + (d.getFullYear() % 100) + "." + pad(d.getMonth() + 1) + '</span></div>' +
-        '<div class="main"><div class="name">' + esc(p.name) + (p.example ? ' <span class="tag-ex">예시</span>' : "") + '</div>' +
-        (p.memo ? '<div class="meta">' + esc(p.memo) + "</div>" : "") + appt + '</div>' +
-        '<span class="cost">' + (p.cost ? won(p.cost) : "-") + "</span></div></button></li>";
-    }).join("");
-  }
-
-  function renderAll() {
-    var t = today();
-    $("#today").textContent = (t.getMonth() + 1) + "월 " + t.getDate() + "일 " + DOW[t.getDay()] + "요일";
-    var hasEx = state.products.some(function (p) { return p.example; }) || state.procs.some(function (p) { return p.example; }) ||
-      state.routine.am.concat(state.routine.pm).some(function (s) { return s.example; });
-    $$("[data-example-notice]").forEach(function (n) { n.hidden = !hasEx; });
-    renderDrawer(); renderRoutine(); renderClinic();
-  }
-
-  /* ---------- 탭 이동 ---------- */
-  function show(view) {
-    $$("nav.tabs button").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.view === view)); });
-    $$(".view").forEach(function (v) { v.classList.toggle("on", v.id === "view-" + view); });
-    try { sessionStorage.setItem(KEY + "-tab", view); } catch (e) {}
-    window.scrollTo(0, 0);
-  }
-  $$("nav.tabs button").forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.view); }); });
-
-  /* ---------- 화장품 추가 / 수정 ---------- */
-  var dp = $("#dlg-product"), fp = $("#form-product"), editingId = null, chosenType = "크림";
-  function renderChips() {
-    $("#type-chips").innerHTML = TYPES.map(function (t) {
-      return '<button type="button" data-type="' + t + '" aria-pressed="' + (t === chosenType) + '">' + t + "</button>";
-    }).join("");
-  }
-  function updatePreview() {
-    var un = fp.unopened.checked;
-    fp.opened.disabled = un;
-    if (un || !fp.opened.value) { $("#dp-preview").textContent = un ? "개봉하면 날짜를 적어 주세요." : ""; return; }
-    var s = status({ opened: fp.opened.value, months: fp.months.value });
-    $("#dp-preview").textContent = "→ " + s.exp.getFullYear() + "년 " + kDate(s.exp) + "까지 쓸 수 있어요 (" + s.text + ")";
-  }
-  function openProduct(p) {
-    editingId = p ? p.id : null;
-    $("#dp-title").textContent = p ? "화장품 수정" : "화장품 추가";
-    $("#dp-delete").hidden = !p;
-    fp.name.value = p ? p.name : "";
-    chosenType = p ? p.type : "크림";
-    fp.opened.value = p ? p.opened : ymd(today());
-    fp.months.value = p ? String(p.months) : "12";
-    if (!fp.months.value) fp.months.value = "12";
-    fp.unopened.checked = !!(p && !p.opened);
-    renderChips(); updatePreview();
-    dp.showModal();
-  }
-  $("#add-product").addEventListener("click", function () { openProduct(null); });
-  $("#type-chips").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-type]"); if (!b) return; chosenType = b.dataset.type; renderChips();
-  });
-  fp.opened.addEventListener("input", updatePreview);
-  fp.months.addEventListener("change", updatePreview);
-  fp.unopened.addEventListener("change", updatePreview);
-  fp.addEventListener("submit", function (e) {
-    var name = fp.name.value.trim();
-    if (!name) { e.preventDefault(); fp.name.focus(); return; }
-    var data = { name: name, type: chosenType, opened: fp.unopened.checked ? "" : fp.opened.value, months: Number(fp.months.value) };
-    if (editingId) {
-      var p = state.products.find(function (x) { return x.id === editingId; });
-      Object.assign(p, data); p.example = false;
-      toast("수정했어요");
-    } else {
-      data.id = uid(); state.products.push(data); toast("서랍에 넣었어요");
-    }
-    save(); renderAll();
-  });
-  $("#dp-delete").addEventListener("click", function () {
-    var p = state.products.find(function (x) { return x.id === editingId; });
-    if (!p || !confirm("‘" + p.name + "’을(를) 서랍에서 뺄까요?\n루틴에 있는 이 화장품 단계도 함께 지워져요.")) return;
-    state.products = state.products.filter(function (x) { return x.id !== editingId; });
-    ["am", "pm"].forEach(function (k) { state.routine[k] = state.routine[k].filter(function (s) { return s.productId !== editingId; }); });
-    save(); dp.close(); renderAll(); toast("삭제했어요");
-  });
-
-  /* ---------- 루틴 조작 ---------- */
-  $$(".seg button").forEach(function (b) { b.addEventListener("click", function () { time = b.dataset.time; renderRoutine(); }); });
+  $$("#view-routine .seg button").forEach(function (b) { b.addEventListener("click", function () { time = b.dataset.time; renderRoutine(); }); });
   $("#step-list").addEventListener("click", function (e) {
     var t = e.target.closest("[data-toggle]");
     if (t) {
-      var c = checksFor(ymd(today())), id = t.dataset.toggle;
+      var key = ymd(today()), c = (state.checks[key] = state.checks[key] || {}), id = t.dataset.toggle;
       if (c[id]) delete c[id]; else c[id] = true;
-      pruneChecks(); save(); renderRoutine(); return;
+      var limit = ymd(addDays(today(), -60));
+      Object.keys(state.checks).forEach(function (k) { if (k < limit) delete state.checks[k]; });
+      save(); renderRoutine(); return;
     }
     var m = e.target.closest("[data-move]");
     if (m) {
@@ -708,93 +809,339 @@
       var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp; save(); renderRoutine(); return;
     }
     var d = e.target.closest("[data-del-step]");
-    if (d) { state.routine[time].splice(+d.dataset.delStep, 1); save(); renderAll(); }
+    if (d) { state.routine[time].splice(+d.dataset.delStep, 1); save(); render(); }
   });
-  function pruneChecks() { // 60일 넘은 체크 기록은 정리
-    var limit = ymd(addDays(today(), -60));
-    Object.keys(state.checks).forEach(function (k) { if (k < limit) delete state.checks[k]; });
-  }
   $("#edit-order").addEventListener("click", function () { editing = !editing; renderRoutine(); });
   $("#reset-today").addEventListener("click", function () {
     var c = state.checks[ymd(today())]; if (!c) return;
     state.routine[time].forEach(function (s) { delete c[s.id]; });
     save(); renderRoutine(); toast("오늘 " + (time === "am" ? "아침" : "저녁") + " 체크를 초기화했어요");
   });
-
-  var ds = $("#dlg-step"), fs = $("#form-step");
   $("#add-step").addEventListener("click", function () {
-    $("#ds-title").textContent = (time === "am" ? "아침" : "저녁") + " 루틴에 단계 추가";
-    fs.productId.innerHTML = '<option value="">— 선택 안 함 —</option>' + state.products.map(function (p) {
-      return '<option value="' + p.id + '">' + esc(p.name) + " (" + esc(p.type) + ")" + (p.example ? " · 예시" : "") + "</option>";
-    }).join("");
-    fs.label.value = "";
-    ds.showModal();
-  });
-  fs.addEventListener("submit", function (e) {
-    var pid = fs.productId.value, label = fs.label.value.trim();
-    if (!pid && !label) { e.preventDefault(); toast("화장품을 고르거나 이름을 적어 주세요"); return; }
-    state.routine[time].push({ id: uid(), productId: pid, label: pid ? "" : label });
-    save(); renderAll(); toast("단계를 추가했어요");
+    var html = '<form class="sheet">' + head((time === "am" ? "아침" : "저녁") + " 루틴에 단계 추가") +
+      '<label class="field"><span>서랍에서 고르기</span><select name="productId"><option value="">— 선택 안 함 —</option>' +
+      owned().map(function (p) { return '<option value="' + p.id + '">' + esc(p.name) + " (" + esc(p.type) + ")" + (p.example ? " · 예시" : "") + "</option>"; }).join("") + "</select></label>" +
+      '<label class="field"><span>또는 직접 적기</span><input type="text" name="label" maxlength="40" placeholder="예: 미온수 세안" autocomplete="off"></label>' +
+      foot("", "추가") + "</form>";
+    openSheet(html, {
+      submit: function (f) {
+        var pid = f.productId.value, label = f.label.value.trim();
+        if (!pid && !label) { toast("화장품을 고르거나 이름을 적어 주세요"); return false; }
+        state.routine[time].push({ id: uid(), productId: pid, label: pid ? "" : label });
+        save(); toast("단계를 추가했어요");
+      }
+    });
   });
 
-  /* ---------- 시술 추가 / 수정 ---------- */
-  var dc = $("#dlg-proc"), fc = $("#form-proc"), editingProc = null;
+  /* ===== 화면 5: 시술 ===== */
+  function renderClinic() {
+    var t = today(), key = ymd(t);
+    var upcoming = state.procs.filter(function (p) { return p.next && p.next >= key; }).sort(function (a, b) { return a.next < b.next ? -1 : 1; });
+    var na = $("#next-appt");
+    if (upcoming.length) {
+      var u = upcoming[0], d = parse(u.next), dd = diffDays(t, d);
+      na.className = "card next";
+      na.innerHTML = '<span class="label">다음 예약</span><span class="big">' + kDate(d) + " (" + DOW[d.getDay()] + ") · " + (dd === 0 ? "오늘" : "D-" + dd) + "</span>" +
+        '<span class="sub">' + esc(u.name) + (u.example ? " (예시)" : "") + (upcoming.length > 1 ? " 외 " + (upcoming.length - 1) + "건" : "") + "</span>";
+    } else {
+      na.className = "card next none";
+      na.innerHTML = '<span class="label">다음 예약</span><span class="sub">잡힌 예약이 없어요. 기록에 다음 예약일을 적으면 여기 보여요.</span>';
+    }
+    var y = String(t.getFullYear());
+    var thisYear = state.procs.filter(function (p) { return p.date.slice(0, 4) === y; });
+    var sum = thisYear.reduce(function (a, p) { return a + (Number(p.cost) || 0); }, 0);
+    $("#clinic-summary").innerHTML = '<div class="stat"><b>' + thisYear.length + '회</b><span>올해 받은 시술</span></div><div class="stat"><b style="font-size:19px">' + won(sum) + "</b><span>올해 쓴 비용</span></div>";
+    var list = state.procs.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    $("#proc-list").innerHTML = list.length ? list.map(function (p) {
+      var d = parse(p.date);
+      return '<li><button class="item" data-proc="' + p.id + '" style="align-items:center"><span class="date-chip"><b>' + d.getDate() + "</b><span>" + (d.getFullYear() % 100) + "." + pad(d.getMonth() + 1) + "</span></span>" +
+        '<span class="body" style="gap:0"><span class="name">' + esc(p.name) + (p.example ? ' <span class="tag ex">예시</span>' : "") + "</span>" +
+        (p.memo ? '<span class="meta">' + esc(p.memo) + "</span>" : "") +
+        (p.next ? '<span class="appt">다음 예약 ' + kShort(parse(p.next)) + (p.next < key ? " (지남)" : "") + "</span>" : "") + "</span>" +
+        '<span class="cost">' + (p.cost ? won(p.cost) : "-") + "</span></button></li>";
+    }).join("") : '<li class="empty">아직 시술 기록이 없어요.<br>‘＋ 기록 추가’를 눌러 남겨 보세요.</li>';
+  }
   function openProc(p) {
-    editingProc = p ? p.id : null;
-    $("#dc-title").textContent = p ? "시술 기록 수정" : "시술 기록 추가";
-    $("#dc-delete").hidden = !p;
-    fc.name.value = p ? p.name : "";
-    fc.date.value = p ? p.date : ymd(today());
-    fc.cost.value = p && p.cost ? p.cost : "";
-    fc.next.value = p ? p.next : "";
-    fc.memo.value = p ? p.memo : "";
-    dc.showModal();
+    var html = '<form class="sheet" autocomplete="off">' + head(p ? "시술 기록 수정" : "시술 기록 추가") +
+      '<label class="field"><span>시술명</span><input type="text" name="name" required maxlength="40" placeholder="받은 시술 이름" value="' + esc(p ? p.name : "") + '"></label>' +
+      '<div class="two"><label class="field"><span>받은 날짜</span><input type="date" name="date" required value="' + (p ? p.date : ymd(today())) + '"></label>' +
+      '<label class="field"><span>비용 (원)</span><input type="number" name="cost" inputmode="numeric" min="0" step="1000" placeholder="0" value="' + (p && p.cost ? p.cost : "") + '"></label></div>' +
+      '<label class="field"><span>다음 예약일 <span class="muted">(없으면 비워 두세요)</span></span><input type="date" name="next" value="' + (p ? p.next : "") + '"></label>' +
+      '<label class="field"><span>메모</span><textarea name="memo" maxlength="200" placeholder="병원 이름, 담당 선생님, 관리 후 메모 등">' + esc(p ? p.memo : "") + "</textarea></label>" +
+      foot(p ? '<button type="button" class="btn danger small" data-act="del">삭제</button>' : "", "저장") + "</form>";
+    openSheet(html, {
+      click: function (act) {
+        if (act === "del" && confirm("‘" + p.name + "’ 기록을 지울까요?")) { state.procs = state.procs.filter(function (x) { return x !== p; }); save(); dlg.close(); toast("삭제했어요"); }
+      },
+      submit: function (f) {
+        var data = { name: f.name.value.trim(), date: f.date.value, cost: Math.max(0, Math.round(Number(f.cost.value) || 0)), next: f.next.value, memo: f.memo.value.trim() };
+        if (!data.name) return false;
+        if (p) { Object.assign(p, data); p.example = false; toast("수정했어요"); } else { data.id = uid(); state.procs.push(data); toast("기록했어요"); }
+        save();
+      }
+    });
   }
   $("#add-proc").addEventListener("click", function () { openProc(null); });
-  fc.addEventListener("submit", function (e) {
-    var name = fc.name.value.trim();
-    if (!name || !fc.date.value) { e.preventDefault(); (name ? fc.date : fc.name).focus(); return; }
-    var data = { name: name, date: fc.date.value, cost: Math.max(0, Math.round(Number(fc.cost.value) || 0)), next: fc.next.value, memo: fc.memo.value.trim() };
-    if (editingProc) {
-      var p = state.procs.find(function (x) { return x.id === editingProc; });
-      Object.assign(p, data); p.example = false; toast("수정했어요");
-    } else { data.id = uid(); state.procs.push(data); toast("기록했어요"); }
-    save(); renderAll();
-  });
-  $("#dc-delete").addEventListener("click", function () {
-    var p = state.procs.find(function (x) { return x.id === editingProc; });
-    if (!p || !confirm("‘" + p.name + "’ 기록을 지울까요?")) return;
-    state.procs = state.procs.filter(function (x) { return x.id !== editingProc; });
-    save(); dc.close(); renderAll(); toast("삭제했어요");
-  });
 
-  /* ---------- 목록 누르기 ---------- */
-  document.addEventListener("click", function (e) {
-    var f = e.target.closest("[data-filter]");
-    if (f) { filter = filter === f.dataset.filter ? "all" : f.dataset.filter; renderDrawer(); return; }
-    var ep = e.target.closest("[data-edit-product]");
-    if (ep) { openProduct(state.products.find(function (x) { return x.id === ep.dataset.editProduct; })); return; }
-    var ec = e.target.closest("[data-edit-proc]");
-    if (ec) { openProc(state.procs.find(function (x) { return x.id === ec.dataset.editProc; })); return; }
-    if (e.target.closest("[data-close]")) { e.target.closest("dialog").close(); return; }
-    if (e.target.closest("[data-clear-examples]")) {
-      if (!confirm("예시 화장품, 예시 루틴, 예시 시술을 모두 지울까요?\n내가 직접 넣은 기록은 그대로 남아요.")) return;
-      var exIds = state.products.filter(function (p) { return p.example; }).map(function (p) { return p.id; });
-      state.products = state.products.filter(function (p) { return !p.example; });
-      state.procs = state.procs.filter(function (p) { return !p.example; });
-      ["am", "pm"].forEach(function (k) {
-        state.routine[k] = state.routine[k].filter(function (s) { return !s.example && exIds.indexOf(s.productId) < 0; });
-      });
-      save(); renderAll(); toast("예시를 지웠어요. 이제 내 서랍이에요");
+  /* ===== 입력 창 공통 ===== */
+  var dlg = $("#sheet"), handler = {};
+  function openSheet(html, h) { handler = h || {}; $("#sheet-body").innerHTML = html; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; }
+  function head(title, sub) { return '<div class="sheet-head"><div><h3>' + title + "</h3>" + (sub ? "<p>" + sub + "</p>" : "") + '</div><button type="button" class="close" data-act="close" aria-label="닫기">✕</button></div>'; }
+  function foot(left, ok, extra) {
+    return '<div class="sheet-foot">' + (left || "") + '<div class="right">' + (extra || '<button type="button" class="btn ghost" data-act="close">취소</button>') + '<button type="submit" class="btn">' + ok + "</button></div></div>";
+  }
+  dlg.addEventListener("click", function (e) {
+    if (e.target === dlg) { dlg.close(); return; }
+    var a = e.target.closest("[data-act]"); if (!a) return;
+    if (a.dataset.act === "close") { dlg.close(); return; }
+    if (handler.click) handler.click(a.dataset.act, a, e);
+  });
+  dlg.addEventListener("change", function (e) { if (handler.change) handler.change(e); });
+  dlg.addEventListener("submit", function (e) { e.preventDefault(); if (handler.submit && handler.submit(e.target) !== false) dlg.close(); });
+  dlg.addEventListener("close", function () { render(); });
+
+  /* ---------- 사진: 작게 줄여서 저장 (저장 공간 아끼기) ---------- */
+  var photoCb = null;
+  function pickPhoto(cb) { photoCb = cb; $("#photo-input").value = ""; $("#photo-input").click(); }
+  $("#photo-input").addEventListener("change", function (e) {
+    var f = e.target.files[0]; if (!f || !photoCb) return;
+    var url = URL.createObjectURL(f), img = new Image();
+    img.onload = function () {
+      var max = 480, r = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      var c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * r); c.height = Math.round(img.naturalHeight * r);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); photoCb(c.toDataURL("image/jpeg", 0.72));
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); toast("이 사진은 읽을 수 없어요"); };
+    img.src = url;
+  });
+  function photoBlock(photo) {
+    return '<div class="photo"><div class="box" id="ph-box">' + (photo ? '<img src="' + photo + '" alt="">' : "사진<br>없음") + "</div>" +
+      '<div class="acts"><button type="button" class="btn ghost small" data-act="photo">' + (photo ? "사진 바꾸기" : "사진 넣기") + "</button>" +
+      (photo ? '<button type="button" class="linkbtn" data-act="nophoto" style="justify-self:start">사진 빼기</button>' : "") + "</div></div>";
+  }
+  function seasonChips(cur) {
+    var y = today().getFullYear(), list = [y + " 봄", y + " 여름", y + " 가을", y + " 홀리데이", (y + 1) + " 봄"];
+    state.products.forEach(function (p) { if (p.season && list.indexOf(p.season) < 0) list.push(p.season); });
+    return list.map(function (s) { return '<button type="button" data-act="season" data-v="' + esc(s) + '" aria-pressed="' + (s === cur) + '">' + esc(s) + "</button>"; }).join("");
+  }
+
+  /* ===== 화장품 추가 / 수정 ===== */
+  function openProduct(p, preset) {
+    if (p && p.status === "wish") return openWish(p);
+    if (p && p.status === "finished") return openFinished(p);
+    var d = blank(Object.assign({ buyDate: ymd(today()), opened: ymd(today()) }, preset || {}, p ? JSON.parse(JSON.stringify(p)) : {}));
+    if (preset && preset.unopened) d.opened = "";
+    function chips(list, cur, act) { return Object.keys(list).map(function (k) { return '<button type="button" data-act="' + act + '" data-v="' + k + '" aria-pressed="' + (k === cur) + '">' + list[k] + "</button>"; }).join(""); }
+    var typeMap = {}; TYPES.forEach(function (t) { typeMap[t] = t; });
+    function draw() {
+      var s = d.opened ? status(d) : null;
+      var html = '<form class="sheet" autocomplete="off">' + head(p ? "화장품 정보" : (d.limited ? "한정판 추가" : "화장품 추가"), p && s ? s.text : "") +
+        photoBlock(d.photo) +
+        '<div class="two"><label class="field"><span>이름</span><input type="text" name="name" required maxlength="40" placeholder="예: 수분 크림" value="' + esc(d.name) + '"></label>' +
+        '<label class="field"><span>브랜드</span><input type="text" name="brand" maxlength="30" placeholder="선택" value="' + esc(d.brand) + '"></label></div>' +
+        '<div class="field"><span>종류</span><div class="chips">' + chips(typeMap, d.type, "type") + "</div></div>" +
+        '<div class="field"><span>크기</span><div class="chips">' + chips(SIZES, d.size, "size") + "</div></div>" +
+        '<p class="group-title">사용 기한</p><div class="group">' +
+        '<div class="two"><label class="field"><span>개봉일</span><input type="date" name="opened" value="' + d.opened + '"' + (d.opened ? "" : " disabled") + '></label>' +
+        '<label class="field"><span>개봉 후 사용 기한</span><select name="months">' + [3, 6, 9, 12, 18, 24, 36].map(function (m) { return "<option value=\"" + m + "\"" + (+d.months === m ? " selected" : "") + ">" + m + "개월</option>"; }).join("") + "</select></label></div>" +
+        '<label class="check"><input type="checkbox" name="unopened"' + (d.opened ? "" : " checked") + "> 아직 개봉 안 했어요</label>" +
+        '<span class="preview" id="exp-preview"></span></div>' +
+        '<p class="group-title">구매 정보</p><div class="group">' +
+        '<div class="two"><label class="field"><span>산 날짜</span><input type="date" name="buyDate" value="' + d.buyDate + '"></label>' +
+        '<label class="field"><span>가격 (원)</span><input type="number" name="price" inputmode="numeric" min="0" step="1000" placeholder="0" value="' + (d.price || "") + '"></label></div>' +
+        '<label class="field"><span>구매처</span><input type="text" name="shop" maxlength="30" placeholder="예: 백화점, 온라인" value="' + esc(d.shop) + '"></label></div>' +
+        '<p class="group-title">한정판 · 파우치</p><div class="group">' +
+        '<label class="check"><input type="checkbox" name="limited"' + (d.limited ? " checked" : "") + "> 시즌 한정판이에요</label>" +
+        (d.limited ? '<label class="field"><span>시즌</span><input type="text" name="season" maxlength="30" placeholder="예: ' + today().getFullYear() + ' 홀리데이" value="' + esc(d.season) + '"></label><div class="chips">' + seasonChips(d.season) + "</div>" : "") +
+        '<label class="check"><input type="checkbox" name="pouch"' + (d.pouch ? " checked" : "") + "> 여행 파우치에 넣기</label></div>" +
+        foot(p ? '<button type="button" class="btn danger small" data-act="del">삭제</button>' : "", "저장", p ? '<button type="button" class="btn ghost" data-act="finish">다 썼어요</button>' : "") + "</form>";
+      var top = dlg.open ? dlg.scrollTop : 0;
+      openSheet(html, H); dlg.scrollTop = top; preview();
     }
-  });
-  // 창 바깥(어두운 곳)을 누르면 닫기
-  $$("dialog").forEach(function (d) {
-    d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
-  });
+    function readForm() {
+      var f = $("#sheet-body form");
+      d.name = f.name.value; d.brand = f.brand.value; d.months = +f.months.value; d.buyDate = f.buyDate.value;
+      d.price = f.price.value; d.shop = f.shop.value; d.pouch = f.pouch.checked; d.limited = f.limited.checked;
+      if (f.season) d.season = f.season.value;
+      d.opened = f.unopened.checked ? "" : (f.opened.value || ymd(today()));
+      return f;
+    }
+    function preview() {
+      var f = $("#sheet-body form"), el = $("#exp-preview");
+      if (f.unopened.checked) { el.textContent = "개봉하면 날짜를 적어 주세요. 용기의 개봉 후 사용 기간 표시(예: 12M)를 참고하세요."; return; }
+      if (!f.opened.value) { el.textContent = ""; return; }
+      var s = status({ opened: f.opened.value, months: f.months.value });
+      el.textContent = "→ " + s.exp.getFullYear() + "년 " + kDate(s.exp) + "까지 써요 (" + s.text + ")";
+    }
+    var H = {
+      click: function (act, el) {
+        if (act === "type" || act === "size") { readForm(); d[act] = el.dataset.v; draw(); }
+        if (act === "season") { readForm(); d.season = el.dataset.v; draw(); }
+        if (act === "photo") { readForm(); pickPhoto(function (data) { d.photo = data; draw(); }); }
+        if (act === "nophoto") { readForm(); d.photo = ""; draw(); }
+        if (act === "finish") { readForm(); openFinished(p, true); }
+        if (act === "del") {
+          if (!confirm("‘" + p.name + "’을(를) 지울까요?\n루틴에 있는 이 화장품 단계도 함께 지워져요.\n(다 쓴 거라면 ‘다 썼어요’를 누르면 기록이 남아요)")) return;
+          removeProduct(p); dlg.close(); toast("삭제했어요");
+        }
+      },
+      submit: function () {
+        readForm();
+        d.name = d.name.trim(); if (!d.name) return false;
+        d.brand = d.brand.trim(); d.shop = d.shop.trim(); d.season = d.limited ? d.season.trim() : "";
+        d.price = Math.max(0, Math.round(Number(d.price) || 0));
+        if (p) { Object.assign(p, d); p.example = false; } else state.products.push(d);
+        if (save()) toast(p ? "수정했어요" : (d.limited ? "컬렉션에 넣었어요" : "서랍에 넣었어요"));
+      }
+    };
+    H.change = function (e) {
+      if (!e.target.form) return;
+      if (e.target.name === "unopened") { var f = e.target.form; f.opened.disabled = f.unopened.checked; if (!f.unopened.checked && !f.opened.value) f.opened.value = ymd(today()); }
+      if (e.target.name === "limited") { readForm(); draw(); return; }
+      if (["opened", "months", "unopened"].indexOf(e.target.name) >= 0) preview();
+    };
+    draw();
+  }
+  function removeProduct(p) {
+    state.products = state.products.filter(function (x) { return x !== p; });
+    ["am", "pm"].forEach(function (k) { state.routine[k] = state.routine[k].filter(function (s) { return s.productId !== p.id; }); });
+    save();
+  }
 
-  renderAll();
-  try { var tab = sessionStorage.getItem(KEY + "-tab"); if (tab) show(tab); } catch (e) {}
+  /* ===== 다 썼어요 (공병 기록) ===== */
+  function openFinished(p, fromOwn) {
+    var rebuy = p.rebuy || "";
+    function chips() { return Object.keys(REBUY).map(function (k) { return '<button type="button" data-act="rebuy" data-v="' + k + '" aria-pressed="' + (k === rebuy) + '">' + REBUY[k][0] + "</button>"; }).join(""); }
+    var html = '<form class="sheet">' + head(fromOwn ? "다 썼어요 🎉" : "다 쓴 화장품", esc(p.name) + (p.brand ? " · " + esc(p.brand) : "")) +
+      (p.photo ? '<div class="photo"><div class="box"><img src="' + p.photo + '" alt=""></div></div>' : "") +
+      '<label class="field"><span>다 쓴 날</span><input type="date" name="finishedDate" value="' + (p.finishedDate || ymd(today())) + '"></label>' +
+      '<div class="field"><span>다시 살까요?</span><div class="chips" id="rebuy-chips">' + chips() + "</div></div>" +
+      '<label class="field"><span>한 줄 기록 <span class="muted">(나만 보는 메모)</span></span><textarea name="review" maxlength="200" placeholder="예: 향이 좋아서 아침에 기분이 좋았어요">' + esc(p.review) + "</textarea></label>" +
+      (p.price || p.buyDate ? '<p class="small muted" style="margin:0">' + (p.buyDate ? kShort(parse(p.buyDate)) + " 구매" : "") + (p.price ? " · " + won(p.price) : "") + (p.shop ? " · " + esc(p.shop) : "") + "</p>" : "") +
+      foot(fromOwn ? "" : '<button type="button" class="btn danger small" data-act="del">삭제</button>', "저장", fromOwn ? null : '<button type="button" class="btn ghost" data-act="back">서랍으로 되돌리기</button>') + "</form>";
+    openSheet(html, {
+      click: function (act, el) {
+        if (act === "rebuy") { rebuy = rebuy === el.dataset.v ? "" : el.dataset.v; $("#rebuy-chips").innerHTML = chips(); }
+        if (act === "back") { p.status = "own"; p.finishedDate = ""; save(); dlg.close(); toast("서랍으로 되돌렸어요"); }
+        if (act === "del" && confirm("‘" + p.name + "’ 기록을 지울까요?")) { removeProduct(p); dlg.close(); toast("삭제했어요"); }
+      },
+      submit: function (f) {
+        p.status = "finished"; p.finishedDate = f.finishedDate.value || ymd(today()); p.rebuy = rebuy; p.review = f.review.value.trim(); p.pouch = false;
+        save(); toast(fromOwn ? "‘다 쓴 화장품’에 기록했어요" : "저장했어요");
+      }
+    });
+  }
+
+  /* ===== 위시리스트 (갖고 싶은 한정판) ===== */
+  function openWish(p) {
+    var d = blank(Object.assign({ status: "wish", limited: true }, p ? JSON.parse(JSON.stringify(p)) : {}));
+    function draw() {
+      var html = '<form class="sheet" autocomplete="off">' + head(p ? "갖고 싶은 것" : "위시리스트에 추가") + photoBlock(d.photo) +
+        '<div class="two"><label class="field"><span>이름</span><input type="text" name="name" required maxlength="40" value="' + esc(d.name) + '"></label>' +
+        '<label class="field"><span>브랜드</span><input type="text" name="brand" maxlength="30" value="' + esc(d.brand) + '"></label></div>' +
+        '<label class="field"><span>시즌</span><input type="text" name="season" maxlength="30" placeholder="예: ' + (today().getFullYear() + 1) + ' 봄" value="' + esc(d.season) + '"></label><div class="chips">' + seasonChips(d.season) + "</div>" +
+        '<div class="two"><label class="field"><span>출시일</span><input type="date" name="release" value="' + d.release + '"></label>' +
+        '<label class="field"><span>가격 (원)</span><input type="number" name="price" inputmode="numeric" min="0" step="1000" value="' + (d.price || "") + '"></label></div>' +
+        '<label class="field"><span>메모</span><textarea name="memo" maxlength="200" placeholder="예: 온라인 단독, 오전 10시 오픈">' + esc(d.memo) + "</textarea></label>" +
+        foot(p ? '<button type="button" class="btn danger small" data-act="del">삭제</button>' : "", "저장", p ? '<button type="button" class="btn ghost" data-act="bought">샀어요!</button>' : "") + "</form>";
+      var top = dlg.open ? dlg.scrollTop : 0; openSheet(html, H); dlg.scrollTop = top;
+    }
+    function readForm() { var f = $("#sheet-body form"); d.name = f.name.value; d.brand = f.brand.value; d.season = f.season.value; d.release = f.release.value; d.price = f.price.value; d.memo = f.memo.value; }
+    function commit() { d.name = d.name.trim(); d.price = Math.max(0, Math.round(Number(d.price) || 0)); if (p) { Object.assign(p, d); p.example = false; } else state.products.push(d); }
+    var H = {
+      click: function (act, el) {
+        if (act === "season") { readForm(); d.season = el.dataset.v; draw(); }
+        if (act === "photo") { readForm(); pickPhoto(function (data) { d.photo = data; draw(); }); }
+        if (act === "nophoto") { readForm(); d.photo = ""; draw(); }
+        if (act === "del" && confirm("위시리스트에서 지울까요?")) { removeProduct(p); dlg.close(); toast("지웠어요"); }
+        if (act === "bought") {
+          readForm(); if (!d.name.trim()) return; commit();
+          p.status = "own"; p.buyDate = ymd(today()); p.opened = ""; save();
+          toast("축하해요! 서랍에 넣었어요"); openProduct(p);
+        }
+      },
+      submit: function () { readForm(); if (!d.name.trim()) return false; commit(); if (save()) toast(p ? "수정했어요" : "위시리스트에 넣었어요"); }
+    };
+    draw();
+  }
+
+  /* ===== 설정 · 백업 ===== */
+  $("#open-settings").addEventListener("click", function () {
+    var bytes = 0; try { bytes = (localStorage.getItem(KEY) || "").length * 2; } catch (e) {}
+    var photos = state.products.filter(function (p) { return p.photo; }).length;
+    var html = '<div class="sheet">' + head("설정과 백업") +
+      '<p class="small muted" style="margin:0">기록과 사진은 이 휴대폰 브라우저에만 저장돼요. 휴대폰을 바꾸거나 브라우저 기록을 지우면 사라질 수 있으니 가끔 백업 파일을 받아 두세요. (카톡 ‘나와의 채팅’에 올려 두면 편해요)</p>' +
+      '<p class="small" style="margin:0">마지막 백업: ' + (state.settings.lastBackup ? kDate(parse(state.settings.lastBackup)) : "아직 없어요") + " · 사진 " + photos + "장 · 사용 중 " + Math.round(bytes / 1024) + "KB</p>" +
+      '<div class="two"><button type="button" class="btn" data-act="export">백업 파일 받기</button><button type="button" class="btn ghost" data-act="import">백업 불러오기</button></div>' +
+      '<button type="button" class="btn ghost block" data-act="clear-ex">예시 모두 지우기</button>' +
+      '<div style="height:8px"></div></div>';
+    openSheet(html, {
+      click: function (act) {
+        if (act === "export") {
+          state.settings.lastBackup = ymd(today()); save();
+          var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state)], { type: "application/json" }));
+          a.download = "화장품서랍-백업-" + ymd(today()) + ".json"; document.body.appendChild(a); a.click();
+          setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+          toast("백업 파일을 받았어요"); dlg.close();
+        }
+        if (act === "import") { $("#import-file").value = ""; $("#import-file").click(); }
+        if (act === "clear-ex") { dlg.close(); clearExamples(); }
+      }
+    });
+  });
+  $("#import-file").addEventListener("change", function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var data = JSON.parse(r.result);
+        if (!data || !Array.isArray(data.products)) throw new Error("bad");
+        if (!confirm("백업 파일로 바꿀까요?\n지금 기록은 백업 파일 내용으로 바뀌어요.")) return;
+        state = data; if (state.v !== 2) migrate();
+        save(); if (dlg.open) dlg.close(); render(); toast("백업을 불러왔어요");
+      } catch (err) { alert("이 파일은 화장품 서랍 백업 파일이 아니에요."); }
+    };
+    r.readAsText(f);
+  });
+  function clearExamples() {
+    if (!confirm("예시 화장품, 예시 한정판, 예시 루틴, 예시 시술을 모두 지울까요?\n내가 직접 넣은 기록은 그대로 남아요.")) return;
+    var exIds = state.products.filter(function (p) { return p.example; }).map(function (p) { return p.id; });
+    state.products = state.products.filter(function (p) { return !p.example; });
+    state.procs = state.procs.filter(function (p) { return !p.example; });
+    ["am", "pm"].forEach(function (k) { state.routine[k] = state.routine[k].filter(function (s) { return !s.example && exIds.indexOf(s.productId) < 0; }); });
+    save(); render(); toast("예시를 지웠어요. 이제 내 서랍이에요");
+  }
+
+  /* ===== 탭과 화면 그리기 ===== */
+  var view = "drawer";
+  var TITLES = { drawer: "내 화장품 서랍", collection: "한정판 컬렉션", record: "기록", routine: "아침·저녁 루틴", clinic: "피부과 시술" };
+  function show(v) {
+    view = v;
+    $$("nav.tabs button").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.view === v)); });
+    $$(".view").forEach(function (el) { el.classList.toggle("on", el.id === "view-" + v); });
+    $("#page-title").textContent = TITLES[v];
+    try { sessionStorage.setItem(KEY + "-tab", v); } catch (e) {}
+    render(); window.scrollTo(0, 0);
+  }
+  function render() {
+    var hasEx = state.products.some(function (p) { return p.example; }) || state.procs.some(function (p) { return p.example; });
+    $("#ex-notice").hidden = !hasEx;
+    ({ drawer: renderDrawer, collection: renderCollection, record: renderRecord, routine: renderRoutine, clinic: renderClinic })[view]();
+  }
+  $$("nav.tabs button").forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.view); }); });
+  document.querySelector(".app").addEventListener("click", function (e) {
+    var t;
+    if ((t = e.target.closest("[data-filter]"))) { filter = filter === t.dataset.filter ? "all" : t.dataset.filter; renderDrawer(); return; }
+    if ((t = e.target.closest("[data-edit]"))) { openProduct(prod(t.dataset.edit)); return; }
+    if ((t = e.target.closest("[data-proc]"))) { openProc(state.procs.find(function (x) { return x.id === t.dataset.proc; })); return; }
+    if (e.target.closest("[data-clear-examples]")) clearExamples();
+  });
+  $("#add-product").addEventListener("click", function () { openProduct(null); });
+
+  var start = "drawer";
+  try { start = sessionStorage.getItem(KEY + "-tab") || "drawer"; } catch (e) {}
+  show(TITLES[start] ? start : "drawer");
 })();
 </script>
 </body>
