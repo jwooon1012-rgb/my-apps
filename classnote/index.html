@@ -727,7 +727,10 @@
     }).join("") + '<option value="none">반 없음</option><option value="paused">휴원생</option>';
     if (!sel.querySelector('option[value="' + stuClass + '"]')) stuClass = "all";
     sel.value = stuClass;
-    var rym = batchReportYm(), act = state.students.filter(function (x) { return x.status === "active" && monthLessons(x.id, rym).length; }).sort(byName);
+    var rym = batchReportYm(), withRec = function (y) { return state.students.filter(function (x) { return x.status === "active" && monthLessons(x.id, y).length; }).sort(byName); };
+    var act = withRec(rym);
+    if (!act.length && rym !== ymOf(today())) { rym = ymOf(today()); act = withRec(rym); } // 지난달 기록이 없으면 이번 달로
+    reportYmNow = rym;
     var left = act.filter(function (x) { return !lastContact(x.id, "report", rym); });
     reportQueue = (left.length ? left : act).map(function (x) { return x.id; });
     var rb = $("#report-queue"); rb.hidden = !act.length;
@@ -1373,8 +1376,8 @@
   $("#day-next").addEventListener("click", function () { cursor = ymd(addDays(parse(cursor), 1)); renderToday(); });
   $("#go-today").addEventListener("click", function () { cursor = ymd(today()); renderToday(); });
   $("#add-class").addEventListener("click", function () { classForm(null); });
-  var reportQueue = [];
-  $("#report-queue").addEventListener("click", function () { if (!reportQueue.length) return; msgYm = batchReportYm(); openMessage(reportQueue[0], "report", reportQueue.slice()); });
+  var reportQueue = [], reportYmNow = "";
+  $("#report-queue").addEventListener("click", function () { if (!reportQueue.length) return; msgYm = reportYmNow; openMessage(reportQueue[0], "report", reportQueue.slice()); });
   $("#bulk-student").addEventListener("click", function () { bulkForm(); });
   $("#add-student").addEventListener("click", function () {
     if (!state.classes.length && !confirm("아직 반이 없어요. 반 없이 학생부터 추가할까요?")) return;
