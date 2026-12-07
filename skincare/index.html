@@ -21,6 +21,7 @@
     --ph: linear-gradient(160deg, #fbeef1 0%, #f1d9e0 100%);
     --hair: linear-gradient(90deg, transparent, #cfae7c, transparent);
     --band: linear-gradient(135deg, #5b1d36 0%, #8a3557 60%, #a04a6a 100%);
+    --mat: rgba(255,255,255,.35);
     --serif: "Gowun Batang", "AppleMyungjo", serif;
     --sans: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     color-scheme: light;
@@ -37,6 +38,7 @@
       --ph: linear-gradient(160deg, #3b2530, #271a20);
       --hair: linear-gradient(90deg, transparent, #8a7048, transparent);
       --band: linear-gradient(135deg, #2c1320 0%, #46202f 100%);
+      --mat: rgba(255,255,255,.04);
       color-scheme: dark;
     }
   }
@@ -51,6 +53,7 @@
     --ph: linear-gradient(160deg, #3b2530, #271a20);
     --hair: linear-gradient(90deg, transparent, #8a7048, transparent);
     --band: linear-gradient(135deg, #2c1320 0%, #46202f 100%);
+    --mat: rgba(255,255,255,.04);
     color-scheme: dark;
   }
 
@@ -361,7 +364,7 @@
   .seg button { font-size: 13.5px; letter-spacing: .02em; }
   .notice { background: transparent; border: 1px solid var(--line); }
   .tile { border-radius: 20px; }
-  .tile .ph { box-shadow: inset 0 0 0 10px rgba(255,255,255,.35); }
+  .tile .ph { box-shadow: inset 0 0 0 10px var(--mat); }
   .tile .nm { font-weight: 500; }
   .tag { font-weight: 500; letter-spacing: .04em; }
   .tag.ltd { font-family: var(--serif); letter-spacing: .08em; }
