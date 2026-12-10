@@ -27,7 +27,7 @@
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: #0f1218; --card: #181c24; --fg: #ecedf1; --muted: #9ba1ae; --line: #2a2f3a;
-      --accent: #a9c1ea; --accent-fg: #0d1626; --soft: #1f2839;
+      --accent: #d8bc86; --accent-fg: #1a1408; --soft: #2b2619;
       --gold: #d6b47c; --gold-soft: #2e271b;
       --ok: #7cc9a2; --ok-soft: #18302a;
       --warn: #e5b45e; --warn-soft: #382c17;
@@ -40,7 +40,7 @@
   }
   :root[data-theme="dark"] {
     --bg: #0f1218; --card: #181c24; --fg: #ecedf1; --muted: #9ba1ae; --line: #2a2f3a;
-    --accent: #a9c1ea; --accent-fg: #0d1626; --soft: #1f2839;
+    --accent: #d8bc86; --accent-fg: #1a1408; --soft: #2b2619;
     --gold: #d6b47c; --gold-soft: #2e271b;
     --ok: #7cc9a2; --ok-soft: #18302a;
     --warn: #e5b45e; --warn-soft: #382c17;
@@ -320,6 +320,73 @@
   }
   .toast.on { opacity: 1; transform: translateX(-50%); }
   .footnote { margin: 26px 4px 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  /* ===== 고급스러운 마감: 글꼴·카드·버튼·탭을 한 분위기로 ===== */
+  body { background: radial-gradient(900px 340px at 50% -140px, color-mix(in srgb, var(--gold) 12%, transparent), transparent 70%) no-repeat, var(--bg); }
+  h1 { font-size: 26px; }
+  h2 { font-family: var(--serif); font-weight: 600; font-size: 18px; letter-spacing: -.01em; }
+  .count { font-family: var(--sans); color: var(--gold); font-size: 13px; font-weight: 500; }
+  .sec-head { margin: 26px 0 12px; }
+  .card { border-radius: 18px; }
+  .panel h3 { font-family: var(--serif); font-weight: 600; font-size: 16.5px; }
+  .row-card { border-radius: 16px; padding: 14px 16px; border-color: color-mix(in srgb, var(--line) 85%, transparent); transition: transform .12s ease, box-shadow .12s ease; }
+  .row-card:active { transform: scale(.985); }
+  .row-card .title { letter-spacing: -.01em; }
+  .stripe { width: 3px; border-radius: 3px; }
+  .time { font-family: var(--serif); font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .time small { font-family: var(--sans); }
+  .chev { color: var(--gold); }
+  .tag { border-radius: 999px; padding: 2px 8px; font-weight: 600; letter-spacing: -.01em; }
+  .tag.ex { background: var(--gold-soft); color: var(--gold); border-color: transparent; }
+  .tag.accent { background: var(--soft); }
+
+  .btn { font-weight: 600; letter-spacing: -.01em; }
+  .btn:not(.ghost):not(.danger) {
+    background: linear-gradient(165deg, color-mix(in srgb, var(--accent) 82%, #fff), var(--accent));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 4px 14px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  .btn.ghost { box-shadow: var(--shadow); }
+  .quick button, .chips button { transition: background .15s, border-color .15s; }
+
+  .notice { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--gold); box-shadow: var(--shadow); }
+  .notice.warn { background: var(--card); border-left-color: var(--warn); }
+
+  .avatar {
+    background: color-mix(in srgb, var(--c, #8a8f9c) 13%, var(--card)); color: var(--c, #8a8f9c);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c, #8a8f9c) 30%, transparent);
+    font-family: var(--serif); font-weight: 600; font-size: 13px; width: 38px; height: 38px;
+  }
+
+  /* 고르는 버튼: 아이폰 설정처럼 바닥 위에 흰 카드가 올라앉은 모양 */
+  .seg { background: color-mix(in srgb, var(--line) 55%, var(--bg)); border: 0; padding: 3px; border-radius: 13px; }
+  .seg button[aria-pressed="true"] { background: var(--card); color: var(--fg); box-shadow: 0 1px 3px rgba(20,30,50,.14); }
+
+  .prev { background: var(--gold-soft); }
+  .prev b { color: var(--gold); }
+  .prev .hwline { border-top-color: color-mix(in srgb, var(--gold) 35%, transparent); }
+
+  input[type="text"]:focus, input[type="tel"]:focus, input[type="date"]:focus, input[type="time"]:focus, input[type="number"]:focus, input[type="search"]:focus, select:focus, textarea:focus {
+    outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+  .empty { border-color: color-mix(in srgb, var(--gold) 35%, var(--line)); background: color-mix(in srgb, var(--card) 55%, transparent); }
+
+  dialog { border-radius: 24px 24px 0 0; }
+  @media (min-width: 680px) { dialog { border-radius: 22px; } }
+  .sheet-head { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .close { color: var(--muted); }
+
+  nav.tabs { background: color-mix(in srgb, var(--card) 90%, transparent); }
+  nav.tabs button[aria-selected="true"] .ic { background: var(--soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 14%, transparent); }
+
+  /* 리포트 보내기 버튼: 머리 카드와 같은 남색·금색 */
+  .rq .btn:not(.ghost) {
+    background: radial-gradient(120% 140% at 100% 0%, rgba(227,196,143,.20), transparent 55%), linear-gradient(150deg, var(--hero1), var(--hero2));
+    color: var(--hero-fg); border: 1px solid var(--hero-line); box-shadow: 0 6px 18px rgba(21,40,74,.16);
+  }
+  .rq .btn:not(.ghost) small { color: var(--hero-gold); opacity: 1; }
+
+  .toast { background: var(--hero2); color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+  .footnote { text-align: center; padding-top: 14px; border-top: 1px solid var(--line); margin-top: 32px; }
 </style>
 </head>
 <body>
@@ -462,7 +529,8 @@
   var KEY = "classnote-v1";
   var DOW = ["일", "월", "화", "수", "목", "금", "토"];
   var GRADES = ["초1","초2","초3","초4","초5","초6","중1","중2","중3","고1","고2","고3","기타"];
-  var COLORS = ["#2f4b7c", "#2f7d5b", "#a3592a", "#7a4b9a", "#23798a", "#a33d5b", "#6b6f2a", "#4a5a6e"];
+  var COLORS = ["#2a4a78", "#3a7560", "#a0693a", "#6b5490", "#2f6f7e", "#985064", "#77703f", "#566275"];
+  var OLD_COLORS = ["#2f4b7c", "#2f7d5b", "#a3592a", "#7a4b9a", "#23798a", "#a33d5b", "#6b6f2a", "#4a5a6e"];
   var ATT = { o: ["출석", "ok"], l: ["지각", "warn"], x: ["결석", "danger"] };
   var ATT_ORDER = ["o", "l", "x"];
   var HW = { "": ["숙제 –", "none"], done: ["숙제 ✓", "ok"], part: ["숙제 △", "warn"], none: ["숙제 ✗", "danger"] };
@@ -577,7 +645,7 @@
   function activeIn(cid) { return state.students.filter(function (s) { return s.classId === cid && s.status === "active"; }).sort(byName); }
   function byName(a, b) { return a.name.localeCompare(b.name, "ko"); }
   function classOrder(a, b) { return a.name.localeCompare(b.name, "ko"); }
-  function color(c) { return c ? c.color || COLORS[0] : "#8a8f9c"; }
+  function color(c) { if (!c) return "#8a8f9c"; var i = OLD_COLORS.indexOf(c.color); return i >= 0 ? COLORS[i] : c.color || COLORS[0]; }
   function daysText(c) { return c.days.slice().sort(function (a, b) { return ((a + 6) % 7) - ((b + 6) % 7); }).map(function (d) { return DOW[d]; }).join("·"); }
   function isPaid(sid, ym) { return !!(state.payments[ym] && state.payments[ym][sid]); }
   function lastContact(sid, type, ym) {
@@ -777,7 +845,7 @@
         if (mk) b += '<span class="tag warn">보강 ' + mk + "</span>";
       }
       return '<li><button class="row-card stu-row" data-student="' + s.id + '">' +
-        '<span class="avatar" style="background:' + color(c) + '">' + esc(s.name.length > 2 ? s.name.slice(-2) : s.name) + "</span>" +
+        '<span class="avatar" style="--c:' + color(c) + '">' + esc(s.name.length > 2 ? s.name.slice(-2) : s.name) + "</span>" +
         '<span class="main"><span class="title">' + esc(s.name) + ' <span class="muted small">' + esc(s.grade) + "</span>" + (s.example ? ' <span class="tag ex">예시</span>' : "") + "</span>" +
         '<span class="sub" style="display:block">' + (c ? esc(c.name) : "반 없음") + (s.school ? " · " + esc(s.school) : "") + "</span></span>" +
         '<span class="badges">' + b + "</span></button></li>";
