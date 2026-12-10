@@ -1505,6 +1505,7 @@
       '<label class="field"><span>학년</span><select name="grade">' + gopts + "</select></label></div>" +
       '<div class="two"><label class="field"><span>학교</span><input type="text" name="school" maxlength="20" placeholder="예: 하늘중" value="' + esc(c ? c.school : "") + '"></label>' +
       '<label class="field"><span>상담 날짜</span><input type="date" name="date" value="' + esc(c ? c.date : ymd(today())) + '"></label></div>' +
+      '<label class="field"><span>학생 연락처</span><input type="tel" name="sphone" maxlength="20" placeholder="010-" value="' + esc(c ? c.sphone || "" : "") + '"></label>' +
       '<div class="two"><label class="field"><span>보호자</span><input type="text" name="parent" maxlength="20" placeholder="예: 어머니" value="' + esc(c ? c.parent : "") + '"></label>' +
       '<label class="field"><span>보호자 연락처</span><input type="tel" name="phone" maxlength="20" placeholder="010-" value="' + esc(c ? c.phone : "") + '"></label></div>' +
       '<div class="field"><span>어떻게 알고 왔나요</span><div class="chips" id="cs-src">' + chipsOf(CS_SOURCE, "src", src) + "</div></div>" +
@@ -1518,7 +1519,7 @@
       '<div class="right"><button type="button" class="btn ghost" data-act="close">취소</button><button type="submit" class="btn">저장</button></div></div></form>';
     function collect(f) {
       var lv = String(f.level.value).trim();
-      return { name: f.name.value.trim(), grade: f.grade.value, school: f.school.value.trim(), date: f.date.value || ymd(today()), parent: f.parent.value.trim(), phone: f.phone.value.trim(),
+      return { name: f.name.value.trim(), grade: f.grade.value, school: f.school.value.trim(), date: f.date.value || ymd(today()), parent: f.parent.value.trim(), phone: f.phone.value.trim(), sphone: f.sphone.value.trim(),
         source: src, wants: wants.slice(), status: status, level: lv === "" || isNaN(+lv) ? null : Math.max(0, Math.min(100, Math.round(+lv))), next: f.next.value, memo: f.memo.value.trim() };
     }
     function store(f) { var d = collect(f); if (!d.name) { toast("이름을 넣어 주세요"); return null; } if (c) { Object.assign(c, d); c.example = false; return c; } d.id = uid(); state.consults.push(d); c = d; return d; }
@@ -1533,7 +1534,7 @@
         if (act === "thanks") { var x = store(f); if (!x) return; save(); consultThanks(x); }
         if (act === "enroll") {
           var y = store(f); if (!y) return; save();
-          studentForm(null, { name: y.name, grade: y.grade, school: y.school, parent: y.parent, phone: y.phone,
+          studentForm(null, { name: y.name, grade: y.grade, school: y.school, parent: y.parent, phone: y.phone, sphone: y.sphone || "",
             memo: "[상담 " + short(y.date) + "] " + [y.wants.map(function (w) { return lab(CS_WANTS, w); }).join(", "), y.level != null ? "레벨 테스트 " + y.level + "점" : "", y.memo].filter(Boolean).join(" · ") },
             function (st) { y.status = "enrolled"; y.studentId = st.id; y.next = ""; save(); });
         }
