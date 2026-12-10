@@ -5,7 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>수업 노트</title>
 <meta name="description" content="공부방·소그룹 수업의 출석, 진도, 숙제, 보강, 수업료, 학부모 연락을 한곳에서 관리해요.">
-<meta name="theme-color" content="#f6f5f1">
+<meta name="theme-color" content="#f4f2ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1218" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="/classnote/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/classnote/icon-192.png">
+<link rel="apple-touch-icon" href="/classnote/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="수업 노트">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
 <style>
@@ -292,6 +300,11 @@
   .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
   .chart .pt { cursor: pointer; }
   .chart .tip { font-size: 13px; padding: 8px 10px; border-radius: 10px; background: var(--bg); }
+  .steps { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: var(--muted); }
+  .steps b { color: var(--fg); }
+  .steps .ico { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); vertical-align: -6px; color: var(--accent); }
+  .steps .ico svg { width: 14px; height: 14px; }
+  .warnbox { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--warn-soft); color: var(--fg); font-size: 13px; }
   .rq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 12px; }
   .rq .btn { flex-direction: column; gap: 0; white-space: normal; line-height: 1.3; min-height: 56px; padding: 8px 10px; }
   .rq .btn small { font-size: 12px; font-weight: 400; opacity: .85; white-space: nowrap; }
@@ -417,7 +430,12 @@
   </div>
   <div class="notice warn" id="backup-notice" hidden>
     <p id="backup-text"></p>
-    <button class="btn small ghost" data-go="settings">백업하기</button>
+    <button class="btn small" id="backup-now">지금 백업</button>
+  </div>
+  <div class="notice" id="install-notice" hidden>
+    <p>휴대폰 <b>홈 화면에 앱으로 설치</b>하면 아이콘을 눌러 바로 열 수 있어요.</p>
+    <button class="btn small ghost" id="install-how">설치 방법</button>
+    <button class="btn small ghost" id="install-hide" aria-label="설치 안내 닫기">닫기</button>
   </div>
 
   <!-- 1. 오늘 -->
@@ -505,15 +523,27 @@
       <label class="field"><span>공부방 이름</span><input type="text" id="set-academy" maxlength="30" placeholder="예: 하늘 수학 공부방"></label>
       <label class="field"><span>선생님 이름</span><input type="text" id="set-teacher" maxlength="20" placeholder="예: 김선생"></label>
     </div>
-    <div class="card panel">
-      <h3>백업 (꼭 해 주세요)</h3>
-      <p class="small muted">기록은 이 휴대폰 브라우저에만 저장되고, 어디로도 보내지지 않아요. 휴대폰을 바꾸거나 브라우저 기록을 지우면 사라질 수 있어요. 백업 파일을 받아 카톡 ‘나와의 채팅’이나 클라우드에 보관해 두세요.</p>
+    <div class="card panel" id="backup-panel">
+      <h3>백업 (일주일에 한 번)</h3>
+      <p class="small muted">기록은 이 휴대폰에만 저장돼요. 휴대폰을 바꾸거나 인터넷 기록을 지우면 사라질 수 있어서, 백업 파일을 카톡에 보관해 두세요.</p>
       <p class="small" id="last-backup"></p>
+      <button class="btn block" id="share-backup">카톡으로 백업 보내기</button>
+      <ol class="steps small">
+        <li>위 버튼을 누르면 공유 창이 열려요.</li>
+        <li><b>카카오톡</b>을 누르고, 받는 사람에서 <b>‘나와의 채팅’</b>을 고르세요.</li>
+        <li>휴대폰을 바꿨을 때는 새 휴대폰 카톡에서 그 파일을 저장한 뒤, 아래 <b>‘백업 불러오기’</b>를 누르세요.</li>
+      </ol>
       <div class="two">
-        <button class="btn" id="export">백업 파일 받기</button>
+        <button class="btn ghost" id="export">파일로 저장</button>
         <label class="btn ghost" for="import-file">백업 불러오기</label>
       </div>
       <input type="file" id="import-file" accept="application/json,.json" hidden>
+    </div>
+    <div class="card panel" id="install-panel">
+      <h3>홈 화면에 앱으로 설치</h3>
+      <p class="small" id="install-state"></p>
+      <button class="btn block" id="install-btn" hidden>홈 화면에 설치하기</button>
+      <div id="install-steps"></div>
     </div>
     <div class="card panel">
       <h3>예시 데이터</h3>
@@ -527,7 +557,7 @@
     </div>
   </section>
 
-  <p class="footnote">학생과 학부모 정보는 이 기기의 브라우저에만 저장돼요. 서버로 보내지 않아요.</p>
+  <p class="footnote">학생과 학부모 정보는 이 휴대폰에만 저장돼요. 서버로 보내지 않아요. 백업 파일은 원장님이 고른 곳(카톡 등)으로만 보내져요.</p>
 </div>
 
 <nav class="tabs" aria-label="메뉴">
@@ -733,8 +763,11 @@
     var hasEx = state.classes.some(function (c) { return c.example; }) || state.students.some(function (s) { return s.example; });
     $("#ex-notice").hidden = !hasEx || tab !== "today";
     var lb = state.settings.lastBackup, own = state.students.some(function (s) { return !s.example; });
-    $("#backup-notice").hidden = !own || tab !== "today" || (lb && (today() - parse(lb)) / 86400000 < 14);
-    $("#backup-text").textContent = lb ? "기록은 이 휴대폰에만 저장돼요. 마지막 백업이 2주 넘었어요." : "기록은 이 휴대폰에만 저장돼요. 백업을 한 번 해 두세요.";
+    var days = lb ? Math.floor((today() - parse(lb)) / 86400000) : 0;
+    $("#backup-notice").hidden = !own || tab !== "today" || (lb && days < 7);
+    $("#backup-text").textContent = lb ? "마지막 백업이 " + days + "일 전이에요. 일주일에 한 번 카톡으로 백업해 두세요." : "기록은 이 휴대폰에만 저장돼요. 카톡으로 백업을 한 번 해 두세요.";
+    // 안내는 한 번에 하나만: 백업·예시 안내가 없을 때만 설치 안내를 보여요
+    $("#install-notice").hidden = tab !== "today" || !$("#ex-notice").hidden || !$("#backup-notice").hidden || isStandalone() || installHidden() || !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     var od = overdueCount(); $("#fee-dot").hidden = !od; $("#fee-dot").textContent = od;
     ({ today: renderToday, classes: renderClasses, students: renderStudents, fees: renderFees, settings: renderSettings })[tab]();
   }
@@ -1032,17 +1065,84 @@
     $("#set-academy").value = state.settings.academy || "";
     $("#set-teacher").value = state.settings.teacher || "";
     $("#last-backup").textContent = state.settings.lastBackup ? "마지막 백업: " + mdw(state.settings.lastBackup) : "아직 백업한 적이 없어요.";
+    renderInstall();
   }
   $("#set-academy").addEventListener("change", function (e) { state.settings.academy = e.target.value.trim(); save(); render(); toast("저장했어요"); });
   $("#set-teacher").addEventListener("change", function (e) { state.settings.teacher = e.target.value.trim(); save(); toast("저장했어요"); });
-  $("#export").addEventListener("click", function () {
-    state.settings.lastBackup = ymd(today()); save();
+  /* ===== 백업: 카톡으로 보내기 (휴대폰 공유 창), 안 되면 파일로 저장 ===== */
+  function backupName() { return "수업노트-백업-" + ymd(today()) + ".json"; }
+  function markBackup() { state.settings.lastBackup = ymd(today()); save(); render(); }
+  function downloadBackup() {
     var blob = new Blob([JSON.stringify(state, null, 1)], { type: "application/json" });
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-    a.download = "수업노트-백업-" + ymd(today()) + ".json"; document.body.appendChild(a); a.click();
+    a.download = backupName(); document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    render(); toast("백업 파일을 받았어요");
+    markBackup();
+  }
+  function shareBackup() {
+    var json = JSON.stringify(state, null, 1), file = null;
+    try { file = new File([json], backupName(), { type: "application/json" }); } catch (e) {}
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: "수업 노트 백업", text: "수업 노트 백업 · " + mdw(ymd(today())) + " · 학생 " + state.students.length + "명" })
+        .then(function () { markBackup(); toast("백업을 보냈어요. ‘나와의 채팅’에 잘 보관하세요"); })
+        .catch(function (e) { if (!e || e.name !== "AbortError") { downloadBackup(); toast("공유가 안 돼서 파일로 저장했어요. 카톡으로 파일을 보내 두세요"); } });
+    } else {
+      downloadBackup();
+      toast("이 기기에서는 바로 보내기가 안 돼서 파일로 저장했어요. 카톡 ‘나와의 채팅’에 파일로 보내 두세요");
+    }
+  }
+  $("#share-backup").addEventListener("click", shareBackup);
+  $("#backup-now").addEventListener("click", shareBackup);
+  $("#export").addEventListener("click", function () { downloadBackup(); toast("백업 파일을 저장했어요"); });
+
+  /* ===== 홈 화면에 앱으로 설치 ===== */
+  var installEvt = null;
+  function isStandalone() { return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; }
+  function isIOS() { return /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
+  function installHidden() { try { return localStorage.getItem(KEY + "-hide-install") === "1"; } catch (e) { return false; } }
+  var SHARE_IC = '<span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span>';
+  var DOTS_IC = '<span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span>';
+  function renderInstall() {
+    var st = $("#install-state"), steps = $("#install-steps"), btn = $("#install-btn");
+    btn.hidden = true;
+    if (isStandalone()) { st.textContent = "✓ 홈 화면 앱으로 열려 있어요."; steps.innerHTML = ""; return; }
+    if (installEvt) {
+      st.textContent = "아래 버튼을 누르고 ‘설치’를 누르면 홈 화면에 ‘수업 노트’ 아이콘이 생겨요.";
+      btn.hidden = false; steps.innerHTML = ""; return;
+    }
+    if (isIOS()) {
+      st.textContent = "아이폰은 Safari(사파리)에서 이렇게 설치해요.";
+      steps.innerHTML = '<ol class="steps small"><li>이 화면을 <b>Safari</b>로 여세요. (카톡 안에서 열었다면 오른쪽 아래 ⋯ → ‘Safari로 열기’)</li>' +
+        "<li>화면 아래쪽 <b>공유 버튼</b> " + SHARE_IC + " 을 누르세요.</li>" +
+        "<li>목록을 올려서 <b>‘홈 화면에 추가’</b>를 누르세요.</li><li>오른쪽 위 <b>‘추가’</b>를 누르면 끝이에요.</li></ol>" +
+        '<p class="warnbox"><b>꼭 먼저 백업하세요.</b> 아이폰은 설치한 앱과 Safari의 기록이 따로 저장돼요. 설치 전에 위 ‘카톡으로 백업 보내기’를 하고, 설치한 앱에서 ‘백업 불러오기’로 옮겨 주세요.</p>';
+      return;
+    }
+    if (/Android/i.test(navigator.userAgent)) {
+      st.textContent = "안드로이드는 크롬(Chrome)에서 이렇게 설치해요.";
+      steps.innerHTML = '<ol class="steps small"><li>이 화면을 <b>크롬</b>으로 여세요.</li><li>오른쪽 위 <b>점 세 개</b> ' + DOTS_IC + " 를 누르세요.</li><li><b>‘홈 화면에 추가’</b> 또는 <b>‘앱 설치’</b>를 누르세요.</li></ol>" +
+        '<p class="small muted" style="margin:0">안드로이드 크롬은 설치해도 기록이 그대로 이어져요.</p>';
+      return;
+    }
+    st.textContent = "컴퓨터에서는 크롬·엣지 주소창 오른쪽의 설치 아이콘을 누르면 앱처럼 열 수 있어요. 휴대폰에서는 이 화면을 휴대폰으로 열어 주세요.";
+    steps.innerHTML = "";
+  }
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); installEvt = e; if (tab === "settings") renderInstall(); });
+  window.addEventListener("appinstalled", function () { installEvt = null; toast("홈 화면에 설치했어요"); render(); });
+  $("#install-btn").addEventListener("click", function () {
+    if (!installEvt) return;
+    installEvt.prompt();
+    installEvt.userChoice.then(function () { installEvt = null; renderInstall(); });
   });
+  $("#install-how").addEventListener("click", function () { show("settings"); setTimeout(function () { var el = $("#install-panel"); window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 20, behavior: "smooth" }); }, 50); });
+  $("#install-hide").addEventListener("click", function () { try { localStorage.setItem(KEY + "-hide-install", "1"); } catch (e) {} render(); });
+  // 기록이 브라우저 정리 때 지워지지 않게 요청 (지원하는 브라우저만)
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  // 인터넷이 끊겨도 앱 화면이 열리게
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("/classnote/sw.js", { scope: "/classnote/" }).catch(function () {}); });
+  }
+
   $("#import-file").addEventListener("change", function (e) {
     var f = e.target.files[0]; if (!f) return;
     var r = new FileReader();
