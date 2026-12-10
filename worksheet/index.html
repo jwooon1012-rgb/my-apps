@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>보충 문제지</title>
+<meta name="description" content="단원을 고르면 중학교 수학 연습 문제와 정답·풀이지를 만들어 인쇄하거나 PDF로 저장해요.">
+<meta name="theme-color" content="#f4f2ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1218" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
+<style>
+  :root {
+    --bg: #f4f2ec; --card: #ffffff; --fg: #1b2233; --muted: #6a7082; --line: #e6e2d8;
+    --accent: #1f3a5f; --accent-fg: #fff; --gold: #a07c45; --soft: #edf1f7;
+    --shadow: 0 1px 2px rgba(20,30,50,.04), 0 6px 18px rgba(20,30,50,.06);
+    --sans: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --serif: "Noto Serif KR", "AppleMyungjo", serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1218; --card: #181c24; --fg: #ecedf1; --muted: #9ba1ae; --line: #2a2f3a;
+      --accent: #d8bc86; --accent-fg: #1a1408; --gold: #d6b47c; --soft: #2b2619; --shadow: none; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1218; --card: #181c24; --fg: #ecedf1; --muted: #9ba1ae; --line: #2a2f3a;
+    --accent: #d8bc86; --accent-fg: #1a1408; --gold: #d6b47c; --soft: #2b2619; --shadow: none; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.6; overflow-x: hidden; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); }
+  .eyebrow { margin: 0; font-size: 12px; color: var(--gold); font-weight: 500; }
+  h1 { margin: 0 0 14px; font-family: var(--serif); font-weight: 600; font-size: 25px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 16px; display: grid; gap: 12px; }
+  .field { display: grid; gap: 5px; min-width: 0; }
+  .field > span { font-size: 13px; color: var(--muted); font-weight: 500; }
+  select, input[type="text"] { width: 100%; min-width: 0; font-size: 16px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); min-height: 46px; -webkit-appearance: none; appearance: none; }
+  select { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 32px; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: 13px; background: color-mix(in srgb, var(--line) 55%, var(--bg)); }
+  .seg button { border: 0; background: none; border-radius: 10px; min-height: 38px; font-size: 14px; color: var(--muted); }
+  .seg button[aria-pressed="true"] { background: var(--card); color: var(--fg); font-weight: 700; box-shadow: 0 1px 3px rgba(20,30,50,.14); }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .check input { width: 20px; height: 20px; accent-color: var(--accent); }
+  .btns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .btn { border: 0; border-radius: 12px; min-height: 48px; padding: 8px 12px; font-weight: 600; font-size: 15px;
+    background: linear-gradient(165deg, color-mix(in srgb, var(--accent) 82%, #fff), var(--accent)); color: var(--accent-fg); }
+  .btn.ghost { background: var(--card); color: var(--fg); border: 1px solid var(--line); }
+  .hint { margin: 0; font-size: 13px; color: var(--muted); }
+  .preview-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 22px 2px 10px; flex-wrap: wrap; }
+  .preview-head h2 { margin: 0; font-family: var(--serif); font-weight: 600; font-size: 18px; }
+  .preview-head span { font-size: 13px; color: var(--muted); }
+
+  /* ===== 문제지 (화면 미리 보기 + 인쇄) ===== */
+  .paper { background: #fff; color: #1b2233; border-radius: 6px; box-shadow: 0 4px 18px rgba(20,30,50,.12); padding: 28px 26px; margin-bottom: 18px; }
+  .p-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; border-bottom: 2px solid #1f3a5f; padding-bottom: 10px; flex-wrap: wrap; }
+  .p-head .t small { display: block; font-size: 12px; color: #a07c45; font-weight: 500; }
+  .p-head .t b { font-family: var(--serif); font-size: 21px; font-weight: 600; }
+  .p-head .who { display: flex; gap: 14px; font-size: 13px; color: #4a5162; flex-wrap: wrap; }
+  .p-head .who span { white-space: nowrap; }
+  .p-head .who i { display: inline-block; min-width: 70px; border-bottom: 1px solid #9aa1b0; font-style: normal; text-align: center; color: #1b2233; }
+  .p-tip { margin: 10px 0 0; font-size: 12.5px; color: #6a7082; }
+  .p-tip b { color: #1b2233; font-size: 14px; }
+  .probs { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 26px; }
+  .probs li { display: flex; gap: 8px; padding: 10px 0 0; min-height: 118px; border-bottom: 1px dashed #e2ddd2; break-inside: avoid; }
+  .probs li .n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #1f3a5f; color: #fff; font-size: 13px; font-weight: 700; display: grid; place-items: center; }
+  .probs li .q { font-size: 16px; line-height: 1.65; overflow-wrap: anywhere; }
+  .probs li .q .m { font-size: 17px; white-space: nowrap; }
+  .p-foot { margin-top: 12px; display: flex; justify-content: space-between; font-size: 11.5px; color: #9aa1b0; }
+  .ans { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+  .ans li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 6px; font-size: 14.5px; padding-bottom: 8px; border-bottom: 1px solid #eee9de; break-inside: avoid; }
+  .ans li b { color: #1f3a5f; }
+  .ans .a { font-weight: 700; color: #b5392c; }
+  .ans .s { color: #4a5162; font-size: 13.5px; }
+  @media (max-width: 560px) {
+    .paper { padding: 18px 14px; }
+    .probs { grid-template-columns: minmax(0, 1fr); }
+    .probs li { min-height: 92px; }
+  }
+  @page { size: A4; margin: 14mm 13mm; }
+  @media print {
+    body { background: #fff; }
+    .wrap { max-width: none; padding: 0; }
+    .no-print { display: none !important; }
+    .paper { box-shadow: none; border-radius: 0; padding: 0; margin: 0; }
+    .paper + .paper { break-before: page; }
+    .probs { grid-template-columns: 1fr 1fr; }
+    .probs li { min-height: 34mm; }
+    .probs.dense li { min-height: 21.5mm; padding-top: 6px; }
+    .probs.dense li .q { font-size: 15px; line-height: 1.5; }
+    .ans { grid-template-columns: 1fr 1fr; column-gap: 22px; gap: 6px 22px; }
+    .ans li { font-size: 13px; }
+    .ans .s { font-size: 12px; }
+    .p-head .t b { font-size: 19px; }
+  }
+  .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: #15284a; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13.5px; opacity: 0; pointer-events: none; transition: .2s; max-width: calc(100vw - 32px); text-align: center; }
+  .toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="no-print">
+    <p class="eyebrow">또박이 문제지 · 중학교 수학</p>
+    <h1>보충 문제 만들기</h1>
+    <div class="panel">
+      <label class="field"><span>단원</span><select id="unit"></select></label>
+      <div class="two">
+        <div class="field"><span>문제 수</span><div class="seg" id="count"><button data-v="10">10</button><button data-v="16">16</button><button data-v="20">20</button></div></div>
+        <div class="field"><span>난이도</span><div class="seg" id="level"><button data-v="0">기본</button><button data-v="1">도전</button></div></div>
+      </div>
+      <label class="field"><span>학생 이름 <span style="font-weight:400">(비우면 빈칸으로 나와요)</span></span><input type="text" id="who" maxlength="20" placeholder="예: 김하늘"></label>
+      <label class="check"><input type="checkbox" id="withAns" checked> 정답·풀이지도 함께 (마지막 장)</label>
+      <div class="btns">
+        <button class="btn ghost" id="again">새 문제로</button>
+        <button class="btn" id="print">인쇄 · PDF</button>
+      </div>
+      <p class="hint">‘인쇄 · PDF’를 누르면 인쇄 창이 열려요. 휴대폰에서는 거기서 ‘PDF로 저장’을 고른 뒤 카톡으로 보내면 돼요. 문제지 번호가 같으면 같은 문제가 다시 나와요.</p>
+    </div>
+    <div class="preview-head"><h2>미리 보기</h2><span id="meta"></span></div>
+  </div>
+  <div id="sheets"></div>
+</div>
+<div class="toast no-print" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+  /* ---------- 같은 번호면 같은 문제가 나오는 난수 ---------- */
+  function rng(seed) { var s = seed >>> 0; return function () { s += 0x6D2B79F5; var t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  var R;
+  function ri(a, b) { return a + Math.floor(R() * (b - a + 1)); }
+  function nz(a, b) { var v; do { v = ri(a, b); } while (v === 0); return v; }
+  function pick(arr) { return arr[Math.floor(R() * arr.length)]; }
+
+  /* ---------- 식 쓰기 도우미 ---------- */
+  var M = "−";
+  function num(n) { return n < 0 ? M + Math.abs(n) : String(n); }
+  function sgn(n) { return n < 0 ? "(" + M + Math.abs(n) + ")" : "(+" + n + ")"; }
+  // [[계수, "x"], [상수, ""]] -> "3x − 2"
+  function poly(terms) {
+    var out = "";
+    terms.forEach(function (t) {
+      var c = t[0], v = t[1];
+      if (!c) return;
+      var abs = Math.abs(c), body = v ? (abs === 1 ? "" : abs) + v : String(abs);
+      out += out ? (c < 0 ? " " + M + " " : " + ") + body : (c < 0 ? M : "") + body;
+    });
+    return out || "0";
+  }
+  function m(s) { return '<span class="m">' + s + "</span>"; }
+  function frac(a, b) { // 기약분수 문자열
+    if (b < 0) { a = -a; b = -b; }
+    var g = gcd(Math.abs(a), b); a /= g; b /= g;
+    return b === 1 ? num(a) : (a < 0 ? M : "") + Math.abs(a) + "/" + b;
+  }
+  function gcd(a, b) { while (b) { var t = b; b = a % b; a = t; } return a || 1; }
+
+  /* 연립방정식 가감법 풀이: y를 없애는 실제 과정 */
+  function elim(a1, b1, c1, a2, b2, c2, x, y) {
+    var L = Math.abs(b1) * Math.abs(b2) / gcd(Math.abs(b1), Math.abs(b2)), k1 = L / Math.abs(b1), k2 = L / Math.abs(b2);
+    var same = (b1 > 0) === (b2 > 0), op = same ? M : "+";
+    var xa = same ? a1 * k1 - a2 * k2 : a1 * k1 + a2 * k2, cc = same ? c1 * k1 - c2 * k2 : c1 * k1 + c2 * k2;
+    var step = (k1 === 1 ? "①" : "①×" + k1) + " " + op + " " + (k2 === 1 ? "②" : "②×" + k2);
+    return step + " 로 y를 없애면 " + poly([[xa, "x"]]) + " = " + num(cc) + " → x = " + num(x) + ", ①에 넣으면 y = " + num(y);
+  }
+
+  /* ---------- 단원별 문제 만들기: {q, a, s, check} ---------- */
+  var UNITS = [
+    { id: "int", grade: "중1", name: "정수의 사칙계산", gen: function (lv) {
+      if (!lv) {
+        var a = nz(-20, 20), b = nz(-20, 20), op = pick(["+", M, "×", "÷"]), v;
+        if (op === "÷") { var q = nz(-9, 9); b = nz(-9, 9); a = q * b; v = q; }
+        else if (op === "×") { a = nz(-12, 12); b = nz(-9, 9); v = a * b; }
+        else v = op === "+" ? a + b : a - b;
+        return { q: "다음을 계산하세요.<br>" + m(sgn(a) + " " + op + " " + sgn(b)), a: num(v), s: op === "÷" || op === "×" ? "두 수의 부호가 같으면 +, 다르면 " + M + " (" + num(v) + ")" : op === M ? "빼기는 부호를 바꿔 더하기로: " + sgn(a) + " + " + sgn(-b) + " = " + num(v) : "부호가 같으면 더하고, 다르면 큰 수에서 작은 수를 빼요 (" + num(v) + ")", check: v };
+      }
+      var x = nz(-9, 9), y = nz(-6, 6), z = nz(-6, 6), d = nz(-5, 5), w = z * d;
+      var v2 = x * y - w / d;
+      return { q: "다음을 계산하세요.<br>" + m(sgn(x) + " × " + sgn(y) + " " + M + " " + sgn(w) + " ÷ " + sgn(d)), a: num(v2), s: "곱셈·나눗셈 먼저: " + num(x * y) + " " + M + " " + sgn(w / d) + " = " + num(v2), check: v2 };
+    } },
+    { id: "lineq", grade: "중1", name: "일차방정식 풀기", gen: function (lv) {
+      var x = nz(-9, 9), a = nz(-6, 6), b = ri(-12, 12), c, d, q, s;
+      if (!lv) { d = a * x + b; q = poly([[a, "x"], [b, ""]]) + " = " + num(d); s = poly([[a, "x"]]) + " = " + num(d - b) + " → x = " + num(x); }
+      else {
+        var p = nz(-5, 5); do { c = nz(-6, 6); } while (c === a); d = a * (x + p) - c * x;
+        q = (a === 1 ? "" : a === -1 ? M : num(a)) + "(" + poly([[1, "x"], [p, ""]]) + ") = " + poly([[c, "x"], [d, ""]]);
+        s = "괄호 풀기: " + poly([[a, "x"], [a * p, ""]]) + " = " + poly([[c, "x"], [d, ""]]) + " → " + poly([[a - c, "x"]]) + " = " + num(d - a * p) + " → x = " + num(x);
+      }
+      return { q: "다음 방정식을 푸세요.<br>" + m(q), a: "x = " + num(x), s: s, check: x };
+    } },
+    { id: "ineq", grade: "중2", name: "일차부등식 풀기", gen: function (lv) {
+      var k = ri(-8, 8), a = lv ? nz(-6, 6) : ri(2, 6), b = ri(-10, 10), sign = pick(["<", ">", "≤", "≥"]);
+      var c = a * k + b, flip = { "<": ">", ">": "<", "≤": "≥", "≥": "≤" }, res = a < 0 ? flip[sign] : sign;
+      var H = { "<": "&lt;", ">": "&gt;", "≤": "≤", "≥": "≥" };
+      return { q: "다음 부등식을 푸세요.<br>" + m(poly([[a, "x"], [b, ""]]) + " " + H[sign] + " " + num(c)), a: "x " + H[res] + " " + num(k),
+        s: poly([[a, "x"]]) + " " + H[sign] + " " + num(c - b) + (a < 0 ? " → 음수로 나누면 부등호 방향이 바뀌어요" : "") + " → x " + H[res] + " " + num(k), check: [a, b, c, sign, k, res] };
+    } },
+    { id: "sys", grade: "중2", name: "연립방정식 풀기", gen: function (lv) {
+      var x = nz(-6, 6), y = nz(-6, 6), a1, b1, a2, b2;
+      do {
+        a1 = nz(-5, 5); b1 = nz(-5, 5); a2 = nz(-5, 5); b2 = lv ? nz(-5, 5) : pick([b1, -b1]);
+      } while (a1 * b2 - a2 * b1 === 0 || (a1 === a2 && b1 === b2));
+      var c1 = a1 * x + b1 * y, c2 = a2 * x + b2 * y;
+      return { q: "다음 연립방정식을 푸세요.<br>" + m("① " + poly([[a1, "x"], [b1, "y"]]) + " = " + num(c1)) + "<br>" + m("② " + poly([[a2, "x"], [b2, "y"]]) + " = " + num(c2)),
+        a: "x = " + num(x) + ", y = " + num(y), s: elim(a1, b1, c1, a2, b2, c2, x, y), check: [a1, b1, c1, a2, b2, c2, x, y] };
+    } },
+    { id: "slope", grade: "중2", name: "일차함수의 기울기와 식", gen: function (lv) {
+      var t = lv ? pick(["two", "line2", "pt"]) : pick(["ab", "two", "make"]);
+      var a = nz(-5, 5), b = ri(-8, 8);
+      if (t === "ab") return { q: "다음 일차함수의 기울기와 y절편을 구하세요.<br>" + m("y = " + poly([[a, "x"], [b, ""]])), a: "기울기 " + num(a) + ", y절편 " + num(b), s: "y = ax + b에서 a가 기울기, b가 y절편", check: null };
+      if (t === "make") return { q: "기울기가 " + num(a) + "이고 y절편이 " + num(b) + "인 일차함수의 식을 구하세요.", a: m("y = " + poly([[a, "x"], [b, ""]])), s: "y = (기울기)x + (y절편)", check: null };
+      var x1 = t === "pt" ? nz(-4, 3) : ri(-4, 3), dx = ri(1, 4), x2 = x1 + dx, y1 = a * x1 + b, y2 = a * x2 + b;
+      if (t === "two") return { q: "다음 두 점을 지나는 직선의 기울기를 구하세요.<br>" + m("(" + num(x1) + ", " + num(y1) + ")") + ", " + m("(" + num(x2) + ", " + num(y2) + ")"), a: num(a), s: "(y의 증가량)/(x의 증가량) = " + num(y2 - y1) + "/" + dx + " = " + num(a), check: [x1, y1, x2, y2, a] };
+      if (t === "line2") return { q: "다음 두 점을 지나는 직선의 식을 구하세요.<br>" + m("(" + num(x1) + ", " + num(y1) + ")") + ", " + m("(" + num(x2) + ", " + num(y2) + ")"), a: m("y = " + poly([[a, "x"], [b, ""]])), s: "기울기 " + num(a) + " → y = " + poly([[a, "x"]]) + " + b에 한 점을 넣어 b = " + num(b), check: [x1, y1, x2, y2, a, b] };
+      return { q: "기울기가 " + num(a) + "이고 다음 점을 지나는 직선의 식을 구하세요.<br>" + m("(" + num(x1) + ", " + num(y1) + ")"), a: m("y = " + poly([[a, "x"], [b, ""]])), s: num(y1) + " = " + num(a) + "×" + sgn(x1) + " + b → b = " + num(b), check: [x1, y1, a, b] };
+    } },
+    { id: "factor", grade: "중3", name: "인수분해", gen: function (lv) {
+      if (!lv || R() < .4) {
+        var p = nz(-9, 9), q = nz(-9, 9);
+        return { q: "다음 식을 인수분해하세요.<br>" + m(poly([[1, "x²"], [p + q, "x"], [p * q, ""]])),
+          a: m("(" + poly([[1, "x"], [p, ""]]) + ")(" + poly([[1, "x"], [q, ""]]) + ")"), s: "곱해서 " + num(p * q) + ", 더해서 " + num(p + q) + "인 두 수: " + num(p) + ", " + num(q), check: [1, p + q, p * q, p, q] };
+      }
+      var k = pick(["sq", "diff", "lead"]);
+      if (k === "diff") { var n = ri(2, 9); return { q: "다음 식을 인수분해하세요.<br>" + m("x² " + M + " " + n * n), a: m("(x + " + n + ")(x " + M + " " + n + ")"), s: "a² − b² = (a + b)(a − b)", check: [1, 0, -n * n, n, -n] }; }
+      if (k === "sq") { var r = nz(-8, 8); return { q: "다음 식을 인수분해하세요.<br>" + m("x² " + (r < 0 ? M : "+") + " " + Math.abs(2 * r) + "x + " + r * r), a: m("(" + poly([[1, "x"], [r, ""]]) + ")²"), s: "완전제곱식: (x ± a)² = x² ± 2ax + a²", check: [1, 2 * r, r * r, r, r] }; }
+      var a = ri(2, 3), p2 = nz(-5, 5), q2 = nz(-5, 5); // (ax + p)(x + q)
+      return { q: "다음 식을 인수분해하세요.<br>" + m(poly([[a, "x²"], [a * q2 + p2, "x"], [p2 * q2, ""]])),
+        a: m("(" + poly([[a, "x"], [p2, ""]]) + ")(" + poly([[1, "x"], [q2, ""]]) + ")"), s: "곱셈 공식 (ax + b)(x + d)를 거꾸로 생각해요", check: [a, a * q2 + p2, p2 * q2, null, null] };
+    } },
+    { id: "quad", grade: "중3", name: "이차방정식 풀기 (인수분해)", gen: function (lv) {
+      var r1 = ri(-8, 8), r2 = ri(-8, 8), B = -(r1 + r2), C = r1 * r2;
+      var lhs = poly([[1, "x²"], [B, "x"], [C, ""]]);
+      var q = lhs + " = 0";
+      if (lv && C) q = poly([[1, "x²"], [B, "x"]]) + " = " + num(-C);
+      var ans = r1 === r2 ? "x = " + num(r1) + " (중근)" : "x = " + num(Math.min(r1, r2)) + " 또는 x = " + num(Math.max(r1, r2));
+      return { q: "다음 이차방정식을 푸세요.<br>" + m(q), a: ans, s: (lv && C ? "한쪽으로 모아 " + lhs + " = 0, " : "") + "(x " + (r1 < 0 ? "+ " + -r1 : M + " " + r1) + ")(x " + (r2 < 0 ? "+ " + -r2 : M + " " + r2) + ") = 0", check: [B, C, r1, r2] };
+    } }
+  ];
+
+  /* ---------- 화면 ---------- */
+  var $ = function (s) { return document.querySelector(s); };
+  var st = { unit: "slope", count: 10, level: 0, seed: 0, who: "", withAns: true };
+  // 주소 뒤 #unit=..&seed=.. 로 같은 문제지를 다시 열 수 있어요. #뒤는 서버로 보내지지 않아요.
+  (location.hash.slice(1) || "").split("&").forEach(function (kv) {
+    var p = kv.split("="), k = decodeURIComponent(p[0] || ""), v = decodeURIComponent(p[1] || "");
+    if (k === "unit" && UNITS.some(function (u) { return u.id === v; })) st.unit = v;
+    if (k === "count" && [10, 16, 20].indexOf(+v) >= 0) st.count = +v;
+    if (k === "level") st.level = +v ? 1 : 0;
+    if (k === "seed" && +v) st.seed = +v;
+    if (k === "who") st.who = v.slice(0, 20);
+  });
+  if (!st.seed) st.seed = 1000 + Math.floor(Math.random() * 9000);
+  var academy = "";
+  try { var cn = JSON.parse(localStorage.getItem("classnote-v1") || "null"); academy = cn && cn.settings && cn.settings.academy || ""; } catch (e) {}
+
+  $("#unit").innerHTML = ["중1", "중2", "중3"].map(function (gr) {
+    return '<optgroup label="' + gr + '">' + UNITS.filter(function (u) { return u.grade === gr; }).map(function (u) { return '<option value="' + u.id + '">' + gr + " · " + u.name + "</option>"; }).join("") + "</optgroup>";
+  }).join("");
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function today() { var d = new Date(); return d.getFullYear() + "." + (d.getMonth() + 1) + "." + d.getDate(); }
+
+  function build() {
+    var u = UNITS.find(function (x) { return x.id === st.unit; });
+    R = rng(st.seed * 31 + st.unit.length * 7 + st.level * 101 + st.count);
+    var items = [], seen = {};
+    for (var tries = 0; items.length < st.count && tries < st.count * 30; tries++) {
+      var it = u.gen(st.level); if (seen[it.q]) continue; seen[it.q] = 1; items.push(it);
+    }
+    var title = u.grade + " · " + u.name + (st.level ? " (도전)" : "");
+    var head = function (sub) {
+      return '<div class="p-head"><div class="t"><small>' + esc(academy || "또박이 문제지") + " · " + sub + "</small><b>" + esc(title) + "</b></div>" +
+        '<div class="who"><span>이름 <i>' + esc(st.who || "") + "</i></span><span>날짜 <i>" + today() + "</i></span>" + (sub === "문제" ? "<span>점수 <i>&nbsp;</i></span>" : "") + "</div></div>";
+    };
+    var foot = '<div class="p-foot"><span>문제지 번호 #' + st.seed + "</span><span>" + items.length + "문제</span></div>";
+    // 모든 문제의 첫 문장이 같으면 위에 한 번만 쓰고, 문제에는 식만 보여요
+    var leads = items.map(function (it) { return it.q.split("<br>")[0]; });
+    var same = items.length > 1 && it0(leads) && leads.every(function (l) { return l === leads[0]; }) && items.every(function (it) { return it.q.indexOf("<br>") > 0; });
+    function it0(a) { return a.length && a[0]; }
+    var tip = (same ? "<b>" + leads[0] + "</b> " : "") + "풀이 과정을 문제 아래 빈칸에 적어 보세요.";
+    var html = '<section class="paper">' + head("문제") + '<p class="p-tip">' + tip + "</p>" +
+      '<ol class="probs' + (st.count > 10 ? " dense" : "") + '">' + items.map(function (it, i) {
+        var q = same ? it.q.slice(it.q.indexOf("<br>") + 4) : it.q;
+        return '<li><span class="n">' + (i + 1) + '</span><span class="q">' + q + "</span></li>";
+      }).join("") + "</ol>" + foot + "</section>";
+    if (st.withAns) html += '<section class="paper">' + head("정답과 풀이") + '<ol class="ans">' + items.map(function (it, i) {
+      return "<li><b>" + (i + 1) + '</b><span><span class="a">' + it.a + '</span><br><span class="s">' + it.s + "</span></span></li>";
+    }).join("") + "</ol>" + foot + "</section>";
+    $("#sheets").innerHTML = html;
+    $("#meta").textContent = "문제지 번호 #" + st.seed + " · " + items.length + "문제" + (st.withAns ? " + 정답지" : "");
+    document.title = title + " 보충 문제";
+    window.__items = items; // 확인용
+    var h = "unit=" + st.unit + "&count=" + st.count + "&level=" + st.level + "&seed=" + st.seed;
+    try { history.replaceState(null, "", "#" + h); } catch (e) {}
+    sync();
+  }
+  function sync() {
+    $("#unit").value = st.unit; $("#who").value = st.who; $("#withAns").checked = st.withAns;
+    Array.prototype.forEach.call(document.querySelectorAll("#count button"), function (b) { b.setAttribute("aria-pressed", String(+b.dataset.v === st.count)); });
+    Array.prototype.forEach.call(document.querySelectorAll("#level button"), function (b) { b.setAttribute("aria-pressed", String(+b.dataset.v === st.level)); });
+  }
+  $("#unit").addEventListener("change", function (e) { st.unit = e.target.value; build(); });
+  $("#count").addEventListener("click", function (e) { var b = e.target.closest("[data-v]"); if (b) { st.count = +b.dataset.v; build(); } });
+  $("#level").addEventListener("click", function (e) { var b = e.target.closest("[data-v]"); if (b) { st.level = +b.dataset.v; build(); } });
+  $("#who").addEventListener("input", function (e) { st.who = e.target.value.trim(); build(); });
+  $("#withAns").addEventListener("change", function (e) { st.withAns = e.target.checked; build(); });
+  $("#again").addEventListener("click", function () { st.seed = 1000 + Math.floor(Math.random() * 9000); build(); toast("새 문제로 바꿨어요 (#" + st.seed + ")"); });
+  $("#print").addEventListener("click", function () { window.print(); });
+  var tt; function toast(s) { var el = $("#toast"); el.textContent = s; el.classList.add("on"); clearTimeout(tt); tt = setTimeout(function () { el.classList.remove("on"); }, 1800); }
+  window.__UNITS = UNITS; window.__rngSet = function (seed) { R = rng(seed); };
+  build();
+})();
+</script>
+</body>
+</html>

@@ -305,6 +305,24 @@
   .steps .ico { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); vertical-align: -6px; color: var(--accent); }
   .steps .ico svg { width: 14px; height: 14px; }
   .warnbox { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--warn-soft); color: var(--fg); font-size: 13px; }
+  .ex-row { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .ex-row .nm { font-weight: 700; overflow-wrap: anywhere; }
+  .ex-row .nm small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+  .ex-row input { min-height: 42px; text-align: center; }
+  .rank { display: grid; gap: 0; }
+  .rank > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .rank b { overflow-wrap: anywhere; }
+  .rank .sc { font-family: var(--serif); font-weight: 600; font-size: 17px; text-align: right; }
+  .rank .cm { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
+  .up { color: var(--ok); font-weight: 700; } .down { color: var(--danger); font-weight: 700; }
+  .talk { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; }
+  #print-area { display: none; }
+  @media print {
+    body.print-summary > *:not(#print-area) { display: none !important; }
+    body.print-summary #print-area { display: block !important; color: #111; font-size: 13px; }
+    body.print-summary #print-area .mini-stats div { border: 1px solid #ddd; }
+    body.print-summary #print-area .btn, body.print-summary #print-area .close { display: none !important; }
+  }
   .rq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 12px; }
   .rq .btn { flex-direction: column; gap: 0; white-space: normal; line-height: 1.3; min-height: 56px; padding: 8px 10px; }
   .rq .btn small { font-size: 12px; font-weight: 400; opacity: .85; white-space: nowrap; }
@@ -477,6 +495,11 @@
       <button class="btn small" id="add-class">＋ 반 만들기</button>
     </div>
     <ul class="list" id="class-list"></ul>
+    <div class="sec-head">
+      <h2>시험 성적 <span class="count" id="ex-count"></span></h2>
+      <button class="btn small" id="add-exam">＋ 시험 성적 입력</button>
+    </div>
+    <ul class="list" id="exam-list"></ul>
   </section>
 
   <!-- 3. 학생 -->
@@ -582,6 +605,7 @@
 </nav>
 
 <dialog id="sheet"><div id="sheet-body"></div></dialog>
+<div id="print-area"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -668,7 +692,13 @@
     C.forEach(function (c) { c.created = ymd(addDays(t, -7)); });
     var consults = [{ id: uid(), name: "오지민", grade: "중1", school: "하늘중", parent: "어머니", phone: "010-0000-0010", date: ymd(addDays(t, -2)), source: "friend",
       wants: ["score", "habit"], level: 64, memo: "방학 때부터 다니고 싶어 함. 화·목 저녁 희망", status: "trial", next: ymd(t), example: true }];
-    return { v: 6, settings: { academy: "", teacher: "", lastBackup: "" }, classes: C, students: st, lessons: lessons, makeups: makeups, payments: pay, contacts: [], consults: consults };
+    var exams = [
+      { id: uid(), name: "1학기 기말고사", date: addMonths(ym, -5) + "-05", classId: C[0].id, scores: {}, example: true },
+      { id: uid(), name: "2학기 중간고사", date: addMonths(ym, -2) + "-20", classId: C[0].id, scores: {}, example: true }
+    ];
+    exams[0].scores[st[0].id] = 68; exams[0].scores[st[1].id] = 85; exams[0].scores[st[2].id] = 74;
+    exams[1].scores[st[0].id] = 82; exams[1].scores[st[1].id] = 80; exams[1].scores[st[2].id] = 61;
+    return { v: 7, settings: { academy: "", teacher: "", lastBackup: "" }, classes: C, students: st, lessons: lessons, makeups: makeups, payments: pay, contacts: [], consults: consults, exams: exams };
     function att3(list, ci, x, y, z) { var o = {}, cs = list.filter(function (s) { return s.classId === C[ci].id; }); o[cs[0].id] = x; o[cs[1].id] = y; o[cs[2].id] = z; return o; }
   }
 
@@ -689,7 +719,8 @@
     // v5: 할인 (형제 할인 등)
     s.students.forEach(function (x) { if (x.discount == null) x.discount = 0; if (x.discountNote == null) x.discountNote = ""; });
     if (!Array.isArray(s.consults)) s.consults = []; // v6: 신규 상담 기록
-    s.v = 6;
+    if (!Array.isArray(s.exams)) s.exams = []; // v7: 시험 성적
+    s.v = 7;
     return s;
   }
   function save() {
@@ -915,6 +946,14 @@
 
   /* ===== 화면 2: 반 ===== */
   function renderClasses() {
+    var exs = state.exams.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    $("#ex-count").textContent = exs.length ? exs.length + "개" : "";
+    $("#exam-list").innerHTML = exs.length ? exs.map(function (e) {
+      var st = examStats(e), c = cls(e.classId);
+      return '<li><button class="row-card" data-exam="' + e.id + '"><span class="stripe" style="background:' + color(c) + '"></span>' +
+        '<span class="main"><span class="title">' + esc(e.name) + (e.example ? ' <span class="tag ex">예시</span>' : "") + '</span><span class="sub" style="display:block">' + (c ? esc(c.name) + " · " : "") + mdw(e.date) + " · " + st.n + "명</span></span>" +
+        '<span class="end"><b style="font-family:var(--serif);font-size:18px">' + (st.n ? st.avg : "-") + '</b><br><span class="muted small">평균</span></span></button></li>';
+    }).join("") : '<li class="empty">학교 시험이 끝나면 ‘＋ 시험 성적 입력’을 눌러 점수를 넣어 주세요.<br>평균, 오른 학생·떨어진 학생, 학생별 코멘트를 자동으로 정리해요.</li>';
     var list = state.classes.slice().sort(classOrder);
     $("#cls-count").textContent = list.length + "개";
     $("#class-list").innerHTML = list.length ? list.map(function (c) {
@@ -1185,7 +1224,7 @@
   function clearExamples() {
     var cs = state.classes.filter(function (c) { return c.example; }).map(function (c) { return c.id; });
     var ss = state.students.filter(function (s) { return s.example; }).map(function (s) { return s.id; });
-    var exc = state.consults.filter(function (c) { return c.example; }).length;
+    var exc = state.consults.filter(function (c) { return c.example; }).length + state.exams.filter(function (e) { return e.example; }).length;
     if (!cs.length && !ss.length && !exc) { toast("지울 예시가 없어요"); return; }
     if (!confirm("예시 반 " + cs.length + "개와 예시 학생 " + ss.length + "명, 그 수업 기록을 지울까요?\n내가 넣은 기록은 그대로 남아요.")) return;
     state.classes = state.classes.filter(function (c) { return !c.example; });
@@ -1194,13 +1233,14 @@
     state.makeups = state.makeups.filter(function (m) { return ss.indexOf(m.studentId) < 0; });
     state.contacts = state.contacts.filter(function (k) { return ss.indexOf(k.sid) < 0; });
     state.consults = state.consults.filter(function (c) { return !c.example; });
+    state.exams = state.exams.filter(function (e) { return !e.example && cs.indexOf(e.classId) < 0; });
     Object.keys(state.payments).forEach(function (ym) { ss.forEach(function (id) { delete state.payments[ym][id]; }); });
     save(); render(); toast("예시를 지웠어요. 이제 내 공부방이에요");
   }
   $("#reset-all").addEventListener("click", function () {
     if (!confirm("정말 모든 기록을 지울까요? 되돌릴 수 없어요.")) return;
     if (prompt("확인을 위해 ‘삭제’라고 입력해 주세요.") !== "삭제") { toast("취소했어요"); return; }
-    state = { v: 6, settings: { academy: "", teacher: "", lastBackup: "" }, classes: [], students: [], lessons: [], makeups: [], payments: {}, contacts: [], consults: [] };
+    state = { v: 7, settings: { academy: "", teacher: "", lastBackup: "" }, classes: [], students: [], lessons: [], makeups: [], payments: {}, contacts: [], consults: [], exams: [] };
     save(); render(); toast("모두 지웠어요");
   });
 
@@ -1401,6 +1441,7 @@
           if (!confirm("‘" + c.name + "’ 반을 지울까요?\n학생 " + n + "명은 ‘반 없음’이 되고, 이 반의 수업 기록도 지워져요.")) return;
           state.classes = state.classes.filter(function (x) { return x !== c; });
           state.lessons = state.lessons.filter(function (l) { return l.classId !== c.id; });
+          state.exams = state.exams.filter(function (e) { return e.classId !== c.id; });
           state.students.forEach(function (s) { if (s.classId === c.id) s.classId = ""; });
           save(); dlg.close(); toast("반을 지웠어요");
         }
@@ -1427,6 +1468,7 @@
     var months = []; for (var i = 5; i >= 0; i--) months.push(addMonths(ym, -i));
     var html = '<div class="sheet">' + head(esc(s.name) + ' <span class="muted" style="font-size:14px;font-weight:400">' + esc(s.grade) + "</span>", (c ? esc(c.name) : "반 없음") + (s.status === "paused" ? " · 휴원 중" : "")) +
       '<div class="two"><button type="button" class="btn" data-act="msg">학부모 메시지</button><button type="button" class="btn ghost" data-act="edit">정보 수정</button></div>' +
+      '<div class="two"><button type="button" class="btn ghost" data-act="summary">상담 준비 요약</button><a class="btn ghost" href="/worksheet/#who=' + encodeURIComponent(s.name) + '" target="_blank" rel="noopener">보충 문제지 ↗</a></div>' +
       '<div class="mini-stats"><div><b>' + o + "/" + month.length + "</b><span>이번 달 출석</span></div><div><b>" + (hwAll.length ? Math.round(hwDone / hwAll.length * 100) + "%" : "-") + "</b><span>숙제 해 옴</span></div><div><b>" + pendingMakeups(id).length + "건</b><span>보강 대기</span></div></div>" +
       '<dl class="info" style="margin:0">' +
       "<div><dt>학교</dt><dd style=\"margin:0\">" + esc(s.school || "-") + "</dd></div>" +
@@ -1457,7 +1499,7 @@
       }).join("") + "</div>" : '<p class="small muted">아직 수업 기록이 없어요.</p>') + "</div>" +
       '<div class="sheet-pad"></div></div>';
     openSheet(html, { click: function (act, el) {
-      if (act === "edit") studentForm(s); if (act === "msg") openMessage(id, "report");
+      if (act === "edit") studentForm(s); if (act === "msg") openMessage(id, "report"); if (act === "summary") openSummary(id);
       if (act === "pt") { var pt = scorePoints(id)[+el.dataset.i]; if (pt) $("#score-tip").innerHTML = tipText(pt); }
     } });
   }
@@ -1466,6 +1508,177 @@
     var n = esc(ph.replace(/[^0-9+]/g, ""));
     return '<a href="tel:' + n + '">' + esc(ph) + '</a> <a class="small" href="sms:' + n + '">문자</a>';
   }
+  /* ===== 시험 성적: 입력 · 결과 정리 · 결과 안내 ===== */
+  var EXAM_NAMES = ["1학기 중간고사", "1학기 기말고사", "2학기 중간고사", "2학기 기말고사", "단원평가", "모의고사"];
+  function examById(id) { return state.exams.find(function (e) { return e.id === id; }); }
+  function examStats(e) {
+    var v = Object.keys(e.scores).map(function (k) { return e.scores[k]; }).filter(function (x) { return x != null; });
+    return { n: v.length, avg: v.length ? Math.round(v.reduce(function (a, b) { return a + b; }, 0) / v.length * 10) / 10 : 0, max: v.length ? Math.max.apply(null, v) : 0, min: v.length ? Math.min.apply(null, v) : 0 };
+  }
+  function prevExamScore(sid, e) {
+    var pe = state.exams.filter(function (x) { return x !== e && x.date < e.date && x.scores[sid] != null; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; })[0];
+    return pe ? { v: pe.scores[sid], name: pe.name } : null;
+  }
+  function examComment(v, prev) {
+    var d = prev ? v - prev.v : null, out = [];
+    if (v >= 90) out.push("아주 잘했어요");
+    if (d != null && d >= 10) out.push("크게 올랐어요");
+    else if (d != null && d >= 3) out.push("조금 올랐어요");
+    else if (d != null && d <= -10) out.push("많이 내려가서 보충이 필요해요");
+    else if (d != null && d <= -3) out.push("조금 내려갔어요");
+    if (v < 60 && !(d != null && d <= -10)) out.push("기초 보충이 필요해요");
+    if (!out.length) out.push(d == null ? "첫 기록이에요" : "꾸준해요");
+    return out.join(" · ");
+  }
+  function diffTag(d) { return d == null ? "" : d > 0 ? '<span class="up">▲' + d + "</span>" : d < 0 ? '<span class="down">▼' + -d + "</span>" : '<span class="muted">−</span>'; }
+  function examForm(e) {
+    var name = e ? e.name : "", cid = e ? e.classId : (state.classes.slice().sort(classOrder)[0] || {}).id || "", scores = Object.assign({}, e ? e.scores : {});
+    function chips() { return EXAM_NAMES.map(function (n) { return '<button type="button" data-act="nm" data-v="' + n + '" aria-pressed="' + (n === name) + '">' + n + "</button>"; }).join(""); }
+    function rows() {
+      var studs = activeIn(cid);
+      if (e) Object.keys(scores).forEach(function (k) { var x = stu(k); if (x && studs.indexOf(x) < 0) studs.push(x); });
+      return studs.length ? studs.map(function (x) {
+        var pv = prevExamScore(x.id, e || { date: "9999" });
+        return '<div class="ex-row"><span class="nm">' + esc(x.name) + "<small>" + (pv ? "지난 시험 " + pv.v + "점" : "지난 기록 없음") + "</small></span>" +
+          '<input type="number" inputmode="numeric" min="0" max="100" data-sc="' + x.id + '" value="' + esc(scores[x.id] == null ? "" : scores[x.id]) + '" placeholder="점수" aria-label="' + esc(x.name) + ' 점수"></div>';
+      }).join("") : '<p class="empty">이 반에 학생이 없어요.</p>';
+    }
+    var copts = state.classes.slice().sort(classOrder).map(function (c) { return '<option value="' + c.id + '"' + (c.id === cid ? " selected" : "") + ">" + esc(c.name) + "</option>"; }).join("");
+    var html = '<form class="sheet" autocomplete="off">' + head(e ? "시험 성적 수정" : "시험 성적 입력", "점수만 넣으면 결과는 자동으로 정리돼요.") +
+      '<div class="field"><span>시험</span><div class="chips" id="ex-names">' + chips() + "</div></div>" +
+      '<div class="two"><label class="field"><span>시험 이름</span><input type="text" name="name" maxlength="20" placeholder="예: 2학기 기말고사" value="' + esc(name) + '"></label>' +
+      '<label class="field"><span>시험 날짜</span><input type="date" name="date" value="' + esc(e ? e.date : ymd(today())) + '"></label></div>' +
+      '<label class="field"><span>반</span><select name="classId">' + copts + "</select></label>" +
+      '<div><h4>점수 <span class="muted small" style="font-weight:400">(시험 안 본 학생은 비워 두세요)</span></h4><div id="ex-rows">' + rows() + "</div></div>" +
+      '<div class="sheet-foot">' + (e ? '<button type="button" class="btn danger small" data-act="del">삭제</button>' : "") +
+      '<div class="right"><button type="button" class="btn ghost" data-act="close">취소</button><button type="submit" class="btn">저장</button></div></div></form>';
+    openSheet(html, {
+      click: function (act, el) {
+        var f = $("#sheet-body form");
+        if (act === "nm") { name = el.dataset.v; f.name.value = name; $("#ex-names").innerHTML = chips(); }
+        if (act === "del") { if (!confirm("‘" + e.name + "’ 성적을 지울까요?")) return; state.exams = state.exams.filter(function (x) { return x !== e; }); save(); dlg.close(); toast("시험 성적을 지웠어요"); }
+      },
+      submit: function (f) {
+        var nm = f.name.value.trim(); if (!nm) { toast("시험 이름을 골라 주세요"); return false; }
+        var sc = {};
+        $$("#ex-rows [data-sc]").forEach(function (inp) { var v = String(inp.value).trim(); if (v !== "" && !isNaN(+v)) sc[inp.dataset.sc] = Math.max(0, Math.min(100, Math.round(+v))); });
+        if (!Object.keys(sc).length) { toast("점수를 한 명 이상 넣어 주세요"); return false; }
+        var x = e || { id: uid() };
+        x.name = nm; x.date = f.date.value || ymd(today()); x.classId = f.classId.value; x.scores = sc; delete x.example;
+        if (!e) state.exams.push(x);
+        save(); examResult(x.id); return false;
+      }
+    });
+    var f0 = $("#sheet-body form");
+    f0.classId.addEventListener("change", function () {
+      $$("#ex-rows [data-sc]").forEach(function (inp) { if (String(inp.value).trim() !== "") scores[inp.dataset.sc] = +inp.value; });
+      cid = f0.classId.value; $("#ex-rows").innerHTML = rows();
+    });
+    f0.name.addEventListener("input", function () { name = f0.name.value.trim(); $("#ex-names").innerHTML = chips(); });
+  }
+  function examResult(id) {
+    var e = examById(id), st = examStats(e), c = cls(e.classId);
+    var list = Object.keys(e.scores).map(function (k) { var x = stu(k); if (!x) return null; var pv = prevExamScore(k, e); return { s: x, v: e.scores[k], pv: pv, d: pv ? e.scores[k] - pv.v : null }; }).filter(Boolean)
+      .sort(function (a, b) { return b.v - a.v || byName(a.s, b.s); });
+    var ups = list.filter(function (r) { return r.d != null && r.d >= 3; }).sort(function (a, b) { return b.d - a.d; });
+    var downs = list.filter(function (r) { return r.d != null && r.d <= -3; }).sort(function (a, b) { return a.d - b.d; });
+    var html = '<div class="sheet">' + head(esc(e.name), (c ? esc(c.name) + " · " : "") + mdw(e.date)) +
+      '<div class="mini-stats"><div><b>' + st.avg + "점</b><span>평균 · " + st.n + "명</span></div><div><b>" + st.max + "점</b><span>최고</span></div><div><b>" + st.min + "점</b><span>최저</span></div></div>" +
+      (ups.length || downs.length ? '<div class="two">' +
+        "<div><h4>오른 학생 " + ups.length + "명</h4>" + (ups.length ? '<p class="small" style="margin:4px 0 0">' + ups.map(function (r) { return esc(r.s.name) + " " + diffTag(r.d); }).join("<br>") + "</p>" : '<p class="small muted" style="margin:4px 0 0">없어요</p>') + "</div>" +
+        "<div><h4>떨어진 학생 " + downs.length + "명</h4>" + (downs.length ? '<p class="small" style="margin:4px 0 0">' + downs.map(function (r) { return esc(r.s.name) + " " + diffTag(r.d); }).join("<br>") + "</p>" : '<p class="small muted" style="margin:4px 0 0">없어요</p>') + "</div></div>"
+        : '<p class="small muted" style="margin:0">지난 시험 기록이 있는 학생은 오른 점수·떨어진 점수가 함께 보여요.</p>') +
+      "<div><h4>학생별 결과</h4>" + '<div class="rank">' + list.map(function (r) {
+        return "<div><b>" + esc(r.s.name) + '</b><span class="sc">' + r.v + "점 " + diffTag(r.d) + '</span><span class="cm">' + examComment(r.v, r.pv) + (r.pv ? " (지난 " + esc(r.pv.name) + " " + r.pv.v + "점)" : "") + "</span></div>";
+      }).join("") + "</div></div>" +
+      '<button type="button" class="btn block" data-act="send">학부모님께 결과 안내 차례로 보내기</button>' +
+      (downs.length || list.some(function (r) { return r.v < 60; }) ? '<a class="btn ghost block" href="/worksheet/" target="_blank" rel="noopener">보충 문제지 만들기 ↗</a>' : "") +
+      '<div class="sheet-foot"><button type="button" class="btn ghost small" data-act="edit">점수 고치기</button><div class="right"><button type="button" class="btn ghost" data-act="close">닫기</button></div></div></div>';
+    openSheet(html, {
+      click: function (act) {
+        if (act === "edit") examForm(e);
+        if (act === "send") { msgExam = e.id; var q = list.map(function (r) { return r.s.id; }); if (q.length) openMessage(q[0], "exam", q); }
+      }
+    });
+  }
+  var msgExam = "";
+  function writeExam(s) {
+    var A = state.settings.academy || "공부방", T = state.settings.teacher ? state.settings.teacher + " " : "", nm = callName(s.name);
+    var title = /어머|엄마/.test(s.parent || "") ? "어머님" : /아버|아빠/.test(s.parent || "") ? "아버님" : "";
+    var hi = "안녕하세요, " + (title ? nm + " " + title : s.name + " 학생 학부모님") + ". " + A + " " + T + "선생님입니다.\n\n";
+    var e = examById(msgExam);
+    if (!e || e.scores[s.id] == null) e = state.exams.filter(function (x) { return x.scores[s.id] != null; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; })[0];
+    if (!e) return hi + "아직 입력된 시험 성적이 없어요.\n\n감사합니다.";
+    var v = e.scores[s.id], pv = prevExamScore(s.id, e), d = pv ? v - pv.v : null, st = examStats(e);
+    var line2 = d == null ? "" : d > 0 ? " (지난 " + pv.name + "보다 " + d + "점 올랐어요)" : d < 0 ? " (지난 " + pv.name + "보다 " + -d + "점 내려갔어요)" : " (지난 시험과 같아요)";
+    var talk = v >= 90 ? nm + "가 열심히 준비한 만큼 좋은 결과가 나왔어요." : d != null && d >= 3 ? "꾸준히 노력한 만큼 점수가 올라서 저도 기뻐요." : d != null && d <= -3 ? "이번에 아쉬웠던 부분은 틀린 문제 위주로 보충 수업을 하겠습니다." : v < 60 ? "기초부터 차근차근 다시 잡아 갈 수 있도록 보충하겠습니다." : "지금처럼 꾸준히 실력을 쌓을 수 있도록 챙기겠습니다.";
+    return hi + e.name + " 결과를 알려 드려요.\n\n· 점수: " + v + "점" + line2 + "\n" + (st.n >= 3 ? "· 우리 반 평균: " + st.avg + "점\n" : "") + "\n" + talk + "\n궁금하신 점은 언제든 편하게 연락 주세요. 감사합니다.";
+  }
+
+  /* ===== 상담 준비 요약 (학생 한 장) ===== */
+  function summaryData(s) {
+    var id = s.id, t = today(), from = addMonths(ymOf(t), -2) + "-01";
+    var ls = realLessons().filter(function (l) { return l.att[id] && l.date >= from; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    var x = ls.filter(function (l) { return l.att[id] === "x"; }).length, late = ls.filter(function (l) { return l.att[id] === "l"; }).length;
+    var hw = ls.filter(function (l) { return l.hw && l.hw[id]; }), hd = hw.filter(function (l) { return l.hw[id] === "done"; }).length;
+    var cnt = {}; ls.forEach(function (l) { ((l.obs && l.obs[id]) || []).forEach(function (k) { cnt[k] = (cnt[k] || 0) + 1; }); });
+    var pos = OBS_POS.filter(function (o) { return cnt[o[0]]; }).sort(function (a, b) { return cnt[b[0]] - cnt[a[0]]; });
+    var neg = OBS_NEG.filter(function (o) { return cnt[o[0]]; }).sort(function (a, b) { return cnt[b[0]] - cnt[a[0]]; });
+    var pts = scorePoints(id), prog = ls.map(function (l) { return l.progress; }).filter(Boolean).slice(-3);
+    var unpaid = []; for (var i = 0; i < 3; i++) { var ym = addMonths(ymOf(t), -i), f = feeStatus(s, ym); if (dueAmt(s) > 0 && (f.overdue || f.partial)) unpaid.push(+ym.slice(5) + "월" + (f.partial ? "(일부)" : "")); }
+    var months = s.joined ? Math.max(1, (t.getFullYear() - +s.joined.slice(0, 4)) * 12 + t.getMonth() + 1 - +s.joined.slice(5) + 1) : null;
+    return { ls: ls, n: ls.length, x: x, late: late, hw: hw.length, hd: hd, pos: pos, neg: neg, cnt: cnt, pts: pts, prog: prog, unpaid: unpaid, months: months, mk: pendingMakeups(id).length };
+  }
+  function summaryTalk(s, d) {
+    var nm = callName(s.name), out = [];
+    if (d.pos.length) out.push("칭찬으로 시작: " + d.pos.slice(0, 2).map(function (o) { return "‘" + o[1] + "’(" + d.cnt[o[0]] + "번)"; }).join(", ") + (d.pos.some(function (o) { return d.cnt[o[0]] >= 3; }) ? "이 자주 보였어요." : "이 기록돼 있어요."));
+    var p = d.pts;
+    if (p.length >= 2) { var df = p[p.length - 1].v - p[0].v; out.push("점수 변화: " + p[0].v + "점 → " + p[p.length - 1].v + "점 (" + (df > 0 ? "+" : "") + df + "). " + (df >= 3 ? "노력한 점을 구체적으로 칭찬해 주세요." : df <= -3 ? "내려간 원인(단원·실수)을 함께 짚어 보세요." : "꾸준히 유지되고 있어요.")); }
+    if (d.hw && d.hd / d.hw < .7) out.push("숙제: " + d.hw + "번 중 " + d.hd + "번 해 왔어요. 집에서 숙제 시간을 정해 주실 수 있는지 여쭤보세요.");
+    if (d.x >= 2 || d.late >= 3) out.push("출석: 결석 " + d.x + "번, 지각 " + d.late + "번. 일정이나 컨디션에 어려운 점이 있는지 여쭤보세요.");
+    d.neg.slice(0, 2).forEach(function (o) {
+      var tip = { mistake: "검산 습관을 집에서도 한 번 확인해 달라고 부탁드려요.", review: "보충 문제지로 복습할 계획을 말씀드려요.", distract: "수업 중 집중 시간을 짧게 나눠 확인하고 있다고 말씀드려요.", burden: "숙제 양을 조절하는 방안을 함께 정해요.", tired: "수면이나 다른 학원 일정 등 생활 리듬을 여쭤보세요." }[o[0]];
+      out.push("‘" + o[1] + "’(" + d.cnt[o[0]] + "번): " + tip);
+    });
+    if (d.mk) out.push("남은 보강 " + d.mk + "건: 보강 날짜를 상담 때 함께 정해요.");
+    if (d.unpaid.length) out.push("수업료 확인 필요: " + d.unpaid.join(", ") + " (상담 끝에 조심스럽게 말씀드려요)");
+    out.push("다음 달 계획: " + (d.prog.length ? "‘" + d.prog[d.prog.length - 1] + "’ 다음 단원을 이어 가고, " : "") + nm + "에게 맞는 목표를 한 가지 정해요.");
+    return out;
+  }
+  function openSummary(id) {
+    var s = stu(id), c = cls(s.classId), d = summaryData(s), talk = summaryTalk(s, d);
+    var rate = d.n ? Math.round((d.n - d.x) / d.n * 100) : null, hwr = d.hw ? Math.round(d.hd / d.hw * 100) : null, last = d.pts[d.pts.length - 1];
+    var body = '<div class="mini-stats"><div><b>' + (rate == null ? "-" : rate + "%") + "</b><span>출석 (" + d.n + "회)</span></div><div><b>" + (hwr == null ? "-" : hwr + "%") + "</b><span>숙제 해 옴</span></div><div><b>" + (last ? last.v + "점" : "-") + "</b><span>최근 점수</span></div></div>" +
+      '<dl class="info" style="margin:0"><div><dt>학교·학년</dt><dd style="margin:0">' + esc((s.school ? s.school + " " : "") + s.grade) + "</dd></div>" +
+      "<div><dt>반</dt><dd style=\"margin:0\">" + (c ? esc(c.name) : "반 없음") + (d.months ? " · " + d.months + "개월째" : "") + "</dd></div>" +
+      "<div><dt>보호자</dt><dd style=\"margin:0\">" + esc(s.parent || "보호자") + (s.phone ? " · " + esc(s.phone) : "") + "</dd></div>" +
+      (d.prog.length ? "<div><dt>최근 진도</dt><dd style=\"margin:0\">" + d.prog.map(esc).join(" → ") + "</dd></div>" : "") +
+      (d.pts.length ? "<div><dt>점수</dt><dd style=\"margin:0\">" + d.pts.slice(-5).map(function (p) { return short(p.d) + " " + p.v + "점"; }).join(" · ") + "</dd></div>" : "") +
+      (d.pos.length ? "<div><dt>잘하는 점</dt><dd style=\"margin:0\">" + d.pos.slice(0, 3).map(function (o) { return o[1] + " " + d.cnt[o[0]]; }).join(", ") + "</dd></div>" : "") +
+      (d.neg.length ? "<div><dt>신경 쓸 점</dt><dd style=\"margin:0\">" + d.neg.slice(0, 3).map(function (o) { return o[1] + " " + d.cnt[o[0]]; }).join(", ") + "</dd></div>" : "") +
+      (s.memo ? "<div><dt>메모</dt><dd style=\"margin:0\">" + esc(s.memo) + "</dd></div>" : "") + "</dl>" +
+      '<div><h4>상담 때 이야기할 것</h4><ol class="talk" style="margin-top:6px">' + talk.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol></div>";
+    var html = '<div class="sheet" id="sum-sheet">' + head(esc(s.name) + " 상담 준비", "최근 3개월 기록 · " + mdw(ymd(today())) + " 기준") + body +
+      '<div class="sheet-foot"><button type="button" class="btn ghost" data-act="back">‹ 학생 정보</button><div class="right"><button type="button" class="btn ghost" data-act="print">인쇄</button><button type="button" class="btn" data-act="copy">복사하기</button></div></div></div>';
+    openSheet(html, {
+      click: function (act) {
+        if (act === "back") return openStudent(id);
+        if (act === "copy") {
+          var txt = s.name + " 상담 준비 (" + mdw(ymd(today())) + ")\n" + $("#sum-sheet .mini-stats").innerText.replace(/\n+/g, " ") + "\n\n" +
+            $$("#sum-sheet dl.info > div").map(function (r) { return "· " + r.innerText.replace(/\n+/g, ": "); }).join("\n") + "\n\n[상담 때 이야기할 것]\n" + talk.map(function (x, i) { return (i + 1) + ". " + x; }).join("\n");
+          var ok = function () { toast("복사했어요. 메모장이나 카톡 ‘나와의 채팅’에 붙여 넣으세요"); };
+          if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(ok, function () { toast("복사가 안 됐어요. 인쇄를 이용해 주세요"); }); else toast("이 화면에서는 복사가 안 돼요. 인쇄를 이용해 주세요");
+        }
+        if (act === "print") {
+          var pa = $("#print-area"); pa.innerHTML = '<div class="sheet">' + head(esc(s.name) + " 상담 준비", "최근 3개월 기록 · " + mdw(ymd(today())) + " 기준") + body + "</div>";
+          document.body.classList.add("print-summary"); dlg.close();
+          setTimeout(function () { window.print(); }, 50);
+        }
+      }
+    });
+  }
+  window.addEventListener("afterprint", function () { document.body.classList.remove("print-summary"); });
+
   /* ===== 신규 상담 기록 ===== */
   var CS_SOURCE = [["friend", "지인 소개"], ["sibling", "형제·재원생"], ["blog", "블로그·검색"], ["sign", "간판·전단"], ["etc", "기타"]];
   var CS_WANTS = [["score", "성적 향상"], ["exam", "내신 대비"], ["advance", "선행"], ["basic", "기초 다지기"], ["habit", "공부 습관"], ["hw", "숙제 관리"], ["csat", "수능 대비"]];
@@ -1573,8 +1786,9 @@
 
   /* 테스트 점수 그래프: 한 학생의 점수 변화 (선 하나, 0~100점) */
   function scorePoints(sid) {
-    return realLessons().filter(function (l) { return l.score && l.score[sid] != null; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; })
-      .slice(-10).map(function (l) { return { d: l.date, v: l.score[sid], p: l.progress || "" }; });
+    var a = realLessons().filter(function (l) { return l.score && l.score[sid] != null; }).map(function (l) { return { d: l.date, v: l.score[sid], p: l.progress || "" }; });
+    var b = state.exams.filter(function (e) { return e.scores[sid] != null; }).map(function (e) { return { d: e.date, v: e.scores[sid], p: e.name }; });
+    return a.concat(b).sort(function (x, y) { return x.d < y.d ? -1 : 1; }).slice(-10);
   }
   function tipText(pt) { return mdw(pt.d) + " · <b>" + pt.v + "점</b>" + (pt.p ? '<br><span class="muted">' + esc(pt.p) + "</span>" : ""); }
   function scoreChart(s) {
@@ -1636,6 +1850,7 @@
           state.students = state.students.filter(function (x) { return x !== s; });
           state.makeups = state.makeups.filter(function (m) { return m.studentId !== s.id; });
           state.contacts = state.contacts.filter(function (k) { return k.sid !== s.id; });
+          state.exams.forEach(function (e) { delete e.scores[s.id]; });
           state.lessons.forEach(function (l) { delete l.att[s.id]; if (l.hw) delete l.hw[s.id]; });
           Object.keys(state.payments).forEach(function (ym) { delete state.payments[ym][s.id]; });
           save(); dlg.close(); toast("학생을 지웠어요");
@@ -1828,13 +2043,14 @@
       "\n\n다음 주에도 잘 챙기겠습니다. 감사합니다.";
   }
 
-  var MSG_TYPES = { week: "주간 리포트", report: "월간 리포트", absence: "결석 안내", makeup: "보강 안내", fee: "수업료 안내" };
+  var MSG_TYPES = { week: "주간 리포트", report: "월간 리포트", exam: "시험 결과", absence: "결석 안내", makeup: "보강 안내", fee: "수업료 안내" };
   function buildMessage(s, type) {
     var A = state.settings.academy || "공부방", T = state.settings.teacher ? state.settings.teacher + " " : "";
     var hi = "안녕하세요, " + s.name + " 학생 학부모님. " + A + " " + T + "선생님입니다.\n\n";
     var ym = ymOf(today()), m = +ym.slice(5);
     if (type === "report") return writeReport(s, msgYm || defaultReportYm(s));
     if (type === "week") return writeWeekly(s, msgWk || defaultWeek(s));
+    if (type === "exam") return writeExam(s);
     if (type === "absence") {
       var last = state.lessons.filter(function (l) { return l.att[s.id] === "x"; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; })[0];
       var d = last ? last.date : ymd(today());
@@ -1856,8 +2072,8 @@
   }
   function openMessage(sid, type, queue) {
     var s = stu(sid), qi = queue ? queue.indexOf(sid) : -1;
-    if (!queue) { msgYm = defaultReportYm(s); msgWk = defaultWeek(s); }
-    function msgKeyYm() { return type === "fee" ? feeMonth : type === "report" ? msgYm : type === "week" ? "W" + msgWk : ymOf(today()); }
+    if (!queue) { msgYm = defaultReportYm(s); msgWk = defaultWeek(s); if (type !== "exam") msgExam = ""; }
+    function msgKeyYm() { return type === "fee" ? feeMonth : type === "report" ? msgYm : type === "week" ? "W" + msgWk : type === "exam" ? "E" + msgExam : ymOf(today()); }
     var sent = lastContact(sid, type, msgKeyYm());
     function sentNote() {
       var k = lastContact(sid, type, msgKeyYm()), e = $("#sent-note");
@@ -1909,6 +2125,7 @@
     var t;
     if ((t = e.target.closest("[data-lesson]"))) return openLesson(t.dataset.lesson, t.dataset.date || cursor);
     if ((t = e.target.closest("[data-makeup]"))) return openMakeup(t.dataset.makeup);
+    if ((t = e.target.closest("[data-exam]"))) return examResult(t.dataset.exam);
     if ((t = e.target.closest("[data-consult]"))) { var cc = state.consults.find(function (x) { return x.id === t.dataset.consult; }); return cc && consultForm(cc); }
     if ((t = e.target.closest("[data-class]"))) return openClass(t.dataset.class);
     if ((t = e.target.closest("[data-pay]"))) return togglePay(t.dataset.pay);
@@ -1921,6 +2138,7 @@
   $("#day-next").addEventListener("click", function () { cursor = ymd(addDays(parse(cursor), todayMode === "week" ? 7 : 1)); renderToday(); });
   $("#go-today").addEventListener("click", function () { cursor = ymd(today()); renderToday(); });
   $("#add-class").addEventListener("click", function () { classForm(null); });
+  $("#add-exam").addEventListener("click", function () { if (!state.classes.length) { toast("반을 먼저 만들어 주세요"); return; } examForm(null); });
   var reportQueue = [], reportYmNow = "", weekQueue = [], weekNow = "";
   $("#week-queue").addEventListener("click", function () { if (!weekQueue.length) return; msgWk = weekNow; openMessage(weekQueue[0], "week", weekQueue.slice()); });
   $("#report-queue").addEventListener("click", function () { if (!reportQueue.length) return; msgYm = reportYmNow; openMessage(reportQueue[0], "report", reportQueue.slice()); });
