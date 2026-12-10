@@ -48,6 +48,7 @@
   .controls { max-width: 380px; margin: 12px auto 0; display: flex; align-items: center; gap: 10px; }
   .ctl { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; padding: 0; box-shadow: var(--shadow); }
   .ctl svg { width: 18px; height: 18px; }
+  .ctl[aria-pressed="true"] { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
   .bar { flex: 1; height: 6px; border-radius: 6px; background: var(--line); position: relative; cursor: pointer; }
   .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: linear-gradient(90deg, #c9a46a, #ecd3a0); }
   .time { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 74px; text-align: right; }
@@ -86,12 +87,13 @@
     <button class="ctl" id="play" aria-label="재생"></button>
     <div class="bar" id="bar" role="slider" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="100" tabindex="0"><i id="fill"></i></div>
     <span class="time" id="time">0:00 / 0:47</span>
+    <button class="ctl" id="voice" aria-label="목소리 끄기" aria-pressed="true"></button>
   </div>
   <div class="scenes" id="scenes"></div>
 
   <div class="card">
     <h2>영상 파일 · 링크 보내기</h2>
-    <p>학생에게는 이 페이지 링크를, 블로그·인스타 쇼츠에는 영상 파일(mp4)을 올리면 돼요. 소리는 없고 자막으로 설명해요.</p>
+    <p>학생에게는 이 페이지 링크를, 블로그·인스타 쇼츠에는 영상 파일(mp4)을 올리면 돼요. <b>이 페이지에서 재생하면 또박이 대사를 휴대폰 목소리로 읽어 줘요</b> (오른쪽 스피커 버튼으로 끄고 켜요). 영상 파일(mp4)에는 소리 없이 자막만 있어요.</p>
     <div class="btns">
       <a class="btn" href="slope.mp4" download="또박이-일차함수의-기울기.mp4">영상 파일 받기</a>
       <button class="btn ghost" id="share">링크 보내기</button>
@@ -118,6 +120,16 @@
     { a: 40, b: 47, name: "퀴즈", sub: ["y = 3x − 2의 기울기는?", "정답은 3! 숙제에서 확인해 보자!"] }
   ];
   var DUR = 47;
+  /* 목소리 대사: 수식은 읽기 좋게 풀어서 써요 (휴대폰에 들어 있는 한국어 목소리가 읽어요) */
+  var CUES = [
+    { t: 0.4, text: "안녕! 나는 연필 또박이야. 오늘은 기울기를 알아볼게!" },
+    { t: 6.3, text: "기울기는 선이 얼마나 가파른지를 나타내는 수야." },
+    { t: 13.4, text: "와이는 이 엑스 더하기 일의 그래프를 보자. 오른쪽으로 한 칸 갈 때, 위로 두 칸! 그래서 기울기는 이야." },
+    { t: 24.3, text: "와이 증가량을 엑스 증가량으로 나눈 값이 기울기야. 와이는 에이 엑스 더하기 비에서, 엑스 앞의 수 에이가 바로 기울기!" },
+    { t: 32.3, text: "에이가 클수록 가파르고, 에이가 음수면 오른쪽 아래로 내려가." },
+    { t: 40.3, text: "퀴즈! 와이는 삼 엑스 빼기 이의 기울기는? 삼 초 안에 생각해 봐!" },
+    { t: 44.3, text: "정답은 삼! 숙제에서 확인해 보자!" }
+  ];
 
   /* ================= 그리기 도우미 ================= */
   var C = { navy: "#1f3a5f", navy2: "#15284a", gold: "#c49a5c", gold2: "#ecd3a0", cream: "#f6f1e6", ink: "#1b2233", muted: "#6a7082",
@@ -337,23 +349,61 @@
     var idx = SCENES.findIndex(function (s) { return cur >= s.a && cur < s.b; });
     Array.prototype.forEach.call(document.querySelectorAll("#scenes button"), function (b, i) { b.setAttribute("aria-current", String(i === idx)); });
   }
+  /* ----- 목소리 ----- */
+  var voiceOn = true, spoken = -2, warned = false, TTS = window.speechSynthesis || null;
+  try { voiceOn = localStorage.getItem("concept-voice") !== "off"; } catch (e) {}
+  function koVoice() {
+    if (!TTS) return null;
+    var vs = TTS.getVoices().filter(function (v) { return /^ko/i.test(v.lang); });
+    return vs.find(function (v) { return /yuna|유나|sora|heami|google/i.test(v.name); }) || vs[0] || null;
+  }
+  if (TTS && TTS.addEventListener) TTS.addEventListener("voiceschanged", function () {});
+  function say(text) {
+    if (!TTS || !voiceOn) return;
+    var v = koVoice();
+    if (!v && !warned) { warned = true; toast("이 기기에는 한국어 목소리가 없어서 자막만 나와요"); }
+    try { TTS.cancel(); } catch (e) {}
+    var u = new SpeechSynthesisUtterance(text); u.lang = "ko-KR"; if (v) u.voice = v; u.rate = 1.05; u.pitch = 1.2;
+    TTS.speak(u);
+  }
+  function hush() { if (TTS) try { TTS.cancel(); } catch (e) {} }
+  function cueAt(t) { var k = -1; CUES.forEach(function (c, i) { if (t >= c.t) k = i; }); return k; }
+  function voiceTick() {
+    var k = cueAt(cur);
+    if (k !== spoken) { spoken = k; if (k >= 0 && cur - CUES[k].t < 1.5) say(CUES[k].text); }
+  }
+  var SPK_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+  var SPK_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+  function voiceUi() { var b = document.getElementById("voice"); b.innerHTML = voiceOn ? SPK_ON : SPK_OFF; b.setAttribute("aria-pressed", String(voiceOn)); b.setAttribute("aria-label", voiceOn ? "목소리 끄기" : "목소리 켜기"); }
+  document.getElementById("voice").addEventListener("click", function () {
+    voiceOn = !voiceOn; try { localStorage.setItem("concept-voice", voiceOn ? "on" : "off"); } catch (e) {}
+    if (!voiceOn) hush(); else spoken = -2;
+    voiceUi(); toast(voiceOn ? "목소리를 켰어요" : "목소리를 껐어요 (자막만)");
+  });
+
   function loop(ts) {
     if (!playing) return;
     if (last) cur += (ts - last) / 1000;
     last = ts;
+    if (voiceOn) voiceTick();
     if (cur >= DUR) { cur = DUR - .001; playing = false; render(cur); return; }
     render(cur); requestAnimationFrame(loop);
   }
-  function play() { if (cur >= DUR - .05) cur = 0; playing = true; last = 0; requestAnimationFrame(loop); ui(); }
-  function pause() { playing = false; ui(); }
+  function play() {
+    if (cur >= DUR - .05) cur = 0;
+    // 아이폰은 버튼을 누른 순간에 한 번 말해야 그 뒤 목소리가 나와요
+    if (voiceOn && TTS) { try { var u0 = new SpeechSynthesisUtterance(" "); u0.volume = 0; TTS.speak(u0); } catch (e) {} }
+    spoken = -2; playing = true; last = 0; requestAnimationFrame(loop); ui();
+  }
+  function pause() { playing = false; hush(); ui(); }
   document.getElementById("play").addEventListener("click", function () { playing ? pause() : play(); });
   document.getElementById("bigplay").addEventListener("click", play);
   document.getElementById("stage").addEventListener("click", function (e) { if (e.target.closest("#bigplay")) return; playing ? pause() : play(); });
-  function seekFrom(e) { var r = document.getElementById("bar").getBoundingClientRect(); render(clamp((e.clientX - r.left) / r.width, 0, 1) * DUR); }
+  function seekFrom(e) { var r = document.getElementById("bar").getBoundingClientRect(); hush(); spoken = -2; render(clamp((e.clientX - r.left) / r.width, 0, 1) * DUR); }
   document.getElementById("bar").addEventListener("click", seekFrom);
   document.getElementById("bar").addEventListener("keydown", function (e) { if (e.key === "ArrowRight") render(Math.min(DUR - .01, cur + 2)); if (e.key === "ArrowLeft") render(Math.max(0, cur - 2)); });
   document.getElementById("scenes").innerHTML = SCENES.map(function (s, i) { return '<button data-i="' + i + '">' + (i + 1) + ". " + s.name + "</button>"; }).join("");
-  document.getElementById("scenes").addEventListener("click", function (e) { var b = e.target.closest("[data-i]"); if (b) { render(SCENES[+b.dataset.i].a + .5); if (!playing) play(); } });
+  document.getElementById("scenes").addEventListener("click", function (e) { var b = e.target.closest("[data-i]"); if (b) { hush(); spoken = -2; render(SCENES[+b.dataset.i].a + .5); if (!playing) play(); } });
   document.getElementById("script").innerHTML = SCENES.map(function (s) { return "<li>" + s.sub.join(" ") + "</li>"; }).join("");
   var tt; function toast(m) { var el = document.getElementById("toast"); el.textContent = m; el.classList.add("on"); clearTimeout(tt); tt = setTimeout(function () { el.classList.remove("on"); }, 2000); }
   document.getElementById("share").addEventListener("click", function () {
@@ -361,7 +411,8 @@
     if (navigator.share) navigator.share(data).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast("링크를 복사했어요"); });
   });
-  if (/[?&]capture=1/.test(location.search)) document.body.classList.add("capture");
+  if (/[?&]capture=1/.test(location.search)) { document.body.classList.add("capture"); voiceOn = false; }
+  voiceUi();
   render(0);
   // 재생 전 표지: 또박이가 나온 장면을 보여 줘요 (재생은 처음부터)
   if (!document.body.classList.contains("capture")) svg.innerHTML = frame(3.2);
