@@ -156,6 +156,7 @@
   }
   .paybtn small { display: block; font-weight: 400; font-size: 11px; }
   .paybtn.go { background: var(--card); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+  .paybtn.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
   .paybtn.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
   .paybtn.danger { background: var(--danger-soft); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
   .msgbtn { flex: none; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; padding: 0; }
@@ -280,6 +281,17 @@
   .segc button[aria-pressed="true"].ok { background: var(--ok-soft); color: var(--ok); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok) 35%, transparent); }
   .segc button[aria-pressed="true"].warn { background: var(--warn-soft); color: var(--warn); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 35%, transparent); }
   .segc button[aria-pressed="true"].danger { background: var(--danger-soft); color: var(--danger); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 35%, transparent); }
+  .wday { margin-top: 14px; }
+  .wday-h { display: flex; align-items: baseline; gap: 8px; margin: 0 2px 6px; }
+  .wday-h b { font-family: var(--serif); font-weight: 600; font-size: 16px; }
+  .wday-h span { font-size: 12.5px; color: var(--muted); }
+  .wday.today .wday-h b { color: var(--accent); }
+  .wday .none { font-size: 13px; color: var(--muted); padding: 2px 2px 0; }
+  .wday .row-card { min-height: 52px; padding: 10px 14px; }
+  .chart { display: grid; gap: 6px; }
+  .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .chart .pt { cursor: pointer; }
+  .chart .tip { font-size: 13px; padding: 8px 10px; border-radius: 10px; background: var(--bg); }
   .rq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 12px; }
   .rq .btn { flex-direction: column; gap: 0; white-space: normal; line-height: 1.3; min-height: 56px; padding: 8px 10px; }
   .rq .btn small { font-size: 12px; font-weight: 400; opacity: .85; white-space: nowrap; }
@@ -310,6 +322,7 @@
   .months { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
   .months span { text-align: center; padding: 6px 0; border-radius: 8px; font-size: 12px; background: var(--bg); }
   .months span.ok { background: var(--ok-soft); color: var(--ok); }
+  .months span.warn { background: var(--warn-soft); color: var(--warn); }
   .months span.danger { background: var(--danger-soft); color: var(--danger); }
   h4 { margin: 4px 0 0; font-size: 14px; }
 
@@ -417,6 +430,12 @@
       </div>
       <div class="hero-stats" id="today-kpis"></div>
     </div>
+    <div class="seg" id="today-mode" style="margin-top:12px;grid-template-columns:1fr 1fr">
+      <button data-m="day" aria-pressed="true">하루 보기</button>
+      <button data-m="week" aria-pressed="false">일주일 시간표</button>
+    </div>
+    <div id="week-wrap" hidden></div>
+    <div id="day-wrap">
     <div class="sec-head"><h2>수업</h2><button class="btn small ghost" id="go-today" hidden>오늘로</button></div>
     <ul class="list" id="today-classes"></ul>
     <div id="missed-wrap" hidden>
@@ -426,6 +445,7 @@
     </div>
     <div class="sec-head"><h2>보강 <span class="count" id="mk-count"></span></h2></div>
     <ul class="list" id="today-makeups"></ul>
+    </div>
   </section>
 
   <!-- 2. 반 -->
@@ -473,7 +493,7 @@
       <button data-f="paid" aria-pressed="false">입금 완료</button>
     </div>
     <button class="btn block" id="fee-queue" style="margin-top:12px;white-space:normal" hidden></button>
-    <p class="legend" style="margin:10px 2px 8px">수업료를 받으면 ‘입금 확인’을 누르세요. 오늘 날짜로 기록되고, 잘못 눌렀으면 다시 눌러 취소할 수 있어요.</p>
+    <p class="legend" style="margin:10px 2px 8px">수업료를 받으면 ‘입금 확인’을 누르세요. <b>일부만 받았거나 금액·날짜가 다르면</b> 입금 버튼을 한 번 더 눌러 고치세요.</p>
     <ul class="list" id="fee-list"></ul>
   </section>
 
@@ -605,7 +625,7 @@
     var prev = addMonths(ym, -1); pay[prev] = {};
     st.forEach(function (s) { pay[prev][s.id] = { date: prev + "-0" + (1 + (s.payDay % 9)) }; });
     C.forEach(function (c) { c.created = ymd(addDays(t, -7)); });
-    return { v: 4, settings: { academy: "", teacher: "", lastBackup: "" }, classes: C, students: st, lessons: lessons, makeups: makeups, payments: pay, contacts: [] };
+    return { v: 5, settings: { academy: "", teacher: "", lastBackup: "" }, classes: C, students: st, lessons: lessons, makeups: makeups, payments: pay, contacts: [] };
     function att3(list, ci, x, y, z) { var o = {}, cs = list.filter(function (s) { return s.classId === C[ci].id; }); o[cs[0].id] = x; o[cs[1].id] = y; o[cs[2].id] = z; return o; }
   }
 
@@ -623,7 +643,9 @@
     // v3: 학생 학교·학생 연락처, 반 사용 교재 (비어 있는 칸으로 추가)
     s.students.forEach(function (x) { if (x.school == null) x.school = ""; if (x.sphone == null) x.sphone = ""; });
     s.classes.forEach(function (c) { if (c.book == null) c.book = ""; });
-    s.v = 4;
+    // v5: 할인 (형제 할인 등)
+    s.students.forEach(function (x) { if (x.discount == null) x.discount = 0; if (x.discountNote == null) x.discountNote = ""; });
+    s.v = 5;
     return s;
   }
   function save() {
@@ -647,7 +669,12 @@
   function classOrder(a, b) { return a.name.localeCompare(b.name, "ko"); }
   function color(c) { if (!c) return "#8a8f9c"; var i = OLD_COLORS.indexOf(c.color); return i >= 0 ? COLORS[i] : c.color || COLORS[0]; }
   function daysText(c) { return c.days.slice().sort(function (a, b) { return ((a + 6) % 7) - ((b + 6) % 7); }).map(function (d) { return DOW[d]; }).join("·"); }
-  function isPaid(sid, ym) { return !!(state.payments[ym] && state.payments[ym][sid]); }
+  /* 수업료: 할인을 뺀 이번 달 낼 금액, 받은 금액, 다 받았는지 */
+  function dueAmt(s) { return Math.max(0, (Number(s.fee) || 0) - (Number(s.discount) || 0)); }
+  function recOf(sid, ym) { return state.payments[ym] && state.payments[ym][sid]; }
+  function gotAmt(s, ym) { var r = recOf(s.id, ym); return !r ? 0 : r.amount != null ? Number(r.amount) || 0 : dueAmt(s); }
+  function isPaid(sid, ym) { var r = recOf(sid, ym), s = stu(sid); return !!r && (!s || gotAmt(s, ym) >= dueAmt(s)); }
+  function feeText(s) { return won(dueAmt(s)) + (Number(s.discount) > 0 ? " (" + (s.discountNote || "할인") + " −" + won(s.discount).replace("원", "") + ")" : ""); }
   function lastContact(sid, type, ym) {
     return state.contacts.filter(function (k) { return k.sid === sid && (!type || k.type === type) && (!ym || k.ym === ym); })
       .sort(function (a, b) { return a.date < b.date ? 1 : -1; })[0];
@@ -662,8 +689,15 @@
   function pendingMakeups(sid) { return state.makeups.filter(function (m) { return !m.done && (!sid || m.studentId === sid); }); }
 
   function feeStatus(s, ym) {
-    var p = state.payments[ym] && state.payments[ym][s.id];
-    if (p) return { cls: "ok", text: "입금 ✓", sub: short(p.date), paid: true };
+    var p = recOf(s.id, ym);
+    if (p && isPaid(s.id, ym)) return { cls: "ok", text: "입금 ✓", sub: short(p.date), paid: true };
+    if (p) { // 일부만 받음
+      var base = feeStatus2(s, ym);
+      return { cls: "warn", text: "일부 입금", sub: "남은 " + won(dueAmt(s) - gotAmt(s, ym)), partial: true, overdue: base.overdue, late: base.sub };
+    }
+    return feeStatus2(s, ym);
+  }
+  function feeStatus2(s, ym) {
     if (s.joined && ym < s.joined) return { cls: "", text: "-", sub: "등록 전", before: true };
     var cur = ymOf(today());
     if (ym < cur) return { cls: "danger", text: "미입금", sub: "지난달", overdue: true };
@@ -674,7 +708,7 @@
     return { cls: "", text: "입금", sub: "납부일 " + due + "일" };
   }
   function feeTargets(ym) {
-    return state.students.filter(function (s) { return (s.status === "active" && Number(s.fee) > 0 && !(s.joined && ym < s.joined)) || isPaid(s.id, ym); });
+    return state.students.filter(function (s) { return (s.status === "active" && dueAmt(s) > 0 && !(s.joined && ym < s.joined)) || !!recOf(s.id, ym); });
   }
   function overdueCount() {
     var ym = ymOf(today());
@@ -706,7 +740,14 @@
   }
 
   /* ===== 화면 1: 오늘 ===== */
+  var todayMode = "day";
+  try { todayMode = sessionStorage.getItem(KEY + "-mode") || "day"; } catch (e) {}
   function renderToday() {
+    $$("#today-mode button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.m === todayMode)); });
+    $("#day-wrap").hidden = todayMode !== "day"; $("#week-wrap").hidden = todayMode !== "week";
+    $("#day-prev").setAttribute("aria-label", todayMode === "week" ? "지난주" : "전날");
+    $("#day-next").setAttribute("aria-label", todayMode === "week" ? "다음 주" : "다음 날");
+    if (todayMode === "week") return renderWeek();
     var t = ymd(today()), d = parse(cursor), dow = d.getDay();
     $("#day-label").innerHTML = "<small>" + (cursor === t ? "오늘" : (cursor < t ? "지난 날" : "앞으로")) + "</small>" + mdw(cursor);
     $("#go-today").hidden = cursor === t;
@@ -747,6 +788,50 @@
     $("#mk-count").textContent = pm.length ? pm.length + "건" : "";
     $("#today-makeups").innerHTML = pm.length ? pm.map(function (m) { return makeupRow(m, false); }).join("") : '<li class="empty">대기 중인 보강이 없어요.<br>수업 기록에서 ‘결석’을 누르면 여기에 자동으로 생겨요.</li>';
   }
+  /* ===== 일주일 시간표 (월~일, 보강 포함) ===== */
+  function classOnDate(c, ds) { var d = parse(ds); return c.days.indexOf(d.getDay()) >= 0 && (!c.created || ds >= c.created || lessonOf(c.id, ds)); }
+  function renderWeek() {
+    var t = ymd(today()), mon = mondayOf(parse(cursor)), cw = mondayOf(today());
+    $("#day-label").innerHTML = "<small>" + (mon === cw ? "이번 주" : mon < cw ? "지난 주" : "다음 주") + "</small>" + weekLabel(mon);
+    var total = 0, done = 0, mkN = 0, html = "";
+    for (var i = 0; i < 7; i++) {
+      var ds = ymd(addDays(parse(mon), i)), dow = parse(ds).getDay();
+      var cl = state.classes.filter(function (c) { return classOnDate(c, ds); }).sort(function (a, b) { return a.start < b.start ? -1 : 1; });
+      var mks = state.makeups.filter(function (m) { return m.date === ds && stu(m.studentId); }).sort(function (a, b) { return (a.time || "") < (b.time || "") ? -1 : 1; });
+      var items = cl.map(function (c) {
+        var l = lessonOf(c.id, ds); total++; if (l) done++;
+        var tag = l && l.off ? '<span class="tag">휴강</span>' : l ? '<span class="tag ok">기록 완료</span>' : ds < t ? '<span class="tag warn">기록 안 함</span>' : ds === t ? '<span class="tag accent">기록하기 ›</span>' : '<span class="tag">예정</span>';
+        return { k: c.start, h: '<li><button class="row-card" data-lesson="' + c.id + '" data-date="' + ds + '"><span class="stripe" style="background:' + color(c) + '"></span>' +
+          '<span class="time">' + esc(c.start) + "<small>~" + esc(c.end) + "</small></span>" +
+          '<span class="main"><span class="title">' + esc(c.name) + '</span><span class="sub" style="display:block">학생 ' + activeIn(c.id).length + "명" + (l && l.progress ? " · " + esc(l.progress) : "") + "</span></span>" +
+          '<span class="end">' + tag + "</span></button></li>" };
+      }).concat(mks.map(function (m) {
+        mkN++; var st = stu(m.studentId);
+        return { k: m.time || "99", h: '<li><button class="row-card" data-makeup="' + m.id + '"><span class="stripe" style="background:var(--warn)"></span>' +
+          '<span class="time">' + esc(m.time || "--:--") + "<small>보강</small></span>" +
+          '<span class="main"><span class="title">' + esc(st.name) + ' <span class="muted small">보강</span></span><span class="sub" style="display:block">' + md(m.from) + " 결석분</span></span>" +
+          '<span class="end">' + (m.done ? '<span class="tag ok">보강 완료</span>' : '<span class="tag warn">보강</span>') + "</span></button></li>" };
+      })).sort(function (a, b) { return a.k < b.k ? -1 : 1; });
+      html += '<div class="wday' + (ds === t ? " today" : "") + '"><div class="wday-h"><b>' + md(ds) + "</b><span>" + DOW[dow] + "요일</span>" + (ds === t ? ' <span class="tag accent">오늘</span>' : "") + "</div>" +
+        (items.length ? '<ul class="list">' + items.map(function (x) { return x.h; }).join("") + "</ul>" : '<p class="none">수업 없음</p>') + "</div>";
+    }
+    var undated = pendingMakeups().filter(function (m) { return !m.date; });
+    html += (mon !== cw ? '<div class="sec-head"><span></span><button class="btn small ghost" data-act-week="now">이번 주로</button></div>' : "") +
+      (undated.length ? '<div class="sec-head"><h2>날짜 미정 보강 <span class="count">' + undated.length + '건</span></h2></div><p class="legend" style="margin:-4px 2px 8px">눌러서 보강 날짜를 정하면 위 시간표에 들어가요.</p><ul class="list">' + undated.map(function (m) { return makeupRow(m, false); }).join("") + "</ul>" : "");
+    $("#week-wrap").innerHTML = html;
+    var od = overdueCount();
+    $("#today-kpis").innerHTML =
+      "<div><b>" + done + "/" + total + "</b><span>이번 주 기록</span></div>" +
+      '<div class="' + (mkN ? "warn" : "") + '"><b>' + mkN + "건</b><span>보강 일정</span></div>" +
+      '<button class="' + (od ? "danger" : "") + '" data-go="fees"><b>' + od + "명</b><span>미입금</span></button>";
+  }
+  $("#today-mode").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-m]"); if (!b) return;
+    todayMode = b.dataset.m; try { sessionStorage.setItem(KEY + "-mode", todayMode); } catch (x) {}
+    renderToday();
+  });
+  $("#week-wrap").addEventListener("click", function (e) { if (e.target.closest("[data-act-week]")) { cursor = ymd(today()); renderToday(); } });
+
   function lessonOf(cid, ds) { return state.lessons.find(function (l) { return l.classId === cid && l.date === ds; }); }
   function realLessons() { return state.lessons.filter(function (l) { return !l.off; }); }
   /* 최근 14일 중 수업 요일인데 기록(또는 휴강 표시)이 없는 날 */
@@ -860,12 +945,12 @@
     $("#fee-label").innerHTML = "<small>" + (ym === ymOf(today()) ? "이번 달" : (ym < ymOf(today()) ? "지난달" : "다음 달")) + "</small>" + ymLabel(ym);
     var all = feeTargets(ym);
     var paid = all.filter(function (s) { return isPaid(s.id, ym); });
-    var total = all.reduce(function (a, s) { return a + (Number(s.fee) || 0); }, 0);
-    var got = paid.reduce(function (a, s) { return a + (Number(s.fee) || 0); }, 0);
+    var total = all.reduce(function (a, s) { return a + dueAmt(s); }, 0);
+    var got = all.reduce(function (a, s) { return a + gotAmt(s, ym); }, 0);
     var od = all.filter(function (s) { return feeStatus(s, ym).overdue; }).length;
     $("#fee-sum").innerHTML =
       '<div class="fee-amt"><span>받은 수업료</span><b>' + won(got) + "</b><em>/ " + won(total) + "</em></div>" +
-      '<div class="hbar"><i style="width:' + (total ? Math.round(got / total * 100) : 0) + '%"></i></div>' +
+      '<div class="hbar"><i style="width:' + (total ? Math.min(100, Math.round(got / total * 100)) : 0) + '%"></i></div>' +
       '<div class="hero-stats"><button data-f="paid"><b>' + paid.length + '명</b><span>입금 완료</span></button>' +
       '<button data-f="unpaid"><b>' + (all.length - paid.length) + '명</b><span>미입금</span></button>' +
       '<button class="' + (od ? "danger" : "") + '" data-f="unpaid"><b>' + od + '명</b><span>납부일 지남</span></button></div>';
@@ -888,11 +973,13 @@
       var c = cls(s.classId), fs = feeStatus(s, ym);
       return '<li><div class="row-card">' +
         '<button class="main" data-student="' + s.id + '" style="border:0;background:none;padding:0;text-align:left">' +
-        '<span class="title">' + esc(s.name) + (s.example ? ' <span class="tag ex">예시</span>' : "") + (fs.overdue ? ' <span class="tag danger">' + esc(fs.sub) + "</span>" : "") + '</span>' +
-        '<span class="sub" style="display:block">' + (c ? esc(c.name) + " · " : "") + won(s.fee) + " · 매달 " + esc(s.payDay) + "일</span>" +
+        '<span class="title">' + esc(s.name) + (s.example ? ' <span class="tag ex">예시</span>' : "") + (fs.overdue ? ' <span class="tag danger">' + esc(fs.partial ? fs.late : fs.sub) + "</span>" : "") + '</span>' +
+        '<span class="sub" style="display:block">' + (c ? esc(c.name) + " · " : "") + esc(feeText(s)) + " · 매달 " + esc(s.payDay) + "일</span>" +
+        (fs.partial ? '<span class="sub" style="display:block;color:var(--warn)">' + won(gotAmt(s, ym)) + " 받음 · " + esc(fs.sub) + "</span>" : "") +
         (!fs.paid && lastContact(s.id, "fee", ym) ? '<span class="sub" style="display:block;color:var(--accent)">✓ ' + short(lastContact(s.id, "fee", ym).date) + " 안내함</span>" : "") + "</button>" +
         (fs.paid ? "" : '<button class="msgbtn" data-msg="' + s.id + '" data-type="fee" aria-label="' + esc(s.name) + ' 수업료 안내 메시지"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></button>') +
-        (fs.paid ? '<button class="paybtn ok" data-pay="' + s.id + '" aria-label="' + esc(s.name) + ' 입금 취소">✓ 입금<small>' + esc(fs.sub) + "</small></button>"
+        (fs.paid ? '<button class="paybtn ok" data-pay="' + s.id + '" aria-label="' + esc(s.name) + ' 입금 기록 고치기">✓ 입금<small>' + esc(fs.sub) + "</small></button>"
+          : fs.partial ? '<button class="paybtn warn" data-pay="' + s.id + '">일부 입금<small>고치기</small></button>'
           : fs.before ? '<span class="paybtn" style="display:grid;place-items:center;color:var(--muted)">등록 전</span>'
           : '<button class="paybtn go" data-pay="' + s.id + '">입금 확인<small>' + (fs.overdue ? "미입금" : "납부일 " + esc(s.payDay) + "일") + "</small></button>") +
         "</div></li>";
@@ -906,15 +993,38 @@
   $("#fee-filter").addEventListener("click", function (e) { var b = e.target.closest("[data-f]"); if (b) { feeFilter = b.dataset.f; renderFees(); } });
   function togglePay(sid) {
     var s = stu(sid), ym = feeMonth;
+    if (recOf(sid, ym)) return openPay(sid, ym);
     state.payments[ym] = state.payments[ym] || {};
-    if (state.payments[ym][sid]) {
-      if (!confirm(s.name + " 학생의 " + ymLabel(ym) + " 입금 기록을 취소할까요?")) return;
-      delete state.payments[ym][sid]; toast("입금 기록을 취소했어요");
-    } else {
-      state.payments[ym][sid] = { date: ymd(today()), amount: Number(s.fee) || 0 };
-      toast(s.name + " · " + won(s.fee) + " 입금 완료");
-    }
-    save(); render();
+    state.payments[ym][sid] = { date: ymd(today()), amount: dueAmt(s) };
+    save(); render(); toast(s.name + " · " + won(dueAmt(s)) + " 입금 완료");
+  }
+  /* 입금 기록 고치기: 받은 금액·날짜·메모, 지우기 */
+  function openPay(sid, ym) {
+    var s = stu(sid), r = recOf(sid, ym) || {}, due = dueAmt(s), amt = r.amount != null ? r.amount : due;
+    var html = '<form class="sheet" autocomplete="off">' + head(esc(s.name) + " · " + (+ym.slice(5)) + "월 수업료", ymLabel(ym) + " · 낼 금액 " + esc(feeText(s))) +
+      '<label class="field"><span>받은 금액 (원)</span><input type="number" name="amount" inputmode="numeric" min="0" step="10000" value="' + esc(amt) + '" required></label>' +
+      '<div class="quick" style="margin-top:-6px"><button type="button" data-act="amt" data-v="' + due + '">전액 ' + won(due) + '</button><button type="button" data-act="amt" data-v="' + Math.round(due / 2 / 1000) * 1000 + '">절반</button></div>' +
+      '<p class="legend" style="margin:-4px 0 0">낼 금액보다 적게 넣으면 ‘일부 입금’으로 표시되고, 남은 금액이 수업료 안내 문구에 들어가요.</p>' +
+      '<div class="two"><label class="field"><span>입금 날짜</span><input type="date" name="date" value="' + esc(r.date || ymd(today())) + '"></label>' +
+      '<label class="field"><span>메모</span><input type="text" name="memo" maxlength="30" placeholder="예: 현금, 카드" value="' + esc(r.memo || "") + '"></label></div>' +
+      '<div class="sheet-foot">' + (recOf(sid, ym) ? '<button type="button" class="btn danger small" data-act="del">입금 기록 지우기</button>' : "") +
+      '<div class="right"><button type="button" class="btn ghost" data-act="close">취소</button><button type="submit" class="btn">저장</button></div></div></form>';
+    openSheet(html, {
+      click: function (act, el) {
+        if (act === "amt") $("#sheet-body form").amount.value = el.dataset.v;
+        if (act === "del") {
+          if (!confirm(s.name + " 학생의 " + ymLabel(ym) + " 입금 기록을 지울까요?")) return;
+          delete state.payments[ym][sid]; save(); dlg.close(); toast("입금 기록을 지웠어요");
+        }
+      },
+      submit: function (f) {
+        var v = Math.max(0, Math.round(Number(f.amount.value) || 0));
+        if (!v) { toast("받은 금액을 넣어 주세요. 안 받았으면 ‘입금 기록 지우기’를 누르세요"); return false; }
+        state.payments[ym] = state.payments[ym] || {};
+        state.payments[ym][sid] = { date: f.date.value || ymd(today()), amount: v, memo: f.memo.value.trim() };
+        save(); toast(v >= due ? "입금 완료로 저장했어요" : "일부 입금 · 남은 " + won(due - v));
+      }
+    });
   }
 
   /* ===== 화면 5: 설정 ===== */
@@ -965,7 +1075,7 @@
   $("#reset-all").addEventListener("click", function () {
     if (!confirm("정말 모든 기록을 지울까요? 되돌릴 수 없어요.")) return;
     if (prompt("확인을 위해 ‘삭제’라고 입력해 주세요.") !== "삭제") { toast("취소했어요"); return; }
-    state = { v: 4, settings: { academy: "", teacher: "", lastBackup: "" }, classes: [], students: [], lessons: [], makeups: [], payments: {}, contacts: [] };
+    state = { v: 5, settings: { academy: "", teacher: "", lastBackup: "" }, classes: [], students: [], lessons: [], makeups: [], payments: {}, contacts: [] };
     save(); render(); toast("모두 지웠어요");
   });
 
@@ -1183,12 +1293,12 @@
       "<div><dt>학교</dt><dd style=\"margin:0\">" + esc(s.school || "-") + "</dd></div>" +
       "<div><dt>학생</dt><dd style=\"margin:0\">" + telLinks(s.sphone) + "</dd></div>" +
       "<div><dt>보호자</dt><dd style=\"margin:0\">" + esc(s.parent || "보호자") + " · " + telLinks(s.phone) + "</dd></div>" +
-      "<div><dt>수업료</dt><dd style=\"margin:0\">" + won(s.fee) + " · 매달 " + esc(s.payDay) + "일</dd></div>" +
+      "<div><dt>수업료</dt><dd style=\"margin:0\">" + esc(feeText(s)) + " · 매달 " + esc(s.payDay) + "일</dd></div>" +
       (s.memo ? "<div><dt>메모</dt><dd style=\"margin:0\">" + esc(s.memo) + "</dd></div>" : "") + "</dl>" +
       "<div><h4>수업료 (최근 6개월)</h4><div class=\"months\" style=\"margin-top:6px\">" + months.map(function (m) {
         var p = isPaid(id, m), f = feeStatus(s, m);
-        if (!(Number(s.fee) > 0)) f = {};
-        return '<span class="' + (p ? "ok" : (f.overdue ? "danger" : "")) + '">' + (+m.slice(5)) + "월<br>" + (p ? "✓" : (f.overdue ? "✗" : "-")) + "</span>";
+        if (!(dueAmt(s) > 0) && !recOf(id, m)) f = {};
+        return '<span class="' + (p ? "ok" : f.partial ? "warn" : (f.overdue ? "danger" : "")) + '">' + (+m.slice(5)) + "월<br>" + (p ? "✓" : f.partial ? "△" : (f.overdue ? "✗" : "-")) + "</span>";
       }).join("") + "</div></div>" +
       (mk.length ? "<div><h4>보강</h4><div class=\"hist\">" + mk.slice(0, 5).map(function (m) {
         return '<div>' + md(m.from) + " 결석 → " + (m.done ? '<span class="tag ok">보강 완료</span>' : (m.date ? '<span class="tag accent">' + mdw(m.date) + " " + esc(m.time) + "</span>" : '<span class="tag warn">날짜 미정</span>')) + "</div>";
@@ -1199,6 +1309,7 @@
           return "<div>" + mdw(k.date) + " · " + esc(MSG_TYPES[k.type] || "메시지") + (k.type === "fee" ? " (" + (+k.ym.slice(5)) + "월분)" : "") + ' <span class="muted">' + (k.how === "sms" ? "문자" : "복사") + "</span></div>";
         }).join("") + "</div></div>" : "";
       })() +
+      scoreChart(s) +
       "<div><h4>최근 수업</h4>" + (mine.length ? '<div class="hist">' + mine.slice(0, 8).map(function (l) {
         var A = ATT[l.att[id]], H = l.hw && l.hw[id] ? HW[l.hw[id]] : null;
         var ob = (l.obs && l.obs[id] || []).map(function (k) { return '<span class="tag">' + esc(OBS_LABEL[k] || k) + "</span>"; }).join(" ");
@@ -1206,12 +1317,50 @@
         return "<div><b>" + mdw(l.date) + '</b> <span class="tag ' + A[1] + '">' + A[0] + "</span> " + (H ? '<span class="tag ' + H[1] + '">' + H[0] + "</span>" : "") + sc + "<br>" + esc(l.progress || "-") + (ob ? "<br>" + ob : "") + "</div>";
       }).join("") + "</div>" : '<p class="small muted">아직 수업 기록이 없어요.</p>') + "</div>" +
       '<div class="sheet-pad"></div></div>';
-    openSheet(html, { click: function (act) { if (act === "edit") studentForm(s); if (act === "msg") openMessage(id, "report"); } });
+    openSheet(html, { click: function (act, el) {
+      if (act === "edit") studentForm(s); if (act === "msg") openMessage(id, "report");
+      if (act === "pt") { var pt = scorePoints(id)[+el.dataset.i]; if (pt) $("#score-tip").innerHTML = tipText(pt); }
+    } });
   }
   function telLinks(ph) {
     if (!ph) return '<span class="muted">연락처 없음</span>';
     var n = esc(ph.replace(/[^0-9+]/g, ""));
     return '<a href="tel:' + n + '">' + esc(ph) + '</a> <a class="small" href="sms:' + n + '">문자</a>';
+  }
+  /* 테스트 점수 그래프: 한 학생의 점수 변화 (선 하나, 0~100점) */
+  function scorePoints(sid) {
+    return realLessons().filter(function (l) { return l.score && l.score[sid] != null; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; })
+      .slice(-10).map(function (l) { return { d: l.date, v: l.score[sid], p: l.progress || "" }; });
+  }
+  function tipText(pt) { return mdw(pt.d) + " · <b>" + pt.v + "점</b>" + (pt.p ? '<br><span class="muted">' + esc(pt.p) + "</span>" : ""); }
+  function scoreChart(s) {
+    var pts = scorePoints(s.id);
+    if (!pts.length) return "";
+    if (pts.length === 1) return '<div><h4>테스트 점수</h4><p style="margin:4px 0 0"><b style="font-family:var(--serif);font-size:24px">' + pts[0].v + '점</b> <span class="muted small">' + mdw(pts[0].d) + " · 두 번 이상 쌓이면 그래프로 보여요</span></p></div>";
+    var W = 300, H = 150, L = 30, R = 18, T = 20, B = 24;
+    var min = Math.min.apply(null, pts.map(function (p) { return p.v; })), max = Math.max.apply(null, pts.map(function (p) { return p.v; }));
+    var lo = Math.max(0, Math.floor((min - 10) / 10) * 10), hi = 100;
+    function x(i) { return L + (W - L - R) * (pts.length === 1 ? .5 : i / (pts.length - 1)); }
+    function y(v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); }
+    var grid = [lo, Math.round((lo + hi) / 2), hi].map(function (g) {
+      return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="var(--line)" stroke-width="1"/>' +
+        '<text x="' + (L - 6) + '" y="' + (y(g) + 4) + '" text-anchor="end" font-size="10.5" fill="var(--muted)">' + g + "</text>";
+    }).join("");
+    var path = pts.map(function (p, i) { return (i ? "L" : "M") + x(i).toFixed(1) + " " + y(p.v).toFixed(1); }).join(" ");
+    var iMax = pts.map(function (p) { return p.v; }).lastIndexOf(max), iMin = pts.map(function (p) { return p.v; }).lastIndexOf(min), iLast = pts.length - 1;
+    var lab = {}; lab[iLast] = 1; if (Math.abs(iMax - iLast) > 1) lab[iMax] = 1; if (Math.abs(iMin - iLast) > 1 && Math.abs(iMin - iMax) > 1) lab[iMin] = 1;
+    var dots = pts.map(function (p, i) {
+      return '<circle cx="' + x(i) + '" cy="' + y(p.v) + '" r="4.5" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>' +
+        (lab[i] ? '<text x="' + x(i) + '" y="' + (y(p.v) - 10) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">' + p.v + "</text>" : "") +
+        '<circle class="pt" data-act="pt" data-i="' + i + '" cx="' + x(i) + '" cy="' + y(p.v) + '" r="15" fill="transparent"><title>' + short(p.d) + " " + p.v + "점</title></circle>";
+    }).join("");
+    var xl = '<text x="' + x(0) + '" y="' + (H - 6) + '" text-anchor="start" font-size="10.5" fill="var(--muted)">' + short(pts[0].d) + "</text>" +
+      '<text x="' + x(iLast) + '" y="' + (H - 6) + '" text-anchor="end" font-size="10.5" fill="var(--muted)">' + short(pts[iLast].d) + "</text>";
+    var diff = pts[iLast].v - pts[0].v;
+    return '<div class="chart"><h4>테스트 점수 <span class="muted small" style="font-weight:400">최근 ' + pts.length + "번 · " + pts[0].v + "점 → " + pts[iLast].v + "점 (" + (diff > 0 ? "+" : "") + diff + ")</span></h4>" +
+      '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(s.name) + " 테스트 점수: " + pts.map(function (p) { return short(p.d) + " " + p.v + "점"; }).join(", ") + '">' +
+      grid + '<path d="' + path + '" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' + dots + xl + "</svg>" +
+      '<div class="tip" id="score-tip">' + tipText(pts[iLast]) + '<span class="muted small"> · 점을 누르면 그날 점수가 보여요</span></div></div>';
   }
   function studentForm(s) {
     var copts = '<option value="">반 없음</option>' + state.classes.slice().sort(classOrder).map(function (c) { return '<option value="' + c.id + '"' + (s && s.classId === c.id ? " selected" : "") + ">" + esc(c.name) + "</option>"; }).join("");
@@ -1226,6 +1375,9 @@
       '<label class="field"><span>보호자 연락처</span><input type="tel" name="phone" maxlength="20" placeholder="010-" value="' + esc(s ? s.phone : "") + '"></label></div>' +
       '<div class="two"><label class="field"><span>월 수업료 (원)</span><input type="number" name="fee" inputmode="numeric" min="0" step="10000" value="' + esc(s ? s.fee : "") + '" placeholder="300000"></label>' +
       '<label class="field"><span>납부일 (매달)</span><select name="payDay">' + Array.from({ length: 31 }, function (_, i) { return '<option value="' + (i + 1) + '"' + ((s ? +s.payDay : 1) === i + 1 ? " selected" : "") + ">" + (i + 1) + "일</option>"; }).join("") + "</select></label></div>" +
+      '<div class="two"><label class="field"><span>할인 (원, 매달)</span><input type="number" name="discount" inputmode="numeric" min="0" step="10000" placeholder="없으면 비워요" value="' + esc(s && s.discount ? s.discount : "") + '"></label>' +
+      '<label class="field"><span>할인 이유</span><input type="text" name="discountNote" maxlength="15" list="dc-list" placeholder="예: 형제 할인" value="' + esc(s ? s.discountNote : "") + '"></label></div>' +
+      '<datalist id="dc-list"><option value="형제 할인"><option value="장기 수강 할인"><option value="친구 소개 할인"></datalist>' +
       '<label class="field"><span>상태</span><select name="status"><option value="active">재원</option><option value="paused"' + (s && s.status === "paused" ? " selected" : "") + ">휴원</option></select></label>" +
       '<label class="field"><span>메모 <span class="muted">(나만 보는 메모)</span></span><textarea name="memo" maxlength="300" placeholder="학습 특징, 상담 내용 등">' + esc(s ? s.memo : "") + "</textarea></label>" +
       '<div class="sheet-foot">' + (s ? '<button type="button" class="btn danger small" data-act="del">학생 삭제</button>' : "") +
@@ -1244,7 +1396,8 @@
       },
       submit: function (f) {
         var data = { name: f.name.value.trim(), grade: f.grade.value, classId: f.classId.value, parent: f.parent.value.trim(), phone: f.phone.value.trim(),
-          school: f.school.value.trim(), sphone: f.sphone.value.trim(), fee: Math.max(0, Math.round(Number(f.fee.value) || 0)), payDay: +f.payDay.value, status: f.status.value, memo: f.memo.value.trim() };
+          school: f.school.value.trim(), sphone: f.sphone.value.trim(), fee: Math.max(0, Math.round(Number(f.fee.value) || 0)), payDay: +f.payDay.value,
+          discount: Math.max(0, Math.round(Number(f.discount.value) || 0)), discountNote: f.discountNote.value.trim(), status: f.status.value, memo: f.memo.value.trim() };
         if (!data.name) return false;
         if (s) { Object.assign(s, data); s.example = false; save(); toast("수정했어요"); openStudent(s.id); return false; }
         data.id = uid(); data.joined = ymOf(today()); state.students.push(data); save(); toast(data.name + " 학생을 등록했어요");
@@ -1447,7 +1600,9 @@
     }
     var fy = feeMonth.slice(0, 7), fm = +fy.slice(5);
     return hi + fm + "월 수업료 안내드려요.\n\n" +
-      "· 금액: " + won(s.fee) + "\n· 납부일: 매달 " + s.payDay + "일\n\n" +
+      (recOf(s.id, feeMonth) && !isPaid(s.id, feeMonth)
+        ? "· 이번 달 수업료: " + won(dueAmt(s)) + "\n· 보내 주신 금액: " + won(gotAmt(s, feeMonth)) + "\n· 남은 금액: " + won(dueAmt(s) - gotAmt(s, feeMonth)) + "\n\n"
+        : "· 금액: " + won(dueAmt(s)) + (Number(s.discount) > 0 ? " (" + (s.discountNote || "할인") + " 적용)" : "") + "\n· 납부일: 매달 " + s.payDay + "일\n\n") +
       "이미 보내 주셨다면 이 메시지는 넘겨 주세요. 감사합니다.";
   }
   function openMessage(sid, type, queue) {
@@ -1512,8 +1667,8 @@
     if ((t = e.target.closest("[data-go]"))) { if (t.dataset.go === "fees") { feeMonth = ymOf(today()); feeFilter = "unpaid"; } return show(t.dataset.go); }
     if ((t = e.target.closest("[data-scroll]"))) { var el = $("#today-makeups"); window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: "smooth" }); }
   });
-  $("#day-prev").addEventListener("click", function () { cursor = ymd(addDays(parse(cursor), -1)); renderToday(); });
-  $("#day-next").addEventListener("click", function () { cursor = ymd(addDays(parse(cursor), 1)); renderToday(); });
+  $("#day-prev").addEventListener("click", function () { cursor = ymd(addDays(parse(cursor), todayMode === "week" ? -7 : -1)); renderToday(); });
+  $("#day-next").addEventListener("click", function () { cursor = ymd(addDays(parse(cursor), todayMode === "week" ? 7 : 1)); renderToday(); });
   $("#go-today").addEventListener("click", function () { cursor = ymd(today()); renderToday(); });
   $("#add-class").addEventListener("click", function () { classForm(null); });
   var reportQueue = [], reportYmNow = "", weekQueue = [], weekNow = "";
