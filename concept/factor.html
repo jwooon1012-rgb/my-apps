@@ -27,11 +27,11 @@
   T.video({
     id: "factor", grade: "중3", title: "인수분해",
     scenes: [
-      { name: "인사", sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘인수분해’를 알아볼게!"],
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘인수분해’를 알아볼게!"],
         say: ["안녕! 나는 연필 또박이야.", "오늘은 인수분해를 알아볼게!"],
         draw: function (t, S) { return T.intro(t, S, "인수분해"); } },
 
-      { name: "거꾸로 곱셈", sub: ["인수분해 = 곱셈 공식을 거꾸로", "x² + 5x + 6 = (x + 2)(x + 3)"],
+      { name: "거꾸로 곱셈", sfx: function (S) { var c = S.c; return [[c[1] - .4, "pop"], [c[1] + 1, "swish"], [c[1] + 2.6, "pop"], [c[2], "swish"]]; }, sub: ["인수분해 = 곱셈 공식을 거꾸로", "x² + 5x + 6 = (x + 2)(x + 3)"],
         say: ["인수분해는 곱셈 공식을 거꾸로 하는 거야.", "엑스 더하기 이, 곱하기 엑스 더하기 삼을 전개하면, 엑스 제곱 더하기 오 엑스 더하기 육.", "이걸 거꾸로 곱의 꼴로 바꾸는 게 인수분해야!"],
         draw: function (t, S) {
           var c = S.c;
@@ -43,7 +43,7 @@
           return top + bot + a1 + a2 + T.mascot(450, 650, .55, t, { talk: S.talk(t), tilt: -6 });
         } },
 
-      { name: "두 수 찾기", sub: ["곱해서 6, 더해서 5인 두 수", "2와 3 → (x + 2)(x + 3)"],
+      { name: "두 수 찾기", sfx: function (S) { var c = S.c; return [[c[1], "pop"], [c[1] + .8, "pop"], [c[2], "pop"], [c[2] + .6, "wrong"], [c[3], "pop"], [c[3] + .6, "correct"], [c[3] + 1, "ding"]]; }, sub: ["곱해서 6, 더해서 5인 두 수", "2와 3 → (x + 2)(x + 3)"],
         say: ["엑스 제곱 더하기 오 엑스 더하기 육은 이렇게 풀어.", "곱해서 육, 더해서 오가 되는 두 수를 찾아.", "일과 육은 더하면 칠이라 아니고,", "이와 삼은 더하면 오! 찾았다!"],
         draw: function (t, S) {
           var c = S.c;
@@ -60,7 +60,7 @@
           return hl + ex + pills + cand(380, c[2], "1", "6", 7, false) + cand(460, c[3], "2", "3", 5, true) + res + T.mascot(470, 690, .42, t, { talk: S.talk(t), cheer: t > c[3] + .8, tilt: -6 });
         } },
 
-      { name: "음수도 똑같이", sub: ["곱해서 −6, 더해서 −1", "−3과 2 → (x − 3)(x + 2)"],
+      { name: "음수도 똑같이", sfx: function (S) { var c = S.c; return [[c[1] - .5, "pop"], [c[1] + 2, "pop"], [c[1] + 2.8, "pop"], [c[2], "pop"], [c[2] + 1.8, "ding"]]; }, sub: ["곱해서 −6, 더해서 −1", "−3과 2 → (x − 3)(x + 2)"],
         say: ["음수가 있어도 똑같아.", "엑스 제곱 빼기 엑스 빼기 육은, 곱해서 마이너스 육, 더해서 마이너스 일인 두 수를 찾아.", "마이너스 삼과 이! 그래서 엑스 빼기 삼, 곱하기 엑스 더하기 이야."],
         draw: function (t, S) {
           var c = S.c;
@@ -73,7 +73,7 @@
           return ex + pills + two + res + T.mascot(470, 690, .42, t, { talk: S.talk(t), tilt: -6 });
         } },
 
-      { name: "자주 나오는 꼴", sub: ["x² − a² = (x + a)(x − a)", "x² + 2ax + a² = (x + a)²"],
+      { name: "자주 나오는 꼴", sfx: function (S) { var c = S.c; return [[c[1] - .2, "pop"], [c[1] + 1, "correct"], [c[2] - .2, "pop"], [c[2] + 1, "correct"]]; }, sub: ["x² − a² = (x + a)(x − a)", "x² + 2ax + a² = (x + a)²"],
         say: ["자주 나오는 모양도 기억해 두자.", "엑스 제곱 빼기 구는, 엑스 더하기 삼 곱하기 엑스 빼기 삼.", "엑스 제곱 더하기 육 엑스 더하기 구는, 엑스 더하기 삼의 제곱이야."],
         draw: function (t, S) {
           var c = S.c;
@@ -88,7 +88,7 @@
             T.mascot(470, 700, .4, t, { talk: S.talk(t), tilt: -6 });
         } },
 
-      { name: "퀴즈", script: "x² + 7x + 12를 인수분해하면? 정답은 (x + 3)(x + 4)! 숙제에서 확인해 보자!",
+      { name: "퀴즈", sfx: T.quizSfx, script: "x² + 7x + 12를 인수분해하면? 정답은 (x + 3)(x + 4)! 숙제에서 확인해 보자!",
         sub: function (t, S) { return t < S.c[1] ? ["x² + 7x + 12를 인수분해하면?", "3초 안에 생각해 봐!"] : ["정답은 (x + 3)(x + 4)!", "숙제에서 확인해 보자!"]; },
         say: ["퀴즈! 엑스 제곱 더하기 칠 엑스 더하기 십이를 인수분해하면?", { text: "정답은 엑스 더하기 삼, 곱하기 엑스 더하기 사! 곱해서 십이, 더해서 칠이야.", gap: 3.4 }, "숙제에서 확인해 보자!"],
         draw: function (t, S) { return T.quiz(t, S, "x² + 7x + 12 = ?", "(x + 3)(x + 4)", { asize: 38 }); } }

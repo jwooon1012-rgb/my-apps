@@ -30,11 +30,11 @@
   T.video({
     id: "system", grade: "중2", title: "연립방정식",
     scenes: [
-      { name: "인사", sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘연립방정식’을 알아볼게!"],
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘연립방정식’을 알아볼게!"],
         say: ["안녕! 나는 연필 또박이야.", "오늘은 연립방정식을 알아볼게!"],
         draw: function (t, S) { return T.intro(t, S, "연립방정식"); } },
 
-      { name: "연립방정식이란", sub: ["식 두 개를 함께 만족하는", "x, y를 찾아요"],
+      { name: "연립방정식이란", sfx: function (S) { var c = S.c; return [[.2, "pop"], [c[1], "pop"]]; }, sub: ["식 두 개를 함께 만족하는", "x, y를 찾아요"],
         say: ["미지수가 두 개인 방정식 두 개를 묶은 게 연립방정식이야.", "두 식을 동시에 만족하는 엑스와 와이를 찾는 거야."],
         draw: function (t, S) {
           var c = S.c;
@@ -44,7 +44,7 @@
           return pair(250, 210, "x + y = 5", "x − y = 1", prog(t, .2, .8)) + lab + q + T.mascot(450, 660, .55, t, { talk: S.talk(t), tilt: -6 });
         } },
 
-      { name: "더해서 없애기", sub: ["① + ②: y가 없어져요", "2x = 6 → x = 3"],
+      { name: "더해서 없애기", sfx: function (S) { var c = S.c; return [[c[0], "pop"], [c[1] + .6, "swish"], [c[1] + 1.4, "pop"], [c[2] + .8, "ding"]]; }, sub: ["① + ②: y가 없어져요", "2x = 6 → x = 3"],
         say: ["두 식을 그대로 더해 볼게.", "더하기 와이와 빼기 와이가 만나서 와이가 사라져!", "이 엑스는 육, 그래서 엑스는 삼이야."],
         draw: function (t, S) {
           var c = S.c, X = 340;
@@ -64,7 +64,7 @@
           return s + strike + r1 + ans + T.mascot(450, 660, .55, t, { talk: S.talk(t), point: t > c[1] && t < c[2], tilt: -6 });
         } },
 
-      { name: "대입", sub: ["x = 3을 ①에 넣으면", "3 + y = 5 → y = 2"],
+      { name: "대입", sfx: function (S) { var c = S.c; return [[c[0] + .8, "swish"], [c[0] + 1.6, "pop"], [c[1] + .6, "pop"], [c[2], "ding"]]; }, sub: ["x = 3을 ①에 넣으면", "3 + y = 5 → y = 2"],
         say: ["엑스가 삼인 걸 첫 번째 식에 넣으면,", "삼 더하기 와이는 오.", "그래서 와이는 이야!"],
         draw: function (t, S) {
           var c = S.c, m = ease(prog(t, c[0] + .8, c[0] + 1.8));
@@ -78,7 +78,7 @@
           return top + l2 + l3 + fly + ans + T.mascot(450, 660, .55, t, { talk: S.talk(t), cheer: t > c[2] + .3, tilt: -6 });
         } },
 
-      { name: "확인·그래프", sub: ["답: x = 3, y = 2", "두 직선이 만나는 점이에요"],
+      { name: "확인·그래프", sfx: function (S) { var c = S.c; return [[c[1] + .6, "correct"], [c[1] + 1, "correct"], [c[2] + .2, "swish"], [c[2] + .7, "swish"], [c[2] + 1.7, "ding"]]; }, sub: ["답: x = 3, y = 2", "두 직선이 만나는 점이에요"],
         say: ["답은 엑스는 삼, 와이는 이.", "두 식에 넣어 보면 둘 다 맞아!", "그래프로 그리면, 두 직선이 만나는 점이 바로 답이야."],
         draw: function (t, S) {
           var c = S.c, ox = 110, oy = 690, u = 46;
@@ -96,7 +96,7 @@
           return head + ck + pl + l1 + l2 + labs + meet + T.mascot(476, 712, .4, t, { talk: S.talk(t), tilt: -6 });
         } },
 
-      { name: "퀴즈", script: "x + y = 7, x − y = 3의 해는? 정답은 x = 5, y = 2! 숙제에서 확인해 보자!",
+      { name: "퀴즈", sfx: T.quizSfx, script: "x + y = 7, x − y = 3의 해는? 정답은 x = 5, y = 2! 숙제에서 확인해 보자!",
         sub: function (t, S) { return t < S.c[1] ? ["x + y = 7, x − y = 3", "3초 안에 생각해 봐!"] : ["정답은 x = 5, y = 2!", "숙제에서 확인해 보자!"]; },
         say: ["퀴즈! 엑스 더하기 와이는 칠, 엑스 빼기 와이는 삼. 답은?", { text: "정답은 엑스는 오, 와이는 이! 두 식을 더하면 이 엑스는 십이야.", gap: 3.4 }, "숙제에서 확인해 보자!"],
         draw: function (t, S) { return T.quiz(t, S, "x + y = 7,  x − y = 3", "x = 5, y = 2", { asize: 40 }); } }

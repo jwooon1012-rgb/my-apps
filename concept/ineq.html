@@ -32,11 +32,11 @@
   T.video({
     id: "ineq", grade: "중2", title: "일차부등식",
     scenes: [
-      { name: "인사", sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘일차부등식’을 알아볼게!"],
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘일차부등식’을 알아볼게!"],
         say: ["안녕! 나는 연필 또박이야.", "오늘은 일차부등식을 알아볼게!"],
         draw: function (t, S) { return T.intro(t, S, "일차부등식"); } },
 
-      { name: "부등식이란", sub: ["x > 3: 3은 빼고 오른쪽 전부 (○)", "x ≤ 3: 3도 포함해 왼쪽 전부 (●)"],
+      { name: "부등식이란", sfx: function (S) { var c = S.c; return [[c[1], "pop"], [c[1] + 1.2, "swish"], [c[2], "pop"], [c[2] + 1.4, "swish"]]; }, sub: ["x > 3: 3은 빼고 오른쪽 전부 (○)", "x ≤ 3: 3도 포함해 왼쪽 전부 (●)"],
         say: ["부등식은 크기를 비교하는 식이야.", "엑스가 삼보다 크면, 삼에 빈 동그라미를 그리고 오른쪽으로 쭉!", "엑스가 삼보다 작거나 같으면, 삼도 포함하니까 색칠한 동그라미야."],
         draw: function (t, S) {
           var c = S.c;
@@ -51,7 +51,7 @@
           return syms + r1 + r2 + T.mascot(466, 700, .42, t, { talk: S.talk(t), tilt: -6 });
         } },
 
-      { name: "풀기", sub: ["방정식처럼 이항하고 나눠요", "2x + 1 < 7 → x < 3"],
+      { name: "풀기", sfx: function (S) { var c = S.c; return [[c[1], "pop"], [c[2] + .3, "ding"], [c[2] + 1.2, "swish"]]; }, sub: ["방정식처럼 이항하고 나눠요", "2x + 1 < 7 → x < 3"],
         say: ["부등식도 방정식처럼 풀면 돼.", "일을 이항하면 이 엑스는 육보다 작고,", "양쪽을 이로 나누면 엑스는 삼보다 작아."],
         draw: function (t, S) {
           var c = S.c;
@@ -64,7 +64,7 @@
           return st + nl + T.mascot(466, 690, .45, t, { talk: S.talk(t), tilt: -6 });
         } },
 
-      { name: "방향 바뀜", sub: ["음수로 곱하거나 나누면", "부등호 방향이 바뀌어요!"],
+      { name: "방향 바뀜", sfx: function (S) { var c = S.c; return [[0, "pop"], [c[1], "pop"], [c[2] + 1, "pop"], [c[2] + 1.6, "wrong"], [c[2] + 2.6, "swish"]]; }, sub: ["음수로 곱하거나 나누면", "부등호 방향이 바뀌어요!"],
         say: ["조심! 음수로 곱하거나 나누면,", "부등호 방향이 반대로 바뀌어.", "마이너스 이 엑스가 육보다 작으면, 엑스는 마이너스 삼보다 커!"],
         draw: function (t, S) {
           var c = S.c;
@@ -80,7 +80,7 @@
           return warn + ex + l1 + d + l2 + nl + T.mascot(470, 710, .4, t, { talk: S.talk(t), tilt: -6 });
         } },
 
-      { name: "퀴즈", script: "−3x ≥ 12를 풀면? 정답은 x ≤ −4! 숙제에서 확인해 보자!",
+      { name: "퀴즈", sfx: T.quizSfx, script: "−3x ≥ 12를 풀면? 정답은 x ≤ −4! 숙제에서 확인해 보자!",
         sub: function (t, S) { return t < S.c[1] ? ["−3x ≥ 12를 풀면?", "3초 안에 생각해 봐!"] : ["정답은 x ≤ −4!", "숙제에서 확인해 보자!"]; },
         say: ["퀴즈! 마이너스 삼 엑스가 십이보다 크거나 같으면, 엑스는?", { text: "정답은, 엑스는 마이너스 사보다 작거나 같다! 음수로 나눠서 방향이 바뀌었어.", gap: 3.4 }, "숙제에서 확인해 보자!"],
         draw: function (t, S) { return T.quiz(t, S, "−3x ≥ 12를 풀면?", "x ≤ −4", { asize: 50 }); } }

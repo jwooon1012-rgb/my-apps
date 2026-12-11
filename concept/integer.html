@@ -25,11 +25,11 @@
   T.video({
     id: "integer", grade: "중1", title: "정수의 계산",
     scenes: [
-      { name: "인사", sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘정수의 계산’을 알아볼게!"],
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘정수의 계산’을 알아볼게!"],
         say: ["안녕! 나는 연필 또박이야.", "오늘은 정수의 계산을 알아볼게!"],
         draw: function (t, S) { return T.intro(t, S, "정수의 계산"); } },
 
-      { name: "덧셈", sub: ["(+3) + (−5)는 수직선에서", "오른쪽 3칸, 왼쪽 5칸 → −2"],
+      { name: "덧셈", sfx: function (S) { var c = S.c; return [[c[1], "swish"], [c[2], "swish"], [c[3], "ding"]]; }, sub: ["(+3) + (−5)는 수직선에서", "오른쪽 3칸, 왼쪽 5칸 → −2"],
         say: ["더하기는 수직선 위에서 움직이는 거야.", "영에서 오른쪽으로 세 칸 가고,", "마이너스 오를 더하면 왼쪽으로 다섯 칸!", "그래서 답은 마이너스 이야."],
         draw: function (t, S) {
           var c = S.c;
@@ -45,7 +45,7 @@
           return eq + nl + a1 + a2 + ball + res + T.mascot(450, 640, .6, t, { talk: S.talk(t), point: t > c[1] && t < c[3] + 1, tilt: -6 });
         } },
 
-      { name: "부호 규칙", sub: ["부호가 같으면 더하고,", "다르면 빼고 큰 쪽 부호를 붙여요"],
+      { name: "부호 규칙", sfx: function (S) { var c = S.c; return [[c[1] - .2, "pop"], [c[1] + 1.4, "correct"], [c[2] - .2, "pop"], [c[3], "correct"]]; }, sub: ["부호가 같으면 더하고,", "다르면 빼고 큰 쪽 부호를 붙여요"],
         say: ["덧셈은 부호를 먼저 봐.", "부호가 같으면 두 수를 더하고, 그 부호를 붙여.", "부호가 다르면 큰 수에서 작은 수를 빼고,", "더 큰 쪽의 부호를 붙여."],
         draw: function (t, S) {
           var c = S.c;
@@ -63,7 +63,7 @@
             T.mascot(450, 660, .55, t, { talk: S.talk(t), tilt: -6 });
         } },
 
-      { name: "뺄셈", sub: ["빼기는 부호를 바꿔", "더하기로 계산해요"],
+      { name: "뺄셈", sfx: function (S) { var c = S.c; return [[c[0] + .6, "pop"], [c[1] + .4, "swish"], [c[1] + 1, "pop"], [c[2], "ding"]]; }, sub: ["빼기는 부호를 바꿔", "더하기로 계산해요"],
         say: ["빼기는 부호를 바꿔서 더하기로 계산해.", "삼 빼기 마이너스 이는, 삼 더하기 플러스 이!", "그래서 답은 오야."],
         draw: function (t, S) {
           var c = S.c, f = prog(t, c[1] + .4, c[1] + 1.2);
@@ -80,7 +80,7 @@
           return hl + l1 + arrows + l2 + l3 + T.mascot(450, 650, .6, t, { talk: S.talk(t), point: t > c[1] && t < c[2], tilt: -6 });
         } },
 
-      { name: "곱셈·나눗셈", sub: ["곱셈·나눗셈: 부호가 같으면 +,", "다르면 −"],
+      { name: "곱셈·나눗셈", sfx: function (S) { var c = S.c; return [[c[1], "pop"], [c[1] + .8, "pop"], [c[2], "pop"], [c[2] + .6, "pop"], [c[3], "correct"]]; }, sub: ["곱셈·나눗셈: 부호가 같으면 +,", "다르면 −"],
         say: ["곱셈과 나눗셈은 부호부터 정해.", "두 수의 부호가 같으면 플러스,", "부호가 다르면 마이너스야.", "마이너스 사 곱하기 마이너스 삼은, 플러스 십이!"],
         draw: function (t, S) {
           var c = S.c;
@@ -95,7 +95,7 @@
           return tbl + ex + note + T.mascot(450, 660, .55, t, { talk: S.talk(t), tilt: -6 });
         } },
 
-      { name: "퀴즈", script: "(−6) ÷ (+2) = ? 정답은 −3! 숙제에서 확인해 보자!",
+      { name: "퀴즈", sfx: T.quizSfx, script: "(−6) ÷ (+2) = ? 정답은 −3! 숙제에서 확인해 보자!",
         sub: function (t, S) { return t < S.c[1] ? ["(−6) ÷ (+2) = ?", "3초 안에 생각해 봐!"] : ["정답은 −3!", "숙제에서 확인해 보자!"]; },
         say: ["퀴즈! 마이너스 육 나누기 플러스 이는?", { text: "정답은 마이너스 삼! 부호가 다르니까 마이너스야.", gap: 3.4 }, "숙제에서 확인해 보자!"],
         draw: function (t, S) { return T.quiz(t, S, "(−6) ÷ (+2) = ?", "−3"); } }

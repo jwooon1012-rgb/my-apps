@@ -25,11 +25,11 @@
   T.video({
     id: "quad", grade: "중3", title: "이차방정식",
     scenes: [
-      { name: "인사", sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘이차방정식’을 알아볼게!"],
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘이차방정식’을 알아볼게!"],
         say: ["안녕! 나는 연필 또박이야.", "오늘은 이차방정식 푸는 법을 알아볼게!"],
         draw: function (t, S) { return T.intro(t, S, "이차방정식"); } },
 
-      { name: "곱이 0", sub: ["곱해서 0이면", "둘 중 하나는 꼭 0이에요"],
+      { name: "곱이 0", sfx: function (S) { var c = S.c; return [[.2, "pop"], [c[1], "pop"], [c[2], "pop"], [c[2] + 1.6, "ding"]]; }, sub: ["곱해서 0이면", "둘 중 하나는 꼭 0이에요"],
         say: ["이차방정식은 엑스 제곱이 들어 있는 방정식이야.", "인수분해로 풀 때 열쇠는 딱 하나.", "두 수를 곱해서 영이면, 둘 중 하나는 꼭 영이야!"],
         draw: function (t, S) {
           var c = S.c;
@@ -43,7 +43,7 @@
           return ex + key + ab + T.mascot(450, 660, .52, t, { talk: S.talk(t), point: t > c[2], tilt: -6 });
         } },
 
-      { name: "풀기", sub: ["인수분해 → 각각 0으로", "x = 2 또는 x = 3"],
+      { name: "풀기", sfx: function (S) { var c = S.c; return [[c[1] + .8, "pop"], [c[2] + .4, "pop"], [c[3] + .3, "ding"]]; }, sub: ["인수분해 → 각각 0으로", "x = 2 또는 x = 3"],
         say: ["엑스 제곱 빼기 오 엑스 더하기 육은 영.", "먼저 인수분해하면, 엑스 빼기 이 곱하기 엑스 빼기 삼은 영.", "그래서 엑스 빼기 이가 영이거나, 엑스 빼기 삼이 영이야.", "답은 엑스는 이 또는 삼!"],
         draw: function (t, S) {
           var c = S.c;
@@ -55,7 +55,7 @@
           return st + answer(480, "x = 2  또는  x = 3", c[3] + .3, t) + T.mascot(450, 660, .52, t, { talk: S.talk(t), cheer: t > c[3] + .5, tilt: -6 });
         } },
 
-      { name: "= 0 만들기", sub: ["먼저 ‘= 0’ 꼴로 만들어요", "x = −4 또는 x = 3"],
+      { name: "= 0 만들기", sfx: function (S) { var c = S.c; return [[0, "pop"], [c[1] - .2, "pop"], [c[1] + 2.8, "pop"], [c[2] + .6, "pop"], [c[3], "ding"]]; }, sub: ["먼저 ‘= 0’ 꼴로 만들어요", "x = −4 또는 x = 3"],
         say: ["우변이 영이 아니면, 먼저 한쪽으로 모아야 해.", "엑스 제곱 더하기 엑스는 십이에서, 십이를 이항하면 엑스 제곱 더하기 엑스 빼기 십이는 영.", "인수분해하면 엑스 더하기 사, 곱하기 엑스 빼기 삼은 영.", "답은 마이너스 사 또는 삼!"],
         draw: function (t, S) {
           var c = S.c;
@@ -68,7 +68,7 @@
           return warn + st + answer(550, "x = −4  또는  x = 3", c[3], t) + T.mascot(460, 680, .48, t, { talk: S.talk(t), tilt: -6 });
         } },
 
-      { name: "중근", sub: ["(x − 3)² = 0 → x = 3", "답이 하나: 중근"],
+      { name: "중근", sfx: function (S) { var c = S.c; return [[c[1] - .2, "pop"], [c[1] + 2.6, "pop"], [c[2], "ding"], [c[2] + 1.6, "sparkle"]]; }, sub: ["(x − 3)² = 0 → x = 3", "답이 하나: 중근"],
         say: ["두 괄호가 똑같으면 답이 하나뿐이야.", "엑스 제곱 빼기 육 엑스 더하기 구는 영, 이건 엑스 빼기 삼의 제곱은 영.", "답은 엑스는 삼 하나! 이걸 중근이라고 해."],
         draw: function (t, S) {
           var c = S.c;
@@ -80,7 +80,7 @@
           return st + answer(420, "x = 3", c[2], t) + badge + T.mascot(450, 660, .52, t, { talk: S.talk(t), tilt: -6 });
         } },
 
-      { name: "퀴즈", script: "x² − 7x + 10 = 0의 해는? 정답은 x = 2 또는 x = 5! 숙제에서 확인해 보자!",
+      { name: "퀴즈", sfx: T.quizSfx, script: "x² − 7x + 10 = 0의 해는? 정답은 x = 2 또는 x = 5! 숙제에서 확인해 보자!",
         sub: function (t, S) { return t < S.c[1] ? ["x² − 7x + 10 = 0의 해는?", "3초 안에 생각해 봐!"] : ["정답은 x = 2 또는 x = 5!", "숙제에서 확인해 보자!"]; },
         say: ["퀴즈! 엑스 제곱 빼기 칠 엑스 더하기 십은 영. 답은?", { text: "정답은 엑스는 이 또는 오! 엑스 빼기 이, 곱하기 엑스 빼기 오로 인수분해돼.", gap: 3.4 }, "숙제에서 확인해 보자!"],
         draw: function (t, S) { return T.quiz(t, S, "x² − 7x + 10 = 0", "x = 2 또는 5", { asize: 42 }); } }
