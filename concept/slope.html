@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 개념 영상 · 일차함수의 기울기</title>
+<meta name="description" content="공부방 마스코트 또박이가 일차함수의 기울기를 짧은 영상으로 설명해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<script src="player.js"></script>
+<script src="voice/slope.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, clamp = T.clamp;
+
+  T.video({
+    id: "slope", grade: "중2", title: "일차함수의 기울기",
+    scenes: [
+      { name: "인사", sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘기울기’를 알아볼게!"],
+        say: ["안녕! 나는 연필 또박이야.", "오늘은 기울기를 알아볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "일차함수의 기울기"); } },
+      { name: "가파름", sub: ["기울기는 선이 얼마나", "가파른지를 나타내는 수야."],
+        say: ["기울기는 선이 얼마나 가파른지를 나타내는 수야.", "완만한 선은 기울기가 작고,", "가파른 선은 기울기가 커."],
+        draw: function (t, S) {
+          var p1 = ease(prog(t, S.c[1] - .3, S.c[1] + 1)), p2 = ease(prog(t, S.c[2] - .3, S.c[2] + 1));
+          function hill(x0, slope, p, col, label, lab2, at) {
+            var w = 190, h = w * slope, x1 = x0 + w * p, y0 = 560, y1 = y0 - h * p;
+            if (p <= 0) return "";
+            return '<path d="M' + x0 + " " + y0 + " L" + x1 + " " + y1 + " L" + x1 + " " + y0 + ' Z" fill="' + col + '" opacity=".16"/>' +
+              '<line x1="' + x0 + '" y1="' + y0 + '" x2="' + x1 + '" y2="' + y1 + '" stroke="' + col + '" stroke-width="7" stroke-linecap="round"/>' +
+              txt(x0 + w / 2, 610, label, { size: 26, anchor: "middle", fill: col, op: prog(t, at, at + .5) }) +
+              txt(x0 + w / 2, 645, lab2, { size: 21, w: 500, anchor: "middle", fill: C.muted, op: prog(t, at, at + .5) });
+          }
+          var q = (t * .55) % 1, wx = 300 + 190 * q, wy = 560 - 190 * 1.6 * q;
+          var walker = t > S.e[2] ? '<circle cx="' + wx + '" cy="' + (wy - 12) + '" r="11" fill="' + C.gold + '"/>' : "";
+          return txt(270, 170, "얼마나 가파를까?", { size: 34, w: 900, anchor: "middle", fill: C.navy2 }) +
+            hill(50, .45, p1, C.navy, "완만해요", "기울기가 작아요", S.c[1] + .6) + hill(300, 1.6, p2, C.red, "가팔라요", "기울기가 커요", S.c[2] + .6) + walker +
+            T.mascot(270, 672, .56, t, { talk: S.talk(t), point: t > S.c[1] });
+        } },
+      { name: "y = 2x + 1", sub: ["오른쪽으로 1칸 갈 때 위로 2칸!", "그래서 기울기는 2야."],
+        say: ["와이는 이 엑스 더하기 일의 그래프를 보자.", "오른쪽으로 한 칸 갈 때,", "위로 두 칸 올라가.", "그래서 기울기는 이야."],
+        draw: function (t, S) {
+          var ox = 150, oy = 520, u = 56, c = S.c;
+          var pl = T.plane(ox, oy, u, -2, 5, -2, 6, prog(t, 0, .8));
+          var ln = T.lineOn(ox, oy, u, 2, 1, -1.25, 2.1, ease(prog(t, .8, 2.4)), C.navy, 6);
+          var eq = g(T.rect(300, 120, 210, 58, { r: 14, stroke: C.navy, sw: 2.5 }) + txt(405, 160, "y = 2x + 1", { size: 30, anchor: "middle", fill: C.navy, italic: true }), "", prog(t, 1.4, 2));
+          var pA = T.dot(ox, oy - u, 9, C.navy, prog(t, c[1] - .4, c[1]));
+          var labA = txt(ox - 82, oy - u + 8, "(0, 1)", { size: 21, w: 500, fill: C.muted, op: prog(t, c[1] - .3, c[1]) });
+          var pr = ease(prog(t, c[1], c[1] + 1)), pu = ease(prog(t, c[2], c[2] + 1.1));
+          var pB = T.dot(ox + u, oy - 3 * u, 9, C.navy, prog(t, c[2] + 1, c[2] + 1.4));
+          var labB = txt(ox + u + 16, oy - 3 * u + 8, "(1, 3)", { size: 21, w: 500, fill: C.muted, op: prog(t, c[2] + 1.1, c[2] + 1.5) });
+          var right = pr > 0 ? T.arrow(ox, oy - u, ox + u * pr, oy - u, C.gold, 6) + txt(ox + u / 2, oy - u + 34, "+1", { size: 26, anchor: "middle", fill: C.gold, op: prog(t, c[1] + .5, c[1] + 1) }) : "";
+          var up = pu > 0 ? T.arrow(ox + u, oy - u, ox + u, oy - u - 2 * u * pu, C.red, 6) + txt(ox + u + 16, oy - 2 * u + 8, "+2", { size: 26, fill: C.red, op: prog(t, c[2] + .7, c[2] + 1.1) }) : "";
+          var res = g(T.rect(300, 196, 210, 88, { r: 14, fill: C.navy2 }) + txt(405, 232, "오른쪽 1 → 위로 2", { size: 20, w: 500, anchor: "middle", fill: C.gold2 }) + txt(405, 268, "기울기 = 2", { size: 30, w: 900, anchor: "middle", fill: "#fff" }), "", prog(t, c[3], c[3] + .6));
+          return pl + ln + pA + pB + labA + labB + right + up + eq + res + T.mascot(450, 610, .7, t, { talk: S.talk(t), point: t > c[1] && t < c[3], tilt: -6 });
+        } },
+      { name: "공식", sub: ["y = ax + b에서", "x 앞의 수 a가 바로 기울기!"],
+        say: ["기울기는 와이 증가량을 엑스 증가량으로 나눈 값이야.", "이 나누기 일은 이!", "와이는 에이 엑스 더하기 비에서,", "엑스 앞의 수 에이가 바로 기울기야!"],
+        draw: function (t, S) {
+          var c = S.c;
+          var f1 = g(T.rect(40, 140, 460, 230, { r: 24, stroke: C.gold }) +
+            txt(270, 192, "기울기 =", { size: 32, anchor: "middle", fill: C.navy2 }) + T.frac(270, 262, "y의 증가량", "x의 증가량", 30, C.navy2), "", prog(t, 0, .7));
+          var calc = g(txt(270, 350, "= 2 ÷ 1 = 2", { size: 30, w: 700, anchor: "middle", fill: C.red }), "", prog(t, c[1], c[1] + .5));
+          var pulse = 1 + .08 * Math.sin(t * 8) * (t > c[3] ? 1 : 0);
+          var eq = g(T.rect(70, 410, 400, 120, { r: 24, fill: C.navy2 }) +
+            txt(162, 490, "y =", { size: 46, w: 700, fill: "#fff", italic: true }) +
+            g(txt(0, 16, "a", { size: 56, w: 900, fill: C.gold2, anchor: "middle", italic: true }), "translate(262 474) scale(" + pulse + ")") +
+            txt(292, 490, "x + b", { size: 46, w: 700, fill: "#fff", italic: true }), "", prog(t, c[2] - .2, c[2] + .6));
+          var tag = g('<path d="M262 548 L250 568 L274 568 Z" fill="' + C.gold + '"/>' + T.rect(172, 566, 180, 50, { r: 25, fill: C.gold }) +
+            txt(262, 600, "이게 기울기!", { size: 24, w: 900, anchor: "middle", fill: C.navy2 }), "", prog(t, c[3], c[3] + .6));
+          return f1 + calc + eq + tag + T.mascot(450, 630, .72, t, { talk: S.talk(t), point: t > c[3], tilt: -8 });
+        } },
+      { name: "비교", sub: ["a가 클수록 가파르고,", "a가 음수면 오른쪽 아래로 내려가."],
+        say: ["와이는 엑스는 기울기가 일이야.", "와이는 삼 엑스는 기울기가 삼이라서 더 가팔라.", "기울기가 음수면 오른쪽 아래로 내려가."],
+        draw: function (t, S) {
+          var ox = 270, oy = 440, u = 50;
+          var pl = T.plane(ox, oy, u, -4, 4, -4, 4, prog(t, 0, .6));
+          var L = [
+            { m: 1, col: C.navy, lab: "y = x", sub: "a = 1", at: S.c[0], end: [3.6, 3.6] },
+            { m: 3, col: C.orange, lab: "y = 3x", sub: "a = 3 · 더 가팔라요", at: S.c[1], end: [1.28, 3.84] },
+            { m: -1, col: C.wine, lab: "y = −x", sub: "a = −1 · 내려가요", at: S.c[2], end: [3.0, -3.0] }
+          ];
+          var lines = L.map(function (l) {
+            var p = ease(prog(t, l.at, l.at + 1.1)), xa = l.m === 3 ? -1.28 : -3.6;
+            var lx = ox + l.end[0] * u, ly = oy - l.end[1] * u;
+            return T.lineOn(ox, oy, u, l.m, 0, xa, l.end[0], p, l.col, 6) +
+              g(T.rect(lx - (l.m === 3 ? 140 : 60), ly + (l.m === -1 ? 14 : -58), l.m === 3 ? 128 : 112, 40, { r: 12, stroke: l.col, sw: 2.5 }) +
+                txt(lx - (l.m === 3 ? 76 : 4), ly + (l.m === -1 ? 42 : -30), l.lab, { size: 22, anchor: "middle", fill: l.col, italic: true }), "", prog(t, l.at + .9, l.at + 1.3));
+          }).join("");
+          var legend = L.map(function (l, i) {
+            return g('<rect x="40" y="' + (660 + i * 44) + '" width="14" height="14" rx="4" fill="' + l.col + '" transform="translate(0 -12)"/>' + txt(66, 664 + i * 44, l.lab, { size: 22, fill: l.col, italic: true }) + txt(170, 664 + i * 44, l.sub, { size: 21, w: 500, fill: C.ink }), "", prog(t, l.at + 1, l.at + 1.4));
+          }).join("");
+          return pl + lines + legend + T.mascot(466, 722, .5, t, { talk: S.talk(t), point: t > S.c[1], tilt: -6 });
+        } },
+      { name: "퀴즈", script: "y = 3x − 2의 기울기는? 정답은 3! 숙제에서 확인해 보자!",
+        sub: function (t, S) { return t < S.c[1] ? ["y = 3x − 2의 기울기는?", "3초 안에 생각해 봐!"] : ["정답은 3!", "숙제에서 확인해 보자!"]; },
+        say: ["퀴즈! 와이는 삼 엑스 빼기 이의 기울기는?", { text: "정답은 삼! 엑스 앞의 수가 기울기야.", gap: 3.4 }, "숙제에서 확인해 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "y = 3x − 2의 기울기는?", "3"); } }
+    ]
+  });
+
+})();
+</script>
+</body>
+</html>

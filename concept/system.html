@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 개념 영상 · 연립방정식</title>
+<meta name="description" content="공부방 마스코트 또박이가 연립방정식을 더해서 푸는 법(가감법)과 대입을 짧은 영상으로 설명해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<script src="player.js"></script>
+<script src="voice/system.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back;
+
+  /* 중괄호로 묶은 두 식 */
+  function pair(x, y, a, b, op, size) {
+    size = size || 40;
+    return g('<path d="M' + (x - 14) + " " + (y - size - 10) + " Q" + (x - 30) + " " + (y - size - 10) + " " + (x - 30) + " " + (y - size + 20) + " L" + (x - 30) + " " + (y - 10) +
+      " Q" + (x - 30) + " " + (y + 2) + " " + (x - 44) + " " + (y + 4) + " Q" + (x - 30) + " " + (y + 6) + " " + (x - 30) + " " + (y + 18) +
+      " L" + (x - 30) + " " + (y + size + 10) + " Q" + (x - 30) + " " + (y + size + 30) + " " + (x - 14) + " " + (y + size + 30) + '" fill="none" stroke="' + C.navy2 + '" stroke-width="4" stroke-linecap="round"/>' +
+      txt(x, y - 8, a, { size: size, w: 800, fill: C.navy2, italic: true }) + txt(x, y + size + 8, b, { size: size, w: 800, fill: C.navy2, italic: true }), "", op);
+  }
+
+  T.video({
+    id: "system", grade: "중2", title: "연립방정식",
+    scenes: [
+      { name: "인사", sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘연립방정식’을 알아볼게!"],
+        say: ["안녕! 나는 연필 또박이야.", "오늘은 연립방정식을 알아볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "연립방정식"); } },
+
+      { name: "연립방정식이란", sub: ["식 두 개를 함께 만족하는", "x, y를 찾아요"],
+        say: ["미지수가 두 개인 방정식 두 개를 묶은 게 연립방정식이야.", "두 식을 동시에 만족하는 엑스와 와이를 찾는 거야."],
+        draw: function (t, S) {
+          var c = S.c;
+          var lab = g(txt(124, 202, "①", { size: 30, w: 700, fill: C.gold }) + txt(124, 258, "②", { size: 30, w: 700, fill: C.gold }), "", prog(t, .5, 1));
+          var q = t > c[1] ? T.pop(T.rect(110, 380, 320, 120, { r: 24, fill: C.navy2 }) +
+            txt(270, 430, "둘 다 맞는", { size: 24, w: 500, anchor: "middle", fill: C.gold2 }) + txt(270, 478, "x = ?,  y = ?", { size: 38, w: 900, anchor: "middle", fill: "#fff", italic: true }), 270, 440, back(prog(t, c[1], c[1] + .6))) : "";
+          return pair(250, 210, "x + y = 5", "x − y = 1", prog(t, .2, .8)) + lab + q + T.mascot(450, 660, .55, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "더해서 없애기", sub: ["① + ②: y가 없어져요", "2x = 6 → x = 3"],
+        say: ["두 식을 그대로 더해 볼게.", "더하기 와이와 빼기 와이가 만나서 와이가 사라져!", "이 엑스는 육, 그래서 엑스는 삼이야."],
+        draw: function (t, S) {
+          var c = S.c, X = 340;
+          function row(y, a, b, cc, op, strike) {
+            return g(txt(X - 150, y, a, { size: 42, w: 800, anchor: "end", fill: C.navy2, italic: true }) + txt(X - 70, y, b, { size: 42, w: 800, anchor: "end", fill: strike ? C.red : C.navy2, italic: true }) +
+              txt(X, y, "= " + cc, { size: 42, w: 800, fill: C.navy2, italic: true }), "", op);
+          }
+          var o = prog(t, 0, .5), sp = ease(prog(t, c[1] + .6, c[1] + 1.2));
+          var s = row(200, "x", "+ y", "5", o, t > c[1]) + row(270, "x", "− y", "1", o, t > c[1]) +
+            g(txt(60, 270, "+)", { size: 38, w: 800, fill: C.gold }), "", prog(t, c[0], c[0] + .4)) +
+            g('<line x1="60" y1="296" x2="480" y2="296" stroke="' + C.navy2 + '" stroke-width="4"/>', "", prog(t, c[0] + .4, c[0] + .8));
+          var strike = sp > 0 ? '<line x1="' + (X - 132) + '" y1="186" x2="' + (X - 132 + 64 * sp) + '" y2="186" stroke="' + C.red + '" stroke-width="5"/>' +
+            '<line x1="' + (X - 132) + '" y1="256" x2="' + (X - 132 + 64 * sp) + '" y2="256" stroke="' + C.red + '" stroke-width="5"/>' +
+            txt(X - 100, 324 + 10 * (1 - sp), "0", { size: 30, w: 900, anchor: "middle", fill: C.red, op: sp }) : "";
+          var r1 = T.steps(t, [{ s: "2x", at: c[1] + 1.4, y: 350, x: X - 150, anchor: "end", size: 42, italic: true }, { s: "= 6", at: c[1] + 1.4, y: 350, x: X, anchor: "start", size: 42, italic: true }]);
+          var ans = t > c[2] + .8 ? T.pop(T.rect(170, 400, 200, 70, { r: 20, fill: C.navy2 }) + txt(270, 448, "x = 3", { size: 40, w: 900, anchor: "middle", fill: C.gold2, italic: true }), 270, 435, back(prog(t, c[2] + .8, c[2] + 1.3))) : "";
+          return s + strike + r1 + ans + T.mascot(450, 660, .55, t, { talk: S.talk(t), point: t > c[1] && t < c[2], tilt: -6 });
+        } },
+
+      { name: "대입", sub: ["x = 3을 ①에 넣으면", "3 + y = 5 → y = 2"],
+        say: ["엑스가 삼인 걸 첫 번째 식에 넣으면,", "삼 더하기 와이는 오.", "그래서 와이는 이야!"],
+        draw: function (t, S) {
+          var c = S.c, m = ease(prog(t, c[0] + .8, c[0] + 1.8));
+          var top = g(txt(110, 180, "①", { size: 30, w: 700, fill: C.gold }) + txt(150, 180, "x + y = 5", { size: 42, w: 800, fill: C.navy2, italic: true }), "", prog(t, 0, .5)) +
+            g(T.rect(360, 138, 140, 58, { r: 16, fill: C.navy2 }) + txt(430, 178, "x = 3", { size: 30, w: 900, anchor: "middle", fill: C.gold2, italic: true }), "", prog(t, .2, .7));
+          var fly = m > 0 && m < 1 ? '<circle cx="' + (430 - 260 * m) + '" cy="' + (167 + Math.sin(m * Math.PI) * -60 + 100 * m) + '" r="22" fill="' + C.gold + '"/>' + txt(430 - 260 * m, 177 + Math.sin(m * Math.PI) * -60 + 100 * m, "3", { size: 28, w: 900, anchor: "middle", fill: C.navy2 }) : "";
+          var l2 = t > c[0] + 1.6 ? g(T.rect(150, 236, 50, 60, { r: 12, fill: C.gold2 }) + txt(175, 280, "3", { size: 42, w: 900, anchor: "middle", fill: C.red }) +
+            txt(206, 280, "+ y = 5", { size: 42, w: 800, fill: C.navy2, italic: true }), "", prog(t, c[0] + 1.6, c[0] + 2)) : "";
+          var l3 = T.steps(t, [{ s: "y = 5 − 3", at: c[1] + .6, y: 360, size: 40, italic: true }]);
+          var ans = t > c[2] ? T.pop(T.rect(170, 400, 200, 70, { r: 20, fill: C.navy2 }) + txt(270, 448, "y = 2", { size: 40, w: 900, anchor: "middle", fill: C.gold2, italic: true }), 270, 435, back(prog(t, c[2], c[2] + .5))) : "";
+          return top + l2 + l3 + fly + ans + T.mascot(450, 660, .55, t, { talk: S.talk(t), cheer: t > c[2] + .3, tilt: -6 });
+        } },
+
+      { name: "확인·그래프", sub: ["답: x = 3, y = 2", "두 직선이 만나는 점이에요"],
+        say: ["답은 엑스는 삼, 와이는 이.", "두 식에 넣어 보면 둘 다 맞아!", "그래프로 그리면, 두 직선이 만나는 점이 바로 답이야."],
+        draw: function (t, S) {
+          var c = S.c, ox = 110, oy = 690, u = 46;
+          var head = g(T.rect(110, 124, 320, 64, { r: 18, fill: C.navy2 }) + txt(270, 168, "x = 3,  y = 2", { size: 34, w: 900, anchor: "middle", fill: C.gold2, italic: true }), "", prog(t, 0, .5));
+          var ck = g(txt(84, 240, "① 3 + 2 = 5", { size: 28, w: 700, fill: C.navy2 }) + txt(296, 240, "② 3 − 2 = 1", { size: 28, w: 700, fill: C.navy2 }), "", prog(t, c[1], c[1] + .5)) +
+            (t > c[1] + .6 ? T.check(256, 230, 1, C.green, prog(t, c[1] + .6, c[1] + 1.1)) + T.check(470, 230, 1, C.green, prog(t, c[1] + 1, c[1] + 1.5)) : "");
+          var gp = c[2] - .3;
+          var pl = T.plane(ox, oy, u, -1, 6, -1, 6, prog(t, gp, gp + .5));
+          var l1 = T.lineOn(ox, oy, u, -1, 5, -.6, 5.6, ease(prog(t, gp + .5, gp + 1.5)), C.blue, 5);
+          var l2 = T.lineOn(ox, oy, u, 1, -1, .2, 6.4, ease(prog(t, gp + 1, gp + 2)), C.wine, 5);
+          var labs = g(txt(ox + 5.2 * u, oy - 0.1 * u - 14, "x + y = 5", { size: 20, w: 700, fill: C.blue, italic: true, anchor: "middle" }) +
+            txt(ox + 6.1 * u - 10, oy - 5.3 * u, "x − y = 1", { size: 20, w: 700, fill: C.wine, italic: true, anchor: "end" }), "", prog(t, gp + 1.8, gp + 2.2));
+          var meet = t > gp + 2 ? T.pop('<circle cx="' + (ox + 3 * u) + '" cy="' + (oy - 2 * u) + '" r="11" fill="' + C.gold + '" stroke="#fff" stroke-width="3"/>' +
+            txt(ox + 3 * u + 20, oy - 2 * u + 9, "(3, 2)", { size: 24, w: 900, fill: C.navy2 }), ox + 3 * u, oy - 2 * u, back(prog(t, gp + 2, gp + 2.5))) : "";
+          return head + ck + pl + l1 + l2 + labs + meet + T.mascot(476, 712, .4, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "퀴즈", script: "x + y = 7, x − y = 3의 해는? 정답은 x = 5, y = 2! 숙제에서 확인해 보자!",
+        sub: function (t, S) { return t < S.c[1] ? ["x + y = 7, x − y = 3", "3초 안에 생각해 봐!"] : ["정답은 x = 5, y = 2!", "숙제에서 확인해 보자!"]; },
+        say: ["퀴즈! 엑스 더하기 와이는 칠, 엑스 빼기 와이는 삼. 답은?", { text: "정답은 엑스는 오, 와이는 이! 두 식을 더하면 이 엑스는 십이야.", gap: 3.4 }, "숙제에서 확인해 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "x + y = 7,  x − y = 3", "x = 5, y = 2", { asize: 40 }); } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>
