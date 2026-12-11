@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 개념 영상 · 인수분해</title>
+<meta name="description" content="공부방 마스코트 또박이가 ‘곱해서 ○, 더해서 △’인 두 수로 인수분해하는 법을 짧은 영상으로 설명해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<script src="player.js"></script>
+<script src="voice/factor.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back;
+
+  /* 곱·합 카드 */
+  function pill(x, y, label, val, col, op) {
+    return g(T.rect(x - 90, y - 40, 180, 80, { r: 22, fill: "#fff", stroke: col }) + txt(x, y - 8, label, { size: 20, w: 700, anchor: "middle", fill: col }) +
+      txt(x, y + 28, val, { size: 32, w: 900, anchor: "middle", fill: C.navy2 }), "", op);
+  }
+
+  T.video({
+    id: "factor", grade: "중3", title: "인수분해",
+    scenes: [
+      { name: "인사", sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘인수분해’를 알아볼게!"],
+        say: ["안녕! 나는 연필 또박이야.", "오늘은 인수분해를 알아볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "인수분해"); } },
+
+      { name: "거꾸로 곱셈", sub: ["인수분해 = 곱셈 공식을 거꾸로", "x² + 5x + 6 = (x + 2)(x + 3)"],
+        say: ["인수분해는 곱셈 공식을 거꾸로 하는 거야.", "엑스 더하기 이, 곱하기 엑스 더하기 삼을 전개하면, 엑스 제곱 더하기 오 엑스 더하기 육.", "이걸 거꾸로 곱의 꼴로 바꾸는 게 인수분해야!"],
+        draw: function (t, S) {
+          var c = S.c;
+          var top = g(T.rect(80, 150, 380, 84, { r: 22, stroke: C.navy }) + txt(270, 206, "(x + 2)(x + 3)", { size: 40, w: 900, anchor: "middle", fill: C.navy2, italic: true }), "", prog(t, c[1] - .4, c[1]));
+          var bot = g(T.rect(80, 420, 380, 84, { r: 22, stroke: C.navy }) + txt(270, 476, "x² + 5x + 6", { size: 40, w: 900, anchor: "middle", fill: C.navy2, italic: true }), "", prog(t, c[1] + 2.6, c[1] + 3.2));
+          var dn = prog(t, c[1] + 1, c[1] + 2.2), up = prog(t, c[2], c[2] + 1);
+          var a1 = dn > 0 ? T.arrow(200, 250, 200, 250 + 150 * ease(dn), C.blue, 6) + txt(184, 340, "전개", { size: 26, w: 900, anchor: "end", fill: C.blue, op: dn }) : "";
+          var a2 = up > 0 ? T.arrow(340, 404, 340, 404 - 150 * ease(up), C.red, 6) + txt(358, 340, "인수분해", { size: 26, w: 900, fill: C.red, op: up }) : "";
+          return top + bot + a1 + a2 + T.mascot(450, 650, .55, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "두 수 찾기", sub: ["곱해서 6, 더해서 5인 두 수", "2와 3 → (x + 2)(x + 3)"],
+        say: ["엑스 제곱 더하기 오 엑스 더하기 육은 이렇게 풀어.", "곱해서 육, 더해서 오가 되는 두 수를 찾아.", "일과 육은 더하면 칠이라 아니고,", "이와 삼은 더하면 오! 찾았다!"],
+        draw: function (t, S) {
+          var c = S.c;
+          var ex = txt(270, 180, "x² + 5x + 6", { size: 44, w: 900, anchor: "middle", fill: C.navy2, italic: true, op: prog(t, 0, .5) });
+          var hl = t > c[1] ? T.rect(254, 140, 56, 54, { r: 12, fill: C.sky, op: prog(t, c[1], c[1] + .4) }) + T.rect(354, 140, 38, 54, { r: 12, fill: C.pink, op: prog(t, c[1], c[1] + .4) }) : "";
+          var pills = pill(170, 270, "곱해서", "6", C.wine, prog(t, c[1] + .4, c[1] + .9)) + pill(370, 270, "더해서", "5", C.blue, prog(t, c[1] + .8, c[1] + 1.3));
+          function cand(y, at, a, b, sum, ok) {
+            var p = prog(t, at, at + .5);
+            return g(T.rect(70, y - 40, 400, 64, { r: 18, fill: ok ? "#e8f3ec" : "#fff", stroke: ok ? C.green : C.grid, sw: 2.5 }) +
+              txt(100, y + 2, a + " × " + b + " = 6", { size: 28, w: 800, fill: C.navy2 }) + txt(300, y + 2, a + " + " + b + " = " + sum, { size: 28, w: 800, fill: ok ? C.green : C.red }), "", p) +
+              (t > at + .6 ? (ok ? T.check(450, y - 8, 1, C.green, prog(t, at + .6, at + 1)) : g('<path d="M436 ' + (y - 22) + " l24 24 M460 " + (y - 22) + ' l-24 24" stroke="' + C.red + '" stroke-width="5" stroke-linecap="round"/>', "", prog(t, at + .6, at + .9))) : "");
+          }
+          var res = t > c[3] + 1 ? T.pop(T.rect(110, 520, 320, 80, { r: 22, fill: C.navy2 }) + txt(270, 574, "(x + 2)(x + 3)", { size: 38, w: 900, anchor: "middle", fill: C.gold2, italic: true }), 270, 560, back(prog(t, c[3] + 1, c[3] + 1.5))) : "";
+          return hl + ex + pills + cand(380, c[2], "1", "6", 7, false) + cand(460, c[3], "2", "3", 5, true) + res + T.mascot(470, 690, .42, t, { talk: S.talk(t), cheer: t > c[3] + .8, tilt: -6 });
+        } },
+
+      { name: "음수도 똑같이", sub: ["곱해서 −6, 더해서 −1", "−3과 2 → (x − 3)(x + 2)"],
+        say: ["음수가 있어도 똑같아.", "엑스 제곱 빼기 엑스 빼기 육은, 곱해서 마이너스 육, 더해서 마이너스 일인 두 수를 찾아.", "마이너스 삼과 이! 그래서 엑스 빼기 삼, 곱하기 엑스 더하기 이야."],
+        draw: function (t, S) {
+          var c = S.c;
+          var ex = txt(270, 190, "x² − x − 6", { size: 44, w: 900, anchor: "middle", fill: C.navy2, italic: true, op: prog(t, c[1] - .5, c[1]) });
+          var pills = pill(170, 290, "곱해서", "−6", C.wine, prog(t, c[1] + 2, c[1] + 2.5)) + pill(370, 290, "더해서", "−1", C.blue, prog(t, c[1] + 2.8, c[1] + 3.3));
+          var two = t > c[2] ? T.pop('<circle cx="200" cy="410" r="38" fill="' + C.gold + '"/>' + txt(200, 422, "−3", { size: 32, w: 900, anchor: "middle", fill: C.navy2 }) +
+            '<circle cx="340" cy="410" r="38" fill="' + C.gold + '"/>' + txt(340, 422, "+2", { size: 32, w: 900, anchor: "middle", fill: C.navy2 }) +
+            txt(270, 420, "&amp;", { size: 28, w: 700, anchor: "middle", fill: C.muted }), 270, 410, back(prog(t, c[2], c[2] + .5))) : "";
+          var res = t > c[2] + 1.8 ? T.pop(T.rect(110, 480, 320, 80, { r: 22, fill: C.navy2 }) + txt(270, 534, "(x − 3)(x + 2)", { size: 38, w: 900, anchor: "middle", fill: C.gold2, italic: true }), 270, 520, back(prog(t, c[2] + 1.8, c[2] + 2.3))) : "";
+          return ex + pills + two + res + T.mascot(470, 690, .42, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "자주 나오는 꼴", sub: ["x² − a² = (x + a)(x − a)", "x² + 2ax + a² = (x + a)²"],
+        say: ["자주 나오는 모양도 기억해 두자.", "엑스 제곱 빼기 구는, 엑스 더하기 삼 곱하기 엑스 빼기 삼.", "엑스 제곱 더하기 육 엑스 더하기 구는, 엑스 더하기 삼의 제곱이야."],
+        draw: function (t, S) {
+          var c = S.c;
+          function box(y, at, head, l, r, col) {
+            var p = ease(prog(t, at, at + .6));
+            return g(T.rect(40, y, 460, 170, { r: 24, stroke: col }) + T.rect(60, y - 18, 200, 36, { r: 18, fill: col }) +
+              txt(160, y + 7, head, { size: 20, w: 900, anchor: "middle", fill: "#fff" }) +
+              txt(270, y + 80, l, { size: 36, w: 900, anchor: "middle", fill: C.navy2, italic: true }) +
+              txt(270, y + 136, "= " + r, { size: 36, w: 900, anchor: "middle", fill: col, italic: true, op: prog(t, at + 1.2, at + 1.7) }), "translate(0 " + (1 - p) * 30 + ")", p);
+          }
+          return box(160, c[1] - .2, "제곱의 차", "x² − 9", "(x + 3)(x − 3)", C.blue) + box(400, c[2] - .2, "완전제곱식", "x² + 6x + 9", "(x + 3)²", C.wine) +
+            T.mascot(470, 700, .4, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "퀴즈", script: "x² + 7x + 12를 인수분해하면? 정답은 (x + 3)(x + 4)! 숙제에서 확인해 보자!",
+        sub: function (t, S) { return t < S.c[1] ? ["x² + 7x + 12를 인수분해하면?", "3초 안에 생각해 봐!"] : ["정답은 (x + 3)(x + 4)!", "숙제에서 확인해 보자!"]; },
+        say: ["퀴즈! 엑스 제곱 더하기 칠 엑스 더하기 십이를 인수분해하면?", { text: "정답은 엑스 더하기 삼, 곱하기 엑스 더하기 사! 곱해서 십이, 더해서 칠이야.", gap: 3.4 }, "숙제에서 확인해 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "x² + 7x + 12 = ?", "(x + 3)(x + 4)", { asize: 38 }); } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

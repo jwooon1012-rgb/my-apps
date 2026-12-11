@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 개념 영상 · 일차방정식</title>
+<meta name="description" content="공부방 마스코트 또박이가 저울로 일차방정식 푸는 법을 짧은 영상으로 설명해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<script src="player.js"></script>
+<script src="voice/lineq.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back;
+
+  /* 저울: 왼쪽·오른쪽 접시에 올린 것 ('x' 상자, '1' 구슬). 각 항목 {k, op} */
+  function balance(y, left, right, op) {
+    function pan(cx, items) {
+      var n = items.length, w = items.reduce(function (s, it) { return s + (it.k === "x" ? 46 : 30); }, 0), x = cx - w / 2, out = "";
+      items.forEach(function (it) {
+        var o = it.op == null ? 1 : it.op;
+        if (it.k === "x") { out += g(T.rect(x + 2, y - 46, 42, 42, { r: 8, fill: C.navy }) + txt(x + 23, y - 15, "x", { size: 26, w: 900, anchor: "middle", fill: "#fff", italic: true }), "", o); x += 46; }
+        else { out += '<circle cx="' + (x + 15) + '" cy="' + (y - 17) + '" r="13" fill="' + (it.col || C.gold) + '" stroke="#fff" stroke-width="2" opacity="' + o + '"/>'; x += 30; }
+      });
+      return '<path d="M' + (cx - 110) + " " + y + " Q" + cx + " " + (y + 26) + " " + (cx + 110) + " " + y + 'Z" fill="#c9cdd6" stroke="#a7adb9" stroke-width="3"/>' +
+        '<line x1="' + cx + '" y1="' + (y - 90) + '" x2="' + cx + '" y2="' + y + '" stroke="#a7adb9" stroke-width="2"/>' + out;
+    }
+    return g('<path d="M240 ' + (y + 120) + " L270 " + (y - 70) + " L300 " + (y + 120) + 'Z" fill="' + C.navy2 + '"/>' +
+      T.rect(200, y + 116, 140, 18, { r: 9, fill: C.navy2 }) +
+      '<rect x="130" y="' + (y - 98) + '" width="280" height="10" rx="5" fill="' + C.navy2 + '"/><circle cx="270" cy="' + (y - 93) + '" r="11" fill="' + C.gold + '"/>' +
+      g(pan(140, left), "translate(0 0)") + g(pan(400, right), ""), "", op);
+  }
+  function ones(n, op, col) { var a = []; for (var i = 0; i < n; i++) a.push({ k: "1", op: op, col: col }); return a; }
+
+  T.video({
+    id: "lineq", grade: "중1", title: "일차방정식",
+    scenes: [
+      { name: "인사", sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘일차방정식’을 알아볼게!"],
+        say: ["안녕! 나는 연필 또박이야.", "오늘은 일차방정식 푸는 법을 알아볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "일차방정식"); } },
+
+      { name: "저울", sub: ["방정식은 양쪽 무게가 같은 저울!", "x의 값을 찾으면 풀린 거예요"],
+        say: ["방정식은 양쪽 무게가 똑같은 저울이야.", "이 엑스 더하기 삼은 칠.", "엑스가 얼마인지 찾는 게 방정식을 푸는 거야."],
+        draw: function (t, S) {
+          var c = S.c;
+          var eq = txt(270, 200, "2x + 3 = 7", { size: 46, w: 900, anchor: "middle", fill: C.navy2, italic: true, op: prog(t, c[1] - .2, c[1] + .4) });
+          var a = prog(t, .2, .8);
+          var L = [{ k: "x", op: prog(t, c[1], c[1] + .3) }, { k: "x", op: prog(t, c[1] + .2, c[1] + .5) }].concat(ones(3, prog(t, c[1] + .5, c[1] + .9)));
+          var q = t > c[2] ? T.pop(txt(270, 280, "x = ?", { size: 34, w: 900, anchor: "middle", fill: C.red, italic: true }), 270, 270, back(prog(t, c[2], c[2] + .5))) : "";
+          return eq + q + balance(470, L, ones(7, prog(t, c[1] + .9, c[1] + 1.3)), a) + T.mascot(450, 680, .5, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "같이 빼기", sub: ["양쪽에서 똑같이 3을 빼요", "2x = 4"],
+        say: ["양쪽에서 똑같이 삼을 빼도 저울은 그대로야.", "그러면 이 엑스는 사가 돼."],
+        draw: function (t, S) {
+          var c = S.c, k = 1 - prog(t, c[0] + 1.2, c[0] + 2);
+          var L = [{ k: "x" }, { k: "x" }].concat(ones(3, k, C.red));
+          var R = ones(4).concat(ones(3, k, C.red));
+          var st = T.steps(t, [
+            { s: "2x + 3 = 7", at: 0, y: 170, size: 38, italic: true },
+            { s: "2x + 3 − 3 = 7 − 3", at: c[0] + .6, y: 230, size: 34, italic: true, fill: C.red },
+            { s: "2x = 4", at: c[1], y: 296, size: 44, italic: true }
+          ]);
+          return st + balance(520, L, R, 1) + T.mascot(470, 720, .45, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "나누기", sub: ["양쪽을 2로 나누면", "x = 2"],
+        say: ["이제 양쪽을 이로 나누면,", "엑스는 이! 답을 찾았어."],
+        draw: function (t, S) {
+          var c = S.c, k = 1 - prog(t, c[0] + .8, c[0] + 1.6);
+          var L = [{ k: "x" }, { k: "x", op: k }], R = ones(2).concat(ones(2, k));
+          var st = T.steps(t, [
+            { s: "2x = 4", at: 0, y: 170, size: 38, italic: true },
+            { s: "2x ÷ 2 = 4 ÷ 2", at: c[0] + .4, y: 230, size: 34, italic: true, fill: C.red }
+          ]);
+          var ans = t > c[1] ? T.pop(T.rect(170, 254, 200, 70, { r: 20, fill: C.navy2 }) + txt(270, 302, "x = 2", { size: 40, w: 900, anchor: "middle", fill: C.gold2, italic: true }), 270, 289, back(prog(t, c[1], c[1] + .5))) : "";
+          return st + ans + balance(520, L, R, 1) + T.mascot(470, 720, .45, t, { talk: S.talk(t), cheer: t > c[1] + .3, tilt: -6 });
+        } },
+
+      { name: "이항·확인", sub: ["넘어가면 부호가 바뀌어요 (이항)", "답을 넣어 확인하면 끝!"],
+        say: ["이걸 빠르게 하는 방법이 이항이야.", "등호를 넘어가면 부호가 반대로 바뀌어.", "답을 넣어 보면, 이 곱하기 이 더하기 삼은 칠. 딱 맞아!"],
+        draw: function (t, S) {
+          var c = S.c, m = ease(prog(t, c[1], c[1] + 1.2));
+          var head = g(T.rect(40, 130, 460, 64, { r: 18, fill: C.navy2 }) + txt(270, 172, "이항: 등호를 넘으면 부호가 반대", { size: 26, w: 800, anchor: "middle", fill: C.gold2 }), "", prog(t, 0, .5));
+          // +3 이 = 을 넘어 -3 으로
+          var x0 = 248, x1 = 398, y0 = 280, px = x0 + (x1 - x0) * m, py = y0 - Math.sin(m * Math.PI) * 70;
+          var line1 = txt(150, 280, "2x", { size: 46, w: 900, fill: C.navy2, italic: true, op: prog(t, .3, .8) }) +
+            txt(312, 280, "=", { size: 46, w: 900, anchor: "middle", fill: C.navy2, op: prog(t, .3, .8) }) + txt(340, 280, "7", { size: 46, w: 900, fill: C.navy2, op: prog(t, .3, .8) }) +
+            txt(px, py, m < .5 ? "+3" : "−3", { size: 46, w: 900, anchor: "middle", fill: m < .5 ? C.blue : C.red, op: prog(t, .3, .8) });
+          var arc = t > c[1] ? T.curve(x0, 236, x1, 236, 60, C.gold, m) : "";
+          var line2 = T.steps(t, [{ s: "2x = 4  →  x = 2", at: c[1] + 1.4, y: 370, size: 38, italic: true }]);
+          var chk = g(T.rect(60, 420, 420, 150, { r: 24, stroke: C.green }) +
+            txt(270, 470, "확인: x = 2 넣기", { size: 24, w: 700, anchor: "middle", fill: C.green }) +
+            txt(270, 530, "2 × 2 + 3 = 7", { size: 38, w: 900, anchor: "middle", fill: C.navy2 }), "", prog(t, c[2], c[2] + .5)) +
+            (t > c[2] + 2 ? T.check(440, 520, 1.3, C.green, prog(t, c[2] + 2, c[2] + 2.6)) : "");
+          return head + arc + line1 + line2 + chk + T.mascot(450, 680, .5, t, { talk: S.talk(t), point: t > c[1] && t < c[2], tilt: -6 });
+        } },
+
+      { name: "퀴즈", script: "3x − 4 = 11, x는? 정답은 5! 숙제에서 확인해 보자!",
+        sub: function (t, S) { return t < S.c[1] ? ["3x − 4 = 11, x는?", "3초 안에 생각해 봐!"] : ["정답은 x = 5!", "숙제에서 확인해 보자!"]; },
+        say: ["퀴즈! 삼 엑스 빼기 사는 십일. 엑스는 얼마일까?", { text: "정답은 오! 사를 이항하면 삼 엑스는 십오, 삼으로 나누면 오야.", gap: 3.4 }, "숙제에서 확인해 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "3x − 4 = 11, x는?", "5"); } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

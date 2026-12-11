@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 개념 영상 · 일차부등식</title>
+<meta name="description" content="공부방 마스코트 또박이가 일차부등식 푸는 법과 수직선 표시를 짧은 영상으로 설명해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<script src="player.js"></script>
+<script src="voice/ineq.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back;
+
+  var NX = 270, NU = 40;
+  function nx(v) { return NX + v * NU; }
+  /* 수직선 위 범위: v 에서 dir(+1 오른쪽, -1 왼쪽) 으로, closed 면 색칠한 점 */
+  function ray(y, v, dir, closed, col, p) {
+    if (p <= 0) return "";
+    var x0 = nx(v), x1 = x0 + dir * ((dir > 0 ? 5.6 - v : v + 5.6) * NU) * p;
+    return '<line x1="' + x0 + '" y1="' + (y - 26) + '" x2="' + x0 + '" y2="' + y + '" stroke="' + col + '" stroke-width="4"/>' +
+      T.arrow(x0, y - 26, x1, y - 26, col, 7) +
+      '<circle cx="' + x0 + '" cy="' + (y - 26) + '" r="11" fill="' + (closed ? col : "#fff") + '" stroke="' + col + '" stroke-width="4"/>';
+  }
+
+  T.video({
+    id: "ineq", grade: "중2", title: "일차부등식",
+    scenes: [
+      { name: "인사", sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘일차부등식’을 알아볼게!"],
+        say: ["안녕! 나는 연필 또박이야.", "오늘은 일차부등식을 알아볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "일차부등식"); } },
+
+      { name: "부등식이란", sub: ["x > 3: 3은 빼고 오른쪽 전부 (○)", "x ≤ 3: 3도 포함해 왼쪽 전부 (●)"],
+        say: ["부등식은 크기를 비교하는 식이야.", "엑스가 삼보다 크면, 삼에 빈 동그라미를 그리고 오른쪽으로 쭉!", "엑스가 삼보다 작거나 같으면, 삼도 포함하니까 색칠한 동그라미야."],
+        draw: function (t, S) {
+          var c = S.c;
+          var syms = g(T.rect(40, 126, 460, 120, { r: 22, stroke: C.gold }) +
+            [["<", "작다"], [">", "크다"], ["≤", "작거나 같다"], ["≥", "크거나 같다"]].map(function (s, i) {
+              var x = 98 + i * 115;
+              return txt(x, 184, s[0].replace("<", "&lt;").replace(">", "&gt;"), { size: 40, w: 900, anchor: "middle", fill: C.navy2 }) + txt(x, 222, s[1], { size: 17, w: 500, anchor: "middle", fill: C.muted });
+            }).join(""), "", prog(t, 0, .6));
+          var y1 = 380, y2 = 560;
+          var r1 = g(txt(60, y1 - 70, "x &gt; 3", { size: 34, w: 900, fill: C.blue, italic: true }) + T.numline(NX, y1, NU, -5, 5, 1) + ray(y1, 3, 1, false, C.blue, ease(prog(t, c[1] + 1.2, c[1] + 2.4))), "", prog(t, c[1], c[1] + .5));
+          var r2 = g(txt(60, y2 - 70, "x ≤ 3", { size: 34, w: 900, fill: C.wine, italic: true }) + T.numline(NX, y2, NU, -5, 5, 1) + ray(y2, 3, -1, true, C.wine, ease(prog(t, c[2] + 1.4, c[2] + 2.6))), "", prog(t, c[2], c[2] + .5));
+          return syms + r1 + r2 + T.mascot(466, 700, .42, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "풀기", sub: ["방정식처럼 이항하고 나눠요", "2x + 1 < 7 → x < 3"],
+        say: ["부등식도 방정식처럼 풀면 돼.", "일을 이항하면 이 엑스는 육보다 작고,", "양쪽을 이로 나누면 엑스는 삼보다 작아."],
+        draw: function (t, S) {
+          var c = S.c;
+          var st = T.steps(t, [
+            { s: "2x + 1 &lt; 7", at: 0, y: 190, size: 44, italic: true },
+            { s: "2x &lt; 6", at: c[1], y: 270, size: 40, italic: true },
+            { s: "x &lt; 3", at: c[2] + .3, y: 360, size: 50, italic: true, fill: C.red }
+          ]) + T.down(270, 222, t, c[1] - .2, "1을 이항") + T.down(270, 306, t, c[2], "÷ 2");
+          var nl = g(T.numline(NX, 520, NU, -5, 5, 1) + ray(520, 3, -1, false, C.red, ease(prog(t, c[2] + 1.2, c[2] + 2.4))), "", prog(t, c[2] + .8, c[2] + 1.2));
+          return st + nl + T.mascot(466, 690, .45, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "방향 바뀜", sub: ["음수로 곱하거나 나누면", "부등호 방향이 바뀌어요!"],
+        say: ["조심! 음수로 곱하거나 나누면,", "부등호 방향이 반대로 바뀌어.", "마이너스 이 엑스가 육보다 작으면, 엑스는 마이너스 삼보다 커!"],
+        draw: function (t, S) {
+          var c = S.c;
+          var warn = g(T.rect(40, 126, 460, 70, { r: 20, fill: C.red }) + txt(270, 172, "음수로 ×, ÷ 하면 방향이 반대!", { size: 28, w: 900, anchor: "middle", fill: "#fff" }), "", prog(t, 0, .5));
+          var ex = g(txt(270, 250, "2 &lt; 3  →  ×(−1)  →  −2 &gt; −3", { size: 28, w: 700, anchor: "middle", fill: C.muted }), "", prog(t, c[1], c[1] + .5));
+          var l1 = txt(270, 340, "−2x &lt; 6", { size: 46, w: 900, anchor: "middle", fill: C.navy2, italic: true, op: prog(t, c[2] - .3, c[2] + .2) });
+          var flip = prog(t, c[2] + 1.6, c[2] + 2.4);
+          var l2 = t > c[2] + 1 ? g(txt(206, 440, "x", { size: 50, w: 900, anchor: "middle", fill: C.navy2, italic: true }) +
+            g(txt(0, 17, flip < .5 ? "&lt;" : "&gt;", { size: 54, w: 900, anchor: "middle", fill: C.red }), "translate(262 423) scale(" + (Math.abs(1 - 2 * flip) * .7 + .3) + " 1)") +
+            txt(330, 440, "−3", { size: 50, w: 900, anchor: "middle", fill: C.navy2 }), "", prog(t, c[2] + 1, c[2] + 1.4)) : "";
+          var d = T.down(270, 384, t, c[2] + .8, "÷ (−2)");
+          var nl = g(T.numline(NX, 590, NU, -5, 5, 1) + ray(590, -3, 1, false, C.red, ease(prog(t, c[2] + 2.6, c[2] + 3.6))), "", prog(t, c[2] + 2.2, c[2] + 2.6));
+          return warn + ex + l1 + d + l2 + nl + T.mascot(470, 710, .4, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "퀴즈", script: "−3x ≥ 12를 풀면? 정답은 x ≤ −4! 숙제에서 확인해 보자!",
+        sub: function (t, S) { return t < S.c[1] ? ["−3x ≥ 12를 풀면?", "3초 안에 생각해 봐!"] : ["정답은 x ≤ −4!", "숙제에서 확인해 보자!"]; },
+        say: ["퀴즈! 마이너스 삼 엑스가 십이보다 크거나 같으면, 엑스는?", { text: "정답은, 엑스는 마이너스 사보다 작거나 같다! 음수로 나눠서 방향이 바뀌었어.", gap: 3.4 }, "숙제에서 확인해 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "−3x ≥ 12를 풀면?", "x ≤ −4", { asize: 50 }); } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>
