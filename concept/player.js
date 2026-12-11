@@ -215,7 +215,7 @@ window.TB = (function () {
       '<button class="bigplay" id="bigplay" aria-label="재생"><span><svg viewBox="0 0 24 24" fill="#15284a"><path d="M7 4.5v15l12.5-7.5z"/></svg></span></button></div>' +
       '<div class="controls"><button class="ctl" id="play" aria-label="재생"></button>' +
       '<div class="bar" id="bar" role="slider" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="100" tabindex="0"><i id="fill"></i></div>' +
-      '<span class="time" id="time"></span><button class="ctl" id="voice" aria-label="소리 끄기" aria-pressed="true"></button></div>' +
+      '<span class="time" id="time"></span><button class="ctl speed" id="speed" aria-label="재생 속도 1배"></button><button class="ctl" id="voice" aria-label="소리 끄기" aria-pressed="true"></button></div>' +
       '<div class="scenes" id="scenes"></div>' +
       '<div class="card"><h2>영상 파일 · 링크 보내기</h2><p>학생에게는 이 페이지 링크를, 블로그·인스타 쇼츠에는 영상 파일(mp4)을 올리면 돼요. ' +
       '<b>또박이 목소리와 배경음악·효과음이 영상 파일과 이 페이지 모두에 들어 있어요</b> (오른쪽 스피커 버튼으로 소리를 끄면 자막만 봐요).</p>' +
@@ -265,10 +265,13 @@ window.TB = (function () {
     function render(t) { cur = t; svg.innerHTML = frame(t); ui(); }
 
     /* 소리: 미리 만들어 둔 voice/<id>.mp3 (목소리 + 배경음악 + 효과음) 를 화면과 같은 시각에 맞춰 틀어요 */
+    var RATES = [1, 1.25, 1.5, 0.75], rate = 1;
+    try { var r0 = parseFloat(localStorage.getItem("concept-rate")); if (RATES.indexOf(r0) >= 0) rate = r0; } catch (e) {}
     var audio = null, voiceOn = true;
     try { voiceOn = localStorage.getItem("concept-voice") !== "off"; } catch (e) {}
     if (!capture) {
       audio = new Audio("voice/" + V.id + ".mp3"); audio.preload = "auto"; audio.muted = !voiceOn;
+      setRate(audio);
       audio.addEventListener("error", function () { audio = null; });
     }
     function audioClock() { return audio && !audio.paused && !audio.ended && audio.readyState > 2; }
@@ -282,6 +285,15 @@ window.TB = (function () {
       if (audio.duration && cur >= audio.duration - .05) return;
       var p = audio.play(); if (p && p.catch) p.catch(function () {});
     }
+    /* 재생 속도: 버튼을 누를 때마다 1배 → 1.25배 → 1.5배 → 0.75배 순서로 바뀌어요 (목소리 높이는 그대로) */
+    function setRate(a) { if (!a) return; a.playbackRate = rate; a.defaultPlaybackRate = rate; try { a.preservesPitch = true; a.webkitPreservesPitch = true; } catch (e) {} }
+    function speedUi() { var b = $("speed"); b.textContent = (rate === 1 ? "1" : String(rate)) + "×"; b.setAttribute("aria-label", "재생 속도 " + rate + "배"); b.setAttribute("aria-pressed", String(rate !== 1)); }
+    $("speed").addEventListener("click", function (e) {
+      e.stopPropagation();
+      rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length];
+      try { localStorage.setItem("concept-rate", String(rate)); } catch (er) {}
+      setRate(audio); speedUi(); toast(rate === 1 ? "보통 속도로 봐요" : rate > 1 ? rate + "배 빠르게 봐요" : rate + "배 천천히 봐요");
+    });
     var SPK_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
     var SPK_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
     function voiceUi() { var b = $("voice"); b.innerHTML = voiceOn ? SPK_ON : SPK_OFF; b.setAttribute("aria-pressed", String(voiceOn)); b.setAttribute("aria-label", voiceOn ? "소리 끄기" : "소리 켜기"); }
@@ -294,7 +306,7 @@ window.TB = (function () {
     function loop(ts) {
       if (!playing) return;
       if (audioClock()) cur = audio.currentTime;
-      else if (last) cur += Math.min(.1, (ts - last) / 1000);
+      else if (last) cur += Math.min(.1, (ts - last) / 1000) * rate;
       last = ts;
       if (cur >= DUR) { cur = DUR - .001; playing = false; if (audio) audio.pause(); render(cur); return; }
       render(cur); requestAnimationFrame(loop);
@@ -326,7 +338,7 @@ window.TB = (function () {
     window.SFX_EVENTS = SFX;
     window.VIDEO_ID = V.id;
     if (capture) document.body.classList.add("capture");
-    voiceUi();
+    voiceUi(); speedUi();
     render(0);
     // 재생 전 표지: 또박이가 나온 장면 (재생은 처음부터)
     var coverT = V.cover != null ? V.cover : Math.min(SC[0].d - .4, SC[0].c[1] != null ? SC[0].c[1] + 1.2 : 3.2);
