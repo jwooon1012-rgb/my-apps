@@ -21,10 +21,10 @@
   T.video({
     id: "slope", grade: "중2", title: "일차함수의 기울기",
     scenes: [
-      { name: "인사", sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘기울기’를 알아볼게!"],
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘기울기’를 알아볼게!"],
         say: ["안녕! 나는 연필 또박이야.", "오늘은 기울기를 알아볼게!"],
         draw: function (t, S) { return T.intro(t, S, "일차함수의 기울기"); } },
-      { name: "가파름", sub: ["기울기는 선이 얼마나", "가파른지를 나타내는 수야."],
+      { name: "가파름", sfx: function (S) { var c = S.c; return [[c[1] - .3, "swish"], [c[2] - .3, "swish"]]; }, sub: ["기울기는 선이 얼마나", "가파른지를 나타내는 수야."],
         say: ["기울기는 선이 얼마나 가파른지를 나타내는 수야.", "완만한 선은 기울기가 작고,", "가파른 선은 기울기가 커."],
         draw: function (t, S) {
           var p1 = ease(prog(t, S.c[1] - .3, S.c[1] + 1)), p2 = ease(prog(t, S.c[2] - .3, S.c[2] + 1));
@@ -42,7 +42,7 @@
             hill(50, .45, p1, C.navy, "완만해요", "기울기가 작아요", S.c[1] + .6) + hill(300, 1.6, p2, C.red, "가팔라요", "기울기가 커요", S.c[2] + .6) + walker +
             T.mascot(270, 672, .56, t, { talk: S.talk(t), point: t > S.c[1] });
         } },
-      { name: "y = 2x + 1", sub: ["오른쪽으로 1칸 갈 때 위로 2칸!", "그래서 기울기는 2야."],
+      { name: "y = 2x + 1", sfx: function (S) { var c = S.c; return [[.8, "swish"], [1.4, "pop"], [c[1], "swish"], [c[2], "swish"], [c[3], "ding"]]; }, sub: ["오른쪽으로 1칸 갈 때 위로 2칸!", "그래서 기울기는 2야."],
         say: ["와이는 이 엑스 더하기 일의 그래프를 보자.", "오른쪽으로 한 칸 갈 때,", "위로 두 칸 올라가.", "그래서 기울기는 이야."],
         draw: function (t, S) {
           var ox = 150, oy = 520, u = 56, c = S.c;
@@ -59,7 +59,7 @@
           var res = g(T.rect(300, 196, 210, 88, { r: 14, fill: C.navy2 }) + txt(405, 232, "오른쪽 1 → 위로 2", { size: 20, w: 500, anchor: "middle", fill: C.gold2 }) + txt(405, 268, "기울기 = 2", { size: 30, w: 900, anchor: "middle", fill: "#fff" }), "", prog(t, c[3], c[3] + .6));
           return pl + ln + pA + pB + labA + labB + right + up + eq + res + T.mascot(450, 610, .7, t, { talk: S.talk(t), point: t > c[1] && t < c[3], tilt: -6 });
         } },
-      { name: "공식", sub: ["y = ax + b에서", "x 앞의 수 a가 바로 기울기!"],
+      { name: "공식", sfx: function (S) { var c = S.c; return [[0, "pop"], [c[1], "pop"], [c[2] - .2, "pop"], [c[3], "ding"]]; }, sub: ["y = ax + b에서", "x 앞의 수 a가 바로 기울기!"],
         say: ["기울기는 와이 증가량을 엑스 증가량으로 나눈 값이야.", "이 나누기 일은 이!", "와이는 에이 엑스 더하기 비에서,", "엑스 앞의 수 에이가 바로 기울기야!"],
         draw: function (t, S) {
           var c = S.c;
@@ -75,7 +75,7 @@
             txt(262, 600, "이게 기울기!", { size: 24, w: 900, anchor: "middle", fill: C.navy2 }), "", prog(t, c[3], c[3] + .6));
           return f1 + calc + eq + tag + T.mascot(450, 630, .72, t, { talk: S.talk(t), point: t > c[3], tilt: -8 });
         } },
-      { name: "비교", sub: ["a가 클수록 가파르고,", "a가 음수면 오른쪽 아래로 내려가."],
+      { name: "비교", sfx: function (S) { var c = S.c; return [[c[0], "swish"], [c[1], "swish"], [c[2], "swish"]]; }, sub: ["a가 클수록 가파르고,", "a가 음수면 오른쪽 아래로 내려가."],
         say: ["와이는 엑스는 기울기가 일이야.", "와이는 삼 엑스는 기울기가 삼이라서 더 가팔라.", "기울기가 음수면 오른쪽 아래로 내려가."],
         draw: function (t, S) {
           var ox = 270, oy = 440, u = 50;
@@ -97,7 +97,7 @@
           }).join("");
           return pl + lines + legend + T.mascot(466, 722, .5, t, { talk: S.talk(t), point: t > S.c[1], tilt: -6 });
         } },
-      { name: "퀴즈", script: "y = 3x − 2의 기울기는? 정답은 3! 숙제에서 확인해 보자!",
+      { name: "퀴즈", sfx: T.quizSfx, script: "y = 3x − 2의 기울기는? 정답은 3! 숙제에서 확인해 보자!",
         sub: function (t, S) { return t < S.c[1] ? ["y = 3x − 2의 기울기는?", "3초 안에 생각해 봐!"] : ["정답은 3!", "숙제에서 확인해 보자!"]; },
         say: ["퀴즈! 와이는 삼 엑스 빼기 이의 기울기는?", { text: "정답은 삼! 엑스 앞의 수가 기울기야.", gap: 3.4 }, "숙제에서 확인해 보자!"],
         draw: function (t, S) { return T.quiz(t, S, "y = 3x − 2의 기울기는?", "3"); } }

@@ -1,6 +1,7 @@
 /* 또박이 개념 영상: 공통 재생기
    각 영상 페이지는 TB.video({ id, grade, title, scenes: [...] }) 만 부르면 돼요.
    장면: { name, sub: [줄1, 줄2] 또는 function(lt, S), say: [대사…], draw: function(lt, S) }
+   - sfx: function(S) { return [[시각, "pop"], …]; } 장면 안 효과음 (pop, swish, whoosh, tick, ding, sparkle, correct, wrong)
    - say: 또박이가 읽을 대사 (문장 하나씩). {text, gap} 으로 앞 대사와의 쉬는 시간(초)을 정할 수 있어요.
    - 장면 길이는 목소리 길이(voice/<id>.js 의 VOICE_DUR)에 맞춰 자동으로 정해져요.
    - draw 의 lt 는 장면 안에서 흐른 시간(초), S.c[k]·S.e[k] 는 k번째 대사가 시작·끝나는 시각, S.d 는 장면 길이. */
@@ -152,6 +153,10 @@ window.TB = (function () {
     return card + stars + mascot(270, 560 + (1 - p) * 420, 1.45, t, { talk: S.talk(t), wave: t > 1.2 });
   }
 
+  /* 첫 장면·퀴즈 장면의 효과음 */
+  function introSfx(S) { var k = S.c[1] != null ? S.c[1] : 1.6; return [[.15, "swish"], [k - .15, "pop"], [k + .25, "sparkle"]]; }
+  function quizSfx(S) { var s0 = S.e[0] + .15, ta = S.c[1] - .1; return [[.1, "pop"], [s0, "tick"], [s0 + 1, "tick"], [s0 + 2, "tick"], [ta, "ding"], [ta + .1, "sparkle"]]; }
+
   /* 식을 한 줄씩 나타내기: items = [{ s, at, y, x, size, fill, w }] (at 에 나타나요) */
   function steps(t, items) {
     return items.map(function (it) {
@@ -190,6 +195,14 @@ window.TB = (function () {
       s.talk = function (lt) { for (var k = 0; k < c.length; k++) if (lt >= c[k] && lt < e[k] - .1) return true; return false; };
     });
     var DUR = +T.toFixed(3);
+    /* 효과음 시각표: 장면이 바뀔 때 '휙' + 장면마다 정한 소리 */
+    var SFX = [];
+    SC.forEach(function (s, i) {
+      if (i > 0) SFX.push({ t: s.a, s: "whoosh" });
+      (typeof s.sfx === "function" ? s.sfx(s) : s.sfx || []).forEach(function (e) {
+        if (e && e[0] >= 0 && e[0] < s.d) SFX.push({ t: +(s.a + e[0]).toFixed(3), s: e[1] });
+      });
+    });
 
     /* ----- 화면 만들기 ----- */
     var others = LIST.filter(function (u) { return u.id !== V.id; });
@@ -202,10 +215,10 @@ window.TB = (function () {
       '<button class="bigplay" id="bigplay" aria-label="재생"><span><svg viewBox="0 0 24 24" fill="#15284a"><path d="M7 4.5v15l12.5-7.5z"/></svg></span></button></div>' +
       '<div class="controls"><button class="ctl" id="play" aria-label="재생"></button>' +
       '<div class="bar" id="bar" role="slider" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="100" tabindex="0"><i id="fill"></i></div>' +
-      '<span class="time" id="time"></span><button class="ctl" id="voice" aria-label="목소리 끄기" aria-pressed="true"></button></div>' +
+      '<span class="time" id="time"></span><button class="ctl" id="voice" aria-label="소리 끄기" aria-pressed="true"></button></div>' +
       '<div class="scenes" id="scenes"></div>' +
       '<div class="card"><h2>영상 파일 · 링크 보내기</h2><p>학생에게는 이 페이지 링크를, 블로그·인스타 쇼츠에는 영상 파일(mp4)을 올리면 돼요. ' +
-      '<b>또박이 목소리가 영상 파일과 이 페이지 모두에 들어 있어요</b> (오른쪽 스피커 버튼으로 소리를 끄면 자막만 봐요).</p>' +
+      '<b>또박이 목소리와 배경음악·효과음이 영상 파일과 이 페이지 모두에 들어 있어요</b> (오른쪽 스피커 버튼으로 소리를 끄면 자막만 봐요).</p>' +
       '<div class="btns"><a class="btn" href="' + V.id + '.mp4" download="또박이-' + esc(V.title.replace(/\s+/g, "-")) + '.mp4">영상 파일 받기</a><button class="btn ghost" id="share">링크 보내기</button></div></div>' +
       '<div class="card"><h2>자막 대본</h2><ol class="script">' + SC.map(function (s) { return "<li>" + esc(plain(Array.isArray(s.sub) ? s.sub.join(" ") : s.script || "")) + "</li>"; }).join("") + "</ol></div>" +
       '<div class="card"><h2>다른 개념 영상</h2><div class="others">' + others.map(function (u) { return '<a href="' + u.id + '.html"><span>' + esc(u.title) + "</span><small>" + u.grade + "</small></a>"; }).join("") + "</div></div>";
@@ -251,7 +264,7 @@ window.TB = (function () {
     }
     function render(t) { cur = t; svg.innerHTML = frame(t); ui(); }
 
-    /* 목소리: 미리 만들어 둔 voice/<id>.mp3 를 화면과 같은 시각에 맞춰 틀어요 */
+    /* 소리: 미리 만들어 둔 voice/<id>.mp3 (목소리 + 배경음악 + 효과음) 를 화면과 같은 시각에 맞춰 틀어요 */
     var audio = null, voiceOn = true;
     try { voiceOn = localStorage.getItem("concept-voice") !== "off"; } catch (e) {}
     if (!capture) {
@@ -271,11 +284,11 @@ window.TB = (function () {
     }
     var SPK_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
     var SPK_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
-    function voiceUi() { var b = $("voice"); b.innerHTML = voiceOn ? SPK_ON : SPK_OFF; b.setAttribute("aria-pressed", String(voiceOn)); b.setAttribute("aria-label", voiceOn ? "목소리 끄기" : "목소리 켜기"); }
+    function voiceUi() { var b = $("voice"); b.innerHTML = voiceOn ? SPK_ON : SPK_OFF; b.setAttribute("aria-pressed", String(voiceOn)); b.setAttribute("aria-label", voiceOn ? "소리 끄기" : "소리 켜기"); }
     $("voice").addEventListener("click", function () {
       voiceOn = !voiceOn; try { localStorage.setItem("concept-voice", voiceOn ? "on" : "off"); } catch (e) {}
       if (audio) audio.muted = !voiceOn;
-      voiceUi(); toast(voiceOn ? "목소리를 켰어요" : "목소리를 껐어요 (자막만)");
+      voiceUi(); toast(voiceOn ? "소리를 켰어요" : "소리를 껐어요 (자막만)");
     });
 
     function loop(ts) {
@@ -310,6 +323,7 @@ window.TB = (function () {
     window.renderAt = function (t) { render(t); };
     window.DURATION = DUR;
     window.VOICE_LINES = LINES;
+    window.SFX_EVENTS = SFX;
     window.VIDEO_ID = V.id;
     if (capture) document.body.classList.add("capture");
     voiceUi();
@@ -321,5 +335,5 @@ window.TB = (function () {
   }
 
   return { C: C, clamp: clamp, prog: prog, ease: ease, back: back, txt: txt, g: g, pop: pop, rect: rect, arrow: arrow, curve: curve, plane: plane, lineOn: lineOn,
-    dot: dot, frac: frac, numline: numline, check: check, mascot: mascot, quiz: quiz, intro: intro, steps: steps, down: down, video: video, LIST: LIST };
+    dot: dot, frac: frac, numline: numline, check: check, mascot: mascot, quiz: quiz, intro: intro, introSfx: introSfx, quizSfx: quizSfx, steps: steps, down: down, video: video, LIST: LIST };
 })();

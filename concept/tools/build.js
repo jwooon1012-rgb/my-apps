@@ -30,11 +30,25 @@ const FPS = 30;
   lines.forEach(l => args.push("-i", path.join(OUT, l.key + ".wav")));
   const f = lines.map((l, i) => `[${i}]adelay=${Math.round(l.start * 1000)}:all=1[a${i}]`).join(";") +
     ";" + lines.map((_, i) => `[a${i}]`).join("") + `amix=inputs=${lines.length}:normalize=0,apad,atrim=0:${DUR.toFixed(3)}[out]`;
+  const voice = path.join(OUT, "voice.wav");
+  execFileSync("ffmpeg", [...args, "-filter_complex", f, "-map", "[out]", "-ar", "44100", "-ac", "1", voice]);
+  // 4) 배경음악(목소리가 나올 때는 살짝 작아져요) + 효과음 섞기
+  const SND = path.join(path.dirname(OUT), "sounds");
+  if (!fs.existsSync(path.join(SND, "bgm.wav"))) execFileSync(PY, [path.join(B, "sounds.py"), SND], { stdio: "inherit" });
+  const sfx = await page.evaluate(() => window.SFX_EVENTS || []);
+  const VOL = { pop: .35, swish: .3, whoosh: .22, tick: .45, ding: .4, sparkle: .28, correct: .4, wrong: .3 };
+  const margs = ["-v", "error", "-y", "-i", voice, "-stream_loop", "-1", "-i", path.join(SND, "bgm.wav")];
+  sfx.forEach(e => margs.push("-i", path.join(SND, e.s + ".wav")));
+  const D = DUR.toFixed(3);
+  let mf = `[1]atrim=0:${D},volume=0.22,afade=t=in:d=1.2,afade=t=out:st=${Math.max(0, DUR - 2.5).toFixed(3)}:d=2.5[m];` +
+    `[0]asplit=2[v][vk];[m][vk]sidechaincompress=threshold=0.02:ratio=5:attack=30:release=450[md];`;
+  sfx.forEach((e, i) => { mf += `[${i + 2}]adelay=${Math.round(e.t * 1000)}:all=1,volume=${VOL[e.s] || .3}[s${i}];`; });
+  mf += "[v][md]" + sfx.map((_, i) => `[s${i}]`).join("") + `amix=inputs=${sfx.length + 2}:normalize=0,apad,atrim=0:${D},alimiter=limit=0.95[out]`;
   const mix = path.join(OUT, "mix.wav");
-  execFileSync("ffmpeg", [...args, "-filter_complex", f, "-map", "[out]", "-ar", "44100", "-ac", "1", mix]);
-  execFileSync("ffmpeg", ["-v", "error", "-y", "-i", mix, "-c:a", "libmp3lame", "-b:a", "80k", path.join(CONCEPT, "voice", id + ".mp3")]);
+  execFileSync("ffmpeg", [...margs, "-filter_complex", mf, "-map", "[out]", "-ar", "44100", "-ac", "1", mix]);
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-i", mix, "-c:a", "libmp3lame", "-b:a", "96k", path.join(CONCEPT, "voice", id + ".mp3")]);
   if (noVideo) { await browser.close(); return; }
-  // 4) 화면 찍어서 영상 만들기
+  // 5) 화면 찍어서 영상 만들기
   const N = Math.round(DUR * FPS);
   const ff = spawn("ffmpeg", ["-v", "error", "-y", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "-", "-i", mix,
     "-c:v", "libx264", "-preset", "medium", "-crf", "23", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart",
