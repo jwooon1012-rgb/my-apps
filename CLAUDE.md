@@ -20,9 +20,10 @@
 - 개념 영상 주소: `https://jwooon1012-rgb.github.io/my-apps/concept/<id>.html`
   (GitHub Pages가 꺼져 있으면 404. 켜는 것은 저장소 주인이 Settings → Pages에서 해야 함.)
 
-## 주간 문제지 공장 (매주 목요일 밤 9시쯤 자동)
-- 구글 시트 「이번 주 수업 계획」(ID `1Mvo9DbrsOoftL1qpFNlv3LJkRrYPv0TgZmNH7AAdr0Q`, 탭 `계획`, 열: 반 | 단원 | 문제 수 | 난이도 | 학생 이름)
-- 결과 폴더: 구글 드라이브 「또박이 주간 문제지」(ID `1jiVVox9PiyZQtQz5qo8LBqIVol-6E635`) 안에 날짜 폴더(예: `2026-12-17 문제지`)를 만들어 PDF를 올림.
+## 주간 문제지 공장 (매주 목요일 밤 9시쯤 자동, 예약 작업 trig_01RpCELdb7H5SXBxkivPnyjK)
+- 구글 시트 「이번 주 수업 계획」(ID `1URoW5RgzgNSt_WSv5Cd0zmGNO4U0GeRDnNCipcIcZDk`, 탭 `계획`, 열: 반 | 단원 | 문제 수 | 난이도 | 학생 이름)
+- 구글 계정: jungwon1012 (Claude 커넥터도 이 계정에 연결). GitHub 계정은 jwooon1012-rgb.
+- 결과 폴더: 구글 드라이브 「또박이 주간 문제지」(ID `1PN265-TvpbKwcr3aA3GsJytS03YqJjn_`) 안에 날짜 폴더(예: `2026-12-17 문제지`)를 만들어 PDF를 올림.
 - 학생·학부모에게 보내는 일은 **선생님이 직접** 함. Claude는 만들고 올리기까지만.
 
 ## 코드 바꿀 때
