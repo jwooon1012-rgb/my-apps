@@ -1,8 +1,10 @@
 // 보충 문제지를 PDF로 만들어요 (매주 문제지 자동 만들기에서 써요)
 // usage: node make-pdf.js jobs.json outdir
-//   jobs.json: [{ "class": "중2A", "unit": "연립방정식", "count": 10, "level": 0, "who": "" }, ...]
+//   jobs.json: [{ "class": "중2A", "unit": "연립방정식", "count": 10, "level": "실전", "who": "" }, ...]
+//   level: 0 또는 "기본" (계산 연습), 1 또는 "실전" (교재 B단계 유형), 2 또는 "도전" (C단계 응용)
 //   unit 은 단원 이름(예: 연립방정식, 정수의 계산) 또는 id(int, lineq, ineq, sys, slope, factor, quad)
 // 결과: outdir/<반>_<단원>.pdf (문제 + 정답·풀이지), outdir/summary.json
+function LEVEL(v) { v = String(v == null ? "" : v).trim(); var i = ["기본", "실전", "도전"].indexOf(v); if (i >= 0) return i; return [1, 2].includes(+v) ? +v : 0; }
 const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path");
 
@@ -29,14 +31,14 @@ const safe = s => String(s).replace(/[\\/:*?"<>|\s]+/g, "_");
   for (const j of jobs) {
     const u = findUnit(j.unit);
     if (!u) { summary.push({ ...j, ok: false, error: "단원을 찾지 못했어요: " + j.unit }); console.log("!! 단원을 찾지 못했어요: " + j.unit); continue; }
-    const count = [10, 16, 20].includes(+j.count) ? +j.count : 10, level = +j.level ? 1 : 0;
+    const count = [10, 16, 20].includes(+j.count) ? +j.count : 10, level = LEVEL(j.level);
     const seed = 1000 + Math.floor(Math.random() * 9000);
     const hash = "unit=" + u.id + "&count=" + count + "&level=" + level + "&seed=" + seed + (j.who ? "&who=" + encodeURIComponent(j.who) : "");
     const p = await b.newPage(); // 주소의 # 뒤만 바뀌면 다시 읽지 않아서, 문제지마다 새 페이지로 열어요
     await p.goto(PAGE + "#" + hash);
     await p.evaluate(() => document.fonts.ready);
     const n = await p.evaluate(() => (window.__items || []).length);
-    const file = path.join(out, safe((j.class ? j.class + "_" : "") + (j.who ? j.who + "_" : "") + u.names[0] + (level ? "_도전" : "")) + ".pdf");
+    const file = path.join(out, safe((j.class ? j.class + "_" : "") + (j.who ? j.who + "_" : "") + u.names[0] + ["", "_실전", "_도전"][level]) + ".pdf");
     await p.pdf({ path: file, format: "A4", printBackground: true, preferCSSPageSize: true });
     await p.close();
     summary.push({ ...j, ok: n > 0, file, unitId: u.id, video: u.video, seed, problems: n, level });
