@@ -8,14 +8,14 @@
 - 소리(목소리 발음, 음악 느낌)는 Claude가 들을 수 없으니 선생님께 확인을 부탁하기.
 
 ## 폴더
-- `classnote/` 수업 노트, `worksheet/` 보충 문제지, `concept/` 또박이 개념 영상.
+- `classnote/` 수업 노트, `worksheet/` 보충 문제지(실전·도전 문제 틀은 `worksheet/problems-pro.js`, 교재 문제를 베끼지 않고 같은 유형으로 새로 만듦), `concept/` 또박이 개념 영상.
 - 단원 7개 (이름 → id): 정수의 계산 → integer(문제지 id: int), 일차방정식 → lineq, 일차부등식 → ineq,
   연립방정식 → system(문제지 id: sys), 일차함수의 기울기 → slope, 인수분해 → factor, 이차방정식 → quad.
 
 ## 자주 하는 일
 - **문제지 PDF**: `node worksheet/tools/make-pdf.js jobs.json 출력폴더`
   - jobs.json 예: `[{"class":"중2A","unit":"연립방정식","count":10,"level":0,"who":""}]`
-  - count는 10/16/20, level 0=기본 1=도전. 문제 1장 + 정답·풀이 1장이 나옴. 결과는 출력폴더의 `summary.json`.
+  - count는 10/16/20, level 0(기본)=계산 연습, 1(실전)=교재 B단계 유형, 2(도전)=C단계 응용. "기본"/"실전"/"도전" 글자도 됨. 문제 1장 + 정답·풀이 1장이 나옴. 결과는 출력폴더의 `summary.json`.
 - **개념 영상**: `concept/tools/README.md` 참고 (MeloTTS 목소리 → 배경음악·효과음 → mp4).
 - 개념 영상 주소: `https://jwooon1012-rgb.github.io/my-apps/concept/<id>.html`
   (GitHub Pages가 꺼져 있으면 404. 켜는 것은 저장소 주인이 Settings → Pages에서 해야 함.)
