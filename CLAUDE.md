@@ -9,11 +9,14 @@
 
 ## 폴더
 - `classnote/` 수업 노트, `worksheet/` 보충 문제지(실전·도전 문제 틀은 `worksheet/problems-pro.js`, 교재 문제를 베끼지 않고 같은 유형으로 새로 만듦), `concept/` 또박이 개념 영상.
-- 문제지 단원 7개 (이름 → 영상 id): 정수의 계산 → integer(문제지 id: int), 일차방정식 → lineq, 일차부등식 → ineq,
-  연립방정식 → system(문제지 id: sys), 일차함수의 기울기 → slope, 인수분해 → factor, 이차방정식 → quad.
-- 개념 영상만 있는 단원 7개: 문자와 식 → expr, 정비례와 반비례 → prop, 유리수와 순환소수 → decimal, 지수법칙 → expo,
-  제곱근 → sqrt, 곱셈 공식 → mult, 이차함수의 그래프 → parab.
-- 유형 풀이 영상: 문제지 단원마다 `<영상 id>-sol` (예: system-sol). 문제지 문제 장에는 개념 영상 QR, 정답 장에는 유형 풀이 QR이 찍힘.
+- 문제지 단원 14개 (이름 → 영상 id). 모두 개념 영상이 있음.
+  - 처음 7개: 정수의 계산 → integer(문제지 id: int), 일차방정식 → lineq, 일차부등식 → ineq,
+    연립방정식 → system(문제지 id: sys), 일차함수의 기울기 → slope, 인수분해 → factor, 이차방정식 → quad.
+  - 새 7개(`worksheet/problems-more.js`): 문자와 식 → expr, 정비례와 반비례 → prop, 유리수와 순환소수 → decimal,
+    지수법칙 → expo, 제곱근 → sqrt, 곱셈 공식 → mult, 이차함수의 그래프 → parab. (문제지 id = 영상 id)
+- 유형 풀이 영상: 처음 7개 단원만 `<영상 id>-sol` (예: system-sol). 문제지 문제 장에는 개념 영상 QR,
+  정답 장에는 유형 풀이 QR(풀이 영상이 없는 새 7개 단원은 개념 영상 QR)이 찍힘.
+- 새 문제 유형을 고친 뒤에는 생성 문제를 많이 뽑아 NaN·"1x"·"+ −"·조사 오류 등을 검사하고, 샘플을 직접 읽어 확인하기.
 
 ## 자주 하는 일
 - **문제지 PDF**: `node worksheet/tools/make-pdf.js jobs.json 출력폴더`

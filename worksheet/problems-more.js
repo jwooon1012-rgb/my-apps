@@ -713,7 +713,7 @@ window.makeMore = function (H) {
   /* =================================================================
      제곱근과 근호의 계산 (중3)
      ================================================================= */
-  function SQ(inner) { return '<span class="sq">√<span>' + inner + "</span></span>"; }
+  function SQ(inner) { return '<span class="sq"><i>√</i><span>' + inner + "</span></span>"; }
   function simp(n) { var k = 1, r = n; for (var f = 2; f * f <= r; f++) while (r % (f * f) === 0) { r /= f * f; k *= f; } return [k, r]; }
   function RT(k, r) { // k√r (k 정수 또는 유리수 [n, d])
     var q = Array.isArray(k) ? Q(k[0], k[1]) : Q(k);
@@ -765,7 +765,7 @@ window.makeMore = function (H) {
       var c = r * ri(1, 3) * pick([1, 2]); if (c % r) return null; var add = c / r; tot += add;
       return W(CALC + m(shown.join("") + " + " + FE(c, SQ(r))), m(RT(tot, r)), expl.join(", ") + ", " + FE(c, SQ(r)) + " = " + FE(c + SQ(r), r) + " = " + RT(add, r) + " → " + RT(tot, r));
     }
-    return W(CALC + m(shown.join("")), m(RT(tot, r)), expl.join(", ") + " → " + shown.join("").replace(/<span class="sq">√<span>(\d+)<\/span><\/span>/g, function (m0, n0) { var kk = Math.round(Math.sqrt(n0 / r)); return RT(kk, r); }) + " = " + RT(tot, r));
+    return W(CALC + m(shown.join("")), m(RT(tot, r)), expl.join(", ") + " → " + shown.join("").replace(/<span class="sq"><i>√<\/i><span>(\d+)<\/span><\/span>/g, function (m0, n0) { var kk = Math.round(Math.sqrt(n0 / r)); return RT(kk, r); }) + " = " + RT(tot, r));
   }); }
   function sq_abs() { return retry(function () {
     if (pick([0, 1])) {
@@ -1063,7 +1063,7 @@ window.makeMore = function (H) {
       return W("이차함수 y = ax²의 그래프가 점 " + pt(p4, a4 * p4 * p4) + jo(a4 * p4 * p4, "을") + " 지날 때, 상수 a의 값을 구하세요.", "a = " + num(a4), num(a4 * p4 * p4) + " = a × " + pi(p4) + "²" + (p4 * p4 === 1 ? "" : " = " + p4 * p4 + "a") + " → a = " + num(a4)); }
     var a5 = nz(-3, 3), k5 = nz(-3, 3), c5 = ri(-6, 6), b5 = nz(-5, 5), val = a5 * k5 * k5 + b5 * k5 + c5;
     return W("이차함수 " + m("f(x) = " + poly([[a5, "x²"], [1, "ax"], [c5, ""]]).replace("+ 1ax", "+ ax")) + "에서 f(" + num(k5) + ") = " + num(val) + "일 때, 상수 a의 값을 구하세요.", "a = " + num(b5),
-      num(a5 * k5 * k5) + sc(c5) + (k5 < 0 ? " " + M + " " + ka(-k5, "a") : " + " + ka(k5, "a")) + " = " + num(val) + " → " + ka(k5, "a") + " = " + num(val - a5 * k5 * k5 - c5) + " → a = " + num(b5));
+      num(a5 * k5 * k5) + sc(c5) + (k5 < 0 ? " " + M + " " + ka(-k5, "a") : " + " + ka(k5, "a")) + " = " + num(val) + " → " + ka(k5, "a") + " = " + num(val - a5 * k5 * k5 - c5) + (k5 === 1 ? "" : " → a = " + num(b5)));
   } };
   function pa_std() { return retry(function () {
     var a = pick([Q(1), Q(1), Q(-1), Q(2), Q(-2), Q(3), Q(-3), Q(1, 2), Q(-1, 2)]), p = nz(-4, 4), q = ri(-8, 8);
