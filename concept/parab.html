@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 개념 영상 · 이차함수의 그래프</title>
+<meta name="description" content="공부방 마스코트 또박이가 이차함수 y = ax²의 그래프와 평행이동, 꼭짓점을 짧은 영상으로 설명해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<script src="player.js"></script>
+<script src="voice/parab.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  var OX = 270, OY = 600, U = 36;
+  function pl(t, at, y0, y1) { return T.plane(OX, OY, U, -6, 6, y0 == null ? -2 : y0, y1 || 8, prog(t, at, at + .5)); }
+  function f(a, p, q) { return function (x) { return a * (x - p) * (x - p) + q; }; }
+  function curve(fn, p, col, w) { return T.fnOn(OX, OY, U, fn, -6, 6, p, col, w || 5, [-2.4, 8.4]); }
+  function lab(x, y, s, col, p) { return g(txt(OX + x * U, OY - y * U, m(s), { size: 22, w: 800, fill: col, italic: true }), "", p); }
+  function dotP(x, y, col, p) { return p > 0 ? T.pop('<circle cx="' + (OX + x * U) + '" cy="' + (OY - y * U) + '" r="8" fill="' + col + '" stroke="#fff" stroke-width="3"/>', OX + x * U, OY - y * U, back(p)) : ""; }
+  function head(s, p) { return g(T.rect(60, 124, 420, 70, { r: 22, fill: C.navy2 }) + txt(270, 172, m(s), { size: 34, w: 900, anchor: "middle", fill: C.gold2, italic: true }), "", p); }
+
+  T.video({
+    id: "parab", grade: "중3", title: "이차함수의 그래프",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘이차함수의 그래프’!"],
+        say: ["안녕! 나는 연필 또박이야.", "오늘은 이차함수의 그래프, 포물선을 알아볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "이차함수의 그래프"); } },
+
+      { name: "y = x² 그리기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .2, "pop"], [c[2] + .3, "ding"]]; },
+        sub: ["x 에 −2, −1, 0, 1, 2 를 넣으면", "y = 4, 1, 0, 1, 4 → 매끄럽게 이어요"],
+        say: ["와이는 엑스 제곱의 그래프를 그려 보자.", "엑스에 마이너스 이부터 이까지 넣으면, 와이는 사, 일, 영, 일, 사.", "점들을 매끄럽게 이으면, 이렇게 둥근 그릇 모양이 돼. 이걸 포물선이라고 해!"],
+        draw: function (t, S) {
+          var c = S.c, xs = [-2, -1, 0, 1, 2];
+          var h = head("y = x^{2}", prog(t, c[0] + .3, c[0] + .8));
+          var pts = xs.map(function (x, i) { return dotP(x, x * x, C.red, prog(t, c[1] + .2 + i * .35, c[1] + .5 + i * .35)) + lab(x + .2, x * x + .3, "(" + (x < 0 ? "−" + (-x) : x) + ", " + x * x + ")", C.red, prog(t, c[1] + .4 + i * .35, c[1] + .7 + i * .35) * (Math.abs(x) === 2 ? 1 : 0)); }).join("");
+          return h + pl(t, .2) + pts + curve(f(1, 0, 0), ease(prog(t, c[2] + .3, c[2] + 1.8)), C.blue) + T.mascot(478, 740, .3, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "꼭짓점과 축", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"]]; },
+        sub: ["꼭짓점 (0, 0), 축은 y축", "축을 기준으로 좌우가 똑같아요"],
+        say: ["포물선에서 가장 아래 뾰족한 점을 꼭짓점이라고 해. 와이는 엑스 제곱의 꼭짓점은 원점이야.", "그리고 가운데 접는 선, 축을 기준으로 왼쪽과 오른쪽이 똑같아. 데칼코마니처럼!"],
+        draw: function (t, S) {
+          var c = S.c, k = prog(t, c[1] + .3, c[1] + 1);
+          var axis = k > 0 ? '<line x1="' + OX + '" y1="' + (OY + 2 * U) + '" x2="' + OX + '" y2="' + (OY - 8 * U) + '" stroke="' + C.red + '" stroke-width="4" stroke-dasharray="10 8" opacity="' + k + '"/>' + lab(.3, 7.4, "축", C.red, k) : "";
+          return head("꼭짓점 (0, 0), 축 x = 0", prog(t, 0, .5)) + pl(t, -1) + curve(f(1, 0, 0), 1, C.blue) + axis + dotP(0, 0, C.gold, prog(t, c[0] + .3, c[0] + .8)) + lab(.4, -.8, "꼭짓점", C.orange, prog(t, c[0] + .6, c[0] + 1)) + T.mascot(478, 740, .3, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "a 의 역할", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[1] + .3, "swish"], [c[2] + .3, "swish"]]; },
+        sub: ["|a| 가 크면 폭이 좁아요", "a < 0 이면 위로 볼록 (뒤집혀요)"],
+        say: ["와이는 에이 엑스 제곱에서 에이가 바뀌면 어떻게 될까? 에이가 이면 더 가파르게, 폭이 좁아져.", "에이가 이분의 일이면 폭이 넓어지고,", "에이가 음수면 그릇이 뒤집혀서 위로 볼록한 모양이 돼!"],
+        draw: function (t, S) {
+          var c = S.c;
+          var s = pl(t, -1, -6, 6) + curve(f(1, 0, 0), 1, C.muted, 3) +
+            curve(f(2, 0, 0), ease(prog(t, c[0] + .3, c[0] + 1.3)), C.red) + lab(1.8, 6.3, "y = 2x^{2}", C.red, prog(t, c[0] + 1, c[0] + 1.4)) +
+            curve(f(.5, 0, 0), ease(prog(t, c[1] + .3, c[1] + 1.3)), C.green) + lab(3.6, 4.2, "y = ½x^{2}", C.green, prog(t, c[1] + 1, c[1] + 1.4)) +
+            curve(f(-1, 0, 0), ease(prog(t, c[2] + .3, c[2] + 1.3)), C.wine) + lab(1.6, -4.5, "y = −x^{2}", C.wine, prog(t, c[2] + 1, c[2] + 1.4));
+          var OYs = OY; OY = 420; var out = head("y = ax^{2}", prog(t, 0, .4)) + s; OY = OYs;
+          return out + T.mascot(478, 740, .3, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "위아래로 이동", sfx: function (S) { var c = S.c; return [[c[0] + .4, "whoosh"], [c[1] + .3, "pop"]]; },
+        sub: ["y = x² + 2 는 위로 2만큼", "꼭짓점 (0, 2)"],
+        say: ["와이는 엑스 제곱에 이를 더하면, 모든 점의 와이 값이 이씩 커져. 그래프가 통째로 위로 두 칸 올라가!", "꼭짓점은 영, 이가 돼."],
+        draw: function (t, S) {
+          var c = S.c, k = ease(prog(t, c[0] + .4, c[0] + 1.6));
+          return head("y = x^{2} + 2", prog(t, 0, .5)) + pl(t, -1) + curve(f(1, 0, 0), 1, C.muted, 3) + curve(f(1, 0, 2 * k), 1, C.blue) +
+            (k > 0 && k < 1 ? T.arrow(OX + 2.5 * U, OY - 6.25 * U, OX + 2.5 * U, OY - (6.25 + 2 * k) * U, C.red, 4) : "") + dotP(0, 2, C.gold, prog(t, c[1] + .3, c[1] + .8)) + lab(.4, 1.3, "(0, 2)", C.orange, prog(t, c[1] + .5, c[1] + .9)) +
+            T.mascot(478, 740, .3, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "옆으로 이동", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "whoosh"], [c[2] + .3, "ding"]]; },
+        sub: ["y = (x − 3)² 는 오른쪽으로 3만큼", "x = 3 일 때 0 → 꼭짓점 (3, 0)"],
+        say: ["이번엔 와이는 엑스 빼기 삼의 제곱. 괄호 안이 영이 되는 엑스는 삼이야.", "그래서 꼭짓점이 엑스는 삼인 곳으로, 오른쪽으로 세 칸 움직여.", "빼기 삼인데 오른쪽! 이 부분을 꼭 기억해."],
+        draw: function (t, S) {
+          var c = S.c, k = ease(prog(t, c[1] + .3, c[1] + 1.5));
+          return head("y = (x − 3)^{2}", prog(t, 0, .5)) + pl(t, -1) + curve(f(1, 0, 0), 1, C.muted, 3) + curve(f(1, 3 * k, 0), 1, C.blue) +
+            (k > 0 && k < 1 ? T.arrow(OX, OY + 22, OX + 3 * k * U, OY + 22, C.red, 4) : "") + dotP(3, 0, C.gold, prog(t, c[1] + 1.4, c[1] + 1.8)) + lab(3.3, -.8, "(3, 0)", C.orange, prog(t, c[1] + 1.5, c[1] + 1.9)) +
+            g(T.rect(330, 220, 180, 64, { r: 18, fill: C.red }) + txt(420, 262, "− 3 → 오른쪽!", { size: 24, w: 900, anchor: "middle", fill: "#fff" }), "", prog(t, c[2] + .3, c[2] + .7)) + T.mascot(478, 740, .3, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["y = (x − 3)² 은 왼쪽이 아니라", "오른쪽으로 3만큼!"],
+        say: ["가장 많이 하는 실수!", "빼기 삼이 보이니까 왼쪽으로 세 칸이라고 생각하는 거야.", "괄호 안이 영이 되는 엑스를 찾아 봐. 엑스는 삼, 그러니까 오른쪽이야!"],
+        draw: function (t, S) { return T.oops(t, S, ["y = (x − 3)^{2}", "왼쪽으로 3, 꼭짓점 (−3, 0)"], ["y = (x − 3)^{2}", "오른쪽으로 3, 꼭짓점 (3, 0)"], { size: 26 }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["y = a(x − p)² + q 의 꼭짓점 (p, q)", "a 는 모양, p 는 옆, q 는 위아래"],
+        say: ["핵심을 정리해 볼게.", "에이는 그래프의 모양이야. 양수면 아래로 볼록, 음수면 위로 볼록. 클수록 폭이 좁아.", "괄호 안 엑스 빼기 피는 오른쪽으로 피만큼, 뒤에 더한 큐는 위로 큐만큼 이동해.", "그래서 꼭짓점은 피, 큐야!"],
+        draw: function (t, S) { return T.summary(t, S, "이차함수 그래프 정리", [["a: 모양 (부호 → 볼록 방향,", "|a| 크면 폭 좁게)"], ["(x − p): 오른쪽으로 p,", "+ q: 위로 q"], ["y = a(x − p)^{2} + q", "꼭짓점 (p, q)"]]); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "y = (x − 3)² + 1 의 꼭짓점은? 정답은 (3, 1)!",
+        sub: function (t, S) { return t < S.c[1] ? ["y = (x − 3)² + 1 의 꼭짓점은?", "3초 안에 생각해 봐!"] : ["정답은 (3, 1)!", "오른쪽으로 3, 위로 1"]; },
+        say: ["퀴즈! 와이는 엑스 빼기 삼의 제곱 더하기 일. 꼭짓점은?", { text: "정답은 삼, 일! 오른쪽으로 세 칸, 위로 한 칸이야.", gap: 3.4 }, "숙제에서 확인해 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, m("y = (x − 3)^{2} + 1"), "(3, 1)"); } }
+    ]
+  });
+
+})();
+</script>
+</body>
+</html>

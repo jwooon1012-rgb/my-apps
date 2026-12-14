@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 개념 영상 · 문자와 식</title>
+<meta name="description" content="공부방 마스코트 또박이가 곱셈 기호 생략, 식의 값, 동류항 정리를 짧은 영상으로 설명해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<script src="player.js"></script>
+<script src="voice/expr.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  function tileX(x, y, lab, col, op) { return g(T.rect(x - 30, y - 30, 60, 60, { r: 14, fill: col, stroke: C.navy2, sw: 2.5 }) + txt(x, y + 11, lab, { size: 28, w: 900, anchor: "middle", fill: C.navy2, italic: true }), "", op); }
+  function res(y, s, p, size) { return p > 0 ? T.pop(T.rect(40, y, 460, 84, { r: 24, fill: C.navy2 }) + txt(270, y + 56, m(s), { size: size || 40, w: 900, anchor: "middle", fill: C.gold2, italic: true }), 270, y + 42, back(p)) : ""; }
+
+  T.video({
+    id: "expr", grade: "중1", title: "문자와 식",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘문자와 식’을 알아볼게!"],
+        say: ["안녕! 나는 연필 또박이야.", "오늘은 문자를 쓴 식, 곱셈 기호 생략과 식의 값을 알아볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "문자와 식"); } },
+
+      { name: "문자로 나타내기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "ding"]]; },
+        sub: ["한 개 500원인 사탕 x개", "→ 500 × x 원 = 500x 원"],
+        say: ["한 개에 오백 원인 사탕을 몇 개 살지 모를 때, 개수를 엑스라고 하면 편해.", "값은 오백 곱하기 엑스 원.", "곱하기 기호를 빼고 오백 엑스라고 짧게 써!"],
+        draw: function (t, S) {
+          var c = S.c;
+          var candy = [0, 1, 2].map(function (i) { return g('<circle cx="' + (150 + i * 120) + '" cy="210" r="34" fill="' + [C.red, C.gold, C.blue][i] + '"/><path d="M' + (116 + i * 120) + ' 210 l-22 -14 v28z M' + (184 + i * 120) + ' 210 l22 -14 v28z" fill="' + [C.red, C.gold, C.blue][i] + '"/>', "", prog(t, c[0] + .3 + i * .2, c[0] + .6 + i * .2)); }).join("");
+          var lab = g(txt(270, 290, "한 개 500원 × x개", { size: 32, w: 900, anchor: "middle", fill: C.navy2 }), "", prog(t, c[0] + 1, c[0] + 1.4));
+          var e = T.steps(t, [{ s: "500 × x (원)", at: c[1] + .3, y: 380, size: 42, italic: true }]);
+          return candy + lab + e + T.down(270, 420, t, c[2]) + res(450, "500x (원)", prog(t, c[2] + .3, c[2] + .8), 44) + T.mascot(455, 700, .45, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "곱셈 기호 생략", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "pop"], [c[3] + .3, "ding"]]; },
+        sub: ["수는 문자 앞에, 1은 생략", "a × b = ab,  a × a = a²"],
+        say: ["곱셈 기호를 생략할 때 규칙이 있어. 수는 문자 앞에 써. 엑스 곱하기 삼은 삼 엑스.", "일 곱하기 엑스는 일을 빼고 그냥 엑스. 마이너스 일이면 마이너스 엑스.", "문자끼리는 알파벳 순서로, 에이 곱하기 비는 에이비.", "같은 문자를 곱하면 거듭제곱으로, 에이 곱하기 에이는 에이 제곱!"],
+        draw: function (t, S) {
+          var c = S.c;
+          function r(y, a, b, at) { var p = prog(t, at, at + .5); return g(T.rect(50, y, 440, 80, { r: 20, fill: "#fff", stroke: C.gold, sw: 2.5 }) + txt(150, y + 52, m(a), { size: 34, w: 800, anchor: "middle", fill: C.muted, italic: true }) + T.arrow(235, y + 40, 295, y + 40, C.gold, 4) + txt(390, y + 52, m(b), { size: 38, w: 900, anchor: "middle", fill: C.navy2, italic: true }), "translate(" + (1 - ease(p)) * 30 + " 0)", p); }
+          return r(130, "x × 3", "3x", c[0] + .3) + r(225, "1 × x", "x", c[1] + .3) + r(320, "a × b", "ab", c[2] + .3) + r(415, "a × a", "a^{2}", c[3] + .3) + T.mascot(455, 690, .45, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "식의 값", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
+        sub: ["x = −2 일 때 3x + 5 의 값", "3 × (−2) + 5 = −1"],
+        say: ["문자에 수를 넣어서 계산한 값을 식의 값이라고 해. 엑스가 마이너스 이일 때, 삼 엑스 더하기 오의 값을 구해 볼게.", "엑스 자리에 마이너스 이를 넣는데, 음수는 꼭 괄호로 감싸서 넣어!", "삼 곱하기 마이너스 이는 마이너스 육, 더하기 오는 마이너스 일!"],
+        draw: function (t, S) {
+          var c = S.c, k = ease(prog(t, c[1] + .3, c[1] + 1.2));
+          var top = g(T.rect(150, 124, 240, 60, { r: 18, fill: C.sky }) + txt(270, 165, "x = −2", { size: 32, w: 900, anchor: "middle", fill: C.blue, italic: true }), "", prog(t, c[0] + .3, c[0] + .7));
+          var e = g(txt(270, 270, "3x + 5", { size: 52, w: 900, anchor: "middle", fill: C.navy2, italic: true }), "", prog(t, c[0] + .5, c[0] + 1));
+          var fly = k > 0 && k < 1 ? g(T.rect(200 - 30, 165 + 60 * k, 70, 44, { r: 12, fill: C.gold2 }) + txt(205, 196 + 60 * k, "(−2)", { size: 24, w: 900, anchor: "middle", fill: C.red }), "", 1) : "";
+          var sub = t > c[1] + 1.2 ? g(txt(270, 370, "3 × (−2) + 5", { size: 44, w: 900, anchor: "middle", fill: C.navy2 }) + T.hl(150, 330, 0, 0, 0), "", prog(t, c[1] + 1.2, c[1] + 1.6)) : "";
+          var st = T.steps(t, [{ s: "= −6 + 5", at: c[2] + .3, y: 450, size: 42, w: 800 }]);
+          return top + e + fly + sub + st + res(490, "= −1", prog(t, c[2] + 1.2, c[2] + 1.7), 46) + T.mascot(462, 700, .4, t, { talk: S.talk(t), point: t > c[1] && t < c[2], tilt: -6 });
+        } },
+
+      { name: "동류항 정리", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
+        sub: ["문자가 같은 항(동류항)끼리 모아요", "3x + 2 + 5x − 6 = 8x − 4"],
+        say: ["삼 엑스 더하기 이 더하기 오 엑스 빼기 육, 이걸 간단히 해 볼게.", "엑스가 붙은 항끼리, 수만 있는 항끼리 모아. 문자가 같은 항을 동류항이라고 해.", "삼 엑스와 오 엑스를 더하면 팔 엑스, 이와 마이너스 육을 더하면 마이너스 사. 그래서 팔 엑스 빼기 사!"],
+        draw: function (t, S) {
+          var c = S.c, k = ease(prog(t, c[1] + .3, c[1] + 1.4));
+          var e = g(txt(270, 200, "3x + 2 + 5x − 6", { size: 44, w: 900, anchor: "middle", fill: C.navy2, italic: true }), "", prog(t, c[0] + .3, c[0] + .8));
+          function grp(x0, x1, y0, y1, lab, col) { var x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k; return g(T.rect(x - 56, y - 36, 112, 60, { r: 16, fill: col }) + txt(x, y + 6, lab, { size: 32, w: 900, anchor: "middle", fill: C.navy2, italic: true }), "", prog(t, c[1] + .1, c[1] + .4)); }
+          var tiles = grp(130, 140, 250, 320, "3x", "#dbe6f5") + grp(330, 270, 250, 320, "+ 5x", "#dbe6f5") + grp(220, 140, 250, 420, "+ 2", C.gold2) + grp(420, 270, 250, 420, "− 6", C.gold2);
+          var r1 = g(txt(400, 330, "= 8x", { size: 36, w: 900, fill: C.blue, italic: true }) + txt(400, 430, "= −4", { size: 36, w: 900, fill: C.orange, italic: true }), "", prog(t, c[2] + .3, c[2] + .8));
+          return e + tiles + r1 + res(490, "8x − 4", prog(t, c[2] + 1.5, c[2] + 2), 46) + T.mascot(462, 700, .4, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["음수를 넣을 때 괄호를 빼먹으면", "−2² 처럼 엉뚱한 값이 나와요"],
+        say: ["식의 값에서 정말 많이 하는 실수!", "엑스가 마이너스 이일 때 엑스 제곱을 계산하면서 괄호 없이 마이너스 이의 제곱이라고 쓰면, 마이너스 사가 돼 버려.", "괄호로 감싸서 마이너스 이 전체를 제곱해야 사가 나와!"],
+        draw: function (t, S) { return T.oops(t, S, ["x = −2 일 때 x^{2}", "= −2^{2} = −4"], ["x = −2 일 때 x^{2}", "= (−2)^{2} = 4"], { size: 32 }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["수는 앞, 1 생략, 같은 문자는 거듭제곱", "음수는 괄호, 동류항끼리 모으기"],
+        say: ["핵심을 정리해 볼게.", "곱셈 기호를 생략할 땐 수를 앞에, 일은 생략, 같은 문자는 거듭제곱으로.", "식의 값을 구할 땐 음수를 꼭 괄호에 넣어서 대입해.", "식을 간단히 할 땐 동류항끼리 모아!"],
+        draw: function (t, S) { return T.summary(t, S, "문자와 식 정리", [["x × 3 = 3x,  1 × x = x,", "a × a = a^{2}"], ["음수는 괄호로 감싸서", "대입하기"], ["동류항(문자가 같은 항)", "끼리 모아 계산하기"]]); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "a = −3 일 때 2a + 7 의 값은? 정답은 1!",
+        sub: function (t, S) { return t < S.c[1] ? ["a = −3 일 때 2a + 7 의 값은?", "3초 안에 생각해 봐!"] : ["정답은 1!", "2 × (−3) + 7 = 1"]; },
+        say: ["퀴즈! 에이가 마이너스 삼일 때, 이 에이 더하기 칠의 값은?", { text: "정답은 일! 이 곱하기 마이너스 삼은 마이너스 육, 더하기 칠은 일이야.", gap: 3.4 }, "숙제에서 확인해 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "a = −3 일 때 2a + 7", "1"); } }
+    ]
+  });
+
+})();
+</script>
+</body>
+</html>

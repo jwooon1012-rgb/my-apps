@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 유형 풀이 · 최대 몇 개까지 살 수 있을까</title>
+<meta name="description" content="정해진 돈으로 최대 몇 개를 살 수 있는지 일차부등식으로 구하는 유형을 풀어요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<script src="player.js"></script>
+<script src="voice/ineq-sol.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  /* 빵·우유 그림 */
+  function bread(x, y, s) { return g('<rect x="-26" y="-14" width="52" height="34" rx="10" fill="#d9a35c"/><ellipse cx="0" cy="-14" rx="30" ry="18" fill="#e7b96f"/><path d="M-14 -16 q6 -8 12 0 M2 -16 q6 -8 12 0" stroke="#b7823e" stroke-width="3" fill="none"/>', "translate(" + x + " " + y + ") scale(" + s + ")"); }
+  function milk(x, y, s) { return g('<path d="M-18 -30 L18 -30 L22 -14 L22 30 L-22 30 L-22 -14Z" fill="#fff" stroke="' + C.blue + '" stroke-width="3"/><path d="M-18 -30 L0 -44 L18 -30" fill="' + C.blue + '"/><rect x="-22" y="2" width="44" height="14" fill="' + C.sky + '"/>', "translate(" + x + " " + y + ") scale(" + s + ")"); }
+
+  T.video({
+    id: "ineq-sol", kind: "sol", of: "ineq", grade: "중2", title: "최대 몇 개까지 살 수 있을까",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 오늘은 유형 풀이 시간이야.", "최대 몇 개까지 살 수 있을까?"],
+        say: ["안녕! 오늘은 유형 풀이 시간이야.", "돈이 정해져 있을 때 최대 몇 개까지 살 수 있는지, 부등식으로 풀어 볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "최대 몇 개 살 수 있을까", "오늘의 유형"); } },
+
+      { name: "문제 읽기", sfx: function (S) { var c = S.c; return [[.1, "pop"], [c[1] + .2, "pop"], [c[2] + .2, "pop"]]; },
+        sub: ["빵 800원, 우유 1200원, 합해서 10개", "10000원 이하로 사려면 우유는 최대 몇 개?"],
+        say: ["문제를 같이 읽어 보자.", "한 개에 팔백 원인 빵과 천이백 원인 우유를 합해서 열 개 사려고 해.", "전체 값이 만 원 이하가 되게 하려면, 우유는 최대 몇 개까지 살 수 있을까?"],
+        draw: function (t, S) {
+          var c = S.c;
+          var items = g(bread(160, 370, 1.4) + txt(160, 440, "800원", { size: 26, w: 800, anchor: "middle", fill: C.orange }) + milk(380, 370, 1.4) + txt(380, 440, "1200원", { size: 26, w: 800, anchor: "middle", fill: C.blue }) +
+            txt(270, 380, "+", { size: 40, w: 900, anchor: "middle", fill: C.muted }), "", prog(t, c[1] + .2, c[1] + .7));
+          var cnt = g(T.rect(90, 470, 360, 64, { r: 20, fill: C.navy2 }) + txt(270, 512, "합해서 10개, 10000원 이하", { size: 26, w: 900, anchor: "middle", fill: C.gold2 }), "", prog(t, c[2] + .2, c[2] + .7));
+          return T.problem(t, ["빵(800원)과 우유(1200원)를 합하여 10개", "사고 10000원 이하로 내려고 합니다.", "우유는 최대 몇 개까지 살 수 있나요?"], { size: 23, lh: 36 }) + items + cnt +
+            T.mascot(460, 700, .42, t, { talk: S.talk(t), think: t > c[2], tilt: -6 });
+        } },
+
+      { name: "x 정하기", sfx: function (S) { var c = S.c; return [[c[0] + .2, "pop"], [c[1] + .3, "pop"]]; },
+        sub: ["구하는 것(우유)을 x개로", "빵은 (10 − x)개"],
+        say: ["구하는 게 우유의 개수니까, 우유를 엑스 개라고 할게.", "합해서 열 개니까, 빵은 십 빼기 엑스 개야."],
+        draw: function (t, S) {
+          var c = S.c;
+          var a = g(milk(150, 230, 1.5) + txt(270, 246, "우유 = x개", { size: 38, w: 900, fill: C.blue }), "translate(-40 0)", prog(t, c[0] + .2, c[0] + .7));
+          var b = g(bread(150, 380, 1.5) + txt(270, 396, "빵 = (10 − x)개", { size: 38, w: 900, fill: C.orange }), "translate(-40 0)", prog(t, c[1] + .3, c[1] + .8));
+          return a + b + T.bubble(70, 480, 340, "구하는 것을 x로!", prog(t, c[0] + .8, c[0] + 1.3), { tail: .85 }) + T.mascot(450, 690, .5, t, { talk: S.talk(t), point: true, tilt: -6 });
+        } },
+
+      { name: "식 세우기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "ding"]]; },
+        sub: ["(빵 값) + (우유 값) ≤ 10000", "800(10 − x) + 1200x ≤ 10000"],
+        say: ["빵 값은 팔백 곱하기 십 빼기 엑스.", "우유 값은 천이백 곱하기 엑스.", "둘을 더한 값이 만 원 이하니까, 작거나 같다 기호를 써!"],
+        draw: function (t, S) {
+          var c = S.c;
+          function blk(x, w, top, bot, col, p) { return g(T.rect(x, 160, w, 120, { r: 20, fill: "#fff", stroke: col, sw: 3 }) + txt(x + w / 2, 206, top, { size: 22, w: 700, anchor: "middle", fill: col }) + txt(x + w / 2, 252, bot, { size: 28, w: 900, anchor: "middle", fill: C.navy2, italic: true }), "", p); }
+          var s = blk(30, 220, "빵 값", "800(10 − x)", C.orange, prog(t, c[0] + .3, c[0] + .8)) + g(txt(270, 232, "+", { size: 40, w: 900, anchor: "middle", fill: C.muted }), "", prog(t, c[1], c[1] + .3)) +
+            blk(290, 220, "우유 값", "1200x", C.blue, prog(t, c[1] + .3, c[1] + .8));
+          var le = t > c[2] ? T.pop(T.rect(140, 310, 260, 74, { r: 22, fill: C.gold2 }) + txt(270, 360, "≤ 10000", { size: 40, w: 900, anchor: "middle", fill: C.navy2 }), 270, 345, back(prog(t, c[2] + .3, c[2] + .8))) : "";
+          var full = T.steps(t, [{ s: "800(10 − x) + 1200x ≤ 10000", at: c[2] + 1, y: 470, size: 32, italic: true, w: 900 }]);
+          var tip = g(txt(270, 530, "‘이하’는 ≤ (같아도 돼요)", { size: 26, w: 800, anchor: "middle", fill: C.red }), "", prog(t, c[2] + 1.4, c[2] + 1.8));
+          return s + le + full + tip + T.mascot(460, 700, .42, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "풀기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "ding"]]; },
+        sub: ["8000 + 400x ≤ 10000", "400x ≤ 2000 → x ≤ 5"],
+        say: ["괄호를 풀고 정리하면, 팔천 더하기 사백 엑스는 만 이하.", "팔천을 옮기면, 사백 엑스는 이천 이하.", "양변을 사백으로 나누면, 엑스는 오 이하!"],
+        draw: function (t, S) {
+          var c = S.c;
+          var st = T.steps(t, [{ s: "800(10 − x) + 1200x ≤ 10000", at: 0, y: 170, size: 28, italic: true, fill: C.muted },
+            { s: "8000 + 400x ≤ 10000", at: c[0] + .3, y: 250, size: 36, italic: true },
+            { s: "400x ≤ 2000", at: c[1] + .3, y: 330, size: 36, italic: true }]);
+          var ans = t > c[2] + .3 ? T.pop(T.rect(170, 380, 200, 80, { r: 22, fill: C.navy2 }) + txt(270, 434, "x ≤ 5", { size: 42, w: 900, anchor: "middle", fill: C.gold2, italic: true }), 270, 420, back(prog(t, c[2] + .3, c[2] + .8))) : "";
+          var nl = g(T.numline(270, 560, 40, -1, 9, 1) + '<line x1="' + (270 + 5 * 40) + '" y1="560" x2="' + (270 - 1.6 * 40) + '" y2="560" stroke="' + C.red + '" stroke-width="7" stroke-linecap="round"/>' +
+            '<circle cx="' + (270 + 5 * 40) + '" cy="560" r="10" fill="' + C.red + '"/>', "translate(-200 0)", prog(t, c[2] + .8, c[2] + 1.3));
+          return st + T.down(270, 205, t, c[0] + .2) + T.down(270, 290, t, c[1] + .2) + ans + nl + T.mascot(470, 720, .36, t, { talk: S.talk(t), cheer: t > c[2] + 1, tilt: -6 });
+        } },
+
+      { name: "답 정하기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "ding"]]; },
+        sub: ["x 는 5 이하인 자연수", "우유는 최대 5개"],
+        say: ["엑스는 우유의 개수니까 자연수야. 오 이하인 자연수 중에서 가장 큰 수는 오.", "그래서 우유는 최대 다섯 개! 확인하면 빵 다섯 개에 사천 원, 우유 다섯 개에 육천 원, 딱 만 원이야."],
+        draw: function (t, S) {
+          var c = S.c;
+          var nums = [1, 2, 3, 4, 5].map(function (n, i) {
+            var p = prog(t, c[0] + .3 + i * .15, c[0] + .6 + i * .15);
+            return g(T.rect(50 + i * 92, 180, 76, 76, { r: 18, fill: n === 5 && t > c[1] ? C.navy2 : "#fff", stroke: C.navy, sw: 3 }) + txt(88 + i * 92, 232, String(n), { size: 36, w: 900, anchor: "middle", fill: n === 5 && t > c[1] ? C.gold2 : C.navy2 }), "", p);
+          }).join("");
+          var milks = t > c[1] ? [0, 1, 2, 3, 4].map(function (i) { return T.pop(milk(90 + i * 90, 340, 1), 90 + i * 90, 340, back(prog(t, c[1] + .3 + i * .12, c[1] + .7 + i * .12))); }).join("") : "";
+          var chk = T.steps(t, [{ s: "4000 + 6000 = 10000 ✓", at: c[1] + 2, y: 470, size: 32, fill: C.green }]);
+          var ans = t > c[1] + .8 ? T.pop(T.rect(110, 510, 320, 84, { r: 24, fill: C.navy2 }) + txt(270, 566, "우유 최대 5개", { size: 38, w: 900, anchor: "middle", fill: C.gold2 }), 270, 550, back(prog(t, c[1] + .8, c[1] + 1.3))) : "";
+          return nums + milks + chk + ans + T.mascot(470, 720, .36, t, { talk: S.talk(t), cheer: t > c[1] + 1, tilt: -6 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["‘이하’를 < 로 쓰면", "답이 하나 작아져요"],
+        say: ["많이 하는 실수!", "이하를 작다 기호로 쓰면, 엑스는 오보다 작다가 되어 답이 네 개가 돼.", "이하, 이상은 같아도 되니까 등호가 들어간 기호를 써야 해!"],
+        draw: function (t, S) { return T.oops(t, S, ["… < 10000", "x < 5 → 최대 4개"], ["… ≤ 10000", "x ≤ 5 → 최대 5개"], { size: 32 }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["구하는 것을 x로, 나머지는 (전체 − x)", "부등식 풀고 → 자연수 중 가장 큰 수"],
+        say: ["핵심을 정리해 볼게.", "첫째, 구하는 것을 엑스로, 나머지는 전체 빼기 엑스로 놓아.", "둘째, 이하는 작거나 같다, 이상은 크거나 같다 기호로 식을 세워.", "셋째, 풀어서 나온 범위에서 조건에 맞는 가장 큰 자연수를 골라!"],
+        draw: function (t, S) { return T.summary(t, S, "이 유형 핵심 정리", [["구하는 것 = x,", "나머지 = (전체 − x)"], ["이하 → ≤,  이상 → ≥", "로 식 세우기"], ["범위에서 가장 큰", "자연수 고르기"]]); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "한 권에 700원인 공책을 5000원 이하로 사려면 최대 몇 권? 정답은 7권!",
+        sub: function (t, S) { return t < S.c[1] ? ["한 권 700원 공책, 5000원 이하로", "최대 몇 권?"] : ["정답은 7권!", "700x ≤ 5000 → x ≤ 7.1…"]; },
+        say: ["퀴즈! 한 권에 칠백 원인 공책을 오천 원 이하로 사려면, 최대 몇 권까지 살 수 있을까?", { text: "정답은 일곱 권! 칠백 엑스는 오천 이하, 엑스는 칠 점 일 정도니까 자연수는 칠이야.", gap: 3.4 }, "문제지에서 같은 유형을 풀어 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "700원 공책, 5000원 이하로 최대 몇 권?", "7권", { qsize: 23 }); } }
+    ]
+  });
+
+})();
+</script>
+</body>
+</html>

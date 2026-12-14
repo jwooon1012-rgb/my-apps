@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 유형 풀이 · 길을 낸 땅의 넓이</title>
+<meta name="description" content="땅에 길을 낸 뒤 남은 넓이로 길의 폭을 구하는 이차방정식 활용 문제를 풀어요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<script src="player.js"></script>
+<script src="voice/quad-sol.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  /* 땅 그림: 가로 W px, 세로 H px, 길 폭 r px, 길 위치 k (0: 가운데, 1: 가장자리로 밀기) */
+  function field(x0, y0, W, H, r, k, o) {
+    o = o || {};
+    var vx = x0 + (W - r) * (.45 + .55 * k), hy = y0 + (H - r) * (.5 + .5 * k);
+    var s = T.rect(x0, y0, W, H, { r: 8, fill: "#cfe6c4", stroke: C.green, sw: 3 });
+    if (o.area) s += T.rect(x0, y0, W - r, H - r, { r: 6, fill: "#a9d39a", op: o.area });
+    s += '<rect x="' + vx + '" y="' + y0 + '" width="' + r + '" height="' + H + '" fill="#e8dcc0"/>' + '<rect x="' + x0 + '" y="' + hy + '" width="' + W + '" height="' + r + '" fill="#e8dcc0"/>';
+    s += '<rect x="' + x0 + '" y="' + y0 + '" width="' + W + '" height="' + H + '" rx="8" fill="none" stroke="' + C.green + '" stroke-width="3"/>';
+    s += txt(x0 + W / 2, y0 - 14, o.wl || "20 m", { size: 24, w: 800, anchor: "middle", fill: C.navy2 }) + txt(x0 - 12, y0 + H / 2 + 8, o.hl || "15 m", { size: 24, w: 800, anchor: "end", fill: C.navy2 });
+    if (o.x) s += txt(vx + r / 2, y0 + H + 30, "x", { size: 24, w: 800, anchor: "middle", fill: C.orange, italic: true }) + txt(x0 + W + 12, hy + r / 2 + 8, "x", { size: 24, w: 800, fill: C.orange, italic: true });
+    if (o.dims) s += g(txt(x0 + (W - r) / 2, y0 + (H - r) / 2 - 6, "20 − x", { size: 30, w: 900, anchor: "middle", fill: C.navy2, italic: true }) +
+      txt(x0 + (W - r) / 2, y0 + (H - r) / 2 + 34, "× (15 − x)", { size: 30, w: 900, anchor: "middle", fill: C.navy2, italic: true }), "", o.dims);
+    return s;
+  }
+
+  T.video({
+    id: "quad-sol", kind: "sol", of: "quad", grade: "중3", title: "길을 낸 땅의 넓이",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 오늘은 유형 풀이 시간이야.", "이차방정식의 활용: 길을 낸 땅!"],
+        say: ["안녕! 오늘은 유형 풀이 시간이야.", "땅에 길을 내는 이차방정식 활용 문제를 풀어 볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "길을 낸 땅의 넓이", "오늘의 유형"); } },
+
+      { name: "문제 읽기", sfx: function (S) { var c = S.c; return [[.1, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "pop"]]; },
+        sub: ["가로 20 m, 세로 15 m 땅에 길을 냈어요", "남은 넓이 204 m², 길의 폭은?"],
+        say: ["문제를 같이 읽어 보자.", "가로 이십 미터, 세로 십오 미터인 땅에 폭이 같은 길을 가로, 세로로 하나씩 냈어.", "길을 뺀 땅의 넓이가 이백사 제곱미터일 때, 길의 폭을 구하는 문제야."],
+        draw: function (t, S) {
+          var c = S.c;
+          return T.problem(t, ["가로 20 m, 세로 15 m인 땅에 폭이 같은", "길을 가로, 세로로 하나씩 냈더니 남은", "땅의 넓이가 204 m²였어요. 길의 폭은?"], { size: 24, lh: 36 }) +
+            g(field(110, 360, 320, 240, 34, 0, { x: t > c[2] }), "", prog(t, c[1] + .3, c[1] + .9)) +
+            T.mascot(470, 720, .4, t, { talk: S.talk(t), think: t > c[2], tilt: -6 });
+        } },
+
+      { name: "길을 밀기", sfx: function (S) { var c = S.c; return [[c[1] + .1, "whoosh"], [c[2] + .2, "pop"], [c[3] + .3, "ding"]]; },
+        sub: ["길을 가장자리로 밀어도 남은 넓이는 같아요", "(20 − x)(15 − x) = 204"],
+        say: ["길의 폭을 엑스 미터라고 할게.", "여기서 꿀팁! 길을 땅의 가장자리로 쭉 밀어도, 남은 땅의 넓이는 그대로야.", "그러면 남은 땅은 가로 이십 빼기 엑스, 세로 십오 빼기 엑스인 직사각형이 돼.", "그래서 식은, 이십 빼기 엑스 곱하기 십오 빼기 엑스는 이백사!"],
+        draw: function (t, S) {
+          var c = S.c, k = ease(prog(t, c[1] + .1, c[1] + 1.6));
+          var tag = g(T.rect(150, 124, 240, 56, { r: 18, fill: C.navy2 }) + txt(270, 162, "길의 폭 = x m", { size: 28, w: 900, anchor: "middle", fill: C.gold2 }), "", prog(t, 0, .5));
+          var f = field(110, 240, 320, 240, 34, k, { x: true, area: prog(t, c[2], c[2] + .5), dims: prog(t, c[2] + .2, c[2] + .7) });
+          var eq = t > c[3] ? T.pop(T.rect(40, 540, 460, 90, { r: 24, fill: C.navy2 }) + txt(270, 600, "(20 − x)(15 − x) = 204", { size: 38, w: 900, anchor: "middle", fill: "#fff", italic: true }), 270, 585, back(prog(t, c[3] + .3, c[3] + .9))) : "";
+          return tag + f + eq + T.mascot(470, 720, .4, t, { talk: S.talk(t), point: t > c[1] && t < c[2], tilt: -6 });
+        } },
+
+      { name: "식 풀기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "pop"], [c[3] + .3, "ding"]]; },
+        sub: ["전개해서 정리하면 x² − 35x + 96 = 0", "(x − 3)(x − 32) = 0 → x = 3 또는 32"],
+        say: ["괄호를 풀어서 전개하면, 엑스 제곱 빼기 삼십오 엑스 더하기 삼백은 이백사.", "이백사를 옮기면, 엑스 제곱 빼기 삼십오 엑스 더하기 구십육은 영.", "곱해서 구십육, 더해서 마이너스 삼십오인 두 수는 마이너스 삼과 마이너스 삼십이야.", "그래서 엑스는 삼 또는 삼십이!"],
+        draw: function (t, S) {
+          var c = S.c;
+          var top = g(txt(270, 160, "(20 − x)(15 − x) = 204", { size: 34, w: 800, anchor: "middle", fill: C.muted, italic: true }), "", prog(t, 0, .4));
+          var st = T.steps(t, [
+            { s: m("x^{2} − 35x + 300 = 204"), at: c[0] + .3, y: 240, size: 36, italic: true },
+            { s: m("x^{2} − 35x + 96 = 0"), at: c[1] + .3, y: 330, size: 40, italic: true, w: 900 },
+            { s: "(x − 3)(x − 32) = 0", at: c[2] + .3, y: 420, size: 40, italic: true, w: 900 }]);
+          var hint = g(T.rect(330, 440, 180, 70, { r: 16, fill: C.sky }) + txt(420, 470, "곱 96, 합 −35", { size: 20, w: 800, anchor: "middle", fill: C.blue }) + txt(420, 498, "→ −3, −32", { size: 20, w: 800, anchor: "middle", fill: C.blue }), "", prog(t, c[2] + .6, c[2] + 1));
+          var ans = t > c[3] + .3 ? T.pop(T.rect(60, 540, 300, 80, { r: 22, fill: C.navy2 }) + txt(210, 593, "x = 3 또는 32", { size: 36, w: 900, anchor: "middle", fill: C.gold2, italic: true }), 210, 580, back(prog(t, c[3] + .3, c[3] + .8))) : "";
+          return top + T.down(270, 280, t, c[1]) + T.down(270, 370, t, c[2]) + st + hint + ans + T.mascot(450, 700, .42, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "답 고르기", sfx: function (S) { var c = S.c; return [[c[1] + .2, "wrong"], [c[2] + .2, "correct"], [c[2] + .8, "ding"]]; },
+        sub: ["길의 폭은 15 m보다 좁아야 해요", "x = 32 는 안 돼요 → 답 3 m"],
+        say: ["답이 두 개 나왔는데, 둘 다 될까?", "길의 폭이 삼십이 미터면 세로 십오 미터보다 넓어서 말이 안 돼.", "그래서 길의 폭은 삼 미터! 확인해 보면 십칠 곱하기 십이는 이백사, 딱 맞아!"],
+        draw: function (t, S) {
+          var c = S.c;
+          var cond = g(T.rect(40, 130, 460, 80, { r: 22, fill: C.sky }) + txt(270, 182, "조건: 0 < x < 15", { size: 32, w: 900, anchor: "middle", fill: C.blue, italic: true }), "", prog(t, 0, .5));
+          function cand(x, v, ok, at) {
+            var p = prog(t, at - .3, at), pm = prog(t, at + .2, at + .6);
+            return g(T.rect(x, 250, 200, 120, { r: 24, stroke: ok ? C.green : C.red, sw: 3, fill: ok ? "#e6f3ec" : "#fbecea" }) + txt(x + 100, 326, "x = " + v, { size: 40, w: 900, anchor: "middle", fill: C.navy2, italic: true }) +
+              (pm > 0 ? T.pop(ok ? '<circle cx="' + (x + 180) + '" cy="262" r="26" fill="' + C.green + '"/><circle cx="' + (x + 180) + '" cy="262" r="12" fill="none" stroke="#fff" stroke-width="5"/>' :
+                '<circle cx="' + (x + 180) + '" cy="262" r="26" fill="' + C.red + '"/><path d="M' + (x + 170) + ' 252 l20 20 m0 -20 l-20 20" stroke="#fff" stroke-width="5" stroke-linecap="round"/>', x + 180, 262, back(pm)) : ""), "", p);
+          }
+          var chk = T.steps(t, [{ s: "17 × 12 = 204", at: c[2] + .6, y: 450, size: 38, italic: true, fill: C.green }]);
+          var ans = t > c[2] + .8 ? T.pop(T.rect(120, 490, 300, 84, { r: 24, fill: C.navy2 }) + txt(270, 545, "길의 폭: 3 m", { size: 38, w: 900, anchor: "middle", fill: C.gold2 }), 270, 530, back(prog(t, c[2] + .8, c[2] + 1.3))) : "";
+          return cond + cand(50, "3", true, c[2]) + cand(290, "32", false, c[1]) + chk + ans + T.mascot(450, 700, .42, t, { talk: S.talk(t), cheer: t > c[2] + 1, tilt: -6 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["나온 답을 모두 쓰면 틀려요", "조건에 맞는지 꼭 확인!"],
+        say: ["많이 하는 실수!", "이차방정식에서 나온 답을 확인 없이 둘 다 쓰는 거야.", "활용 문제는 꼭 길이, 개수 같은 조건에 맞는 답만 골라야 해!"],
+        draw: function (t, S) { return T.oops(t, S, ["답: 3 m 또는 32 m"], ["0 < x < 15 이므로", "답: 3 m"], { size: 32, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["길을 가장자리로 밀기 → 직사각형", "식 세우고 풀고 → 조건 확인"],
+        say: ["핵심을 정리해 볼게.", "첫째, 길은 가장자리로 밀어도 남은 넓이가 같아.", "둘째, 남은 직사각형의 가로 곱하기 세로로 식을 세워.", "셋째, 풀어서 나온 답이 조건에 맞는지 꼭 확인!"],
+        draw: function (t, S) { return T.summary(t, S, "이 유형 핵심 정리", [["길은 가장자리로 밀어도", "남은 넓이가 같아요"], ["(가로 − x)(세로 − x)", "= 남은 넓이"], ["나온 답이 조건에 맞는지", "꼭 확인하기"]]); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "가로 10 m, 세로 8 m 땅에 길을 내고 남은 넓이가 63 m²이면 길의 폭은? 정답은 1 m!",
+        sub: function (t, S) { return t < S.c[1] ? ["가로 10 m, 세로 8 m, 남은 넓이 63 m²", "길의 폭은?"] : ["정답은 1 m!", "(10 − x)(8 − x) = 63 → x = 1"]; },
+        say: ["퀴즈! 가로 십 미터, 세로 팔 미터인 땅에 같은 방법으로 길을 냈더니 남은 넓이가 육십삼 제곱미터야. 길의 폭은?", { text: "정답은 일 미터! 구 곱하기 칠은 육십삼이지?", gap: 3.4 }, "문제지에서 같은 유형을 풀어 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "가로 10 m, 세로 8 m, 남은 넓이 63 m²", "1 m", { qsize: 25 }); } }
+    ]
+  });
+
+})();
+</script>
+</body>
+</html>

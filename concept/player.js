@@ -9,12 +9,27 @@ window.TB = (function () {
   "use strict";
   var LIST = [
     { id: "integer", grade: "중1", title: "정수의 계산" },
+    { id: "expr", grade: "중1", title: "문자와 식" },
     { id: "lineq", grade: "중1", title: "일차방정식" },
+    { id: "prop", grade: "중1", title: "정비례와 반비례" },
+    { id: "decimal", grade: "중2", title: "유리수와 순환소수" },
+    { id: "expo", grade: "중2", title: "지수법칙" },
     { id: "ineq", grade: "중2", title: "일차부등식" },
     { id: "system", grade: "중2", title: "연립방정식" },
     { id: "slope", grade: "중2", title: "일차함수의 기울기" },
+    { id: "sqrt", grade: "중3", title: "제곱근" },
+    { id: "mult", grade: "중3", title: "곱셈 공식" },
     { id: "factor", grade: "중3", title: "인수분해" },
-    { id: "quad", grade: "중3", title: "이차방정식" }
+    { id: "quad", grade: "중3", title: "이차방정식" },
+    { id: "parab", grade: "중3", title: "이차함수의 그래프" },
+    /* 유형 풀이 영상 (실전 문제지의 대표 유형) */
+    { id: "integer-sol", grade: "중1", title: "어떤 수를 잘못 계산했을 때", kind: "sol", of: "integer" },
+    { id: "lineq-sol", grade: "중1", title: "거리·속력·시간 활용", kind: "sol", of: "lineq" },
+    { id: "ineq-sol", grade: "중2", title: "최대 몇 개까지 살 수 있을까", kind: "sol", of: "ineq" },
+    { id: "system-sol", grade: "중2", title: "해가 서로 같을 때 a, b 구하기", kind: "sol", of: "system" },
+    { id: "slope-sol", grade: "중2", title: "그래프와 축으로 둘러싸인 넓이", kind: "sol", of: "slope" },
+    { id: "factor-sol", grade: "중3", title: "완전제곱식이 되는 수", kind: "sol", of: "factor" },
+    { id: "quad-sol", grade: "중3", title: "길을 낸 땅의 넓이", kind: "sol", of: "quad" }
   ];
 
   /* ================= 그리기 도우미 ================= */
@@ -140,11 +155,11 @@ window.TB = (function () {
   }
 
   /* ================= 첫 장면: 인사 ================= */
-  function intro(t, S, title) {
+  function intro(t, S, title, label) {
     var p = back(prog(t, .2, 1.3)), k = S.c[1] != null ? S.c[1] : 1.6;
-    var tw = Math.max(400, title.length * 40 + 60);
+    var ts = title.length > 11 ? 32 : 38, tw = Math.min(500, Math.max(400, title.length * ts * 1.02 + 60));
     var card = pop(rect(270 - tw / 2, 190, tw, 120, { r: 26, stroke: C.gold }) +
-      txt(270, 240, "오늘의 개념", { size: 22, w: 500, anchor: "middle", fill: C.gold }) + txt(270, 286, title, { size: 38, w: 900, anchor: "middle", fill: C.navy2 }),
+      txt(270, 240, label || "오늘의 개념", { size: 22, w: 500, anchor: "middle", fill: C.gold }) + txt(270, 286, title, { size: ts, w: 900, anchor: "middle", fill: C.navy2 }),
       270, 250, clamp(back(prog(t, k - .2, k + .6)), 0, 1.2));
     var stars = [0, 1, 2, 3].map(function (i) {
       var a = prog(t, k + .2 + i * .2, k + 1 + i * .2);
@@ -170,6 +185,110 @@ window.TB = (function () {
     var p = prog(t, at, at + .4);
     if (p <= 0) return "";
     return g(arrow(x, y - 14, x, y + 12, C.gold, 4) + (label ? txt(x + 18, y + 7, label, { size: 19, w: 500, fill: C.gold }) : ""), "", p);
+  }
+
+
+  /* ================= 더 좋은 장면을 위한 도우미 ================= */
+  /* 수식 글자: "x^{2}" → 위첨자, "_{1}" → 아래첨자 (txt 안에 넣어 써요) */
+  function m(s) {
+    return String(s).replace(/\^\{([^}]*)\}/g, '<tspan baseline-shift="super" font-size="62%">$1</tspan>')
+      .replace(/_\{([^}]*)\}/g, '<tspan baseline-shift="sub" font-size="62%">$1</tspan>');
+  }
+  /* 형광펜: (x, y)에서 너비 w, 높이 h 를 p(0~1) 만큼 칠해요 */
+  function hl(x, y, w, h, p, col) {
+    if (p <= 0) return "";
+    return '<rect x="' + x + '" y="' + y + '" width="' + (w * clamp(p, 0, 1)) + '" height="' + h + '" rx="6" fill="' + (col || C.gold2) + '" opacity=".85"/>';
+  }
+  /* 동그라미 표시 (손으로 그린 듯) */
+  function ring(cx, cy, rx, ry, p, col) {
+    if (p <= 0) return "";
+    var L = Math.PI * (rx + ry) * 1.1;
+    return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="none" stroke="' + (col || C.red) + '" stroke-width="4" stroke-dasharray="' + L + '" stroke-dashoffset="' + (L * (1 - clamp(p, 0, 1))) + '" transform="rotate(-4 ' + cx + " " + cy + ')"/>';
+  }
+  /* 말풍선 (또박이 옆에 짧은 말) */
+  function bubble(x, y, w, s, p, o) {
+    o = o || {};
+    if (p <= 0) return "";
+    var h = o.h || 64;
+    return pop(rect(x, y, w, h, { r: 22, fill: o.fill || "#fff", stroke: o.stroke || C.navy, sw: 3 }) +
+      '<path d="M' + (x + w * (o.tail || .75)) + " " + (y + h - 2) + " l14 22 l6 -22z" + '" fill="' + (o.fill || "#fff") + '" stroke="' + (o.stroke || C.navy) + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<rect x="' + (x + w * (o.tail || .75) - 2) + '" y="' + (y + h - 6) + '" width="26" height="6" fill="' + (o.fill || "#fff") + '"/>' +
+      txt(x + w / 2, y + h / 2 + (o.size || 26) * .36, s, { size: o.size || 26, w: 800, anchor: "middle", fill: o.color || C.navy2 }), x + w / 2, y + h / 2, back(p));
+  }
+  /* 문제 카드: lines = 문제 글 줄들. 장면 처음에 나타나요 */
+  function problem(t, lines, o) {
+    o = o || {};
+    var y = o.y || 124, lh = o.lh || 40, h = 64 + lines.length * lh, p = prog(t, o.at || 0, (o.at || 0) + .5);
+    var body = lines.map(function (l, i) { return txt(56, y + 76 + i * lh, l, { size: o.size || 25, w: 500, fill: C.ink }); }).join("");
+    return g(rect(30, y, 480, h, { r: 22, stroke: C.navy, sw: 3 }) + rect(30, y, 104, 40, { r: 14, fill: C.navy2 }) +
+      txt(82, y + 28, o.label || "문제", { size: 20, w: 900, anchor: "middle", fill: C.gold2 }) + body, "translate(0 " + (1 - ease(p)) * 20 + ")", p);
+  }
+  /* 핵심 정리: items = [문장, …] 이 c[k] 에 하나씩 나타나요 */
+  function summary(t, S, title, items, o) {
+    o = o || {};
+    var head = g(rect(40, 130, 460, 74, { r: 22, fill: C.navy2 }) + txt(270, 178, title || "핵심 정리", { size: 32, w: 900, anchor: "middle", fill: C.gold2 }), "", prog(t, 0, .5));
+    var y0 = 236, gap = o.gap || 118;
+    var rows = items.map(function (it, i) {
+      var at = S.c[i + (o.offset != null ? o.offset : 1)] != null ? S.c[i + (o.offset != null ? o.offset : 1)] - .1 : .6 + i * .8, p = prog(t, at, at + .5);
+      if (p <= 0) return "";
+      var lines = Array.isArray(it) ? it : [it], y = y0 + i * gap;
+      return g(rect(40, y, 460, gap - 18, { r: 20, stroke: C.gold, sw: 2.5 }) +
+        '<circle cx="84" cy="' + (y + (gap - 18) / 2) + '" r="22" fill="' + C.gold + '"/>' + txt(84, y + (gap - 18) / 2 + 9, String(i + 1), { size: 26, w: 900, anchor: "middle", fill: "#fff" }) +
+        lines.map(function (l, k) { return txt(122, y + (gap - 18) / 2 + 10 + (k - (lines.length - 1) / 2) * 36, m(l), { size: o.size || 25, w: 700, fill: C.navy2 }); }).join(""),
+        "translate(" + (1 - ease(p)) * 30 + " 0)", p);
+    }).join("");
+    return head + rows + mascot(o.mx || 440, o.my || 700, .5, t, { talk: S.talk(t), point: true, tilt: -6 });
+  }
+  /* 자주 하는 실수: 틀린 풀이(빨간 X) → 바른 풀이(초록 O) */
+  function oops(t, S, wrong, right, o) {
+    o = o || {};
+    var tw = o.tw != null ? o.tw : (S.c[1] != null ? S.c[1] : 1.5), tr = o.tr != null ? o.tr : (S.c[2] != null ? S.c[2] : 3);
+    var tag = g(rect(150, 122, 240, 52, { r: 26, fill: C.red }) + txt(270, 157, "자주 하는 실수", { size: 24, w: 900, anchor: "middle", fill: "#fff" }), "", prog(t, 0, .5));
+    function box(y, lines, col, mark, p, pm) {
+      if (p <= 0) return "";
+      var h = 64 + lines.length * 48;
+      return g(rect(40, y, 460, h, { r: 22, fill: col === C.red ? "#fbecea" : "#e6f3ec", stroke: col, sw: 3 }) +
+        lines.map(function (l, i) { return txt(80, y + 62 + i * 48, m(l), { size: o.size || 32, w: 800, fill: C.navy2, italic: o.italic !== false }); }).join("") +
+        (pm > 0 ? pop(mark, 450, y + h / 2, back(pm)) : ""), "", p);
+    }
+    var X = '<circle cx="450" cy="0" r="30" fill="' + C.red + '"/><path d="M438 -12 L462 12 M462 -12 L438 12" stroke="#fff" stroke-width="6" stroke-linecap="round"/>';
+    var O = '<circle cx="450" cy="0" r="30" fill="' + C.green + '"/><circle cx="450" cy="0" r="15" fill="none" stroke="#fff" stroke-width="6"/>';
+    var yw = 200, hw = 64 + wrong.length * 48, yr = yw + hw + 34;
+    return tag + box(yw, wrong, C.red, g(X, "translate(0 " + (yw + hw / 2) + ")"), prog(t, .3, .8), prog(t, tw, tw + .5)) +
+      box(yr, right, C.green, g(O, "translate(0 " + (yr + (64 + right.length * 48) / 2) + ")"), prog(t, tr - .2, tr + .3), prog(t, tr + .3, tr + .8)) +
+      mascot(o.mx || 450, o.my || 712, .45, t, { talk: S.talk(t), think: t < tr, cheer: t > tr + .5, tilt: -6 });
+  }
+  function oopsSfx(S) { var tw = S.c[1] != null ? S.c[1] : 1.5, tr = S.c[2] != null ? S.c[2] : 3; return [[.1, "pop"], [tw, "wrong"], [tr - .2, "swish"], [tr + .3, "correct"]]; }
+  function summarySfx(S) { return [[.1, "pop"]].concat(S.c.slice(1).map(function (c) { return [c - .1, "pop"]; })).concat([[S.c[S.c.length - 1] + .6, "sparkle"]]); }
+
+
+  /* 중괄호로 묶은 두 식: (x, y) 는 첫 식의 글자 기준선. o: { size, ca, cb (색), oa, ob (진하기) } */
+  function brace(x, y, a, b, o) {
+    o = o || {};
+    var size = o.size || 36, y2 = y + size * 1.35, top = y - size * .95, bot = y2 + size * .3, mid = (top + bot) / 2, bx = x - 14;
+    var path = '<path d="M' + bx + " " + top + " Q" + (bx - 14) + " " + top + " " + (bx - 14) + " " + (top + 16) + " L" + (bx - 14) + " " + (mid - 12) +
+      " Q" + (bx - 14) + " " + mid + " " + (bx - 26) + " " + mid + " Q" + (bx - 14) + " " + mid + " " + (bx - 14) + " " + (mid + 12) +
+      " L" + (bx - 14) + " " + (bot - 16) + " Q" + (bx - 14) + " " + bot + " " + bx + " " + bot + '" fill="none" stroke="' + C.navy2 + '" stroke-width="3.5" stroke-linecap="round"/>';
+    return g(path + txt(x, y, m(a), { size: size, w: 800, fill: o.ca || C.navy2, italic: true, op: o.oa }) + txt(x, y2, m(b), { size: size, w: 800, fill: o.cb || C.navy2, italic: true, op: o.ob }), "", o.op);
+  }
+
+
+  /* 근호 √: (x, y) 글자 기준선에서 시작, inner 글자, 크기 size. 너비는 글자 수로 어림해요 */
+  function sqrtS(x, y, inner, o) {
+    o = o || {};
+    var size = o.size || 40, col = o.fill || C.navy2, w = o.w || String(inner).replace(/<[^>]+>/g, "").length * size * .58 + 10, top = y - size * .92;
+    return '<path d="M' + x + " " + (y - size * .38) + " L" + (x + size * .16) + " " + (y - size * .46) + " L" + (x + size * .36) + " " + (y + size * .1) + " L" + (x + size * .62) + " " + top + " L" + (x + size * .62 + w) + " " + top + '" fill="none" stroke="' + col + '" stroke-width="' + (size * .075) + '" stroke-linejoin="round" stroke-linecap="round"/>' +
+      txt(x + size * .62 + 5, y, inner, { size: size, w: o.weight || 800, fill: col, italic: o.italic });
+  }
+  /* 함수 그래프 그리기: f(x) 를 xa..xb 에서 p 만큼 */
+  function fnOn(ox, oy, u, f, xa, xb, p, col, w, clip) {
+    var n = 80, d = "", xe = xa + (xb - xa) * clamp(p, 0, 1);
+    for (var i = 0; i <= n; i++) {
+      var x = xa + (xe - xa) * i / n, y = f(x);
+      if (clip && (y > clip[1] || y < clip[0])) { d += ""; continue; }
+      d += (d ? " L" : "M") + (ox + x * u).toFixed(1) + " " + (oy - y * u).toFixed(1);
+    }
+    return p > 0 && d ? '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + (w || 5) + '" stroke-linecap="round" stroke-linejoin="round"/>' : "";
   }
 
   /* ================= 영상 ================= */
@@ -205,12 +324,13 @@ window.TB = (function () {
     });
 
     /* ----- 화면 만들기 ----- */
-    var others = LIST.filter(function (u) { return u.id !== V.id; });
-    document.title = "또박이 개념 영상 · " + V.title;
+    var others = LIST.filter(function (u) { return u.id !== V.id && !!u.kind === !!V.kind; });
+    var pair = LIST.filter(function (u) { return V.kind === "sol" ? u.id === V.of : u.of === V.id; })[0];
+    document.title = (V.kind === "sol" ? "또박이 유형 풀이 · " : "또박이 개념 영상 · ") + V.title;
     var root = document.createElement("div"); root.className = "wrap";
     root.innerHTML =
       '<a class="back" href="./">‹ 개념 영상 목록</a>' +
-      '<p class="eyebrow">또박이 개념 영상 · ' + esc(V.grade) + ' 수학</p><h1>' + esc(V.title) + '</h1>' +
+      '<p class="eyebrow">' + (V.kind === "sol" ? "또박이 유형 풀이" : "또박이 개념 영상") + ' · ' + esc(V.grade) + ' 수학</p><h1>' + esc(V.title) + '</h1>' +
       '<div class="stage" id="stage"><svg id="scene" viewBox="0 0 540 960" role="img" aria-label="또박이가 ' + esc(V.title) + '을(를) 설명하는 애니메이션"></svg>' +
       '<button class="bigplay" id="bigplay" aria-label="재생"><span><svg viewBox="0 0 24 24" fill="#15284a"><path d="M7 4.5v15l12.5-7.5z"/></svg></span></button></div>' +
       '<div class="controls"><button class="ctl" id="play" aria-label="재생"></button>' +
@@ -221,19 +341,30 @@ window.TB = (function () {
       '<b>또박이 목소리와 배경음악·효과음이 영상 파일과 이 페이지 모두에 들어 있어요</b> (오른쪽 스피커 버튼으로 소리를 끄면 자막만 봐요).</p>' +
       '<div class="btns"><a class="btn" href="' + V.id + '.mp4" download="또박이-' + esc(V.title.replace(/\s+/g, "-")) + '.mp4">영상 파일 받기</a><button class="btn ghost" id="share">링크 보내기</button></div></div>' +
       '<div class="card"><h2>자막 대본</h2><ol class="script">' + SC.map(function (s) { return "<li>" + esc(plain(Array.isArray(s.sub) ? s.sub.join(" ") : s.script || "")) + "</li>"; }).join("") + "</ol></div>" +
-      '<div class="card"><h2>다른 개념 영상</h2><div class="others">' + others.map(function (u) { return '<a href="' + u.id + '.html"><span>' + esc(u.title) + "</span><small>" + u.grade + "</small></a>"; }).join("") + "</div></div>";
+      (pair ? '<div class="card"><h2>' + (V.kind === "sol" ? "먼저 개념부터 볼까요?" : "개념을 봤으면, 문제 풀이도!") + '</h2><div class="others"><a href="' + pair.id + '.html"><span>' + esc(pair.title) + "</span><small>" + (pair.kind === "sol" ? "유형 풀이" : "개념 영상") + "</small></a></div></div>" : "") +
+      '<div class="card"><h2>' + (V.kind === "sol" ? "다른 유형 풀이" : "다른 개념 영상") + '</h2><div class="others">' + others.map(function (u) { return '<a href="' + u.id + '.html"><span>' + esc(u.title) + "</span><small>" + u.grade + "</small></a>"; }).join("") + "</div></div>";
     document.body.appendChild(root);
     var toastEl = document.createElement("div"); toastEl.className = "toast"; toastEl.setAttribute("role", "status"); toastEl.setAttribute("aria-live", "polite"); document.body.appendChild(toastEl);
 
     function sceneAt(t) { for (var i = 0; i < SC.length; i++) if (t < SC[i].b) return i; return SC.length - 1; }
-    function header() {
+    var SOL = V.kind === "sol", KIND = SOL ? "또박이 유형 풀이" : "또박이 개념 영상";
+    function header(i) {
+      var n = SC.length, dots = "", dx = 16, x0 = 510 - (n - 1) * dx;
+      for (var k = 0; k < n; k++) dots += '<circle cx="' + (x0 + k * dx) + '" cy="72" r="' + (k === i ? 5.5 : 4) + '" fill="' + (k === i ? C.gold : k < i ? C.gold2 : "#3a4d6e") + '"/>';
+      var tsize = V.title.length > 12 ? 24 : 28;
       return '<rect x="0" y="0" width="540" height="96" fill="' + C.navy2 + '"/><rect x="0" y="96" width="540" height="3" fill="' + C.gold + '"/>' +
-        txt(30, 42, "또박이 개념 영상 · " + V.grade, { size: 18, w: 500, fill: C.gold2 }) + txt(30, 76, V.title, { size: 28, w: 900, fill: "#fff" });
+        txt(30, 42, KIND + " · " + V.grade, { size: 18, w: 500, fill: C.gold2 }) + txt(30, 78, esc(V.title), { size: tsize, w: 900, fill: "#fff" }) +
+        txt(510, 42, esc(SC[i].name), { size: 17, w: 700, anchor: "end", fill: "#c9d3e6" }) + dots;
+    }
+    /* 자막 글자 크기: 한 줄이 자막 상자(약 456px)에 들어가도록 줄여요 */
+    function fit(line) {
+      var w = 0; String(line).split("").forEach(function (ch) { w += /[\u3131-\uD79D□○]/.test(ch) ? 1 : ch === " " ? .3 : .58; });
+      return Math.max(20, Math.min(29, Math.floor(456 / Math.max(w, 1))));
     }
     function subtitle(s, lt, f) {
       var lines = typeof s.sub === "function" ? s.sub(lt, s) : s.sub;
       return g('<rect x="24" y="812" width="492" height="118" rx="22" fill="' + C.navy2 + '" opacity=".94"/>' +
-        txt(270, 860, esc(lines[0]), { size: 29, anchor: "middle", fill: "#fff" }) + txt(270, 904, esc(lines[1] || ""), { size: 29, anchor: "middle", fill: C.gold2 }), "", f);
+        txt(270, 860, esc(lines[0]), { size: fit(lines[0]), anchor: "middle", fill: "#fff" }) + txt(270, 904, esc(lines[1] || ""), { size: fit(lines[1] || ""), anchor: "middle", fill: C.gold2 }), "", f);
     }
     function frame(t) {
       t = clamp(t, 0, DUR - .001);
@@ -244,7 +375,7 @@ window.TB = (function () {
         '<rect width="540" height="960" fill="url(#bgG)"/>' +
         '<circle cx="470" cy="760" r="180" fill="' + C.gold + '" opacity=".07"/><circle cx="60" cy="300" r="120" fill="' + C.navy + '" opacity=".04"/>';
       var pbar = '<rect x="0" y="952" width="540" height="8" fill="#e2d9c6"/><rect x="0" y="952" width="' + (540 * t / DUR) + '" height="8" fill="' + C.gold + '"/>';
-      return bg + header() + g(s.draw(lt, s, t), "", f) + subtitle(s, lt, f) + pbar;
+      return bg + header(i) + g(s.draw(lt, s, t), "", f) + subtitle(s, lt, f) + pbar;
     }
 
     /* ----- 재생 ----- */
@@ -347,5 +478,6 @@ window.TB = (function () {
   }
 
   return { C: C, clamp: clamp, prog: prog, ease: ease, back: back, txt: txt, g: g, pop: pop, rect: rect, arrow: arrow, curve: curve, plane: plane, lineOn: lineOn,
-    dot: dot, frac: frac, numline: numline, check: check, mascot: mascot, quiz: quiz, intro: intro, introSfx: introSfx, quizSfx: quizSfx, steps: steps, down: down, video: video, LIST: LIST };
+    dot: dot, frac: frac, numline: numline, check: check, mascot: mascot, quiz: quiz, intro: intro, introSfx: introSfx, quizSfx: quizSfx, steps: steps, down: down, video: video, LIST: LIST,
+    m: m, hl: hl, ring: ring, bubble: bubble, problem: problem, summary: summary, oops: oops, oopsSfx: oopsSfx, summarySfx: summarySfx, brace: brace, sqrt: sqrtS, fnOn: fnOn };
 })();

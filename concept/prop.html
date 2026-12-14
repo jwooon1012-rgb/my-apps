@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 개념 영상 · 정비례와 반비례</title>
+<meta name="description" content="공부방 마스코트 또박이가 정비례와 반비례의 뜻과 그래프를 짧은 영상으로 설명해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<script src="player.js"></script>
+<script src="voice/prop.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  var OX = 120, OY = 720, U = 28;
+  function table(y, xs, ys, t, at, col) {
+    var s = T.rect(40, y, 460, 110, { r: 18, fill: "#fff", stroke: C.navy, sw: 2.5 }) + '<line x1="40" y1="' + (y + 55) + '" x2="500" y2="' + (y + 55) + '" stroke="' + C.grid + '" stroke-width="2"/>' +
+      txt(76, y + 38, "x", { size: 26, w: 900, anchor: "middle", fill: C.muted, italic: true }) + txt(76, y + 93, "y", { size: 26, w: 900, anchor: "middle", fill: C.muted, italic: true });
+    xs.forEach(function (x, i) { var p = prog(t, at + i * .3, at + i * .3 + .3), cx = 150 + i * 85; s += txt(cx, y + 38, String(x), { size: 26, w: 800, anchor: "middle", fill: C.navy2 }) + g(txt(cx, y + 93, String(ys[i]), { size: 26, w: 900, anchor: "middle", fill: col }), "", p); });
+    return s;
+  }
+  function res(y, s, p) { return p > 0 ? T.pop(T.rect(40, y, 460, 80, { r: 24, fill: C.navy2 }) + txt(270, y + 52, m(s), { size: 32, w: 900, anchor: "middle", fill: C.gold2 }), 270, y + 40, back(p)) : ""; }
+
+  T.video({
+    id: "prop", grade: "중1", title: "정비례와 반비례",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘정비례와 반비례’!"],
+        say: ["안녕! 나는 연필 또박이야.", "오늘은 정비례와 반비례를 알아볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "정비례와 반비례"); } },
+
+      { name: "정비례", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "ding"]]; },
+        sub: ["x 가 2배, 3배 → y 도 2배, 3배", "y = 2x (y = ax 꼴)"],
+        say: ["연필 한 자루에 이백 원이라면, 두 자루는 사백 원, 세 자루는 육백 원이지?", "엑스가 두 배, 세 배가 될 때 와이도 두 배, 세 배가 되면 정비례라고 해.", "식으로는 와이는 에이 엑스. 여기서는 와이는 이 엑스야. 백 원 단위로 볼게."],
+        draw: function (t, S) {
+          var c = S.c;
+          var tb = g(table(130, [1, 2, 3, 4], [2, 4, 6, 8], t, c[0] + .5, C.blue), "", prog(t, c[0] + .3, c[0] + .6));
+          var arr = t > c[1] ? T.curve(150, 125, 235, 125, 24, C.red, ease(prog(t, c[1] + .3, c[1] + .8))) + g(txt(192, 104, "×2", { size: 22, w: 900, anchor: "middle", fill: C.red }) + txt(192, 274, "×2", { size: 22, w: 900, anchor: "middle", fill: C.red }), "", prog(t, c[1] + .6, c[1] + 1)) : "";
+          var gr = T.plane(OX, OY, U, -1, 5, -1, 9, prog(t, c[1] + 1, c[1] + 1.5)) + T.lineOn(OX, OY, U, 2, 0, 0, 4.4, ease(prog(t, c[2] + .3, c[2] + 1.3)), C.blue, 5) +
+            [1, 2, 3, 4].map(function (x, i) { var p = prog(t, c[1] + 1.4 + i * .2, c[1] + 1.7 + i * .2); return p > 0 ? '<circle cx="' + (OX + x * U) + '" cy="' + (OY - 2 * x * U) + '" r="7" fill="' + C.blue + '" opacity="' + p + '"/>' : ""; }).join("");
+          return tb + arr + gr + res(330, "y = ax  (정비례)", prog(t, c[2] + .3, c[2] + .8)) + T.mascot(450, 690, .42, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "정비례 그래프", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[1] + .3, "swish"]]; },
+        sub: ["y = ax 의 그래프는 원점을 지나는 직선", "a > 0 이면 ↗,  a < 0 이면 ↘"],
+        say: ["정비례 그래프는 항상 원점을 지나는 직선이야.", "에이가 양수면 오른쪽 위로, 음수면 오른쪽 아래로 향해!"],
+        draw: function (t, S) {
+          var c = S.c, ox = 270, oy = 450, u = 36;
+          var s = T.plane(ox, oy, u, -6, 6, -6, 7, prog(t, 0, .4)) +
+            T.lineOn(ox, oy, u, 2, 0, -3, 3.4, ease(prog(t, c[0] + .3, c[0] + 1.3)), C.blue, 5) + g(txt(ox + 3.2 * u, oy - 6.4 * u, "y = 2x", { size: 24, w: 800, fill: C.blue, italic: true }), "", prog(t, c[0] + 1, c[0] + 1.4)) +
+            T.lineOn(ox, oy, u, -1, 0, -6, 6, ease(prog(t, c[1] + .3, c[1] + 1.3)), C.wine, 5) + g(txt(ox + 4 * u, oy + 4.6 * u, "y = −x", { size: 24, w: 800, fill: C.wine, italic: true }), "", prog(t, c[1] + 1, c[1] + 1.4)) +
+            '<circle cx="' + ox + '" cy="' + oy + '" r="8" fill="' + C.gold + '" stroke="#fff" stroke-width="3"/>';
+          return s + T.mascot(478, 740, .3, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "반비례", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "ding"]]; },
+        sub: ["x 가 2배, 3배 → y 는 ½배, ⅓배", "xy = 12 (일정) → y = 12/x"],
+        say: ["피자 열두 조각을 친구들이 똑같이 나눠 먹는다고 해 봐. 두 명이면 여섯 조각, 세 명이면 네 조각.", "엑스가 두 배, 세 배가 될 때 와이는 이분의 일 배, 삼분의 일 배가 되면 반비례야.", "엑스 곱하기 와이가 항상 십이로 일정해. 그래서 와이는 엑스분의 십이!"],
+        draw: function (t, S) {
+          var c = S.c;
+          var tb = g(table(130, [1, 2, 3, 4], [12, 6, 4, 3], t, c[0] + .5, C.wine), "", prog(t, c[0] + .3, c[0] + .6));
+          var arr = t > c[1] ? T.curve(150, 125, 235, 125, 24, C.red, ease(prog(t, c[1] + .3, c[1] + .8))) + g(txt(192, 104, "×2", { size: 22, w: 900, anchor: "middle", fill: C.red }) + txt(192, 274, "×½", { size: 22, w: 900, anchor: "middle", fill: C.red }), "", prog(t, c[1] + .6, c[1] + 1)) : "";
+          var prod = T.steps(t, [{ s: "1×12 = 2×6 = 3×4 = 12", at: c[2], y: 320, size: 30, fill: C.wine }]);
+          return tb + arr + prod + res(360, "y = a/x  (반비례)", prog(t, c[2] + .8, c[2] + 1.3)) + T.mascot(450, 690, .45, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "반비례 그래프", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[1] + .3, "pop"]]; },
+        sub: ["y = a/x 의 그래프는 좌표축에", "가까워지는 한 쌍의 매끄러운 곡선"],
+        say: ["반비례 그래프는 이렇게 두 개의 곡선이 짝을 이뤄. 축에 점점 가까워지지만 절대 닿지 않아.", "에이가 양수면 오른쪽 위와 왼쪽 아래에 그려져."],
+        draw: function (t, S) {
+          var c = S.c, ox = 270, oy = 450, u = 36, h = function (x) { return 6 / x; };
+          var s = T.plane(ox, oy, u, -6, 6, -6, 7, prog(t, 0, .4)) +
+            T.fnOn(ox, oy, u, h, .85, 6, ease(prog(t, c[0] + .3, c[0] + 1.3)), C.wine, 5) + T.fnOn(ox, oy, u, h, -.85, -6, ease(prog(t, c[0] + .8, c[0] + 1.8)), C.wine, 5) +
+            g(txt(ox + 2.2 * u, oy - 4 * u, "y = 6/x", { size: 24, w: 800, fill: C.wine, italic: true }), "", prog(t, c[1] + .3, c[1] + .7));
+          return s + T.mascot(478, 740, .3, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["x 가 늘 때 y 도 늘면 다 정비례?", "아니에요! 2배 → 2배인지 확인"],
+        say: ["헷갈리기 쉬운 부분!", "와이는 엑스 더하기 일처럼, 엑스가 커질 때 와이도 커지기만 하면 정비례라고 생각하는 거야.", "엑스가 일에서 이로 두 배가 될 때, 와이는 이에서 삼. 두 배가 아니지? 정비례는 와이는 에이 엑스 꼴만!"],
+        draw: function (t, S) { return T.oops(t, S, ["y = x + 1 은 정비례"], ["x: 1 → 2 일 때 y: 2 → 3", "2배가 아니라 정비례 아님"], { size: 28, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["정비례 y = ax: 원점 지나는 직선", "반비례 y = a/x: xy 가 일정, 곡선"],
+        say: ["핵심을 정리해 볼게.", "정비례는 와이는 에이 엑스. 엑스가 두 배면 와이도 두 배.", "반비례는 와이는 엑스분의 에이. 엑스 곱하기 와이가 일정해.", "정비례 그래프는 원점을 지나는 직선, 반비례 그래프는 한 쌍의 곡선!"],
+        draw: function (t, S) { return T.summary(t, S, "정비례·반비례 정리", [["정비례 y = ax", "x가 2배 → y도 2배"], ["반비례 y = a/x", "xy = a (일정)"], ["정비례: 원점 지나는 직선", "반비례: 한 쌍의 곡선"]]); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "y = 12/x 에서 x = 3 이면 y 는? 정답은 4!",
+        sub: function (t, S) { return t < S.c[1] ? ["y = 12/x 에서 x = 3 이면 y 는?", "3초 안에 생각해 봐!"] : ["정답은 4!", "3 × y = 12 → y = 4"]; },
+        say: ["퀴즈! 와이는 엑스분의 십이에서, 엑스가 삼이면 와이는?", { text: "정답은 사! 삼 곱하기 와이가 십이니까 와이는 사야.", gap: 3.4 }, "숙제에서 확인해 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "y = 12/x,  x = 3 이면 y = ?", "4"); } }
+    ]
+  });
+
+})();
+</script>
+</body>
+</html>
