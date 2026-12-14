@@ -45,7 +45,7 @@
           function card(y, f1, f2, d, lab, col, p) { return g(T.rect(40, y, 460, 130, { r: 24, fill: "#fff", stroke: col, sw: 3 }) + T.frac(110, y + 62, f1, f2, 36) + txt(160, y + 80, "=", { size: 38, w: 900, fill: C.navy2 }) + txt(200, y + 80, d, { size: 40, w: 900, fill: C.navy2 }) +
             T.rect(330, y + 82, 150, 36, { r: 14, fill: col }) + txt(405, y + 108, lab, { size: 20, w: 900, anchor: "middle", fill: "#fff" }), "", p); }
           return card(140, "1", "4", "0.25", "유한소수", C.blue, prog(t, c[0] + .3, c[0] + .8)) + card(300, "1", "3", "0.333…", "무한소수", C.wine, prog(t, c[1] + .3, c[1] + .8)) +
-            res(470, txt(270, 526, "되풀이 → 순환소수", { size: 34, w: 900, anchor: "middle", fill: C.gold2 }), prog(t, c[2] + .3, c[2] + .8)) + T.mascot(455, 700, .42, t, { talk: S.talk(t), tilt: -6 });
+            res(470, txt(270, 526, "되풀이 → 순환소수", { size: 34, w: 900, anchor: "middle", fill: C.gold2 }), prog(t, c[2] + .3, c[2] + .8)) + T.mascot(452, 688, .56, t, { talk: S.talk(t), tilt: -6 });
         } },
 
       { name: "순환마디와 점", sfx: function (S) { var c = S.c; return [[c[0] + .4, "pop"], [c[1] + .4, "pop"], [c[2] + .4, "ding"]]; },
@@ -54,10 +54,10 @@
         draw: function (t, S) {
           var c = S.c;
           var a = g(decS(170, 230, "0.333…", null, { size: 44 }) + txt(290, 230, "=", { size: 44, w: 900, fill: C.navy2 }) + decS(390, 230, "0.3", [2], { size: 52, dp: prog(t, c[1] + .4, c[1] + .8) }), "", prog(t, c[0] + .4, c[0] + .9));
-          var hl1 = T.hl(124, 196, 90, 46, prog(t, c[0] + 1, c[0] + 1.5), "#f6e3e1");
+          var hl1 = T.hl(140, 190, 86, 54, prog(t, c[0] + 1, c[0] + 1.5), "#f7d4cf");
           var b = g(decS(170, 380, "0.1212…", null, { size: 40 }) + txt(290, 380, "=", { size: 44, w: 900, fill: C.navy2 }) + decS(400, 380, "0.12", [2, 3], { size: 52, dp: prog(t, c[2] + .4, c[2] + .8) }), "", prog(t, c[2], c[2] + .4));
           var note = g(T.rect(60, 450, 420, 70, { r: 20, fill: C.sky }) + txt(270, 496, "두 자리 이상: 처음과 끝에 점", { size: 26, w: 900, anchor: "middle", fill: C.blue }), "", prog(t, c[2] + 1.2, c[2] + 1.6));
-          return hl1 + a + b + note + T.mascot(455, 700, .42, t, { talk: S.talk(t), tilt: -6 });
+          return hl1 + a + b + note + T.mascot(452, 688, .56, t, { talk: S.talk(t), tilt: -6 });
         } },
 
       { name: "유한소수가 되는 분수", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "ding"]]; },
@@ -83,7 +83,7 @@
           var strike = prog(t, c[2] + .6, c[2] + 1.2), sl = strike > 0 ? '<line x1="306" y1="196" x2="' + (306 + 94 * strike) + '" y2="196" stroke="' + C.red + '" stroke-width="5"/><line x1="306" y1="276" x2="' + (306 + 94 * strike) + '" y2="276" stroke="' + C.red + '" stroke-width="5"/>' : "";
           var l3 = T.steps(t, [{ s: "9x = 4", at: c[2] + 1.2, y: 370, size: 44, italic: true, w: 900 }]);
           var ans = t > c[3] + .3 ? res(410, T.frac(330, 448, "4", "9", 34, C.gold2) + txt(230, 462, "x =", { size: 38, w: 900, anchor: "middle", fill: C.gold2, italic: true }), prog(t, c[3] + .3, c[3] + .8)) : "";
-          return l1 + l2 + bar + sl + l3 + ans + T.mascot(462, 700, .4, t, { talk: S.talk(t), cheer: t > c[3] + .8, tilt: -6 });
+          return l1 + l2 + bar + sl + l3 + ans + T.mascot(452, 688, .56, t, { talk: S.talk(t), cheer: t > c[3] + .8, tilt: -6 });
         } },
 
       { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["약분하기 전 분모로 판단하면 안 돼요", "3/12 = 1/4 → 유한소수"],

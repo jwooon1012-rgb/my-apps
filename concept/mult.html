@@ -41,7 +41,7 @@
           var a1 = ease(prog(t, c[1] + .2, c[1] + .8)), a2 = ease(prog(t, c[1] + 1, c[1] + 1.6));
           var arr = (a1 > 0 ? T.curve(130, 205, 290, 205, 50, C.blue, a1) + T.curve(130, 205, 395, 205, 80, C.blue, a1) : "") + (a2 > 0 ? T.curve(210, 270, 290, 270, -50, C.red, a2) + T.curve(210, 270, 395, 270, -80, C.red, a2) : "");
           var r = res(400, "ac + ad + bc + bd", prog(t, c[2] + .3, c[2] + .8));
-          return e + arr + r + T.mascot(455, 680, .5, t, { talk: S.talk(t), tilt: -6 });
+          return e + arr + r + T.mascot(452, 688, .56, t, { talk: S.talk(t), tilt: -6 });
         } },
 
       { name: "합의 제곱", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "ding"]]; },
@@ -61,7 +61,7 @@
           var top = g(txt(270, 220, m("(a − b)^{2}"), { size: 52, w: 900, anchor: "middle", fill: C.navy2, italic: true }), "", prog(t, c[0] + .3, c[0] + .8));
           var r = res(290, "a^{2} <tspan fill='#ff9d8f'>− 2ab</tspan> + b^{2}", prog(t, c[1] + .3, c[1] + .8), 44);
           var note = g(T.rect(60, 420, 420, 70, { r: 20, fill: C.sky }) + txt(270, 466, m("마지막 b^{2} 은 항상 + !"), { size: 30, w: 900, anchor: "middle", fill: C.blue }), "", prog(t, c[1] + 2.5, c[1] + 3));
-          return top + r + note + T.mascot(455, 680, .5, t, { talk: S.talk(t), point: t > c[1], tilt: -6 });
+          return top + r + note + T.mascot(452, 688, .56, t, { talk: S.talk(t), point: t > c[1], tilt: -6 });
         } },
 
       { name: "합차 공식", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "wrong"], [c[2] + .3, "ding"]]; },
@@ -73,7 +73,7 @@
           var mid = g(txt(270, 300, m("a^{2} − ab + ab − b^{2}"), { size: 40, w: 800, anchor: "middle", fill: C.navy2, italic: true }), "", prog(t, c[1] + .3, c[1] + .8));
           var cross = k > 0 ? '<line x1="182" y1="288" x2="' + (182 + 150 * k) + '" y2="288" stroke="' + C.red + '" stroke-width="5"/>' : "";
           var r = res(380, "a^{2} − b^{2}", prog(t, c[2] + .3, c[2] + .8), 46);
-          return top + mid + cross + r + T.mascot(455, 680, .5, t, { talk: S.talk(t), cheer: t > c[2] + .8, tilt: -6 });
+          return top + mid + cross + r + T.mascot(452, 688, .56, t, { talk: S.talk(t), cheer: t > c[2] + .8, tilt: -6 });
         } },
 
       { name: "x 가 있는 꼴", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "ding"]]; },
@@ -85,7 +85,7 @@
           var sum = g(T.rect(60, 250, 200, 90, { r: 20, fill: C.sky }) + txt(160, 286, "더하면", { size: 22, w: 800, anchor: "middle", fill: C.blue }) + txt(160, 324, "2 + 3 = 5", { size: 30, w: 900, anchor: "middle", fill: C.blue }) +
             T.rect(280, 250, 200, 90, { r: 20, fill: "#f6e3e1" }) + txt(380, 286, "곱하면", { size: 22, w: 800, anchor: "middle", fill: C.red }) + txt(380, 324, "2 × 3 = 6", { size: 30, w: 900, anchor: "middle", fill: C.red }), "", prog(t, c[1] + .3, c[1] + .8));
           var r = res(380, "x^{2} + <tspan fill='#9cc3f0'>5</tspan>x + <tspan fill='#ff9d8f'>6</tspan>", prog(t, c[2] + .3, c[2] + .8), 46);
-          return top + sum + r + T.mascot(455, 680, .5, t, { talk: S.talk(t), tilt: -6 });
+          return top + sum + r + T.mascot(452, 688, .56, t, { talk: S.talk(t), tilt: -6 });
         } },
 
       { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["(a + b)² ≠ a² + b²", "가운데 2ab 를 꼭 넣어요"],

@@ -33,7 +33,7 @@
           function tag(y, lab, s, col, p) { return g(T.rect(60, y, 420, 84, { r: 22, fill: "#fff", stroke: col, sw: 3 }) + T.rect(60, y, 130, 84, { r: 22, fill: col }) + txt(125, y + 52, lab, { size: 26, w: 900, anchor: "middle", fill: "#fff" }) + txt(335, y + 54, s, { size: 34, w: 900, anchor: "middle", fill: C.navy2 }), "", p); }
           return T.problem(t, ["어떤 수에서 −3을 빼야 할 것을 잘못하여", "더했더니 5가 되었습니다.", "바르게 계산한 값을 구하세요."], { size: 24, lh: 36 }) +
             tag(330, "해야 할 것", "□ − (−3)", C.green, prog(t, c[1] + .2, c[1] + .7)) + tag(440, "잘못한 것", "□ + (−3) = 5", C.red, prog(t, c[1] + 1.2, c[1] + 1.7)) +
-            T.mascot(450, 690, .45, t, { talk: S.talk(t), think: t > c[2], tilt: -6 });
+            T.mascot(452, 688, .56, t, { talk: S.talk(t), think: t > c[2], tilt: -6 });
         } },
 
       { name: "어떤 수 찾기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
@@ -49,7 +49,7 @@
             (t > c[2] + .3 ? T.pop('<circle cx="' + x8 + '" cy="380" r="14" fill="' + C.gold + '" stroke="#fff" stroke-width="3"/>' + txt(x8, 450, "□ = 8", { size: 30, w: 900, anchor: "middle", fill: C.navy2 }), x8, 380, back(prog(t, c[2] + .3, c[2] + .8))) : "");
           var five = t > c[1] ? g(txt(x5, 330, "5", { size: 26, w: 900, anchor: "middle", fill: C.red }), "", prog(t, c[1] + 1.6, c[1] + 2)) : "";
           var res = T.steps(t, [{ s: "□ = 5 − (−3) = 8", at: c[2] + .8, y: 540, size: 38, w: 900 }]);
-          return eq + nl + hop + dots + five + res + T.mascot(460, 700, .42, t, { talk: S.talk(t), point: t > c[1] && t < c[2], tilt: -6 });
+          return eq + nl + hop + dots + five + res + T.mascot(452, 688, .56, t, { talk: S.talk(t), point: t > c[1] && t < c[2], tilt: -6 });
         } },
 
       { name: "바르게 계산", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
@@ -61,7 +61,7 @@
           var swap = t > c[1] ? g(T.rect(70, 240, 400, 90, { r: 22, fill: C.sky }) + txt(270, 298, "− (−3)  =  + 3", { size: 40, w: 900, anchor: "middle", fill: C.blue }), "", prog(t, c[1] + .3, c[1] + .8)) : "";
           var st2 = T.steps(t, [{ s: "= 8 + 3", at: c[1] + 1, y: 400, size: 42, w: 900 }]);
           var ans = t > c[2] + .3 ? T.pop(T.rect(150, 440, 240, 90, { r: 24, fill: C.navy2 }) + txt(270, 500, "= 11", { size: 48, w: 900, anchor: "middle", fill: C.gold2 }), 270, 485, back(prog(t, c[2] + .3, c[2] + .8))) : "";
-          return st + swap + st2 + ans + T.mascot(450, 700, .45, t, { talk: S.talk(t), cheer: t > c[2] + .8, tilt: -6 });
+          return st + swap + st2 + ans + T.mascot(452, 688, .56, t, { talk: S.talk(t), cheer: t > c[2] + .8, tilt: -6 });
         } },
 
       { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["어떤 수(8)를 답으로 쓰면 안 돼요", "묻는 건 ‘바르게 계산한 값’!"],

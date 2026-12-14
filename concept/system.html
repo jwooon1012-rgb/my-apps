@@ -89,7 +89,7 @@
           var pl = T.plane(ox, oy, u, -1, 6, -1, 6, prog(t, gp, gp + .5));
           var l1 = T.lineOn(ox, oy, u, -1, 5, -.6, 5.6, ease(prog(t, gp + .5, gp + 1.5)), C.blue, 5);
           var l2 = T.lineOn(ox, oy, u, 1, -1, .2, 6.4, ease(prog(t, gp + 1, gp + 2)), C.wine, 5);
-          var labs = g(txt(ox + 5.2 * u, oy - 0.1 * u - 14, "x + y = 5", { size: 20, w: 700, fill: C.blue, italic: true, anchor: "middle" }) +
+          var labs = g(txt(ox + 1.7 * u, oy - 4.9 * u, "x + y = 5", { size: 20, w: 700, fill: C.blue, italic: true, anchor: "middle" }) +
             txt(ox + 6.1 * u - 10, oy - 5.3 * u, "x − y = 1", { size: 20, w: 700, fill: C.wine, italic: true, anchor: "end" }), "", prog(t, gp + 1.8, gp + 2.2));
           var meet = t > gp + 2 ? T.pop('<circle cx="' + (ox + 3 * u) + '" cy="' + (oy - 2 * u) + '" r="11" fill="' + C.gold + '" stroke="#fff" stroke-width="3"/>' +
             txt(ox + 3 * u + 20, oy - 2 * u + 9, "(3, 2)", { size: 24, w: 900, fill: C.navy2 }), ox + 3 * u, oy - 2 * u, back(prog(t, gp + 2, gp + 2.5))) : "";

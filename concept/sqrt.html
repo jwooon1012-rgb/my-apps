@@ -36,7 +36,7 @@
           var sq = grid(90, 230, 3, 56, prog(t, c[1], c[1] + 1.2)) + g(txt(174, 420, "한 변 3, 넓이 9", { size: 22, w: 800, anchor: "middle", fill: C.muted }), "", prog(t, c[1] + 1, c[1] + 1.3));
           var eq = T.steps(t, [{ s: m("3^{2} = 9"), at: c[1] + .3, y: 290, x: 390, size: 40, italic: true }, { s: m("(−3)^{2} = 9"), at: c[1] + 1.6, y: 360, x: 390, size: 40, italic: true, fill: C.red }]);
           var ans = box(270, 510, 400, txt(270, 520, "9의 제곱근: 3, −3", { size: 36, w: 900, anchor: "middle", fill: C.gold2 }), prog(t, c[2] + .3, c[2] + .8));
-          return q + sq + eq + ans + T.mascot(455, 700, .45, t, { talk: S.talk(t), tilt: -6 });
+          return q + sq + eq + ans + T.mascot(452, 688, .56, t, { talk: S.talk(t), tilt: -6 });
         } },
 
       { name: "루트 기호", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "ding"]]; },
@@ -50,7 +50,7 @@
           var l1 = line(360, "양의 제곱근", T.sqrt(250, y1 = 408, "9", { size: 36 }) + txt(320, 408, "= 3", { size: 36, w: 900, fill: C.navy2 }), C.blue, prog(t, c[1] + .3, c[1] + .8));
           var l2 = line(450, "음의 제곱근", txt(236, 498, "−", { size: 36, w: 900, fill: C.navy2 }) + T.sqrt(256, 498, "9", { size: 36 }) + txt(326, 498, "= −3", { size: 36, w: 900, fill: C.navy2 }), C.red, prog(t, c[1] + 1.6, c[1] + 2.1));
           var both = box(270, 590, 300, txt(196, 600, "±", { size: 40, w: 900, fill: C.gold2 }) + T.sqrt(226, 600, "9", { size: 40, fill: C.gold2 }) + txt(300, 600, "= ±3", { size: 36, w: 900, fill: C.gold2 }), prog(t, c[2] + .3, c[2] + .8));
-          return big + name + l1 + l2 + both + T.mascot(470, 730, .34, t, { talk: S.talk(t), tilt: -6 });
+          return big + name + l1 + l2 + both + T.mascot(452, 688, .56, t, { talk: S.talk(t), tilt: -6 });
         } },
       { name: "딱 떨어지지 않을 때", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
         sub: ["넓이 2 인 정사각형의 한 변은?", "√2 = 1.414… (끝없이 이어져요)"],
@@ -61,7 +61,7 @@
           var side = t > c[2] ? g(T.sqrt(218, 400, "2", { size: 36, fill: C.red }), "", prog(t, c[2] + .3, c[2] + .7)) : g(txt(245, 395, "?", { size: 36, w: 900, anchor: "middle", fill: C.red }), "", prog(t, c[0] + .6, c[0] + 1));
           var tries = T.steps(t, [{ s: m("1^{2} = 1"), at: c[1] + .3, y: 220, x: 430, size: 30, italic: true }, { s: m("2^{2} = 4"), at: c[1] + 1, y: 280, x: 430, size: 30, italic: true }, { s: "→ 2는 사이에!", at: c[1] + 1.8, y: 340, x: 430, size: 22, fill: C.red }]);
           var val = box(270, 500, 360, T.sqrt(150, 510, "2", { size: 36, fill: C.gold2 }) + txt(206, 510, "= 1.414…", { size: 36, w: 900, fill: C.gold2 }), prog(t, c[2] + 1, c[2] + 1.5));
-          return sq + side + tries + val + T.mascot(455, 700, .45, t, { talk: S.talk(t), think: t < c[2], tilt: -6 });
+          return sq + side + tries + val + T.mascot(452, 688, .56, t, { talk: S.talk(t), think: t < c[2], tilt: -6 });
         } },
 
       { name: "성질과 크기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "ding"]]; },
@@ -70,11 +70,11 @@
         draw: function (t, S) {
           var c = S.c;
           var e1 = g(txt(140, 210, "(", { size: 48, w: 800, fill: C.navy2 }) + T.sqrt(158, 210, "5", { size: 48 }) + txt(240, 210, m(")^{2} = 5"), { size: 48, w: 900, fill: C.navy2 }), "", prog(t, c[0] + .3, c[0] + .8));
-          var nl = g(T.numline(90, 420, 180, 0, 2), "", prog(t, c[1] + .3, c[1] + .8));
-          function mk(v, lab, col, at) { var x = 90 + v * 180, p = prog(t, at, at + .5); return p > 0 ? T.pop('<circle cx="' + x + '" cy="420" r="10" fill="' + col + '"/>' + T.sqrt(x - 26, 380, lab, { size: 26, fill: col }), x, 420, back(p)) : ""; }
-          var marks = mk(1.414, "2", C.blue, c[1] + 1) + mk(1.732, "3", C.wine, c[1] + 1.5) + mk(2, "4", C.green, c[2] + .3);
+          var nl = g(T.numline(70, 420, 170, 0, 2), "", prog(t, c[1] + .3, c[1] + .8));
+          function mk(v, lab, col, at, ly) { var x = 70 + v * 170, p = prog(t, at, at + .5); return p > 0 ? T.pop('<circle cx="' + x + '" cy="420" r="10" fill="' + col + '"/>' + T.sqrt(x - 26, ly || 380, lab, { size: 26, fill: col }), x, 420, back(p)) : ""; }
+          var marks = mk(1.414, "2", C.blue, c[1] + 1) + mk(1.732, "3", C.wine, c[1] + 1.5, 340) + mk(2, "4", C.green, c[2] + .3);
           var cmp = g(T.rect(60, 500, 420, 76, { r: 22, fill: C.navy2 }) + T.sqrt(110, 550, "2", { size: 34, fill: C.gold2 }) + txt(180, 550, "<", { size: 34, w: 900, fill: "#fff" }) + T.sqrt(216, 550, "3", { size: 34, fill: C.gold2 }) + txt(286, 550, "<", { size: 34, w: 900, fill: "#fff" }) + T.sqrt(322, 550, "4", { size: 34, fill: C.gold2 }) + txt(390, 550, "= 2", { size: 34, w: 900, fill: "#fff" }), "", prog(t, c[2] + .8, c[2] + 1.3));
-          return e1 + nl + marks + cmp + T.mascot(470, 730, .34, t, { talk: S.talk(t), tilt: -6 });
+          return e1 + nl + marks + cmp + T.mascot(452, 688, .56, t, { talk: S.talk(t), tilt: -6 });
         } },
 
       { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["‘9의 제곱근’은 ±3 (두 개)", "‘√9’는 3 (하나)"],

@@ -46,7 +46,7 @@
           var c = S.c;
           return T.problem(t, ["가로 20 m, 세로 15 m인 땅에 폭이 같은", "길을 가로, 세로로 하나씩 냈더니 남은", "땅의 넓이가 204 m²였어요. 길의 폭은?"], { size: 24, lh: 36 }) +
             g(field(110, 360, 320, 240, 34, 0, { x: t > c[2] }), "", prog(t, c[1] + .3, c[1] + .9)) +
-            T.mascot(470, 720, .4, t, { talk: S.talk(t), think: t > c[2], tilt: -6 });
+            T.mascot(452, 688, .56, t, { talk: S.talk(t), think: t > c[2], tilt: -6 });
         } },
 
       { name: "길을 밀기", sfx: function (S) { var c = S.c; return [[c[1] + .1, "whoosh"], [c[2] + .2, "pop"], [c[3] + .3, "ding"]]; },
@@ -57,7 +57,7 @@
           var tag = g(T.rect(150, 124, 240, 56, { r: 18, fill: C.navy2 }) + txt(270, 162, "길의 폭 = x m", { size: 28, w: 900, anchor: "middle", fill: C.gold2 }), "", prog(t, 0, .5));
           var f = field(110, 240, 320, 240, 34, k, { x: true, area: prog(t, c[2], c[2] + .5), dims: prog(t, c[2] + .2, c[2] + .7) });
           var eq = t > c[3] ? T.pop(T.rect(40, 540, 460, 90, { r: 24, fill: C.navy2 }) + txt(270, 600, "(20 − x)(15 − x) = 204", { size: 38, w: 900, anchor: "middle", fill: "#fff", italic: true }), 270, 585, back(prog(t, c[3] + .3, c[3] + .9))) : "";
-          return tag + f + eq + T.mascot(470, 720, .4, t, { talk: S.talk(t), point: t > c[1] && t < c[2], tilt: -6 });
+          return tag + f + eq + T.mascot(452, 688, .56, t, { talk: S.talk(t), point: t > c[1] && t < c[2], tilt: -6 });
         } },
 
       { name: "식 풀기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "pop"], [c[3] + .3, "ding"]]; },
@@ -72,7 +72,7 @@
             { s: "(x − 3)(x − 32) = 0", at: c[2] + .3, y: 420, size: 40, italic: true, w: 900 }]);
           var hint = g(T.rect(330, 440, 180, 70, { r: 16, fill: C.sky }) + txt(420, 470, "곱 96, 합 −35", { size: 20, w: 800, anchor: "middle", fill: C.blue }) + txt(420, 498, "→ −3, −32", { size: 20, w: 800, anchor: "middle", fill: C.blue }), "", prog(t, c[2] + .6, c[2] + 1));
           var ans = t > c[3] + .3 ? T.pop(T.rect(60, 540, 300, 80, { r: 22, fill: C.navy2 }) + txt(210, 593, "x = 3 또는 32", { size: 36, w: 900, anchor: "middle", fill: C.gold2, italic: true }), 210, 580, back(prog(t, c[3] + .3, c[3] + .8))) : "";
-          return top + T.down(270, 280, t, c[1]) + T.down(270, 370, t, c[2]) + st + hint + ans + T.mascot(450, 700, .42, t, { talk: S.talk(t), tilt: -6 });
+          return top + T.down(270, 280, t, c[1]) + T.down(270, 370, t, c[2]) + st + hint + ans + T.mascot(452, 688, .56, t, { talk: S.talk(t), tilt: -6 });
         } },
 
       { name: "답 고르기", sfx: function (S) { var c = S.c; return [[c[1] + .2, "wrong"], [c[2] + .2, "correct"], [c[2] + .8, "ding"]]; },
@@ -89,7 +89,7 @@
           }
           var chk = T.steps(t, [{ s: "17 × 12 = 204", at: c[2] + .6, y: 450, size: 38, italic: true, fill: C.green }]);
           var ans = t > c[2] + .8 ? T.pop(T.rect(120, 490, 300, 84, { r: 24, fill: C.navy2 }) + txt(270, 545, "길의 폭: 3 m", { size: 38, w: 900, anchor: "middle", fill: C.gold2 }), 270, 530, back(prog(t, c[2] + .8, c[2] + 1.3))) : "";
-          return cond + cand(50, "3", true, c[2]) + cand(290, "32", false, c[1]) + chk + ans + T.mascot(450, 700, .42, t, { talk: S.talk(t), cheer: t > c[2] + 1, tilt: -6 });
+          return cond + cand(50, "3", true, c[2]) + cand(290, "32", false, c[1]) + chk + ans + T.mascot(452, 688, .56, t, { talk: S.talk(t), cheer: t > c[2] + 1, tilt: -6 });
         } },
 
       { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["나온 답을 모두 쓰면 틀려요", "조건에 맞는지 꼭 확인!"],

@@ -237,7 +237,7 @@ window.TB = (function () {
         lines.map(function (l, k) { return txt(122, y + (gap - 18) / 2 + 10 + (k - (lines.length - 1) / 2) * 36, m(l), { size: o.size || 25, w: 700, fill: C.navy2 }); }).join(""),
         "translate(" + (1 - ease(p)) * 30 + " 0)", p);
     }).join("");
-    return head + rows + mascot(o.mx || 440, o.my || 700, .5, t, { talk: S.talk(t), point: true, tilt: -6 });
+    return head + rows + mascot(o.mx || 448, o.my || 690, .58, t, { talk: S.talk(t), point: true, tilt: -6 });
   }
   /* 자주 하는 실수: 틀린 풀이(빨간 X) → 바른 풀이(초록 O) */
   function oops(t, S, wrong, right, o) {
@@ -256,7 +256,7 @@ window.TB = (function () {
     var yw = 200, hw = 64 + wrong.length * 48, yr = yw + hw + 34;
     return tag + box(yw, wrong, C.red, g(X, "translate(0 " + (yw + hw / 2) + ")"), prog(t, .3, .8), prog(t, tw, tw + .5)) +
       box(yr, right, C.green, g(O, "translate(0 " + (yr + (64 + right.length * 48) / 2) + ")"), prog(t, tr - .2, tr + .3), prog(t, tr + .3, tr + .8)) +
-      mascot(o.mx || 450, o.my || 712, .45, t, { talk: S.talk(t), think: t < tr, cheer: t > tr + .5, tilt: -6 });
+      mascot(o.mx || 450, o.my || 690, .58, t, { talk: S.talk(t), think: t < tr, cheer: t > tr + .5, tilt: -6 });
   }
   function oopsSfx(S) { var tw = S.c[1] != null ? S.c[1] : 1.5, tr = S.c[2] != null ? S.c[2] : 3; return [[.1, "pop"], [tw, "wrong"], [tr - .2, "swish"], [tr + .3, "correct"]]; }
   function summarySfx(S) { return [[.1, "pop"]].concat(S.c.slice(1).map(function (c) { return [c - .1, "pop"]; })).concat([[S.c[S.c.length - 1] + .6, "sparkle"]]); }

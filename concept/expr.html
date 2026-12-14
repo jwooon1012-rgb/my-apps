@@ -35,7 +35,7 @@
           var candy = [0, 1, 2].map(function (i) { return g('<circle cx="' + (150 + i * 120) + '" cy="210" r="34" fill="' + [C.red, C.gold, C.blue][i] + '"/><path d="M' + (116 + i * 120) + ' 210 l-22 -14 v28z M' + (184 + i * 120) + ' 210 l22 -14 v28z" fill="' + [C.red, C.gold, C.blue][i] + '"/>', "", prog(t, c[0] + .3 + i * .2, c[0] + .6 + i * .2)); }).join("");
           var lab = g(txt(270, 290, "한 개 500원 × x개", { size: 32, w: 900, anchor: "middle", fill: C.navy2 }), "", prog(t, c[0] + 1, c[0] + 1.4));
           var e = T.steps(t, [{ s: "500 × x (원)", at: c[1] + .3, y: 380, size: 42, italic: true }]);
-          return candy + lab + e + T.down(270, 420, t, c[2]) + res(450, "500x (원)", prog(t, c[2] + .3, c[2] + .8), 44) + T.mascot(455, 700, .45, t, { talk: S.talk(t), tilt: -6 });
+          return candy + lab + e + T.down(270, 420, t, c[2]) + res(450, "500x (원)", prog(t, c[2] + .3, c[2] + .8), 44) + T.mascot(452, 688, .56, t, { talk: S.talk(t), tilt: -6 });
         } },
 
       { name: "곱셈 기호 생략", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "pop"], [c[3] + .3, "ding"]]; },
@@ -44,7 +44,7 @@
         draw: function (t, S) {
           var c = S.c;
           function r(y, a, b, at) { var p = prog(t, at, at + .5); return g(T.rect(50, y, 440, 80, { r: 20, fill: "#fff", stroke: C.gold, sw: 2.5 }) + txt(150, y + 52, m(a), { size: 34, w: 800, anchor: "middle", fill: C.muted, italic: true }) + T.arrow(235, y + 40, 295, y + 40, C.gold, 4) + txt(390, y + 52, m(b), { size: 38, w: 900, anchor: "middle", fill: C.navy2, italic: true }), "translate(" + (1 - ease(p)) * 30 + " 0)", p); }
-          return r(130, "x × 3", "3x", c[0] + .3) + r(225, "1 × x", "x", c[1] + .3) + r(320, "a × b", "ab", c[2] + .3) + r(415, "a × a", "a^{2}", c[3] + .3) + T.mascot(455, 690, .45, t, { talk: S.talk(t), tilt: -6 });
+          return r(130, "x × 3", "3x", c[0] + .3) + r(225, "1 × x", "x", c[1] + .3) + r(320, "a × b", "ab", c[2] + .3) + r(415, "a × a", "a^{2}", c[3] + .3) + T.mascot(452, 688, .56, t, { talk: S.talk(t), tilt: -6 });
         } },
 
       { name: "식의 값", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
@@ -57,7 +57,7 @@
           var fly = k > 0 && k < 1 ? g(T.rect(200 - 30, 165 + 60 * k, 70, 44, { r: 12, fill: C.gold2 }) + txt(205, 196 + 60 * k, "(−2)", { size: 24, w: 900, anchor: "middle", fill: C.red }), "", 1) : "";
           var sub = t > c[1] + 1.2 ? g(txt(270, 370, "3 × (−2) + 5", { size: 44, w: 900, anchor: "middle", fill: C.navy2 }) + T.hl(150, 330, 0, 0, 0), "", prog(t, c[1] + 1.2, c[1] + 1.6)) : "";
           var st = T.steps(t, [{ s: "= −6 + 5", at: c[2] + .3, y: 450, size: 42, w: 800 }]);
-          return top + e + fly + sub + st + res(490, "= −1", prog(t, c[2] + 1.2, c[2] + 1.7), 46) + T.mascot(462, 700, .4, t, { talk: S.talk(t), point: t > c[1] && t < c[2], tilt: -6 });
+          return top + e + fly + sub + st + res(490, "= −1", prog(t, c[2] + 1.2, c[2] + 1.7), 46) + T.mascot(452, 688, .56, t, { talk: S.talk(t), point: t > c[1] && t < c[2], tilt: -6 });
         } },
 
       { name: "동류항 정리", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
@@ -69,7 +69,7 @@
           function grp(x0, x1, y0, y1, lab, col) { var x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k; return g(T.rect(x - 56, y - 36, 112, 60, { r: 16, fill: col }) + txt(x, y + 6, lab, { size: 32, w: 900, anchor: "middle", fill: C.navy2, italic: true }), "", prog(t, c[1] + .1, c[1] + .4)); }
           var tiles = grp(130, 140, 250, 320, "3x", "#dbe6f5") + grp(330, 270, 250, 320, "+ 5x", "#dbe6f5") + grp(220, 140, 250, 420, "+ 2", C.gold2) + grp(420, 270, 250, 420, "− 6", C.gold2);
           var r1 = g(txt(400, 330, "= 8x", { size: 36, w: 900, fill: C.blue, italic: true }) + txt(400, 430, "= −4", { size: 36, w: 900, fill: C.orange, italic: true }), "", prog(t, c[2] + .3, c[2] + .8));
-          return e + tiles + r1 + res(490, "8x − 4", prog(t, c[2] + 1.5, c[2] + 2), 46) + T.mascot(462, 700, .4, t, { talk: S.talk(t), tilt: -6 });
+          return e + tiles + r1 + res(490, "8x − 4", prog(t, c[2] + 1.5, c[2] + 2), 46) + T.mascot(452, 688, .56, t, { talk: S.talk(t), tilt: -6 });
         } },
 
       { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["음수를 넣을 때 괄호를 빼먹으면", "−2² 처럼 엉뚱한 값이 나와요"],

@@ -38,11 +38,11 @@
         say: ["연필 한 자루에 이백 원이라면, 두 자루는 사백 원, 세 자루는 육백 원이지?", "엑스가 두 배, 세 배가 될 때 와이도 두 배, 세 배가 되면 정비례라고 해.", "식으로는 와이는 에이 엑스. 여기서는 와이는 이 엑스야. 백 원 단위로 볼게."],
         draw: function (t, S) {
           var c = S.c;
-          var tb = g(table(130, [1, 2, 3, 4], [2, 4, 6, 8], t, c[0] + .5, C.blue), "", prog(t, c[0] + .3, c[0] + .6));
-          var arr = t > c[1] ? T.curve(150, 125, 235, 125, 24, C.red, ease(prog(t, c[1] + .3, c[1] + .8))) + g(txt(192, 104, "×2", { size: 22, w: 900, anchor: "middle", fill: C.red }) + txt(192, 274, "×2", { size: 22, w: 900, anchor: "middle", fill: C.red }), "", prog(t, c[1] + .6, c[1] + 1)) : "";
+          var tb = g(table(150, [1, 2, 3, 4], [2, 4, 6, 8], t, c[0] + .5, C.blue), "", prog(t, c[0] + .3, c[0] + .6));
+          var arr = t > c[1] ? T.curve(150, 145, 235, 145, 22, C.red, ease(prog(t, c[1] + .3, c[1] + .8))) + g(txt(192, 126, "×2", { size: 22, w: 900, anchor: "middle", fill: C.red }) + txt(192, 292, "×2", { size: 22, w: 900, anchor: "middle", fill: C.red }), "", prog(t, c[1] + .6, c[1] + 1)) : "";
           var gr = T.plane(OX, OY, U, -1, 5, -1, 9, prog(t, c[1] + 1, c[1] + 1.5)) + T.lineOn(OX, OY, U, 2, 0, 0, 4.4, ease(prog(t, c[2] + .3, c[2] + 1.3)), C.blue, 5) +
             [1, 2, 3, 4].map(function (x, i) { var p = prog(t, c[1] + 1.4 + i * .2, c[1] + 1.7 + i * .2); return p > 0 ? '<circle cx="' + (OX + x * U) + '" cy="' + (OY - 2 * x * U) + '" r="7" fill="' + C.blue + '" opacity="' + p + '"/>' : ""; }).join("");
-          return tb + arr + gr + res(330, "y = ax  (정비례)", prog(t, c[2] + .3, c[2] + .8)) + T.mascot(450, 690, .42, t, { talk: S.talk(t), tilt: -6 });
+          return tb + arr + gr + res(330, "y = ax  (정비례)", prog(t, c[2] + .3, c[2] + .8)) + T.mascot(452, 688, .56, t, { talk: S.talk(t), tilt: -6 });
         } },
 
       { name: "정비례 그래프", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[1] + .3, "swish"]]; },
@@ -52,7 +52,7 @@
           var c = S.c, ox = 270, oy = 450, u = 36;
           var s = T.plane(ox, oy, u, -6, 6, -6, 7, prog(t, 0, .4)) +
             T.lineOn(ox, oy, u, 2, 0, -3, 3.4, ease(prog(t, c[0] + .3, c[0] + 1.3)), C.blue, 5) + g(txt(ox + 3.2 * u, oy - 6.4 * u, "y = 2x", { size: 24, w: 800, fill: C.blue, italic: true }), "", prog(t, c[0] + 1, c[0] + 1.4)) +
-            T.lineOn(ox, oy, u, -1, 0, -6, 6, ease(prog(t, c[1] + .3, c[1] + 1.3)), C.wine, 5) + g(txt(ox + 4 * u, oy + 4.6 * u, "y = −x", { size: 24, w: 800, fill: C.wine, italic: true }), "", prog(t, c[1] + 1, c[1] + 1.4)) +
+            T.lineOn(ox, oy, u, -1, 0, -6, 6, ease(prog(t, c[1] + .3, c[1] + 1.3)), C.wine, 5) + g(txt(ox + 1.6 * u, oy + 5.2 * u, "y = −x", { size: 24, w: 800, fill: C.wine, italic: true }), "", prog(t, c[1] + 1, c[1] + 1.4)) +
             '<circle cx="' + ox + '" cy="' + oy + '" r="8" fill="' + C.gold + '" stroke="#fff" stroke-width="3"/>';
           return s + T.mascot(478, 740, .3, t, { talk: S.talk(t), tilt: -6 });
         } },
@@ -62,10 +62,10 @@
         say: ["피자 열두 조각을 친구들이 똑같이 나눠 먹는다고 해 봐. 두 명이면 여섯 조각, 세 명이면 네 조각.", "엑스가 두 배, 세 배가 될 때 와이는 이분의 일 배, 삼분의 일 배가 되면 반비례야.", "엑스 곱하기 와이가 항상 십이로 일정해. 그래서 와이는 엑스분의 십이!"],
         draw: function (t, S) {
           var c = S.c;
-          var tb = g(table(130, [1, 2, 3, 4], [12, 6, 4, 3], t, c[0] + .5, C.wine), "", prog(t, c[0] + .3, c[0] + .6));
-          var arr = t > c[1] ? T.curve(150, 125, 235, 125, 24, C.red, ease(prog(t, c[1] + .3, c[1] + .8))) + g(txt(192, 104, "×2", { size: 22, w: 900, anchor: "middle", fill: C.red }) + txt(192, 274, "×½", { size: 22, w: 900, anchor: "middle", fill: C.red }), "", prog(t, c[1] + .6, c[1] + 1)) : "";
-          var prod = T.steps(t, [{ s: "1×12 = 2×6 = 3×4 = 12", at: c[2], y: 320, size: 30, fill: C.wine }]);
-          return tb + arr + prod + res(360, "y = a/x  (반비례)", prog(t, c[2] + .8, c[2] + 1.3)) + T.mascot(450, 690, .45, t, { talk: S.talk(t), tilt: -6 });
+          var tb = g(table(150, [1, 2, 3, 4], [12, 6, 4, 3], t, c[0] + .5, C.wine), "", prog(t, c[0] + .3, c[0] + .6));
+          var arr = t > c[1] ? T.curve(150, 145, 235, 145, 22, C.red, ease(prog(t, c[1] + .3, c[1] + .8))) + g(txt(192, 126, "×2", { size: 22, w: 900, anchor: "middle", fill: C.red }) + txt(192, 292, "×½", { size: 22, w: 900, anchor: "middle", fill: C.red }), "", prog(t, c[1] + .6, c[1] + 1)) : "";
+          var prod = T.steps(t, [{ s: "1×12 = 2×6 = 3×4 = 12", at: c[2], y: 338, size: 30, fill: C.wine }]);
+          return tb + arr + prod + res(372, "y = a/x  (반비례)", prog(t, c[2] + .8, c[2] + 1.3)) + T.mascot(452, 688, .56, t, { talk: S.talk(t), tilt: -6 });
         } },
 
       { name: "반비례 그래프", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[1] + .3, "pop"]]; },
