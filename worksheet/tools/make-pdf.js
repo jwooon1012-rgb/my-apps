@@ -2,7 +2,7 @@
 // usage: node make-pdf.js jobs.json outdir
 //   jobs.json: [{ "class": "중2A", "unit": "연립방정식", "count": 10, "level": "실전", "who": "" }, ...]
 //   level: 0 또는 "기본" (계산 연습), 1 또는 "실전" (교재 B단계 유형), 2 또는 "도전" (C단계 응용)
-//   unit 은 단원 이름(예: 연립방정식, 정수의 계산) 또는 id(int, lineq, ineq, sys, slope, factor, quad)
+//   unit 은 단원 이름(예: 연립방정식, 정수의 계산) 또는 id(int, expr, lineq, prop, decimal, expo, ineq, sys, slope, sqrt, mult, factor, quad, parab)
 // 결과: outdir/<반>_<단원>.pdf (문제 + 정답·풀이지), outdir/summary.json
 function LEVEL(v) { v = String(v == null ? "" : v).trim(); var i = ["기본", "실전", "도전"].indexOf(v); if (i >= 0) return i; return [1, 2].includes(+v) ? +v : 0; }
 const { chromium } = require("playwright");
@@ -17,7 +17,14 @@ const UNITS = [
   { id: "sys", video: "system", names: ["연립방정식", "연립방정식 풀기", "연립", "sys"] },
   { id: "slope", video: "slope", names: ["일차함수의 기울기", "일차함수", "기울기", "일차함수의 기울기와 식", "slope"] },
   { id: "factor", video: "factor", names: ["인수분해", "factor"] },
-  { id: "quad", video: "quad", names: ["이차방정식", "이차방정식 풀기", "quad"] }
+  { id: "quad", video: "quad", names: ["이차방정식", "이차방정식 풀기", "quad"] },
+  { id: "expr", video: "expr", names: ["문자와 식", "문자와식", "일차식의 계산", "일차식", "expr"] },
+  { id: "prop", video: "prop", names: ["정비례와 반비례", "정비례", "반비례", "prop"] },
+  { id: "decimal", video: "decimal", names: ["유리수와 순환소수", "순환소수", "유한소수", "decimal"] },
+  { id: "expo", video: "expo", names: ["지수법칙", "지수법칙과 단항식의 계산", "단항식의 계산", "단항식", "expo"] },
+  { id: "sqrt", video: "sqrt", names: ["제곱근", "제곱근과 근호의 계산", "근호의 계산", "제곱근과 실수", "sqrt"] },
+  { id: "mult", video: "mult", names: ["곱셈 공식", "곱셈공식", "다항식의 곱셈", "mult"] },
+  { id: "parab", video: "parab", names: ["이차함수의 그래프", "이차함수", "포물선", "parab"] }
 ];
 const norm = s => String(s || "").replace(/\s+/g, "").toLowerCase();
 function findUnit(u) { return UNITS.find(x => x.names.some(n => norm(n) === norm(u))) || UNITS.find(x => x.names.some(n => norm(u).includes(norm(n)) && norm(n).length > 1)); }

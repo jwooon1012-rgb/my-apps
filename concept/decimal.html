@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 개념 영상 · 유리수와 순환소수</title>
+<meta name="description" content="공부방 마스코트 또박이가 유한소수와 순환소수, 순환소수를 분수로 바꾸는 법을 짧은 영상으로 설명해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<script src="player.js"></script>
+<script src="voice/decimal.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  /* 글자를 한 칸씩 놓고 dots 번째 숫자 위에 점 찍기 (순환소수 표기) */
+  function decS(cx, y, s, dots, o) {
+    o = o || {};
+    var size = o.size || 48, w = size * .6, x0 = cx - s.length * w / 2, out = "";
+    s.split("").forEach(function (ch, i) {
+      var x = x0 + i * w + w / 2;
+      out += txt(x, y, ch, { size: size, w: 900, anchor: "middle", fill: o.fill || C.navy2 });
+      if (dots && dots.indexOf(i) >= 0 && (o.dp == null || o.dp > 0)) out += '<circle cx="' + x + '" cy="' + (y - size * .9) + '" r="' + size * .09 + '" fill="' + (o.dot || C.red) + '" opacity="' + (o.dp == null ? 1 : o.dp) + '"/>';
+    });
+    return out;
+  }
+  function res(y, inner, p) { return p > 0 ? T.pop(T.rect(40, y, 460, 84, { r: 24, fill: C.navy2 }) + inner, 270, y + 42, back(p)) : ""; }
+
+  T.video({
+    id: "decimal", grade: "중2", title: "유리수와 순환소수",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘유리수와 순환소수’!"],
+        say: ["안녕! 나는 연필 또박이야.", "오늘은 분수를 소수로 바꿀 때 생기는 순환소수를 알아볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "유리수와 순환소수"); } },
+
+      { name: "유한소수와 무한소수", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "ding"]]; },
+        sub: ["1/4 = 0.25 (끝나요) → 유한소수", "1/3 = 0.333… (끝없어요) → 무한소수"],
+        say: ["분수를 소수로 바꿔 보자. 사분의 일은 영 점 이 오. 여기서 끝나지? 이런 소수를 유한소수라고 해.", "삼분의 일은 영 점 삼 삼 삼, 삼이 끝없이 이어져. 이건 무한소수야.", "삼삼삼처럼 같은 숫자가 되풀이되는 무한소수를 순환소수라고 해!"],
+        draw: function (t, S) {
+          var c = S.c;
+          function card(y, f1, f2, d, lab, col, p) { return g(T.rect(40, y, 460, 130, { r: 24, fill: "#fff", stroke: col, sw: 3 }) + T.frac(110, y + 62, f1, f2, 36) + txt(160, y + 80, "=", { size: 38, w: 900, fill: C.navy2 }) + txt(200, y + 80, d, { size: 40, w: 900, fill: C.navy2 }) +
+            T.rect(330, y + 82, 150, 36, { r: 14, fill: col }) + txt(405, y + 108, lab, { size: 20, w: 900, anchor: "middle", fill: "#fff" }), "", p); }
+          return card(140, "1", "4", "0.25", "유한소수", C.blue, prog(t, c[0] + .3, c[0] + .8)) + card(300, "1", "3", "0.333…", "무한소수", C.wine, prog(t, c[1] + .3, c[1] + .8)) +
+            res(470, txt(270, 526, "되풀이 → 순환소수", { size: 34, w: 900, anchor: "middle", fill: C.gold2 }), prog(t, c[2] + .3, c[2] + .8)) + T.mascot(452, 688, .56, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "순환마디와 점", sfx: function (S) { var c = S.c; return [[c[0] + .4, "pop"], [c[1] + .4, "pop"], [c[2] + .4, "ding"]]; },
+        sub: ["되풀이되는 부분 = 순환마디", "0.333… = 0.3̇,  0.1212… = 0.1̇2̇"],
+        say: ["되풀이되는 부분을 순환마디라고 하고, 그 위에 점을 찍어서 짧게 써.", "영 점 삼 삼 삼은, 삼 위에 점 하나. 영 점 삼 순환.", "영 점 일 이 일 이처럼 두 자리가 되풀이되면, 처음과 끝 숫자 위에 점을 찍어!"],
+        draw: function (t, S) {
+          var c = S.c;
+          var a = g(decS(170, 230, "0.333…", null, { size: 44 }) + txt(290, 230, "=", { size: 44, w: 900, fill: C.navy2 }) + decS(390, 230, "0.3", [2], { size: 52, dp: prog(t, c[1] + .4, c[1] + .8) }), "", prog(t, c[0] + .4, c[0] + .9));
+          var hl1 = T.hl(140, 190, 86, 54, prog(t, c[0] + 1, c[0] + 1.5), "#f7d4cf");
+          var b = g(decS(170, 380, "0.1212…", null, { size: 40 }) + txt(290, 380, "=", { size: 44, w: 900, fill: C.navy2 }) + decS(400, 380, "0.12", [2, 3], { size: 52, dp: prog(t, c[2] + .4, c[2] + .8) }), "", prog(t, c[2], c[2] + .4));
+          var note = g(T.rect(60, 450, 420, 70, { r: 20, fill: C.sky }) + txt(270, 496, "두 자리 이상: 처음과 끝에 점", { size: 26, w: 900, anchor: "middle", fill: C.blue }), "", prog(t, c[2] + 1.2, c[2] + 1.6));
+          return hl1 + a + b + note + T.mascot(452, 688, .56, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "유한소수가 되는 분수", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "ding"]]; },
+        sub: ["분모의 소인수가 2, 5뿐이면", "10, 100 …으로 만들 수 있어 유한소수"],
+        say: ["어떤 분수가 유한소수가 될까? 먼저 분수를 기약분수로 만들고, 분모를 소인수분해해 봐.", "이십분의 삼은 분모가 이의 제곱 곱하기 오. 이와 오만 있으니까 분모와 분자에 오를 곱해서 백으로 만들 수 있어.", "그래서 영 점 일 오, 유한소수! 분모에 삼이나 칠 같은 다른 소인수가 있으면 순환소수가 돼."],
+        draw: function (t, S) {
+          var c = S.c;
+          var f = g(T.frac(110, 210, "3", "20", 40) + txt(165, 224, "=", { size: 40, w: 900, fill: C.navy2 }) + T.frac(290, 210, "3", "2² × 5", 36), "", prog(t, c[0] + .3, c[0] + .8));
+          var f2 = T.steps(t, [{ s: "= (3 × 5) ÷ (2² × 5 × 5) = 15/100", at: c[1] + .3, y: 330, size: 26, w: 800 }]);
+          var ans = res(370, txt(270, 426, "= 0.15  유한소수!", { size: 36, w: 900, anchor: "middle", fill: C.gold2 }), prog(t, c[2] + .3, c[2] + .8));
+          var rule = g(T.rect(40, 490, 460, 90, { r: 22, fill: "#fff", stroke: C.gold, sw: 3 }) + txt(270, 528, "분모의 소인수가 2, 5뿐 → 유한소수", { size: 24, w: 900, anchor: "middle", fill: C.navy2 }) + txt(270, 564, "다른 소인수(3, 7 …) → 순환소수", { size: 24, w: 900, anchor: "middle", fill: C.wine }), "", prog(t, c[2] + 1.5, c[2] + 2));
+          return f + f2 + ans + rule + T.mascot(470, 730, .34, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "순환소수를 분수로", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "swish"], [c[3] + .3, "ding"]]; },
+        sub: ["x = 0.444… 라 하면 10x = 4.444…", "10x − x = 4 → x = 4/9"],
+        say: ["반대로 순환소수를 분수로 바꿔 보자. 영 점 사 순환을 엑스라고 할게.", "엑스에 십을 곱하면 사 점 사 사 사.", "십 엑스에서 엑스를 빼면, 끝없는 소수 부분이 깔끔하게 사라져! 구 엑스는 사.", "그래서 엑스는 구분의 사!"],
+        draw: function (t, S) {
+          var c = S.c;
+          var l1 = g(txt(110, 210, "x  =", { size: 40, w: 900, fill: C.navy2, italic: true }) + decS(330, 210, "0.444…", null, { size: 40 }), "", prog(t, c[0] + .3, c[0] + .8));
+          var l2 = g(txt(80, 290, "10x =", { size: 40, w: 900, fill: C.navy2, italic: true }) + decS(330, 290, "4.444…", null, { size: 40 }), "", prog(t, c[1] + .3, c[1] + .8));
+          var bar = g(txt(40, 290, "−)", { size: 34, w: 900, fill: C.gold }) + '<line x1="40" y1="316" x2="470" y2="316" stroke="' + C.navy2 + '" stroke-width="4"/>', "", prog(t, c[2] + .3, c[2] + .7));
+          var strike = prog(t, c[2] + .6, c[2] + 1.2), sl = strike > 0 ? '<line x1="306" y1="196" x2="' + (306 + 94 * strike) + '" y2="196" stroke="' + C.red + '" stroke-width="5"/><line x1="306" y1="276" x2="' + (306 + 94 * strike) + '" y2="276" stroke="' + C.red + '" stroke-width="5"/>' : "";
+          var l3 = T.steps(t, [{ s: "9x = 4", at: c[2] + 1.2, y: 370, size: 44, italic: true, w: 900 }]);
+          var ans = t > c[3] + .3 ? res(410, T.frac(330, 448, "4", "9", 34, C.gold2) + txt(230, 462, "x =", { size: 38, w: 900, anchor: "middle", fill: C.gold2, italic: true }), prog(t, c[3] + .3, c[3] + .8)) : "";
+          return l1 + l2 + bar + sl + l3 + ans + T.mascot(452, 688, .56, t, { talk: S.talk(t), cheer: t > c[3] + .8, tilt: -6 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["약분하기 전 분모로 판단하면 안 돼요", "3/12 = 1/4 → 유한소수"],
+        say: ["많이 하는 실수!", "십이분의 삼에서 분모 십이에 삼이 있으니까 순환소수라고 하는 거야.", "먼저 약분하면 사분의 일! 분모가 이뿐이니까 유한소수야. 꼭 기약분수로 만든 다음에 판단해!"],
+        draw: function (t, S) { return T.oops(t, S, ["3/12: 분모 12 = 2² × 3", "→ 순환소수"], ["3/12 = 1/4 (약분 먼저!)", "→ 유한소수"], { size: 30, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["기약분수 분모가 2, 5뿐 → 유한소수", "순환소수 → 10x − x 로 분수로"],
+        say: ["핵심을 정리해 볼게.", "같은 숫자가 되풀이되는 무한소수가 순환소수, 순환마디 위에 점을 찍어.", "기약분수의 분모에 소인수가 이와 오뿐이면 유한소수야.", "순환소수는 십 엑스 빼기 엑스처럼 빼서 분수로 바꿔!"],
+        draw: function (t, S) { return T.summary(t, S, "순환소수 정리", [["되풀이되는 무한소수", "= 순환소수 (점 표기)"], ["기약분수 분모의 소인수가", "2, 5뿐 → 유한소수"], ["순환소수 → 분수:", "10x − x 처럼 빼기"]]); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "0.777… 을 분수로 나타내면? 정답은 7/9!",
+        sub: function (t, S) { return t < S.c[1] ? ["0.777… 을 분수로 나타내면?", "3초 안에 생각해 봐!"] : ["정답은 7/9!", "10x − x = 7 → 9x = 7"]; },
+        say: ["퀴즈! 영 점 칠 순환을 분수로 나타내면?", { text: "정답은 구분의 칠! 십 엑스 빼기 엑스는 칠이니까, 구 엑스는 칠이야.", gap: 3.4 }, "숙제에서 확인해 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "0.777… 을 분수로?", "7/9"); } }
+    ]
+  });
+
+})();
+</script>
+</body>
+</html>

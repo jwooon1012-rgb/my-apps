@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 유형 풀이 · 완전제곱식이 되는 수</title>
+<meta name="description" content="완전제곱식이 되도록 빈칸의 수를 구하는 유형을 넓이 그림으로 풀어요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<script src="player.js"></script>
+<script src="voice/factor-sol.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  /* 넓이 그림: 한 변이 x + k 인 정사각형 = x² + kx + kx + k² */
+  function square(x0, y0, a, b, k, t, at, hi) {
+    var p = function (i) { return prog(t, at + i * .35, at + i * .35 + .4); };
+    function cell(x, y, w, h, fill, lab, i, size) {
+      var q = p(i); if (q <= 0) return "";
+      return T.pop(T.rect(x, y, w, h, { r: 6, fill: fill, stroke: "#fff", sw: 4 }) + txt(x + w / 2, y + h / 2 + (size || 30) * .36, m(lab), { size: size || 30, w: 900, anchor: "middle", fill: C.navy2, italic: true }), x + w / 2, y + h / 2, back(q));
+    }
+    var s = cell(x0, y0, a, a, "#dbe6f5", "x^{2}", 0) + cell(x0 + a, y0, b, a, hi ? C.gold2 : "#f3e3c3", k + "x", 1, 26) + cell(x0, y0 + a, a, b, hi ? C.gold2 : "#f3e3c3", k + "x", 2, 26) + cell(x0 + a, y0 + a, b, b, hi ? "#f2c9c3" : "#f6e3e1", String(k * k), 3, 28);
+    var lab = g(txt(x0 + a / 2, y0 - 12, "x", { size: 26, w: 700, anchor: "middle", fill: C.muted, italic: true }) + txt(x0 + a + b / 2, y0 - 12, String(k), { size: 26, w: 700, anchor: "middle", fill: C.muted }) +
+      txt(x0 - 14, y0 + a / 2 + 9, "x", { size: 26, w: 700, anchor: "end", fill: C.muted, italic: true }) + txt(x0 - 14, y0 + a + b / 2 + 9, String(k), { size: 26, w: 700, anchor: "end", fill: C.muted }), "", prog(t, at, at + .4));
+    return s + lab;
+  }
+
+  T.video({
+    id: "factor-sol", kind: "sol", of: "factor", grade: "중3", title: "완전제곱식이 되는 수",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 오늘은 유형 풀이 시간이야.", "완전제곱식이 되는 수 찾기!"],
+        say: ["안녕! 오늘은 유형 풀이 시간이야.", "완전제곱식이 되도록 빈칸의 수를 찾는 문제를 풀어 볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "완전제곱식이 되는 수", "오늘의 유형"); } },
+
+      { name: "문제 읽기", sfx: function (S) { var c = S.c; return [[.1, "pop"], [c[1], "pop"], [c[2] + .2, "pop"]]; },
+        sub: ["x² + ax + 16 이 완전제곱식이 되는", "양수 a 를 구해요"],
+        say: ["문제를 볼게.", "엑스 제곱 더하기 에이 엑스 더하기 십육이 완전제곱식이 되도록,", "양수 에이의 값을 구하는 문제야."],
+        draw: function (t, S) {
+          var c = S.c;
+          return T.problem(t, ["다음 식이 완전제곱식이 되도록 하는", "양수 a의 값을 구하세요."]) +
+            g(T.rect(80, 300, 380, 100, { r: 24, fill: C.navy2 }) + txt(270, 366, m("x^{2} + ax + 16"), { size: 46, w: 900, anchor: "middle", fill: "#fff", italic: true }), "", prog(t, c[1], c[1] + .5)) +
+            T.ring(236, 352, 34, 30, prog(t, c[2] + .2, c[2] + .8), C.gold) +
+            T.bubble(60, 470, 320, "완전제곱식이 뭐였지?", prog(t, c[2] + .8, c[2] + 1.3), { tail: .85, size: 24 }) +
+            T.mascot(440, 650, .62, t, { talk: S.talk(t), think: t > c[2], tilt: -6 });
+        } },
+
+      { name: "완전제곱식이란", sfx: function (S) { var c = S.c; return [[c[0] + .2, "pop"], [c[1] + .2, "pop"], [c[1] + .55, "pop"], [c[1] + .9, "pop"], [c[1] + 1.25, "pop"], [c[2] + .3, "ding"]]; },
+        sub: ["(x + 4)² 을 넓이로 보면", "x² + 4x + 4x + 16 = x² + 8x + 16"],
+        say: ["완전제곱식은 어떤 식을 제곱한 꼴이야. 예를 들면 엑스 더하기 사의 제곱.", "한 변이 엑스 더하기 사인 정사각형을 네 조각으로 나눠 보면,", "엑스 제곱, 사 엑스 두 개, 그리고 십육. 합치면 엑스 제곱 더하기 팔 엑스 더하기 십육이야!"],
+        draw: function (t, S) {
+          var c = S.c;
+          var top = g(T.rect(110, 124, 320, 70, { r: 20, fill: C.navy2 }) + txt(270, 172, m("(x + 4)^{2}"), { size: 40, w: 900, anchor: "middle", fill: C.gold2, italic: true }), "", prog(t, c[0] + .2, c[0] + .7));
+          var sq = square(120, 250, 200, 90, 4, t, c[1] + .2, t > c[2]);
+          var res = t > c[2] + .3 ? T.pop(T.rect(40, 600, 460, 84, { r: 24, stroke: C.gold, sw: 3 }) + txt(270, 656, m("x^{2} + <tspan fill='" + C.red + "'>8</tspan>x + <tspan fill='" + C.red + "'>16</tspan>"), { size: 42, w: 900, anchor: "middle", fill: C.navy2, italic: true }), 270, 640, back(prog(t, c[2] + .3, c[2] + .9))) : "";
+          return top + sq + res + T.mascot(472, 470, .36, t, { talk: S.talk(t), point: t > c[1], tilt: -6 });
+        } },
+
+      { name: "규칙 찾기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[1] + .3, "pop"], [c[2] + .3, "ding"]]; },
+        sub: ["상수항 16 = 4²", "x의 계수 = 2 × 4 = 8"],
+        say: ["그림에서 규칙이 보이지?", "상수항 십육은 사의 제곱이고,", "엑스의 계수는 사의 두 배인 팔이야. 그래서 에이는 팔!"],
+        draw: function (t, S) {
+          var c = S.c;
+          var gen = g(T.rect(40, 130, 460, 110, { r: 24, fill: C.sky }) + txt(270, 178, m("(x + ○)^{2}"), { size: 34, w: 900, anchor: "middle", fill: C.blue, italic: true }) +
+            txt(270, 222, m("= x^{2} + 2 × ○ × x + ○^{2}"), { size: 30, w: 800, anchor: "middle", fill: C.navy2, italic: true }), "", prog(t, 0, .5));
+          var eq = g(txt(270, 330, m("x^{2} + ax + 16"), { size: 46, w: 900, anchor: "middle", fill: C.navy2, italic: true }), "", prog(t, c[0] + .3, c[0] + .8));
+          var r1 = t > c[1] + .3 ? T.ring(362, 316, 46, 32, prog(t, c[1] + .3, c[1] + .9), C.red) + T.steps(t, [{ s: m("16 = 4^{2}  →  ○ = 4"), at: c[1] + .6, y: 420, size: 34, fill: C.red }]) : "";
+          var r2 = T.steps(t, [{ s: "a = 2 × 4", at: c[2], y: 500, size: 36, italic: true }]);
+          var ans = t > c[2] + .5 ? T.pop(T.rect(170, 540, 200, 80, { r: 22, fill: C.navy2 }) + txt(270, 594, "a = 8", { size: 42, w: 900, anchor: "middle", fill: C.gold2, italic: true }), 270, 580, back(prog(t, c[2] + .5, c[2] + 1))) : "";
+          return gen + eq + r1 + r2 + ans + T.mascot(452, 688, .56, t, { talk: S.talk(t), cheer: t > c[2] + 1, tilt: -6 });
+        } },
+
+      { name: "반대로 묻기", sfx: function (S) { var c = S.c; return [[.2, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
+        sub: ["x² − 10x + □ 이면", "□ = (−10 ÷ 2)² = 25"],
+        say: ["이번엔 반대로, 상수항을 묻는 경우야.", "엑스의 계수 마이너스 십을 반으로 나누면 마이너스 오.", "그걸 제곱하면 이십오! 그래서 빈칸은 이십오야."],
+        draw: function (t, S) {
+          var c = S.c;
+          var eq = g(T.rect(60, 140, 420, 100, { r: 24, fill: C.navy2 }) + txt(270, 206, m("x^{2} − 10x + □"), { size: 44, w: 900, anchor: "middle", fill: "#fff", italic: true }), "", prog(t, 0, .5));
+          var half = t > c[1] ? g(T.rect(80, 290, 380, 90, { r: 22, stroke: C.gold, sw: 3 }) + txt(270, 348, "−10 ÷ 2 = −5", { size: 38, w: 800, anchor: "middle", fill: C.navy2, italic: true }), "translate(0 " + (1 - ease(prog(t, c[1] + .3, c[1] + .8))) * 20 + ")", prog(t, c[1] + .3, c[1] + .8)) : "";
+          var sq = t > c[2] ? g(T.rect(80, 410, 380, 90, { r: 22, stroke: C.gold, sw: 3 }) + txt(270, 468, m("(−5)^{2} = 25"), { size: 38, w: 800, anchor: "middle", fill: C.navy2, italic: true }), "", prog(t, c[2], c[2] + .4)) : "";
+          var ans = t > c[2] + .3 ? T.pop(T.rect(130, 530, 280, 80, { r: 22, fill: C.navy2 }) + txt(270, 584, "□ = 25", { size: 40, w: 900, anchor: "middle", fill: C.gold2 }), 270, 570, back(prog(t, c[2] + .3, c[2] + .8))) : "";
+          var tip = g(txt(215, 660, "일차항 계수의 절반, 그 제곱!", { size: 26, w: 900, anchor: "middle", fill: C.red }), "", prog(t, c[2] + 1, c[2] + 1.4));
+          return eq + T.down(270, 270, t, c[1] + .1) + half + T.down(270, 395, t, c[2] - .1) + sq + ans + tip + T.mascot(452, 688, .56, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["절반으로 나누지 않고 제곱하면", "틀려요!"],
+        say: ["많이 하는 실수가 있어.", "마이너스 십을 그대로 제곱해서 백이라고 쓰는 거야.", "꼭 반으로 나눈 다음에 제곱해야 해. 그래서 이십오!"],
+        draw: function (t, S) { return T.oops(t, S, ["x^{2} − 10x + □", "□ = 10^{2} = 100"], ["x^{2} − 10x + □", "□ = (−10 ÷ 2)^{2} = 25"], { size: 31 }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["상수항 = ○², x의 계수 = 2 × ○", "상수항 = (x의 계수 ÷ 2)²"],
+        say: ["핵심을 정리해 볼게.", "엑스 더하기 동그라미의 제곱을 펼치면, 엑스의 계수는 동그라미의 두 배, 상수항은 동그라미의 제곱이야.", "엑스의 계수를 구할 땐, 상수항의 제곱근을 찾아 두 배.", "상수항을 구할 땐, 엑스의 계수를 반으로 나눠 제곱!"],
+        draw: function (t, S) { return T.summary(t, S, "이 유형 핵심 정리", [["(x + ○)^{2} = x^{2} + 2○x + ○^{2}"], ["x의 계수 구하기:", "상수항 = ○^{2} 에서 ○ 찾고 × 2"], ["상수항 구하기:", "(x의 계수 ÷ 2)^{2}"]], { size: 24 }); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "x² + 6x + □ 가 완전제곱식이 되는 □는? 정답은 9!",
+        sub: function (t, S) { return t < S.c[1] ? ["x² + 6x + □ 가 완전제곱식이 되려면", "□ 는?"] : ["정답은 9!", "6 ÷ 2 = 3, 3² = 9"]; },
+        say: ["퀴즈! 엑스 제곱 더하기 육 엑스 더하기 빈칸이 완전제곱식이 되려면, 빈칸은?", { text: "정답은 구! 육을 반으로 나누면 삼, 삼의 제곱은 구야.", gap: 3.4 }, "문제지에서 같은 유형을 풀어 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, m("x^{2} + 6x + □"), "9"); } }
+    ]
+  });
+
+})();
+</script>
+</body>
+</html>

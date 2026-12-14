@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 개념 영상 · 제곱근</title>
+<meta name="description" content="공부방 마스코트 또박이가 제곱근과 루트 기호, 제곱근의 크기 비교를 짧은 영상으로 설명해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<script src="player.js"></script>
+<script src="voice/sqrt.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  function grid(x0, y0, n, u, p, col) { var s = ""; for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) { var q = prog(p, (i * n + j) / (n * n) * .7, (i * n + j) / (n * n) * .7 + .3); if (q > 0) s += T.rect(x0 + j * u + 2, y0 + i * u + 2, u - 4, u - 4, { r: 6, fill: col || C.gold2, op: q }); } return s; }
+  function box(x, y, w, s, p, size) { return p > 0 ? T.pop(T.rect(x - w / 2, y - 42, w, 76, { r: 22, fill: C.navy2 }) + s, x, y, back(p)) : ""; }
+
+  T.video({
+    id: "sqrt", grade: "중3", title: "제곱근",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘제곱근’을 알아볼게!"],
+        say: ["안녕! 나는 연필 또박이야.", "오늘은 제곱근과 루트 기호를 알아볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "제곱근"); } },
+
+      { name: "제곱근이란", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "ding"]]; },
+        sub: ["제곱해서 9가 되는 수", "3² = 9, (−3)² = 9 → 3 과 −3"],
+        say: ["제곱해서 어떤 수가 되는 수를, 그 수의 제곱근이라고 해.", "삼을 제곱하면 구. 그런데 마이너스 삼을 제곱해도 구야!", "그래서 구의 제곱근은 삼과 마이너스 삼, 두 개야."],
+        draw: function (t, S) {
+          var c = S.c;
+          var q = g(T.rect(60, 124, 420, 70, { r: 22, fill: C.sky }) + txt(270, 170, "□² = 9 인 □ 는?", { size: 32, w: 900, anchor: "middle", fill: C.blue }), "", prog(t, c[0] + .3, c[0] + .8));
+          var sq = grid(90, 230, 3, 56, prog(t, c[1], c[1] + 1.2)) + g(txt(174, 420, "한 변 3, 넓이 9", { size: 22, w: 800, anchor: "middle", fill: C.muted }), "", prog(t, c[1] + 1, c[1] + 1.3));
+          var eq = T.steps(t, [{ s: m("3^{2} = 9"), at: c[1] + .3, y: 290, x: 390, size: 40, italic: true }, { s: m("(−3)^{2} = 9"), at: c[1] + 1.6, y: 360, x: 390, size: 40, italic: true, fill: C.red }]);
+          var ans = box(270, 510, 400, txt(270, 520, "9의 제곱근: 3, −3", { size: 36, w: 900, anchor: "middle", fill: C.gold2 }), prog(t, c[2] + .3, c[2] + .8));
+          return q + sq + eq + ans + T.mascot(452, 688, .56, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "루트 기호", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "ding"]]; },
+        sub: ["양의 제곱근 √9 = 3", "음의 제곱근 −√9 = −3, 합쳐서 ±√9"],
+        say: ["제곱근을 쓸 때는 루트라는 기호를 써.", "양의 제곱근은 루트 구, 그러니까 삼. 음의 제곱근은 마이너스 루트 구, 마이너스 삼이야.", "둘을 한꺼번에 쓰면 플러스 마이너스 루트 구!"],
+        draw: function (t, S) {
+          var c = S.c, sym = back(prog(t, c[0] + .3, c[0] + .9));
+          var big = T.pop(T.sqrt(200, 250, "9", { size: 90 }), 270, 210, sym);
+          var name = g(txt(270, 320, "루트(√)", { size: 26, w: 800, anchor: "middle", fill: C.muted }), "", prog(t, c[0] + .8, c[0] + 1.2));
+          function line(y, lab, body, col, p) { return g(T.rect(40, y, 460, 76, { r: 20, fill: "#fff", stroke: col, sw: 3 }) + txt(70, y + 48, lab, { size: 24, w: 800, fill: col }) + body, "", p); }
+          var l1 = line(360, "양의 제곱근", T.sqrt(250, y1 = 408, "9", { size: 36 }) + txt(320, 408, "= 3", { size: 36, w: 900, fill: C.navy2 }), C.blue, prog(t, c[1] + .3, c[1] + .8));
+          var l2 = line(450, "음의 제곱근", txt(236, 498, "−", { size: 36, w: 900, fill: C.navy2 }) + T.sqrt(256, 498, "9", { size: 36 }) + txt(326, 498, "= −3", { size: 36, w: 900, fill: C.navy2 }), C.red, prog(t, c[1] + 1.6, c[1] + 2.1));
+          var both = box(270, 590, 300, txt(196, 600, "±", { size: 40, w: 900, fill: C.gold2 }) + T.sqrt(226, 600, "9", { size: 40, fill: C.gold2 }) + txt(300, 600, "= ±3", { size: 36, w: 900, fill: C.gold2 }), prog(t, c[2] + .3, c[2] + .8));
+          return big + name + l1 + l2 + both + T.mascot(452, 688, .56, t, { talk: S.talk(t), tilt: -6 });
+        } },
+      { name: "딱 떨어지지 않을 때", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
+        sub: ["넓이 2 인 정사각형의 한 변은?", "√2 = 1.414… (끝없이 이어져요)"],
+        say: ["넓이가 이인 정사각형의 한 변은 얼마일까?", "일 곱하기 일은 일, 이 곱하기 이는 사. 딱 맞는 정수가 없어.", "이럴 때 루트를 써서 루트 이라고 나타내. 약 일 점 사 일 사, 끝없이 이어지는 수야."],
+        draw: function (t, S) {
+          var c = S.c, p = prog(t, c[0] + .3, c[0] + 1);
+          var sq = g('<rect x="150" y="160" width="190" height="190" rx="6" fill="' + C.gold2 + '" stroke="' + C.navy2 + '" stroke-width="3" transform="rotate(0)"/>' + txt(245, 268, "넓이 2", { size: 32, w: 900, anchor: "middle", fill: C.navy2 }), "", p);
+          var side = t > c[2] ? g(T.sqrt(218, 400, "2", { size: 36, fill: C.red }), "", prog(t, c[2] + .3, c[2] + .7)) : g(txt(245, 395, "?", { size: 36, w: 900, anchor: "middle", fill: C.red }), "", prog(t, c[0] + .6, c[0] + 1));
+          var tries = T.steps(t, [{ s: m("1^{2} = 1"), at: c[1] + .3, y: 220, x: 430, size: 30, italic: true }, { s: m("2^{2} = 4"), at: c[1] + 1, y: 280, x: 430, size: 30, italic: true }, { s: "→ 2는 사이에!", at: c[1] + 1.8, y: 340, x: 430, size: 22, fill: C.red }]);
+          var val = box(270, 500, 360, T.sqrt(150, 510, "2", { size: 36, fill: C.gold2 }) + txt(206, 510, "= 1.414…", { size: 36, w: 900, fill: C.gold2 }), prog(t, c[2] + 1, c[2] + 1.5));
+          return sq + side + tries + val + T.mascot(452, 688, .56, t, { talk: S.talk(t), think: t < c[2], tilt: -6 });
+        } },
+
+      { name: "성질과 크기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "ding"]]; },
+        sub: ["(√5)² = 5", "√2 < √3 < √4 = 2: 안의 수가 크면 커요"],
+        say: ["루트 오를 제곱하면? 제곱해서 오가 되는 수였으니까 당연히 오!", "크기를 비교할 때는 루트 안의 수를 비교하면 돼.", "루트 이보다 루트 삼이 크고, 루트 사는 딱 이야."],
+        draw: function (t, S) {
+          var c = S.c;
+          var e1 = g(txt(140, 210, "(", { size: 48, w: 800, fill: C.navy2 }) + T.sqrt(158, 210, "5", { size: 48 }) + txt(240, 210, m(")^{2} = 5"), { size: 48, w: 900, fill: C.navy2 }), "", prog(t, c[0] + .3, c[0] + .8));
+          var nl = g(T.numline(70, 420, 170, 0, 2), "", prog(t, c[1] + .3, c[1] + .8));
+          function mk(v, lab, col, at, ly) { var x = 70 + v * 170, p = prog(t, at, at + .5); return p > 0 ? T.pop('<circle cx="' + x + '" cy="420" r="10" fill="' + col + '"/>' + T.sqrt(x - 26, ly || 380, lab, { size: 26, fill: col }), x, 420, back(p)) : ""; }
+          var marks = mk(1.414, "2", C.blue, c[1] + 1) + mk(1.732, "3", C.wine, c[1] + 1.5, 340) + mk(2, "4", C.green, c[2] + .3);
+          var cmp = g(T.rect(60, 500, 420, 76, { r: 22, fill: C.navy2 }) + T.sqrt(110, 550, "2", { size: 34, fill: C.gold2 }) + txt(180, 550, "<", { size: 34, w: 900, fill: "#fff" }) + T.sqrt(216, 550, "3", { size: 34, fill: C.gold2 }) + txt(286, 550, "<", { size: 34, w: 900, fill: "#fff" }) + T.sqrt(322, 550, "4", { size: 34, fill: C.gold2 }) + txt(390, 550, "= 2", { size: 34, w: 900, fill: "#fff" }), "", prog(t, c[2] + .8, c[2] + 1.3));
+          return e1 + nl + marks + cmp + T.mascot(452, 688, .56, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["‘9의 제곱근’은 ±3 (두 개)", "‘√9’는 3 (하나)"],
+        say: ["이 둘을 정말 많이 헷갈려.", "구의 제곱근을 삼이라고만 쓰거나, 루트 구를 플러스 마이너스 삼이라고 쓰는 거야.", "구의 제곱근은 두 개, 플러스 마이너스 삼. 루트 구는 양수 하나, 삼이야!"],
+        draw: function (t, S) { return T.oops(t, S, ["9의 제곱근 = 3", "√9 = ±3"], ["9의 제곱근 = ±3", "√9 = 3"], { size: 34, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["양수의 제곱근은 ± 두 개", "√a 는 양의 제곱근 하나"],
+        say: ["핵심을 정리해 볼게.", "양수의 제곱근은 양수와 음수, 두 개야.", "루트 에이는 그중 양의 제곱근 하나만 뜻해.", "루트 안의 수가 클수록 더 큰 수야!"],
+        draw: function (t, S) { return T.summary(t, S, "제곱근 정리", [["a의 제곱근 = ±√a", "(양수는 두 개!)"], ["√a = 양의 제곱근", "(하나)"], ["(√a)^{2} = a,", "안의 수가 크면 더 커요"]]); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "25의 제곱근은? 정답은 ±5!",
+        sub: function (t, S) { return t < S.c[1] ? ["25의 제곱근은?", "3초 안에 생각해 봐!"] : ["정답은 5와 −5!", "5² = 25, (−5)² = 25"]; },
+        say: ["퀴즈! 이십오의 제곱근은?", { text: "정답은 오와 마이너스 오! 제곱근은 두 개라는 거 잊지 마.", gap: 3.4 }, "숙제에서 확인해 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "25의 제곱근은?", "±5"); } }
+    ]
+  });
+  var y1;
+
+})();
+</script>
+</body>
+</html>

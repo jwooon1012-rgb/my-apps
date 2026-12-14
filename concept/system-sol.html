@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 유형 풀이 · 해가 서로 같을 때 a, b 구하기</title>
+<meta name="description" content="두 연립방정식의 해가 같을 때 상수 a, b를 구하는 유형을 또박이가 차근차근 풀어 줘요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<script src="player.js"></script>
+<script src="voice/system-sol.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back;
+
+  /* 두 연립방정식: k = 각 식의 진하기 [ax+y, 2x+y, x−y, x+by] */
+  function systems(y, k, hi) {
+    k = k || [1, 1, 1, 1];
+    var dim = function (i) { return hi ? (hi[i] ? 1 : .3) : k[i]; };
+    var col = function (i) { return hi && hi[i] ? C.blue : C.navy2; };
+    return T.brace(96, y, "ax + y = 7", "2x + y = 5", { size: 34, oa: dim(0), ob: dim(1), ca: col(0), cb: col(1) }) +
+      T.brace(330, y, "x − y = 1", "x + by = 4", { size: 34, oa: dim(2), ob: dim(3), ca: col(2), cb: col(3) });
+  }
+  function badge(x, y, w, s, p, size) {
+    return p > 0 ? T.pop(T.rect(x - w / 2, y - 40, w, 74, { r: 22, fill: C.navy2 }) + txt(x, y + 10, s, { size: size || 34, w: 900, anchor: "middle", fill: C.gold2, italic: true }), x, y, back(p)) : "";
+  }
+
+  T.video({
+    id: "system-sol", kind: "sol", of: "system", grade: "중2", title: "해가 서로 같을 때 a, b 구하기",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 오늘은 유형 풀이 시간이야.", "‘해가 서로 같은’ 연립방정식!"],
+        say: ["안녕! 오늘은 유형 풀이 시간이야.", "해가 서로 같은 두 연립방정식 문제를 풀어 볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "해가 같은 연립방정식", "오늘의 유형"); } },
+
+      { name: "문제 읽기", sfx: function (S) { var c = S.c; return [[.1, "pop"], [c[1], "swish"], [c[2] + .3, "pop"]]; },
+        sub: ["두 연립방정식의 해가 같아요", "a, b의 값은?"],
+        say: ["문제를 같이 읽어 보자.", "두 연립방정식의 해가 서로 같을 때,", "상수 에이와 비의 값을 구하는 문제야."],
+        draw: function (t, S) {
+          var c = S.c;
+          return T.problem(t, ["두 연립방정식의 해가 서로 같을 때,", "상수 a, b의 값을 구하세요."]) +
+            g(systems(360), "", prog(t, c[1], c[1] + .6)) +
+            T.ring(108, 348, 22, 24, prog(t, c[2] + .3, c[2] + .9)) + T.ring(376, 394, 22, 24, prog(t, c[2] + .5, c[2] + 1.1)) +
+            T.bubble(70, 520, 300, "a, b를 찾아라!", prog(t, c[2] + .8, c[2] + 1.3), { tail: .85 }) +
+            T.mascot(440, 660, .6, t, { talk: S.talk(t), think: t > c[2], tilt: -6 });
+        } },
+
+      { name: "핵심 생각", sfx: function (S) { var c = S.c; return [[c[1] + .2, "swish"], [c[2], "pop"], [c[3] + .2, "ding"]]; },
+        sub: ["해가 같다 = 네 식을 모두 만족", "a, b 없는 두 식으로 먼저 풀어요"],
+        say: ["해가 서로 같다는 건, 엑스와 와이가 네 식을 모두 만족한다는 뜻이야.", "그러면 네 식 중에 아무 두 개나 골라서 풀어도 돼.", "그런데 에이와 비가 들어 있는 식은 아직 풀 수가 없지?", "그래서 에이, 비가 없는 두 식끼리 먼저 풀면 돼!"],
+        draw: function (t, S) {
+          var c = S.c, hiOn = t > c[2];
+          var four = g(T.rect(40, 130, 460, 96, { r: 22, fill: C.sky }) + txt(270, 172, "해가 같다", { size: 26, w: 900, anchor: "middle", fill: C.blue }) +
+            txt(270, 208, "= 네 식을 모두 만족하는 x, y", { size: 26, w: 700, anchor: "middle", fill: C.navy2 }), "", prog(t, .2, .7));
+          var sy = systems(320, null, hiOn ? [0, 1, 1, 0] : null);
+          var xs = hiOn ? T.ring(108, 308, 22, 24, prog(t, c[2], c[2] + .5), C.muted) + T.ring(376, 354, 22, 24, prog(t, c[2] + .2, c[2] + .7), C.muted) : "";
+          var key = t > c[3] ? T.pop(T.rect(60, 460, 420, 120, { r: 26, fill: C.navy2 }) +
+            txt(270, 508, "a, b 없는 두 식부터!", { size: 32, w: 900, anchor: "middle", fill: C.gold2 }) +
+            txt(270, 552, "2x + y = 5,  x − y = 1", { size: 28, w: 800, anchor: "middle", fill: "#fff", italic: true }), 270, 520, back(prog(t, c[3] + .2, c[3] + .8))) : "";
+          return four + g(sy, "", prog(t, c[1], c[1] + .5)) + xs + key + T.mascot(452, 688, .56, t, { talk: S.talk(t), point: t > c[3], tilt: -6 });
+        } },
+
+      { name: "x, y 구하기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .5, "swish"], [c[2], "pop"], [c[3] + .4, "ding"]]; },
+        sub: ["두 식을 더하면 3x = 6 → x = 2", "x − y = 1 에 넣으면 y = 1"],
+        say: ["두 식을 그대로 더해 볼게.", "와이끼리 없어지고, 삼 엑스는 육.", "그래서 엑스는 이야.", "엑스 빼기 와이는 일에 넣으면, 와이는 일!"],
+        draw: function (t, S) {
+          var c = S.c, X = 330;
+          function row(y, a, b, r, p, strike) {
+            return g(txt(X - 130, y, a, { size: 40, w: 800, anchor: "end", fill: C.navy2, italic: true }) + txt(X - 50, y, b, { size: 40, w: 800, anchor: "end", fill: strike ? C.red : C.navy2, italic: true }) +
+              txt(X, y, "= " + r, { size: 40, w: 800, fill: C.navy2, italic: true }), "", p);
+          }
+          var o = prog(t, 0, .5), sp = ease(prog(t, c[1] + .5, c[1] + 1.1));
+          var s = row(180, "2x", "+ y", "5", o, t > c[1] + .5) + row(244, "x", "− y", "1", prog(t, .2, .7), t > c[1] + .5) +
+            g(txt(70, 244, "+)", { size: 36, w: 800, fill: C.gold }) + '<line x1="70" y1="270" x2="470" y2="270" stroke="' + C.navy2 + '" stroke-width="4"/>', "", prog(t, c[0] + .3, c[0] + .8));
+          var strike = sp > 0 ? '<line x1="' + (X - 100) + '" y1="167" x2="' + (X - 100 + 54 * sp) + '" y2="167" stroke="' + C.red + '" stroke-width="5"/><line x1="' + (X - 100) + '" y1="231" x2="' + (X - 100 + 54 * sp) + '" y2="231" stroke="' + C.red + '" stroke-width="5"/>' : "";
+          var r1 = T.steps(t, [{ s: "3x = 6", at: c[1] + 1, y: 322, size: 40, italic: true }, { s: "x = 2", at: c[2], y: 384, size: 44, italic: true, fill: C.blue, w: 900 }]);
+          var r2 = T.steps(t, [{ s: "2 − y = 1", at: c[3], y: 476, size: 38, italic: true }, { s: "y = 1", at: c[3] + .4, y: 536, size: 44, italic: true, fill: C.blue, w: 900 }]);
+          var res = badge(270, 630, 280, "x = 2,  y = 1", prog(t, c[3] + .4, c[3] + 1));
+          return s + strike + r1 + T.down(270, 426, t, c[3] - .1, "x = 2 대입") + r2 + res + T.mascot(452, 688, .56, t, { talk: S.talk(t), cheer: t > c[3] + 1, tilt: -6 });
+        } },
+
+      { name: "a, b 구하기", sfx: function (S) { var c = S.c; return [[c[0] + .2, "swish"], [c[1], "pop"], [c[1] + .9, "ding"], [c[2], "pop"], [c[2] + .9, "ding"]]; },
+        sub: ["x = 2, y = 1 을 나머지 식에 넣어요", "a = 3, b = 2"],
+        say: ["이제 구한 해를 나머지 두 식에 넣자.", "이 에이 더하기 일은 칠, 그래서 에이는 삼.", "이 더하기 비는 사, 그래서 비는 이!"],
+        draw: function (t, S) {
+          var c = S.c;
+          var top = g(T.rect(150, 124, 240, 60, { r: 18, fill: C.navy2 }) + txt(270, 165, "x = 2,  y = 1", { size: 30, w: 900, anchor: "middle", fill: C.gold2, italic: true }), "", prog(t, 0, .5));
+          function card(x, eq, s1, s2, at) {
+            var p = prog(t, at - .3, at + .2);
+            return g(T.rect(x, 220, 220, 330, { r: 22, stroke: C.gold, sw: 3 }) +
+              txt(x + 110, 280, eq, { size: 32, w: 800, anchor: "middle", fill: C.navy2, italic: true }) +
+              T.steps(t, [{ s: s1, at: at + .2, y: 370, x: x + 110, size: 32, italic: true }]) +
+              T.down(x + 110, 412, t, at + .6) +
+              (t > at + .9 ? T.pop(T.rect(x + 30, 446, 160, 70, { r: 20, fill: C.navy2 }) + txt(x + 110, 494, s2, { size: 36, w: 900, anchor: "middle", fill: C.gold2, italic: true }), x + 110, 480, back(prog(t, at + .9, at + 1.4))) : ""), "", p);
+          }
+          var fly = ease(prog(t, c[0] + .2, c[0] + 1));
+          var arrows = fly > 0 ? T.curve(170, 190, 150, 216, 8, C.gold, fly) + T.curve(370, 190, 390, 216, 8, C.gold, fly) : "";
+          return top + arrows + card(40, "ax + y = 7", "2a + 1 = 7", "a = 3", c[1]) + card(280, "x + by = 4", "2 + b = 4", "b = 2", c[2]) +
+            T.mascot(270, 650, .45, t, { talk: S.talk(t), cheer: t > c[2] + 1, tilt: 0 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["a가 있는 식을 먼저 고르면", "풀 수 없어요!"],
+        say: ["이 문제에서 많이 하는 실수가 있어.", "에이가 들어 있는 식으로 먼저 연립하면, 모르는 게 세 개라 막혀 버려.", "꼭 문자가 없는 식 두 개를 짝지어 먼저 풀어야 해!"],
+        draw: function (t, S) {
+          return T.oops(t, S, ["ax + y = 7", "x − y = 1  먼저?"], ["2x + y = 5", "x − y = 1  먼저!"], { size: 32 });
+        } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["해가 같다 → 네 식 모두 만족", "문자 없는 식부터 → 대입"],
+        say: ["핵심을 정리해 볼게.", "첫째, 해가 같으면 네 식을 모두 만족해.", "둘째, 에이, 비가 없는 두 식으로 엑스, 와이를 먼저 구해.", "셋째, 구한 해를 나머지 식에 넣으면 끝!"],
+        draw: function (t, S) {
+          return T.summary(t, S, "이 유형 핵심 정리", ["해가 같다 = 네 식을 모두 만족", ["a, b 없는 두 식으로", "x, y 먼저 구하기"], ["구한 해를 나머지 식에", "넣어서 a, b 구하기"]]);
+        } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "x + y = 4, x − y = 2의 해가 ax + y = 7도 만족하면 a는? 정답은 a = 2!",
+        sub: function (t, S) { return t < S.c[1] ? ["x + y = 4, x − y = 2 의 해가", "ax + y = 7 도 만족하면 a는?"] : ["정답은 a = 2!", "x = 3, y = 1 → 3a + 1 = 7"]; },
+        say: ["퀴즈! 엑스 더하기 와이는 사, 엑스 빼기 와이는 이. 이 해가 에이 엑스 더하기 와이는 칠도 만족하면, 에이는?", { text: "정답은 에이는 이! 엑스는 삼, 와이는 일이니까 삼 에이 더하기 일은 칠이야.", gap: 3.4 }, "문제지에서 같은 유형을 풀어 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "x + y = 4,  x − y = 2,  ax + y = 7", "a = 2", { qsize: 27 }); } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 유형 풀이 · 거리·속력·시간 활용</title>
+<meta name="description" content="갈 때와 올 때 속력이 다른 거리·속력·시간 문제를 일차방정식으로 풀어요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<script src="player.js"></script>
+<script src="voice/lineq-sol.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  function house(x, y) { return '<path d="M' + (x - 30) + " " + y + " L" + x + " " + (y - 30) + " L" + (x + 30) + " " + y + 'Z" fill="' + C.red + '"/><rect x="' + (x - 22) + '" y="' + y + '" width="44" height="34" fill="#f3e3c3" stroke="' + C.navy2 + '" stroke-width="2"/>'; }
+  function lib(x, y) { return '<rect x="' + (x - 32) + '" y="' + (y - 30) + '" width="64" height="64" fill="#dbe6f5" stroke="' + C.navy2 + '" stroke-width="2"/><path d="M' + (x - 38) + " " + (y - 30) + " L" + x + " " + (y - 54) + " L" + (x + 38) + " " + (y - 30) + 'Z" fill="' + C.blue + '"/>' + txt(x, y + 12, "도서관", { size: 14, w: 900, anchor: "middle", fill: C.navy2 }); }
+  function road(y, t, at, label, col, dir) {
+    var p = ease(prog(t, at, at + 1.4)), x1 = 110, x2 = 430, xa = dir > 0 ? x1 : x2, xb = xa + (dir > 0 ? 1 : -1) * (x2 - x1) * p;
+    return p > 0 ? T.arrow(xa, y, xb, y, col, 5) + g(txt(270, y - 14, label, { size: 24, w: 800, anchor: "middle", fill: col }), "", prog(t, at + .8, at + 1.2)) : "";
+  }
+
+  T.video({
+    id: "lineq-sol", kind: "sol", of: "lineq", grade: "중1", title: "거리·속력·시간 활용",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 오늘은 유형 풀이 시간이야.", "거리·속력·시간 문제!"],
+        say: ["안녕! 오늘은 유형 풀이 시간이야.", "일차방정식 활용의 단골, 거리 속력 시간 문제를 풀어 볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "거리·속력·시간", "오늘의 유형"); } },
+
+      { name: "문제 읽기", sfx: function (S) { var c = S.c; return [[.1, "pop"], [c[1] + .2, "swish"], [c[2] + .2, "swish"]]; },
+        sub: ["갈 때 시속 4 km, 올 때 시속 6 km", "모두 2시간 30분, 거리는?"],
+        say: ["문제를 같이 읽어 보자.", "집에서 도서관까지 갈 때는 시속 사 킬로미터로,", "올 때는 시속 육 킬로미터로 걸었더니 모두 두 시간 삼십 분이 걸렸어. 집과 도서관 사이의 거리는?"],
+        draw: function (t, S) {
+          var c = S.c;
+          var scene = g(house(70, 420) + lib(470, 424), "", prog(t, c[1], c[1] + .5));
+          return T.problem(t, ["갈 때는 시속 4 km, 올 때는 시속 6 km로", "걸었더니 모두 2시간 30분 걸렸어요.", "집과 도서관 사이의 거리는?"], { size: 24, lh: 36 }) + scene +
+            road(400, t, c[1] + .2, "갈 때 시속 4 km", C.blue, 1) + road(470, t, c[2] + .2, "올 때 시속 6 km", C.wine, -1) +
+            T.mascot(452, 688, .56, t, { talk: S.talk(t), think: t > c[2] + 2, tilt: -6 });
+        } },
+
+      { name: "공식", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "ding"]]; },
+        sub: ["시간 = 거리 ÷ 속력", "거리를 x km 로 놓아요"],
+        say: ["거리, 속력, 시간 사이에는 이런 관계가 있어. 걸린 시간은 거리를 속력으로 나눈 거야.", "구하는 게 거리니까, 거리를 엑스 킬로미터라고 하자."],
+        draw: function (t, S) {
+          var c = S.c, p = back(prog(t, c[0] + .3, c[0] + .9));
+          var tri = T.pop('<path d="M270 150 L440 420 L100 420Z" fill="#fff" stroke="' + C.navy + '" stroke-width="4" stroke-linejoin="round"/><line x1="160" y1="320" x2="380" y2="320" stroke="' + C.navy + '" stroke-width="3"/><line x1="270" y1="320" x2="270" y2="420" stroke="' + C.navy + '" stroke-width="3"/>' +
+            txt(270, 290, "거리", { size: 34, w: 900, anchor: "middle", fill: C.red }) + txt(205, 384, "속력", { size: 30, w: 900, anchor: "middle", fill: C.blue }) + txt(335, 384, "시간", { size: 30, w: 900, anchor: "middle", fill: C.green }), 270, 300, p);
+          var f = T.steps(t, [{ s: "시간 = 거리 ÷ 속력", at: c[0] + 1.5, y: 500, size: 36, w: 900 }]);
+          var x = t > c[1] + .3 ? T.pop(T.rect(130, 540, 280, 74, { r: 22, fill: C.navy2 }) + txt(270, 589, "거리 = x km", { size: 34, w: 900, anchor: "middle", fill: C.gold2 }), 270, 577, back(prog(t, c[1] + .3, c[1] + .8))) : "";
+          return tri + f + x + T.mascot(452, 688, .56, t, { talk: S.talk(t), point: true, tilt: -6 });
+        } },
+
+      { name: "식 세우기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "ding"]]; },
+        sub: ["갈 때 x/4 시간 + 올 때 x/6 시간", "= 2시간 30분 = 5/2 시간"],
+        say: ["갈 때 걸린 시간은 엑스 나누기 사, 사분의 엑스 시간.", "올 때 걸린 시간은 육분의 엑스 시간.", "둘을 더하면 두 시간 삼십 분! 이걸 시간으로 바꾸면 이분의 오 시간이야."],
+        draw: function (t, S) {
+          var c = S.c;
+          function blk(x, lab, bot, col, p) { return g(T.rect(x, 150, 200, 150, { r: 22, fill: "#fff", stroke: col, sw: 3 }) + txt(x + 100, 190, lab, { size: 22, w: 800, anchor: "middle", fill: col }) + T.frac(x + 100, 248, "x", bot, 38, C.navy2), "", p); }
+          var b = blk(40, "갈 때 시간", "4", C.blue, prog(t, c[0] + .3, c[0] + .8)) + g(txt(270, 240, "+", { size: 44, w: 900, anchor: "middle", fill: C.muted }), "", prog(t, c[1], c[1] + .3)) + blk(300, "올 때 시간", "6", C.wine, prog(t, c[1] + .3, c[1] + .8));
+          var conv = t > c[2] ? g(T.rect(60, 340, 420, 80, { r: 22, fill: C.sky }) + txt(270, 392, "2시간 30분 = 2.5시간", { size: 32, w: 900, anchor: "middle", fill: C.blue }), "", prog(t, c[2], c[2] + .4)) : "";
+          var eq = t > c[2] + .3 ? T.pop(T.rect(80, 450, 380, 120, { r: 26, fill: C.navy2 }) + T.frac(150, 512, "x", "4", 36, "#fff") + txt(205, 524, "+", { size: 36, w: 900, anchor: "middle", fill: "#fff" }) + T.frac(260, 512, "x", "6", 36, "#fff") +
+            txt(315, 524, "=", { size: 36, w: 900, anchor: "middle", fill: "#fff" }) + T.frac(370, 512, "5", "2", 36, C.gold2), 270, 510, back(prog(t, c[2] + .8, c[2] + 1.3))) : "";
+          return b + conv + eq + T.mascot(452, 688, .56, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "풀기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "ding"]]; },
+        sub: ["분모 4, 6, 2 의 최소공배수 12 를 곱해요", "3x + 2x = 30 → x = 6"],
+        say: ["분수가 있으면 분모를 없애자. 사, 육, 이의 최소공배수인 십이를 양변에 곱해.", "그러면 삼 엑스 더하기 이 엑스는 삼십.", "오 엑스는 삼십이니까, 엑스는 육! 거리는 육 킬로미터야."],
+        draw: function (t, S) {
+          var c = S.c;
+          var top = g(T.frac(150, 180, "x", "4", 32) + txt(200, 190, "+", { size: 32, w: 800, anchor: "middle" }) + T.frac(250, 180, "x", "6", 32) + txt(300, 190, "=", { size: 32, w: 800, anchor: "middle" }) + T.frac(350, 180, "5", "2", 32), "", prog(t, 0, .4));
+          var mul = g(T.rect(380, 150, 130, 50, { r: 16, fill: C.gold2 }) + txt(445, 184, "× 12", { size: 28, w: 900, anchor: "middle", fill: C.navy2 }), "", prog(t, c[0] + .3, c[0] + .8));
+          var st = T.steps(t, [{ s: "3x + 2x = 30", at: c[1] + .3, y: 330, size: 40, italic: true, w: 900 }, { s: "5x = 30", at: c[2], y: 410, size: 40, italic: true }]);
+          var ans = t > c[2] + .5 ? T.pop(T.rect(150, 450, 240, 84, { r: 24, fill: C.navy2 }) + txt(270, 506, "x = 6", { size: 44, w: 900, anchor: "middle", fill: C.gold2, italic: true }), 270, 490, back(prog(t, c[2] + .5, c[2] + 1))) : "";
+          var chk = T.steps(t, [{ s: "확인: 6÷4 + 6÷6 = 1.5 + 1 = 2.5 ✓", at: c[2] + 2, y: 600, size: 24, fill: C.green }]);
+          return top + mul + T.down(270, 270, t, c[1]) + st + ans + chk + T.mascot(452, 688, .56, t, { talk: S.talk(t), cheer: t > c[2] + 1, tilt: -6 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["2시간 30분 ≠ 2.3시간", "30분 = 0.5시간이에요"],
+        say: ["정말 많이 하는 실수!", "두 시간 삼십 분을 이 점 삼 시간이라고 쓰는 거야.", "한 시간은 육십 분이니까, 삼십 분은 영 점 오 시간. 그래서 이 점 오 시간이야!"],
+        draw: function (t, S) { return T.oops(t, S, ["2시간 30분", "= 2.3시간"], ["30분 = 30/60 = 0.5시간", "→ 2.5시간 = 5/2 시간"], { size: 30, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["시간 = 거리 ÷ 속력", "단위(분 → 시간) 꼭 맞추기"],
+        say: ["핵심을 정리해 볼게.", "첫째, 시간은 거리 나누기 속력.", "둘째, 갈 때 시간과 올 때 시간을 더해서 전체 시간과 같다고 식을 세워.", "셋째, 분은 시간으로 바꿔서 단위를 맞춰!"],
+        draw: function (t, S) { return T.summary(t, S, "이 유형 핵심 정리", ["시간 = 거리 ÷ 속력", ["(갈 때 시간) + (올 때 시간)", "= 전체 시간"], ["분은 시간으로!", "30분 = 0.5시간"]]); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "갈 때 시속 3 km, 올 때 시속 6 km, 모두 1시간 30분. 거리는? 정답은 3 km!",
+        sub: function (t, S) { return t < S.c[1] ? ["갈 때 시속 3 km, 올 때 시속 6 km", "모두 1시간 30분, 거리는?"] : ["정답은 3 km!", "x/3 + x/6 = 3/2 → x = 3"]; },
+        say: ["퀴즈! 갈 때 시속 삼 킬로미터, 올 때 시속 육 킬로미터로 모두 한 시간 삼십 분 걸렸어. 거리는?", { text: "정답은 삼 킬로미터! 갈 때 한 시간, 올 때 삼십 분이야.", gap: 3.4 }, "문제지에서 같은 유형을 풀어 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "시속 3 km로 가고 6 km로 와서 1시간 30분", "3 km", { qsize: 23 }); } }
+    ]
+  });
+
+})();
+</script>
+</body>
+</html>

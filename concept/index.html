@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>또박이 개념 영상</title>
-<meta name="description" content="공부방 마스코트 또박이가 중학 수학 개념을 1분 영상으로 설명해요. 정수의 계산부터 이차방정식까지 7편.">
+<meta name="description" content="공부방 마스코트 또박이가 중학 수학 개념을 1분 영상으로 설명해요. 정수의 계산부터 이차함수까지 개념 14편과 유형 풀이 7편.">
 <meta name="theme-color" content="#f4f2ec">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
@@ -19,39 +19,57 @@
   .vid .dur { position: absolute; right: 8px; bottom: 8px; background: rgba(21,40,74,.88); color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; }
   .vid b { font-size: 15px; }
   .vid small { color: var(--muted); font-size: 12.5px; margin-top: -6px; }
+  .sec { margin: 30px 0 4px; font-size: 20px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <a class="back" href="../">‹ 앱 목록</a>
   <p class="eyebrow">또박이 개념 영상</p>
-  <h1>1분 개념 영상</h1>
-  <p class="lead">연필 또박이가 목소리로 설명해 주는 중학 수학 개념 영상이에요. 보충 문제지와 같은 단원이라, 영상을 보고 문제지를 풀면 돼요.</p>
+  <h1>또박이 수학 영상</h1>
+  <p class="lead">연필 또박이가 목소리로 설명해 주는 중학 수학 영상이에요. 개념 영상 14편, 유형 풀이 7편. 보충 문제지의 QR코드를 휴대폰으로 찍으면 바로 열려요.</p>
   <div id="list"></div>
 </div>
 <script src="player.js"></script>
 <script>
 (function () {
   "use strict";
-  /* 영상 길이(초)와 한 줄 소개 */
+  /* 영상 길이(초)와 한 줄 소개 (길이는 tools/durations.js 가 영상 파일에서 다시 적어요) */
   var INFO = {
     integer: { dur: 68.8, note: "수직선으로 보는 덧셈·뺄셈, 곱셈의 부호" },
+    expr: { dur: 0, note: "곱셈 기호 생략, 식의 값, 동류항" },
     lineq: { dur: 60.9, note: "저울로 이해하는 방정식과 이항" },
+    prop: { dur: 0, note: "2배 → 2배는 정비례, ½배는 반비례" },
+    decimal: { dur: 0, note: "순환마디와 점, 순환소수를 분수로" },
+    expo: { dur: 0, note: "곱하면 더하고, 나누면 빼요" },
     ineq: { dur: 64.0, note: "수직선 표시, 음수로 나누면 방향이 바뀌어요" },
     system: { dur: 62.3, note: "두 식을 더해서 하나 없애기, 대입" },
     slope: { dur: 62.5, note: "오른쪽으로 1칸 갈 때 위로 몇 칸?" },
+    sqrt: { dur: 0, note: "9의 제곱근은 ±3, √9 는 3" },
+    mult: { dur: 0, note: "넓이 그림으로 보는 곱셈 공식" },
     factor: { dur: 87.1, note: "곱해서 ○, 더해서 △인 두 수 찾기" },
-    quad: { dur: 87.7, note: "곱이 0이면 둘 중 하나는 0" }
+    quad: { dur: 87.7, note: "곱이 0이면 둘 중 하나는 0" },
+    parab: { dur: 0, note: "포물선, 꼭짓점과 평행이동" },
+    "integer-sol": { dur: 103.6, note: "잘못한 식으로 어떤 수부터 찾기" },
+    "lineq-sol": { dur: 0, note: "시간 = 거리 ÷ 속력, 단위 맞추기" },
+    "ineq-sol": { dur: 0, note: "‘이하’는 ≤, 가장 큰 자연수 고르기" },
+    "system-sol": { dur: 112.0, note: "a, b 없는 두 식부터 풀기" },
+    "slope-sol": { dur: 0, note: "x절편·y절편으로 삼각형 넓이" },
+    "factor-sol": { dur: 113.9, note: "절반의 제곱이 상수항" },
+    "quad-sol": { dur: 0, note: "길은 가장자리로 밀기, 답 확인" }
   };
   function fmt(s) { s = Math.round(s); return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60); }
-  var html = "";
+  function card(u) {
+    var i = INFO[u.id] || {};
+    return '<a class="vid" href="' + u.id + '.html"><span class="thumb"><img src="poster/' + u.id + '.jpg" alt="" loading="lazy">' +
+      (i.dur ? '<span class="dur">' + fmt(i.dur) + "</span>" : "") + "</span><b>" + u.title + "</b><small>" + (i.note || "") + "</small></a>";
+  }
+  var html = '<h2 class="sec">개념 영상</h2><p class="lead">단원의 핵심 개념을 1~2분 만에 알려 줘요.</p>';
   ["중1", "중2", "중3"].forEach(function (gr) {
-    html += '<p class="grade">' + gr + '</p><div class="list">' + TB.LIST.filter(function (u) { return u.grade === gr; }).map(function (u) {
-      var i = INFO[u.id] || {};
-      return '<a class="vid" href="' + u.id + '.html"><span class="thumb"><img src="poster/' + u.id + '.jpg" alt="" loading="lazy">' +
-        (i.dur ? '<span class="dur">' + fmt(i.dur) + "</span>" : "") + "</span><b>" + u.title + "</b><small>" + (i.note || "") + "</small></a>";
-    }).join("") + "</div>";
+    html += '<p class="grade">' + gr + '</p><div class="list">' + TB.LIST.filter(function (u) { return u.grade === gr && !u.kind; }).map(card).join("") + "</div>";
   });
+  html += '<h2 class="sec">유형 풀이</h2><p class="lead">실전 문제지에 자주 나오는 유형을 또박이가 한 문제씩 끝까지 풀어 줘요. 문제지 정답지의 QR코드로도 열 수 있어요.</p>';
+  html += '<div class="list">' + TB.LIST.filter(function (u) { return u.kind === "sol"; }).map(card).join("") + "</div>";
   document.getElementById("list").innerHTML = html;
 })();
 </script>
