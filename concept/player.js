@@ -39,8 +39,15 @@ window.TB = (function () {
   function prog(t, a, b) { return clamp((t - a) / (b - a), 0, 1); }
   function ease(x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
   function back(x) { var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
+  /* 글꼴에 없는 위첨자(⁴~⁹ 등)는 작은 글자로 올려 그려요 */
+  var SUPC = "⁰¹²³⁴⁵⁶⁷⁸⁹ⁿᵐ⁺⁻", SUPN = "0123456789nm+−";
+  function supFix(s) {
+    return String(s).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹ⁿᵐ⁺⁻]*[⁰⁴⁵⁶⁷⁸⁹ⁿᵐ⁺⁻][⁰¹²³⁴⁵⁶⁷⁸⁹ⁿᵐ⁺⁻]*/g, function (r) {
+      return '<tspan baseline-shift="super" font-size="64%">' + r.split("").map(function (c) { return SUPN[SUPC.indexOf(c)]; }).join("") + "</tspan>";
+    });
+  }
   function txt(x, y, s, o) {
-    o = o || {};
+    o = o || {}; s = supFix(s);
     return '<text x="' + x + '" y="' + y + '" font-family="Noto Sans KR, sans-serif" font-size="' + (o.size || 28) + '" font-weight="' + (o.w || 700) + '" fill="' + (o.fill || C.ink) + '"' +
       (o.anchor ? ' text-anchor="' + o.anchor + '"' : "") + (o.italic ? ' font-style="italic"' : "") + (o.op != null ? ' opacity="' + (+o.op).toFixed(3) + '"' : "") + ">" + s + "</text>";
   }
@@ -140,7 +147,7 @@ window.TB = (function () {
     });
     var ta = S.c[1] - .1, pa = back(prog(t, ta, ta + .7)), badge;
     if (a.length <= 3) badge = '<circle cx="270" cy="420" r="92" fill="' + C.gold + '"/><circle cx="270" cy="420" r="78" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>' +
-      txt(270, 398, "정답", { size: 24, w: 700, anchor: "middle", fill: C.navy2 }) + txt(270, 458, a, { size: 72, w: 900, anchor: "middle", fill: C.navy2 });
+      txt(270, /[⁰⁴⁵⁶⁷⁸⁹]/.test(a) ? 390 : 398, "정답", { size: 24, w: 700, anchor: "middle", fill: C.navy2 }) + txt(270, /[⁰⁴⁵⁶⁷⁸⁹]/.test(a) ? 470 : 458, a, { size: 72, w: 900, anchor: "middle", fill: C.navy2 });
     else {
       var as = o.asize || 44, w = Math.min(500, Math.max(220, a.length * as * .56 + 70));
       badge = rect(270 - w / 2, 340, w, 160, { r: 40, fill: C.gold }) + rect(270 - w / 2 + 10, 350, w - 20, 140, { r: 32, fill: "none", stroke: "#fff", sw: 3, op: .7 }) +
