@@ -153,6 +153,7 @@
 <script src="vendor/qrcode.js"></script>
 <script src="problems-pro.js"></script>
 <script src="problems-more.js"></script>
+<script src="problems-word.js"></script>
 <script>
 (function () {
   "use strict";
@@ -271,7 +272,10 @@
   // 단원 7개 더 (problems-more.js): 교과서 순서대로 끼워 넣어요
   var MORE = window.makeMore({ ri: ri, nz: nz, pick: pick, num: num, poly: poly, gcd: gcd });
   MORE.units.forEach(function (u) { UNITS.push(u); });
-  var ORDER = ["int", "expr", "lineq", "prop", "decimal", "expo", "ineq", "sys", "slope", "sqrt", "mult", "factor", "quad", "parab"];
+  // 문장제(활용) 단원 5개 (problems-word.js): 각 단원 바로 뒤에 놓아요
+  var WORD = window.makeWord({ ri: ri, nz: nz, pick: pick, num: num, poly: poly, gcd: gcd });
+  WORD.units.forEach(function (u) { UNITS.push(u); });
+  var ORDER = ["int", "expr", "lineq", "lineqw", "prop", "decimal", "expo", "ineq", "ineqw", "sys", "sysw", "slope", "slopew", "sqrt", "mult", "factor", "quad", "quadw", "parab"];
   UNITS.sort(function (a, b) { return ORDER.indexOf(a.id) - ORDER.indexOf(b.id); });
 
   /* ---------- 화면 ---------- */
@@ -298,10 +302,11 @@
 
   var PRO = window.makePro({ ri: ri, nz: nz, pick: pick, num: num, poly: poly, gcd: gcd });
   MORE.units.forEach(function (u) { PRO[u.id] = MORE.pro[u.id]; });
+  WORD.units.forEach(function (u) { PRO[u.id] = WORD.pro[u.id]; });
   function shuffleIdx(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); for (var j = n - 1; j > 0; j--) { var k = ri(0, j), t = a[j]; a[j] = a[k]; a[k] = t; } return a; }
   /* 문제지 위쪽 QR코드: 휴대폰으로 찍으면 또박이 영상이 열려요 */
-  var VIDEO = { int: "integer", lineq: "lineq", ineq: "ineq", sys: "system", slope: "slope", factor: "factor", quad: "quad", expr: "expr", prop: "prop", decimal: "decimal", expo: "expo", sqrt: "sqrt", mult: "mult", parab: "parab" };
-  var HAS_SOL = { int: 1, lineq: 1, ineq: 1, sys: 1, slope: 1, factor: 1, quad: 1 }; // 유형 풀이 영상이 있는 단원
+  var VIDEO = { int: "integer", lineq: "lineq", ineq: "ineq", sys: "system", slope: "slope", factor: "factor", quad: "quad", expr: "expr", prop: "prop", decimal: "decimal", expo: "expo", sqrt: "sqrt", mult: "mult", parab: "parab", lineqw: "lineq", sysw: "system", ineqw: "ineq", slopew: "slope", quadw: "quad" };
+  var HAS_SOL = { int: 1, lineq: 1, ineq: 1, sys: 1, slope: 1, factor: 1, quad: 1, lineqw: 1, ineqw: 1, quadw: 1 }; // 유형 풀이 영상이 있는 단원
   var VIDEO_BASE = "https://jwooon1012-rgb.github.io/my-apps/concept/";
   function qrSvg(url) {
     if (!window.qrcode) return "";
@@ -348,7 +353,7 @@
     function it0(a) { return a.length && a[0]; }
     var tip = (same ? "<b>" + leads[0] + "</b> " : "") + "풀이 과정을 문제 아래 빈칸에 적어 보세요.";
     var html = '<section class="paper">' + head("문제") + '<p class="p-tip">' + tip + "</p>" +
-      '<ol class="probs' + (st.count > 10 ? " dense" : "") + (st.level ? " pro" : "") + '">' + items.map(function (it, i) {
+      '<ol class="probs' + (st.count > 10 && !u.word ? " dense" : "") + (st.level || u.word ? " pro" : "") + '">' + items.map(function (it, i) {
         var q = same ? it.q.slice(it.q.indexOf("<br>") + 4) : it.q;
         return '<li><span class="n">' + (i + 1) + '</span><span class="q">' + q + "</span></li>";
       }).join("") + "</ol>" + foot + "</section>";

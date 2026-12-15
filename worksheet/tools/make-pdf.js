@@ -2,7 +2,8 @@
 // usage: node make-pdf.js jobs.json outdir
 //   jobs.json: [{ "class": "중2A", "unit": "연립방정식", "count": 10, "level": "실전", "who": "" }, ...]
 //   level: 0 또는 "기본" (계산 연습), 1 또는 "실전" (교재 B단계 유형), 2 또는 "도전" (C단계 응용)
-//   unit 은 단원 이름(예: 연립방정식, 정수의 계산) 또는 id(int, expr, lineq, prop, decimal, expo, ineq, sys, slope, sqrt, mult, factor, quad, parab)
+//   unit 은 단원 이름(예: 연립방정식, 정수의 계산) 또는 id(int, expr, lineq, prop, decimal, expo, ineq, sys, slope, sqrt, mult, factor, quad, parab,
+//   문장제: lineqw, sysw, ineqw, slopew, quadw / 일차방정식의 활용 등)
 // 결과: outdir/<반>_<단원>.pdf (문제 + 정답·풀이지), outdir/summary.json
 function LEVEL(v) { v = String(v == null ? "" : v).trim(); var i = ["기본", "실전", "도전"].indexOf(v); if (i >= 0) return i; return [1, 2].includes(+v) ? +v : 0; }
 const { chromium } = require("playwright");
@@ -11,6 +12,12 @@ const fs = require("fs"), path = require("path");
 const PAGE = "file://" + path.resolve(__dirname, "..", "index.html");
 // 단원 이름 → 문제지 id, 개념 영상 id
 const UNITS = [
+  // 문장제(활용) 단원: 이름이 겹치므로 맨 앞에 두어요 ("일차방정식의 활용"이 "일차방정식"으로 가지 않게)
+  { id: "lineqw", video: "lineq", names: ["일차방정식의 활용", "일차방정식 활용", "일차방정식의 응용", "일차방정식 문장제", "lineqw"] },
+  { id: "sysw", video: "system", names: ["연립방정식의 활용", "연립방정식 활용", "연립방정식의 응용", "연립방정식 문장제", "sysw"] },
+  { id: "ineqw", video: "ineq", names: ["일차부등식의 활용", "일차부등식 활용", "부등식의 활용", "일차부등식의 응용", "일차부등식 문장제", "ineqw"] },
+  { id: "slopew", video: "slope", names: ["일차함수의 활용", "일차함수 활용", "일차함수의 응용", "일차함수 문장제", "slopew"] },
+  { id: "quadw", video: "quad", names: ["이차방정식의 활용", "이차방정식 활용", "이차방정식의 응용", "이차방정식 문장제", "quadw"] },
   { id: "int", video: "integer", names: ["정수의 계산", "정수의 사칙계산", "정수", "int"] },
   { id: "lineq", video: "lineq", names: ["일차방정식", "일차방정식 풀기", "lineq"] },
   { id: "ineq", video: "ineq", names: ["일차부등식", "일차부등식 풀기", "부등식", "ineq"] },
