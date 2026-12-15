@@ -36,27 +36,27 @@
   "use strict";
   /* 영상 길이(초)와 한 줄 소개 (길이는 tools/durations.js 가 영상 파일에서 다시 적어요) */
   var INFO = {
-    integer: { dur: 68.8, note: "수직선으로 보는 덧셈·뺄셈, 곱셈의 부호" },
-    expr: { dur: 0, note: "곱셈 기호 생략, 식의 값, 동류항" },
-    lineq: { dur: 60.9, note: "저울로 이해하는 방정식과 이항" },
-    prop: { dur: 0, note: "2배 → 2배는 정비례, ½배는 반비례" },
-    decimal: { dur: 0, note: "순환마디와 점, 순환소수를 분수로" },
-    expo: { dur: 0, note: "곱하면 더하고, 나누면 빼요" },
-    ineq: { dur: 64.0, note: "수직선 표시, 음수로 나누면 방향이 바뀌어요" },
-    system: { dur: 62.3, note: "두 식을 더해서 하나 없애기, 대입" },
-    slope: { dur: 62.5, note: "오른쪽으로 1칸 갈 때 위로 몇 칸?" },
-    sqrt: { dur: 0, note: "9의 제곱근은 ±3, √9 는 3" },
-    mult: { dur: 0, note: "넓이 그림으로 보는 곱셈 공식" },
-    factor: { dur: 87.1, note: "곱해서 ○, 더해서 △인 두 수 찾기" },
-    quad: { dur: 87.7, note: "곱이 0이면 둘 중 하나는 0" },
-    parab: { dur: 0, note: "포물선, 꼭짓점과 평행이동" },
+    integer: { dur: 104.7, note: "수직선으로 보는 덧셈·뺄셈, 곱셈의 부호" },
+    expr: { dur: 143.0, note: "곱셈 기호 생략, 식의 값, 동류항" },
+    lineq: { dur: 96.4, note: "저울로 이해하는 방정식과 이항" },
+    prop: { dur: 129.5, note: "2배 → 2배는 정비례, ½배는 반비례" },
+    decimal: { dur: 145.6, note: "순환마디와 점, 순환소수를 분수로" },
+    expo: { dur: 132.7, note: "곱하면 더하고, 나누면 빼요" },
+    ineq: { dur: 96.8, note: "수직선 표시, 음수로 나누면 방향이 바뀌어요" },
+    system: { dur: 92.8, note: "두 식을 더해서 하나 없애기, 대입" },
+    slope: { dur: 95.7, note: "오른쪽으로 1칸 갈 때 위로 몇 칸?" },
+    sqrt: { dur: 115.1, note: "9의 제곱근은 ±3, √9 는 3" },
+    mult: { dur: 131.0, note: "넓이 그림으로 보는 곱셈 공식" },
+    factor: { dur: 121.4, note: "곱해서 ○, 더해서 △인 두 수 찾기" },
+    quad: { dur: 121.5, note: "곱이 0이면 둘 중 하나는 0" },
+    parab: { dur: 141.5, note: "포물선, 꼭짓점과 평행이동" },
     "integer-sol": { dur: 103.6, note: "잘못한 식으로 어떤 수부터 찾기" },
-    "lineq-sol": { dur: 0, note: "시간 = 거리 ÷ 속력, 단위 맞추기" },
-    "ineq-sol": { dur: 0, note: "‘이하’는 ≤, 가장 큰 자연수 고르기" },
+    "lineq-sol": { dur: 122.9, note: "시간 = 거리 ÷ 속력, 단위 맞추기" },
+    "ineq-sol": { dur: 132.3, note: "‘이하’는 ≤, 가장 큰 자연수 고르기" },
     "system-sol": { dur: 112.0, note: "a, b 없는 두 식부터 풀기" },
-    "slope-sol": { dur: 0, note: "x절편·y절편으로 삼각형 넓이" },
+    "slope-sol": { dur: 118.8, note: "x절편·y절편으로 삼각형 넓이" },
     "factor-sol": { dur: 113.9, note: "절반의 제곱이 상수항" },
-    "quad-sol": { dur: 0, note: "길은 가장자리로 밀기, 답 확인" }
+    "quad-sol": { dur: 133.4, note: "길은 가장자리로 밀기, 답 확인" }
   };
   function fmt(s) { s = Math.round(s); return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60); }
   function card(u) {
