@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>컬러 서랍</title>
+<meta name="description" content="사고 싶은 화장품 색을 사진으로 찍으면, 내가 이미 가진 비슷한 색을 찾아 줘요.">
+<meta name="theme-color" content="#5b1d36">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+  /* ===== 색과 글꼴 (화장품 서랍과 같은 딥 로즈 + 골드) ===== */
+  :root {
+    --bg: #f9f1f2; --card: #fffbfb; --fg: #2b1a1f; --muted: #8c7178; --line: #efe0e4;
+    --accent: #9b3a5e; --accent-fg: #fff8f9; --soft: #f6e7eb;
+    --gold: #a8844f;
+    --danger: #a3263d; --danger-soft: #fae6e9;
+    --warn: #9c6a1e; --warn-soft: #f8eedd;
+    --ok: #4f7a62; --ok-soft: #e7f1ea;
+    --shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 10px 30px rgba(110,40,65,.06);
+    --band: linear-gradient(135deg, #5b1d36 0%, #8a3557 60%, #a04a6a 100%);
+    --serif: "Gowun Batang", "AppleMyungjo", serif;
+    --sans: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161013; --card: #20171b; --fg: #f6eaee; --muted: #b59aa4; --line: #3a2a31;
+      --accent: #e6a6bd; --accent-fg: #2a0f1a; --soft: #3a2230;
+      --gold: #d8b984;
+      --danger: #f08a98; --danger-soft: #45202a;
+      --warn: #e9bf7a; --warn-soft: #3d2e1a;
+      --ok: #8fcaa6; --ok-soft: #1f3328;
+      --shadow: none;
+      --band: linear-gradient(135deg, #2c1320 0%, #46202f 100%);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #161013; --card: #20171b; --fg: #f6eaee; --muted: #b59aa4; --line: #3a2a31;
+    --accent: #e6a6bd; --accent-fg: #2a0f1a; --soft: #3a2230;
+    --gold: #d8b984;
+    --danger: #f08a98; --danger-soft: #45202a;
+    --warn: #e9bf7a; --warn-soft: #3d2e1a;
+    --ok: #8fcaa6; --ok-soft: #1f3328;
+    --shadow: none;
+    --band: linear-gradient(135deg, #2c1320 0%, #46202f 100%);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.55;
+    -webkit-tap-highlight-color: transparent; overflow-x: hidden; word-break: keep-all; overflow-wrap: anywhere;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .app {
+    max-width: 600px; margin: 0 auto; min-height: 100vh; min-height: 100dvh;
+    padding: calc(18px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(100px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  }
+  /* 위쪽 브랜드 띠 */
+  .top {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+    margin: calc(-18px - env(safe-area-inset-top, 0px)) calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 22px calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    padding: calc(26px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) 30px max(20px, env(safe-area-inset-left, 0px));
+    background: var(--band); border-radius: 0 0 30px 30px; position: relative; overflow: hidden;
+  }
+  .top::after { content: ""; position: absolute; left: 24px; right: 24px; bottom: 14px; height: 1px; background: linear-gradient(90deg, transparent, rgba(226,192,141,.7), transparent); }
+  .top::before { content: ""; position: absolute; right: -60px; top: -80px; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle, rgba(255,214,228,.22), transparent 70%); }
+  .eyebrow { margin: 0; font-size: 11px; letter-spacing: .32em; color: #e2c08d; font-weight: 500; position: relative; }
+  h1 { margin: 4px 0 0; font-family: var(--serif); font-weight: 400; font-size: 29px; letter-spacing: -.015em; color: #fff4f1; position: relative; }
+  .icon-btn { width: 42px; height: 42px; flex: none; border-radius: 50%; border: 1px solid rgba(226,192,141,.55); background: rgba(255,255,255,.06); color: #f6e4da; display: grid; place-items: center; padding: 0; position: relative; }
+  .icon-btn svg { width: 18px; height: 18px; }
+
+  .view { display: none; }
+  .view.on { display: block; animation: fade .25s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .view.on { animation: none; } }
+
+  .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 24px 0 10px; flex-wrap: wrap; }
+  h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 20px; letter-spacing: -.01em; }
+  .count { font-family: var(--sans); color: var(--muted); font-size: 13px; }
+  .btn {
+    border: 0; border-radius: 999px; padding: 9px 16px; min-height: 42px; background: var(--accent); color: var(--accent-fg);
+    font-weight: 500; font-size: 14px; letter-spacing: .02em; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap;
+    box-shadow: 0 6px 16px rgba(155,58,94,.18);
+  }
+  .btn svg { width: 18px; height: 18px; }
+  .btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); box-shadow: none; }
+  .btn.danger { background: transparent; color: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent); box-shadow: none; }
+  .btn.small { min-height: 34px; padding: 6px 12px; font-size: 13px; }
+  .btn.block { width: 100%; }
+  .btn.big { min-height: 54px; font-size: 16px; }
+  .btn:disabled { opacity: .45; cursor: default; box-shadow: none; }
+  .linkbtn { border: 0; background: none; padding: 4px 2px; color: var(--accent); font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+  .notice { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: 14px; margin-bottom: 14px; border: 1px solid var(--line); font-size: 13px; }
+  .notice p { margin: 0; flex: 1 1 180px; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 500; padding: 1px 6px; border-radius: 6px; vertical-align: 1px; white-space: nowrap; color: var(--muted); border: 1px solid var(--line); letter-spacing: .04em; }
+  .tag.ex { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 55%, transparent); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips button { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; min-height: 34px; letter-spacing: .02em; }
+  .chips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 500; }
+
+  /* 색 동그라미 (립스틱 표면처럼 살짝 광) */
+  .sw { display: inline-block; flex: none; border-radius: 50%; background: var(--c); box-shadow: inset 0 -6px 12px rgba(0,0,0,.12), inset 0 5px 10px rgba(255,255,255,.28), 0 0 0 1px rgba(0,0,0,.06); }
+  .sw.s28 { width: 28px; height: 28px; } .sw.s44 { width: 44px; height: 44px; } .sw.s56 { width: 56px; height: 56px; } .sw.s96 { width: 96px; height: 96px; }
+
+  /* ===== 사기 전에 (비교) ===== */
+  .hero { padding: 22px 18px; display: grid; gap: 12px; text-align: center; justify-items: center; }
+  .hero h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 21px; }
+  .hero p { margin: 0; color: var(--muted); font-size: 13.5px; }
+  .hero .btn.big { width: 100%; max-width: 340px; }
+  .hero .row2 { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .verdict { padding: 18px; display: grid; gap: 14px; margin-top: 14px; }
+  .verdict .top-row { display: flex; align-items: center; gap: 16px; }
+  .verdict .msg { font-family: var(--serif); font-size: 20px; line-height: 1.35; }
+  .verdict .msg b { font-weight: 700; }
+  .verdict .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .verdict.same { border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); background: color-mix(in srgb, var(--danger-soft) 45%, var(--card)); }
+  .verdict.near { border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); background: color-mix(in srgb, var(--warn-soft) 50%, var(--card)); }
+  .verdict.new { border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); background: color-mix(in srgb, var(--ok-soft) 50%, var(--card)); }
+  .list { display: grid; gap: 10px; padding: 0; margin: 0; list-style: none; }
+  .match { display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); width: 100%; text-align: left; }
+  .pair { position: relative; width: 64px; height: 44px; flex: none; }
+  .pair .sw { position: absolute; top: 0; }
+  .pair .sw:first-child { left: 0; } .pair .sw:last-child { left: 22px; box-shadow: inset 0 -6px 12px rgba(0,0,0,.12), inset 0 5px 10px rgba(255,255,255,.28), 0 0 0 2px var(--card); }
+  .match .body { flex: 1; min-width: 0; }
+  .name { font-weight: 500; font-size: 15px; }
+  .meta { font-size: 12.5px; color: var(--muted); }
+  .pill { flex: none; font-size: 11.5px; font-weight: 500; padding: 3px 10px; border-radius: 999px; white-space: nowrap; border: 1px solid var(--line); color: var(--muted); }
+  .pill.same { background: var(--danger); color: #fff; border-color: transparent; }
+  .pill.near { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+  .tip { font-size: 12.5px; color: var(--muted); margin: 10px 4px 0; }
+
+  /* ===== 내 컬러 ===== */
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (min-width: 480px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .tile { border: 1px solid var(--line); background: var(--card); border-radius: 18px; padding: 14px 8px 12px; display: grid; justify-items: center; gap: 8px; text-align: center; box-shadow: var(--shadow); min-width: 0; }
+  .tile .nm { font-size: 13px; font-weight: 500; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tile .fm { font-size: 11px; color: var(--muted); }
+  .empty { text-align: center; color: var(--muted); padding: 26px 16px; font-size: 14px; border: 1px dashed var(--line); border-radius: 18px; }
+
+  /* ===== 색 지도 ===== */
+  .fam { padding: 14px 16px; display: grid; gap: 8px; }
+  .fam-row { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .fam-row:last-child { border-bottom: 0; }
+  .fam-row .lbl { font-size: 14px; font-weight: 500; }
+  .fam-row .dots { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+  .fam-row .n { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .fam-row.gap .lbl { color: var(--muted); font-weight: 400; }
+  .gapnote { padding: 14px 16px; margin-top: 12px; font-size: 14px; }
+  .gapnote b { font-family: var(--serif); font-weight: 400; font-size: 17px; display: block; margin-bottom: 4px; }
+
+  /* ===== 아래 탭 ===== */
+  nav.tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: color-mix(in srgb, var(--card) 92%, transparent);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 -1px 0 var(--line);
+    padding: 4px max(4px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px));
+  }
+  nav.tabs .in { max-width: 600px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  nav.tabs button { border: 0; background: none; display: grid; justify-items: center; gap: 1px; padding: 6px 0; min-height: 54px; color: var(--muted); font-size: 11.5px; letter-spacing: .03em; position: relative; }
+  nav.tabs button svg { width: 21px; height: 21px; }
+  nav.tabs button[aria-selected="true"] { color: var(--accent); font-weight: 500; }
+  nav.tabs button[aria-selected="true"]::after { content: ""; position: absolute; bottom: 3px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--gold); }
+
+  /* ===== 입력 창 ===== */
+  dialog { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 600px; max-height: 94vh; max-height: 94dvh; overflow: auto; overscroll-behavior: contain; border-radius: 24px 24px 0 0; background: var(--card); color: var(--fg); }
+  dialog::backdrop { background: rgba(40,10,22,.45); }
+  @media (min-width: 680px) { dialog { margin: auto; border-radius: 24px; max-width: 520px; max-height: 90vh; } }
+  .sheet { padding: 18px max(18px, env(safe-area-inset-right, 0px)) 0 max(18px, env(safe-area-inset-left, 0px)); display: grid; gap: 14px; }
+  .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .sheet-head h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 22px; }
+  .sheet-head p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .close { border: 0; background: var(--bg); width: 36px; height: 36px; border-radius: 50%; flex: none; font-size: 17px; line-height: 1; }
+  .sheet-foot {
+    position: sticky; bottom: 0; background: var(--card); border-top: 1px solid var(--line);
+    margin: 0 calc(-1 * max(18px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(18px, env(safe-area-inset-left, 0px)));
+    padding: 10px max(18px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px));
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  }
+  .sheet-foot .right { margin-left: auto; display: flex; gap: 8px; }
+  .field { display: grid; gap: 5px; min-width: 0; }
+  .field > span { font-size: 13px; color: var(--muted); font-weight: 500; }
+  input[type="text"] { width: 100%; min-width: 0; font-size: 16px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); min-height: 46px; -webkit-appearance: none; appearance: none; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+
+  /* 사진에서 색 고르기 */
+  .stage { position: relative; border-radius: 18px; overflow: hidden; background: var(--bg); border: 1px solid var(--line); touch-action: manipulation; }
+  .stage canvas { display: block; width: 100%; height: auto; cursor: crosshair; }
+  .mark { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(0,0,0,.45), 0 4px 10px rgba(0,0,0,.3); pointer-events: none; }
+  .mark.white { border-style: dashed; }
+  .picked { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 16px; background: var(--bg); }
+  .picked .t { font-size: 14px; }
+  .picked .t b { font-weight: 500; }
+  .pick-empty { padding: 30px 16px; text-align: center; border: 1px dashed var(--line); border-radius: 18px; color: var(--muted); font-size: 14px; display: grid; gap: 12px; justify-items: center; }
+  .manual { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--muted); }
+  .manual input[type="color"] { width: 46px; height: 34px; border: 1px solid var(--line); border-radius: 10px; padding: 2px; background: var(--bg); }
+
+  .toast { position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(10px); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: 13.5px; opacity: 0; pointer-events: none; transition: .2s; z-index: 100; max-width: calc(100vw - 32px); text-align: center; }
+  .toast.on { opacity: 1; transform: translateX(-50%); }
+  .footnote { margin: 28px 4px 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <p class="eyebrow">MY COLOR</p>
+      <h1 id="page-title">컬러 서랍</h1>
+    </div>
+    <button class="icon-btn" id="open-settings" aria-label="설정과 백업"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+  </header>
+
+  <div class="notice" id="ex-notice" hidden>
+    <p><span class="tag ex">예시</span> 표시는 사용법을 보여 주는 예시 색이에요.</p>
+    <button class="btn small ghost" data-clear-examples>예시 모두 지우기</button>
+  </div>
+
+  <!-- 1. 사기 전에 -->
+  <section class="view on" id="view-compare">
+    <div class="card hero">
+      <h3>이 색, 나한테 이미 있을까?</h3>
+      <p>매장에서 테스터를 찍거나, 온라인 쇼핑 중이면 상품 사진을 캡처해서 올려 보세요.</p>
+      <button class="btn big" id="cmp-photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>사진으로 비교하기</button>
+      <div class="row2"><button class="btn small ghost" id="cmp-demo">예시로 해 보기</button></div>
+    </div>
+    <div id="cmp-result"></div>
+    <p class="tip">조명에 따라 색이 달라 보여요. 낮의 창가처럼 밝은 곳에서, 흰 종이를 같이 찍어 <b>‘흰 종이로 보정’</b>을 쓰면 더 정확해요. 결과는 ‘비슷한 계열’ 정도로 참고해 주세요.</p>
+  </section>
+
+  <!-- 2. 내 컬러 -->
+  <section class="view" id="view-mine">
+    <div class="chips" id="type-filter"></div>
+    <div class="sec-head">
+      <h2>내 컬러 <span class="count" id="mine-count"></span></h2>
+      <button class="btn small" id="add-color">＋ 색 추가</button>
+    </div>
+    <div id="mine-list"></div>
+  </section>
+
+  <!-- 3. 색 지도 -->
+  <section class="view" id="view-map">
+    <div class="chips" id="map-filter"></div>
+    <div class="card gapnote" id="gap-note"></div>
+    <div class="sec-head"><h2>계열별로 보기</h2></div>
+    <div class="card fam" id="fam-list"></div>
+  </section>
+
+  <p class="footnote">색 비교는 사진 속 색을 숫자로 비교한 참고용이에요. 화면과 조명에 따라 실제 색과 다를 수 있어요.<br>사진과 기록은 이 기기의 브라우저에만 저장돼요. 오른쪽 위 ⋯ 메뉴에서 백업할 수 있어요.</p>
+</div>
+
+<nav class="tabs" aria-label="메뉴">
+  <div class="in">
+    <button data-view="compare" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg>사기 전에</button>
+    <button data-view="mine" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></svg>내 컬러</button>
+    <button data-view="map" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.3-1.6-1.3-2.8 0-1 .8-1.6 1.9-1.6H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>색 지도</button>
+  </div>
+</nav>
+
+<dialog id="sheet"><div id="sheet-body"></div></dialog>
+<input type="file" id="photo-input" accept="image/*" hidden>
+<input type="file" id="import-file" accept="application/json,.json" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "color-drawer-v1";
+  var TYPES = ["립", "아이섀도", "블러셔", "하이라이터", "네일", "기타"];
+  var SAME = 3.5, NEAR = 7; // 색 차이 기준 (작을수록 비슷)
+
+  /* ---------- 색 계산 (사람 눈에 가까운 OKLab 방식) ---------- */
+  function hexToRgb(h) { h = h.replace("#", ""); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+  function rgbToHex(r) { return "#" + r.map(function (v) { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? "0" : "") + v.toString(16); }).join(""); }
+  function lin(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  function oklab(hex) {
+    var c = hexToRgb(hex), r = lin(c[0]), g = lin(c[1]), b = lin(c[2]);
+    var l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    var m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    var s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
+  }
+  function oklch(hex) { var o = oklab(hex), C = Math.hypot(o[1], o[2]), h = Math.atan2(o[2], o[1]) * 180 / Math.PI; return [o[0], C, h < 0 ? h + 360 : h]; }
+  function dist(a, b) { var x = oklab(a), y = oklab(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) * 100; }
+  var FAMS = ["핑크", "로즈·MLBB", "코랄·피치", "레드", "오렌지", "브라운", "누드·베이지", "베리·플럼", "퍼플", "골드·옐로", "그린·블루", "그레이·블랙", "화이트·펄"];
+  function family(hex) { // 화장품 색 계열 (대략: 밝기 L, 선명함 C, 색상 각도 h)
+    var t = oklch(hex), L = t[0], C = t[1], h = t[2];
+    if (C < 0.035) return L > 0.86 ? "화이트·펄" : (L < 0.4 ? "그레이·블랙" : "누드·베이지");
+    if (h >= 115 && h < 275) return "그린·블루";
+    if (h >= 275 && h < 325) return "퍼플";
+    if (h >= 325 || h < 10) { if (L < 0.48) return "베리·플럼"; if (C < 0.09) return L > 0.7 ? "핑크" : "로즈·MLBB"; return "핑크"; }
+    if (h < 28) {
+      if (L < 0.45) return "베리·플럼";
+      if (C >= 0.15) return "레드";
+      if (C < 0.075) return L > 0.72 ? "누드·베이지" : "로즈·MLBB";
+      if (C < 0.13) return L > 0.72 ? "핑크" : "로즈·MLBB";
+      return "레드";
+    }
+    if (h < 45) { if (C < 0.08) return L > 0.65 ? "누드·베이지" : "브라운"; return L < 0.55 ? "레드" : "코랄·피치"; }
+    if (h < 60) { if (C < 0.09) return L > 0.68 ? "누드·베이지" : "브라운"; if (C >= 0.14 && L > 0.6) return "오렌지"; return L > 0.6 ? "코랄·피치" : "브라운"; }
+    if (L > 0.68 && C >= 0.05) return h < 80 && C >= 0.12 ? "오렌지" : "골드·옐로";
+    if (h < 80 && L >= 0.6 && C >= 0.12) return "오렌지";
+    return L > 0.7 && C < 0.08 ? "누드·베이지" : "브라운";
+  }
+
+  /* ---------- 처음 열었을 때 넣는 예시 ---------- */
+  function seed() {
+    var E = function (name, type, hex) { return { id: uid(), name: name, brand: "", type: type, hex: hex, photo: "", example: true }; };
+    return { v: 1, items: [
+      E("MLBB 로즈 립", "립", "#b5656b"), E("코랄 틴트", "립", "#e8735f"), E("체리 레드 립", "립", "#b3202f"),
+      E("누드 베이지 립", "립", "#c99683"), E("베리 플럼 립", "립", "#7d2c4a"), E("말린 장미 립", "립", "#a8545e"),
+      E("샴페인 골드", "아이섀도", "#d8b98a"), E("웜 브라운", "아이섀도", "#8a5a3c"), E("로즈 쉬머", "아이섀도", "#c98a8e"),
+      E("피치 블러셔", "블러셔", "#f0a08a"), E("라벤더 핑크 블러셔", "블러셔", "#d89ab8")
+    ], settings: { lastBackup: "" } };
+  }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  /* ---------- 저장 / 불러오기 ---------- */
+  var state, canStore = true;
+  try { var raw = localStorage.getItem(KEY); state = raw ? JSON.parse(raw) : null; } catch (e) { canStore = false; }
+  if (!state || !Array.isArray(state.items)) { state = seed(); save(); }
+  state.settings = state.settings || {};
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
+    catch (e) { if (canStore) toast(e && e.name === "QuotaExceededError" ? "저장 공간이 꽉 찼어요. 사진이 있는 색을 몇 개 지워 주세요" : "이 브라우저에서는 저장이 안 돼요"); return false; }
+  }
+
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var toastTimer;
+  function toast(msg) { var el = $("#toast"); el.textContent = msg; el.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.classList.remove("on"); }, 2200); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function sw(hex, size, label) { return '<span class="sw s' + size + '" style="--c:' + hex + '" role="img" aria-label="' + esc(label || hex) + '"></span>'; }
+  function exTag(it) { return it.example ? ' <span class="tag ex">예시</span>' : ""; }
+
+  /* ===== 화면 1: 사기 전에 (비교) ===== */
+  var cmp = null, cmpType = "all"; // 지금 비교 중인 색
+  function renderCompare() {
+    var el = $("#cmp-result");
+    if (!cmp) { el.innerHTML = ""; return; }
+    var pool = state.items.filter(function (it) { return cmpType === "all" || it.type === cmpType; });
+    var ranked = pool.map(function (it) { return { it: it, d: dist(cmp.hex, it.hex) }; }).sort(function (a, b) { return a.d - b.d; });
+    var same = ranked.filter(function (x) { return x.d < SAME; }), near = ranked.filter(function (x) { return x.d >= SAME && x.d < NEAR; });
+    var cls = same.length ? "same" : (near.length ? "near" : "new");
+    var msg = same.length ? "거의 같은 색이 <b>" + same.length + "개</b> 있어요" : (near.length ? "비슷한 계열이 <b>" + near.length + "개</b> 있어요" : "내 서랍에 없는 <b>새로운 색</b>이에요");
+    var sub = same.length ? "사기 전에 한 번 더 생각해 보세요." : (near.length ? "느낌은 비슷하지만 똑같지는 않아요. 아래에서 나란히 비교해 보세요." : "가장 가까운 색과도 차이가 있어요.");
+    var types = ["all"].concat(TYPES.filter(function (t) { return state.items.some(function (it) { return it.type === t; }); }));
+    el.innerHTML = '<div class="card verdict ' + cls + '"><div class="top-row">' + sw(cmp.hex, 96, "비교한 색") +
+      '<div><div class="msg">' + msg + '</div><div class="sub">' + sub + '</div><div class="sub">이 색은 <b>' + family(cmp.hex) + "</b> 계열이에요.</div></div></div>" +
+      '<div class="chips" id="cmp-types">' + types.map(function (t) { return '<button data-ct="' + t + '" aria-pressed="' + (t === cmpType) + '">' + (t === "all" ? "모든 종류" : t + "만") + "</button>"; }).join("") + "</div>" +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" data-cmp-save>이 색 샀어요 · 내 컬러에 넣기</button><button class="btn small ghost" data-cmp-clear>다시 하기</button></div></div>' +
+      '<div class="sec-head"><h2>가장 비슷한 내 컬러</h2></div>' +
+      (ranked.length ? '<ul class="list">' + ranked.slice(0, 6).map(function (x) {
+        var c = x.d < SAME ? ["same", "거의 같은 색"] : (x.d < NEAR ? ["near", "비슷한 계열"] : ["", "달라요"]);
+        return '<li><button class="match" data-edit="' + x.it.id + '"><span class="pair">' + sw(cmp.hex, 44, "비교한 색") + sw(x.it.hex, 44, x.it.name) + "</span>" +
+          '<span class="body"><span class="name">' + esc(x.it.name) + "</span>" + exTag(x.it) + '<span class="meta" style="display:block">' + esc(x.it.type) + " · " + family(x.it.hex) + "</span></span>" +
+          '<span class="pill ' + c[0] + '">' + c[1] + "</span></button></li>";
+      }).join("") + "</ul>" : '<p class="empty">아직 등록한 색이 없어요. ‘내 컬러’에서 가진 화장품 색을 먼저 넣어 주세요.</p>');
+  }
+  $("#cmp-photo").addEventListener("click", function () {
+    openPicker({ title: "사고 싶은 색 찍기", done: function (hex) { cmp = { hex: hex }; renderCompare(); setTimeout(function () { $("#cmp-result").scrollIntoView({ behavior: "smooth", block: "start" }); }, 80); } });
+  });
+  $("#cmp-demo").addEventListener("click", function () { cmp = { hex: "#b9636a" }; cmpType = "all"; renderCompare(); toast("예시 색으로 비교했어요"); });
+  $("#cmp-result").addEventListener("click", function (e) {
+    var t = e.target.closest("[data-ct]"); if (t) { cmpType = t.dataset.ct; renderCompare(); return; }
+    if (e.target.closest("[data-cmp-clear]")) { cmp = null; renderCompare(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    if (e.target.closest("[data-cmp-save]")) { itemForm(null, { hex: cmp.hex }); }
+  });
+
+  /* ===== 화면 2: 내 컬러 ===== */
+  var mineType = "all";
+  function typeChips(cur, attr) {
+    var types = ["all"].concat(TYPES.filter(function (t) { return state.items.some(function (it) { return it.type === t; }); }));
+    return types.map(function (t) { var n = t === "all" ? state.items.length : state.items.filter(function (it) { return it.type === t; }).length; return '<button ' + attr + '="' + t + '" aria-pressed="' + (t === cur) + '">' + (t === "all" ? "전체" : t) + " " + n + "</button>"; }).join("");
+  }
+  function byColor(a, b) { var fa = FAMS.indexOf(family(a.hex)), fb = FAMS.indexOf(family(b.hex)); return fa - fb || oklch(b.hex)[0] - oklch(a.hex)[0]; }
+  function renderMine() {
+    $("#type-filter").innerHTML = typeChips(mineType, "data-mt");
+    var list = state.items.filter(function (it) { return mineType === "all" || it.type === mineType; }).sort(byColor);
+    $("#mine-count").textContent = list.length + "개";
+    $("#mine-list").innerHTML = list.length ? '<div class="grid">' + list.map(function (it) {
+      return '<button class="tile" data-edit="' + it.id + '">' + sw(it.hex, 56, it.name) + '<span class="nm">' + esc(it.name) + "</span>" +
+        '<span class="fm">' + esc(it.type) + " · " + family(it.hex) + "</span>" + (it.example ? '<span class="tag ex">예시</span>' : "") + "</button>";
+    }).join("") + "</div>" : '<p class="empty">아직 등록한 색이 없어요.<br>‘＋ 색 추가’로 가진 립, 섀도, 블러셔를 찍어 넣어 보세요.</p>';
+  }
+  $("#type-filter").addEventListener("click", function (e) { var b = e.target.closest("[data-mt]"); if (b) { mineType = b.dataset.mt; renderMine(); } });
+  $("#add-color").addEventListener("click", function () { openPicker({ title: "가진 화장품 색 찍기", done: function (hex) { itemForm(null, { hex: hex }); } }); });
+
+  /* ===== 화면 3: 색 지도 ===== */
+  var mapType = "all";
+  function renderMap() {
+    $("#map-filter").innerHTML = typeChips(mapType, "data-mp");
+    var list = state.items.filter(function (it) { return mapType === "all" || it.type === mapType; });
+    var groups = {}; FAMS.forEach(function (f) { groups[f] = []; });
+    list.forEach(function (it) { groups[family(it.hex)].push(it); });
+    var max = Math.max.apply(null, FAMS.map(function (f) { return groups[f].length; }).concat([1]));
+    var top = FAMS.filter(function (f) { return groups[f].length; }).sort(function (a, b) { return groups[b].length - groups[a].length; });
+    var makeupGaps = ["핑크", "로즈·MLBB", "코랄·피치", "레드", "오렌지", "브라운", "누드·베이지", "베리·플럼"].filter(function (f) { return !groups[f].length; });
+    $("#gap-note").innerHTML = list.length ? "<b>" + (top[0] ? top[0] + " 계열이 가장 많아요 (" + groups[top[0]].length + "개)" : "") + "</b>" +
+      (makeupGaps.length ? "아직 없는 계열: " + makeupGaps.join(", ") + ". 새로 산다면 이쪽이 겹치지 않아요." : "자주 쓰는 계열을 골고루 갖고 있어요.") +
+      (groups[top[0]] && groups[top[0]].length >= 3 ? "<br>" + top[0] + " 계열을 또 사려 한다면, 먼저 ‘사기 전에’에서 비교해 보세요." : "")
+      : "<b>아직 색이 없어요</b>‘내 컬러’에서 색을 넣으면 어떤 계열이 많고 적은지 보여 줘요.";
+    $("#fam-list").innerHTML = FAMS.map(function (f) {
+      var g = groups[f].slice().sort(byColor);
+      return '<div class="fam-row' + (g.length ? "" : " gap") + '"><span class="lbl">' + f + '</span><span class="dots">' +
+        (g.length ? g.map(function (it) { return '<button data-edit="' + it.id + '" style="border:0;background:none;padding:0;line-height:0" aria-label="' + esc(it.name) + '">' + sw(it.hex, 28, it.name) + "</button>"; }).join("") : '<span class="small muted">없어요</span>') +
+        '</span><span class="n">' + (g.length ? g.length + "개" : "") + "</span></div>";
+    }).join("");
+    void max;
+  }
+  $("#map-filter").addEventListener("click", function (e) { var b = e.target.closest("[data-mp]"); if (b) { mapType = b.dataset.mp; renderMap(); } });
+
+  /* ===== 입력 창 공통 ===== */
+  var dlg = $("#sheet"), handler = {};
+  function openSheet(html, h) { handler = h || {}; $("#sheet-body").innerHTML = html; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; }
+  function head(t, sub) { return '<div class="sheet-head"><div><h3>' + t + "</h3>" + (sub ? "<p>" + sub + "</p>" : "") + '</div><button type="button" class="close" data-act="close" aria-label="닫기">✕</button></div>'; }
+  dlg.addEventListener("click", function (e) {
+    if (e.target === dlg) { dlg.close(); return; }
+    var a = e.target.closest("[data-act]"); if (!a) return;
+    if (a.dataset.act === "close") { dlg.close(); return; }
+    if (handler.click) handler.click(a.dataset.act, a, e);
+  });
+  dlg.addEventListener("input", function (e) { if (handler.input) handler.input(e); });
+  dlg.addEventListener("submit", function (e) { e.preventDefault(); if (handler.submit && handler.submit(e.target) !== false) dlg.close(); });
+  dlg.addEventListener("close", function () { render(); });
+
+  /* ===== 사진에서 색 고르기 ===== */
+  var photoCb = null;
+  $("#photo-input").addEventListener("change", function (e) {
+    var f = e.target.files[0]; if (!f || !photoCb) return;
+    var url = URL.createObjectURL(f), img = new Image();
+    img.onload = function () { photoCb(img); setTimeout(function () { URL.revokeObjectURL(url); }, 1000); };
+    img.onerror = function () { URL.revokeObjectURL(url); toast("이 사진은 읽을 수 없어요"); };
+    img.src = url;
+  });
+  function choosePhoto(cb) { photoCb = cb; $("#photo-input").value = ""; $("#photo-input").click(); }
+
+  function openPicker(opt) {
+    var img = null, mode = "color", raw = null, white = null, pt = null, wpt = null, manual = "";
+    var cv, ctx;
+    function corrected() { // 흰 종이를 기준으로 색을 보정해요
+      if (manual) return manual;
+      if (!raw) return "";
+      if (!white) return rgbToHex(raw);
+      return rgbToHex(raw.map(function (v, i) { return v * 242 / Math.max(40, white[i]); }));
+    }
+    function draw() {
+      var hex = corrected();
+      var html = '<div class="sheet">' + head(opt.title, img ? "화장품 색이 가장 잘 보이는 곳을 눌러 주세요" : "사진을 찍거나 앨범에서 골라 주세요") +
+        (img ? '<div class="stage" id="stage"><canvas id="cv" aria-label="사진. 눌러서 색 고르기"></canvas>' +
+          (pt ? '<span class="mark" style="left:' + pt[2] + "%;top:" + pt[3] + '%"></span>' : "") +
+          (wpt ? '<span class="mark white" style="left:' + wpt[2] + "%;top:" + wpt[3] + '%"></span>' : "") + "</div>" +
+          '<div class="chips" id="modes"><button type="button" data-act="mode" data-v="color" aria-pressed="' + (mode === "color") + '">색 누르기</button><button type="button" data-act="mode" data-v="white" aria-pressed="' + (mode === "white") + '">흰 종이로 보정' + (white ? " ✓" : "") + "</button>" +
+          '<button type="button" data-act="photo">다른 사진</button></div>' +
+          (mode === "white" ? '<p class="small muted" style="margin:0">사진 속 흰 종이(또는 흰 휴지)를 눌러 주세요. 조명 때문에 누렇거나 푸르게 찍힌 색을 바로잡아요.</p>' : "")
+          : '<div class="pick-empty"><span>매장 테스터, 내 화장품 바른 손등, 온라인 상품 캡처 모두 좋아요.</span><button type="button" class="btn" data-act="photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>사진 찍기 · 고르기</button></div>') +
+        (hex ? '<div class="picked">' + sw(hex, 56, "고른 색") + '<div class="t"><b>' + family(hex) + "</b> 계열" + (white && !manual ? ' <span class="tag">보정됨</span>' : "") + '<div class="small muted">' + (manual ? "직접 고른 색" : "사진에서 고른 색") + "</div></div></div>" : "") +
+        '<label class="manual">사진이 없다면 직접 고르기 <input type="color" id="manual-color" value="' + (hex || "#c0707a") + '"></label>' +
+        '<div class="sheet-foot"><div class="right"><button type="button" class="btn ghost" data-act="close">취소</button><button type="button" class="btn" data-act="ok"' + (hex ? "" : " disabled") + ">이 색으로</button></div></div></div>";
+      var top = dlg.open ? dlg.scrollTop : 0;
+      openSheet(html, H); dlg.scrollTop = top;
+      if (img) paint();
+    }
+    function paint() {
+      cv = $("#cv"); var max = 1200, r = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      cv.width = Math.round(img.naturalWidth * r); cv.height = Math.round(img.naturalHeight * r);
+      ctx = cv.getContext("2d", { willReadFrequently: true }); ctx.drawImage(img, 0, 0, cv.width, cv.height);
+      cv.addEventListener("click", function (e) {
+        var b = cv.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
+        var px = Math.round(x * cv.width), py = Math.round(y * cv.height), R = Math.max(3, Math.round(cv.width / 120));
+        var d = ctx.getImageData(Math.max(0, px - R), Math.max(0, py - R), Math.min(cv.width, px + R) - Math.max(0, px - R) || 1, Math.min(cv.height, py + R) - Math.max(0, py - R) || 1).data;
+        var s = [0, 0, 0], n = 0; for (var i = 0; i < d.length; i += 4) { s[0] += d[i]; s[1] += d[i + 1]; s[2] += d[i + 2]; n++; }
+        var avg = s.map(function (v) { return v / n; });
+        if (mode === "white") { white = avg; wpt = [px, py, x * 100, y * 100]; mode = "color"; toast("흰 종이 기준으로 색을 보정했어요"); }
+        else { raw = avg; pt = [px, py, x * 100, y * 100]; manual = ""; }
+        draw();
+      });
+    }
+    var H = {
+      click: function (act, el) {
+        if (act === "photo") choosePhoto(function (im) { img = im; raw = null; white = null; pt = null; wpt = null; mode = "color"; manual = ""; draw(); });
+        if (act === "mode") { mode = el.dataset.v; draw(); }
+        if (act === "ok") { var hex = corrected(); if (!hex) return; var cb = opt.done; dlg.close(); cb(hex); }
+      },
+      input: function (e) { if (e.target.id === "manual-color") { manual = e.target.value; draw(); } }
+    };
+    draw();
+  }
+
+  /* ===== 색 저장 / 수정 ===== */
+  function itemForm(it, preset) {
+    var d = Object.assign({ name: "", brand: "", type: "립", hex: "#c0707a" }, preset || {}, it || {});
+    function chips() { return TYPES.map(function (t) { return '<button type="button" data-act="type" data-v="' + t + '" aria-pressed="' + (t === d.type) + '">' + t + "</button>"; }).join(""); }
+    var html = '<form class="sheet" autocomplete="off">' + head(it ? "내 컬러" : "내 컬러에 넣기", family(d.hex) + " 계열") +
+      '<div class="picked">' + sw(d.hex, 56, "색") + '<div class="t"><b>' + family(d.hex) + '</b> 계열<div class="small muted">' + (it ? "색을 다시 찍으려면 ‘색 다시 고르기’" : "이 색으로 저장해요") + "</div></div></div>" +
+      '<label class="field"><span>이름</span><input type="text" name="name" required maxlength="40" placeholder="예: 말린 장미 립" value="' + esc(d.name) + '"></label>' +
+      '<label class="field"><span>브랜드 <span class="muted">(선택)</span></span><input type="text" name="brand" maxlength="30" value="' + esc(d.brand) + '"></label>' +
+      '<div class="field"><span>종류</span><div class="chips" id="it-types">' + chips() + "</div></div>" +
+      '<div class="sheet-foot">' + (it ? '<button type="button" class="btn danger small" data-act="del">삭제</button><button type="button" class="btn ghost small" data-act="repick">색 다시 고르기</button>' : "") +
+      '<div class="right"><button type="button" class="btn ghost" data-act="close">취소</button><button type="submit" class="btn">저장</button></div></div></form>';
+    openSheet(html, {
+      click: function (act, el) {
+        if (act === "type") { d.type = el.dataset.v; $("#it-types").innerHTML = chips(); }
+        if (act === "del" && confirm("‘" + it.name + "’을(를) 지울까요?")) { state.items = state.items.filter(function (x) { return x !== it; }); save(); dlg.close(); toast("지웠어요"); }
+        if (act === "repick") { var f = $("#sheet-body form"); d.name = f.name.value; d.brand = f.brand.value; openPicker({ title: "색 다시 고르기", done: function (hex) { d.hex = hex; itemForm(it, d); } }); }
+      },
+      submit: function (f) {
+        d.name = f.name.value.trim(); d.brand = f.brand.value.trim(); if (!d.name) return false;
+        if (it) { Object.assign(it, { name: d.name, brand: d.brand, type: d.type, hex: d.hex }); it.example = false; }
+        else state.items.push({ id: uid(), name: d.name, brand: d.brand, type: d.type, hex: d.hex, photo: "", example: false });
+        if (save()) toast(it ? "수정했어요" : "내 컬러에 넣었어요");
+      }
+    });
+  }
+
+  /* ===== 설정 · 백업 ===== */
+  $("#open-settings").addEventListener("click", function () {
+    openSheet('<div class="sheet">' + head("설정과 백업") +
+      '<p class="small muted" style="margin:0">기록은 이 휴대폰 브라우저에만 저장돼요. 가끔 백업 파일을 받아 두세요. (카톡 ‘나와의 채팅’에 올려 두면 편해요)</p>' +
+      '<p class="small" style="margin:0">등록한 색 ' + state.items.length + "개 · 마지막 백업: " + (state.settings.lastBackup || "아직 없어요") + "</p>" +
+      '<div class="two"><button type="button" class="btn" data-act="export">백업 파일 받기</button><button type="button" class="btn ghost" data-act="import">백업 불러오기</button></div>' +
+      '<button type="button" class="btn ghost block" data-act="clear-ex">예시 모두 지우기</button><div style="height:10px"></div></div>', {
+      click: function (act) {
+        if (act === "export") {
+          var t = new Date(); state.settings.lastBackup = t.getFullYear() + "-" + (t.getMonth() + 1) + "-" + t.getDate(); save();
+          var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state)], { type: "application/json" }));
+          a.download = "컬러서랍-백업.json"; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+          dlg.close(); toast("백업 파일을 받았어요");
+        }
+        if (act === "import") { $("#import-file").value = ""; $("#import-file").click(); }
+        if (act === "clear-ex") { dlg.close(); clearExamples(); }
+      }
+    });
+  });
+  $("#import-file").addEventListener("change", function (e) {
+    var f = e.target.files[0]; if (!f) return; var r = new FileReader();
+    r.onload = function () {
+      try { var data = JSON.parse(r.result); if (!data || !Array.isArray(data.items)) throw 0; if (!confirm("백업 파일로 바꿀까요?")) return; state = data; state.settings = state.settings || {}; save(); if (dlg.open) dlg.close(); render(); toast("백업을 불러왔어요"); }
+      catch (err) { alert("이 파일은 컬러 서랍 백업 파일이 아니에요."); }
+    };
+    r.readAsText(f);
+  });
+  function clearExamples() {
+    if (!confirm("예시 색을 모두 지울까요? 내가 넣은 색은 그대로 남아요.")) return;
+    state.items = state.items.filter(function (it) { return !it.example; }); save(); cmp = null; render(); toast("예시를 지웠어요");
+  }
+
+  /* ===== 탭 ===== */
+  var view = "compare", TITLES = { compare: "컬러 서랍", mine: "내 컬러", map: "색 지도" };
+  function show(v) {
+    view = v;
+    $$("nav.tabs button").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.view === v)); });
+    $$(".view").forEach(function (el) { el.classList.toggle("on", el.id === "view-" + v); });
+    $("#page-title").textContent = TITLES[v];
+    try { sessionStorage.setItem(KEY + "-tab", v); } catch (e) {}
+    render(); window.scrollTo(0, 0);
+  }
+  function render() {
+    $("#ex-notice").hidden = !state.items.some(function (it) { return it.example; });
+    ({ compare: renderCompare, mine: renderMine, map: renderMap })[view]();
+  }
+  $$("nav.tabs button").forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.view); }); });
+  document.querySelector(".app").addEventListener("click", function (e) {
+    var t = e.target.closest("[data-edit]"); if (t) { itemForm(state.items.find(function (x) { return x.id === t.dataset.edit; })); return; }
+    if (e.target.closest("[data-clear-examples]")) clearExamples();
+  });
+  var start = "compare"; try { start = sessionStorage.getItem(KEY + "-tab") || "compare"; } catch (e) {}
+  show(TITLES[start] ? start : "compare");
+})();
+</script>
+</body>
+</html>
