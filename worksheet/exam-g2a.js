@@ -724,7 +724,7 @@ window.makeG2a = function (K) {
   }); }
 
   var calc = { id: "calc", name: "식의 계산",
-    mc: [[c_law, 1], [c_mul, 1], [c_div, 1], [c_addsub, 1], [c_sub, 1], [c_digits, 1],
+    mc: [[c_law, 1], [c_mul, 1], [c_div, 1], [c_addsub, 1], [c_sub, 2], [c_digits, 2],
       [c_boxmax, 2], [c_mix, 2], [c_monobox, 2], [c_sum, 2], [c_coefsum, 2], [c_bracket, 2], [c_polydiv, 2], [c_subst, 2], [c_solve, 2], [c_value, 2],
       [c_box2, 3], [c_eq, 3], [c_digits2, 3], [c_prime, 3], [c_wrongcalc, 3], [c_volume, 3], [c_parity, 3]],
     sr: [[cs_wrong, 2], [cs_box, 2], [cs_volume, 2], [cs_subst, 2], [cs_digits, 3], [cs_eq, 3]] };
