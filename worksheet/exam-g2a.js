@@ -322,7 +322,7 @@ window.makeG2a = function (K) {
     var oX = expand(a, d), oY = expand(e, b), oA = expand(a, b);
     if (!oX.cyc || !oY.cyc || !oA.cyc || oX.cyc.length > 2 || oY.cyc.length > 2 || oA.cyc.length > 3) return null;
     var nm = pick(NAMES), fx = fracOfDec(oX), fy = fracOfDec(oY);
-    return sr("어떤 기약분수를 소수로 나타내는데 " + joN(nm[0], "은") + " 분모를 잘못 보아서 " + X(decH(oX)) + joE(decH(oX), "으로") + " 나타내었고, " + joN(nm[1], "은") + " 분자를 잘못 보아서 " + X(decH(oY)) + joE(decH(oY), "으로") + " 나타내었습니다. 처음 기약분수를 순환소수로 나타내세요.", [
+    return sr("어떤 기약분수를 소수로 나타내는데 " + joN(nm[0], "은") + " 분모를 잘못 보아서 " + X(decH(oX)) + joE(decH(oX), "으로") + " 나타내었고, " + joN(nm[1], "은") + " 분자를 잘못 보아서 " + X(decH(oY)) + joE(decH(oY), "으로") + " 나타내었습니다. 처음 기약분수를 순환소수로 나타내는 과정을 쓰고 답을 구하세요.", [
       [nm[0] + "의 결과에서 분자를 구한 경우", decH(oX) + " = " + FE(fx.n, fx.d) + (fx.q[1] !== fx.d ? " = " + F(fx.q) : "") + "에서 분자는 바르게 보았으므로 분자는 " + a, 2],
       [nm[1] + "의 결과에서 분모를 구한 경우", decH(oY) + " = " + FE(fy.n, fy.d) + (fy.q[1] !== fy.d ? " = " + F(fy.q) : "") + "에서 분모는 바르게 보았으므로 분모는 " + b, 2],
       ["처음 기약분수를 순환소수로 나타낸 경우", "처음 기약분수는 " + FE(a, b) + " = " + decLong(oA) + " = " + decH(oA), 2]
@@ -436,7 +436,7 @@ window.makeG2a = function (K) {
       function (b) { var p = ri(2, 5); return [b, "a" + sup(b + p) + " ÷ a" + bx("□") + " = a" + sup(p)]; },
       function (b) { var q = ri(1, b - 1); if (b - q < 2) return null; return [b, "a" + sup(b - q) + " ÷ a" + bx("□") + " = " + FE(1, "a" + (q > 1 ? sup(q) : ""))]; },
       function (b) { var q = ri(2, 3), p = ri(1, 3); return [b, "(a" + (p > 1 ? sup(p) : "") + "b" + bx("□") + ")" + sup(q) + " = a" + sup(p * q) + "b" + sup(b * q)]; },
-      function (b) { var p = ri(2, 4), q = ri(1, 4); if (b + p - q < 1) return null; return [b, "a" + bx("□") + " ÷ a" + sup(p) + " × a" + sup(q) + " = a" + sup(b + p - q)]; }
+      function (b) { var p = ri(2, 4), q = ri(2, 4); if (b - p + q < 2 || p === q) return null; return [b, "a" + bx("□") + " ÷ a" + sup(p) + " × a" + sup(q) + " = a" + sup(b - p + q)]; }
     ]);
     var vals = shuffle([2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 5), items = [];
     for (var i = 0; i < 5; i++) { var it = forms[i](vals[i]); if (!it) return null; items.push(it); }
