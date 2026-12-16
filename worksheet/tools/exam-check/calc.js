@@ -1,0 +1,51 @@
+const V = require('./v.js'), S = require('./sym.js'), {R, ev, same, eq} = S;
+const N = +process.argv[2] || 300;
+const neg = q => /옳지 않은|아닌 것/.test(q);
+const L2 = q => q.split('\n')[1];
+const num = r => V.Q(Number(r[0]), Number(r[1]));
+const exprOf = (q, re) => q.match(re)[1];
+// 자연수 해 찾기 (이름들, 범위)
+function solveNat(names, test, max = 30) {
+  const hits = [];
+  const rec = (k, env) => { if (k === names.length) { if (test(env)) hits.push({...env}); return; } for (let v = 0; v <= max; v++) { env[names[k]] = R(v); rec(k + 1, env); } };
+  rec(0, {}); return hits;
+}
+const idt = (L, Rr, env) => same(L, Rr, env, S.PTS.slice(0, 3));
+const R_ = [], mc = (n, f) => R_.push(V.runMC('calc', n, f, N)), sr = (n, f) => R_.push(V.runSR('calc', n, f, N));
+mc('c_law', ({q}) => ({pred: c => { const [l, r] = c.split(' = '); const ok = same(l, r); return neg(q) ? !ok : ok; }}));
+const simp = ({q}) => { const e = exprOf(q, /^(.+?)[을를] 간단히 하면/); return {same: c => same(c, e)}; };
+['c_mul', 'c_div', 'c_addsub', 'c_mix', 'c_bracket', 'c_polydiv'].forEach(n => mc(n, simp));
+mc('c_sub', ({q}) => { const m = q.match(/^(.+?) = A일 때, (.+?)[을를] A를 사용하여/); return {same: c => [1, 2, 3, 4].every(x => { const env = {x: R(x)}; return eq(ev(c, {A: ev(m[1], env)}), ev(m[2], env)); })}; });
+mc('c_digits', ({q}) => ({val: V.Q(String(ev(L2(q))[0]).length)}));
+mc('c_boxmax', ({q, ch}) => { const vals = ch.map(c => { const [l, r] = c.split(' = '); const h = solveNat(['□'], e => idt(l, r, e)); if (h.length !== 1) throw new Error('□ 하나 아님 ' + c); return Number(h[0]['□'][0]); });
+  const t = /가장 작은/.test(q) ? Math.min(...vals) : Math.max(...vals); const idx = vals.map((v, i) => v === t ? i : -1).filter(i => i >= 0); return idx.length === 1 ? {idx: idx[0]} : {pred: () => false}; });
+mc('c_monobox', ({q}) => { const [l, r] = L2(q).split(' = '); return {pred: c => { const B = '(' + c + ')'; return same(l.replace('□', B), r); }}; });
+mc('c_sum', ({q}) => { const [l, r] = L2(q).split(' = '); const h = solveNat(['x'], e => eq(ev(l, e), ev(r, e)), 60); if (h.length !== 1) throw new Error('해 ' + h.length); return {val: num(h[0].x)}; });
+const coef = q => { const e = exprOf(q, /^(.+?)[을를] 간단히 하면 ax²/); const f = x => ev(e, {x: R(x)}); const c = f(0), s = S.sub(f(1), c), t = S.sub(f(-1), c); const a = S.div(S.add(s, t), R(2)), b = S.div(S.sub(s, t), R(2)); const w = exprOf(q, /에 대하여 (.+?)의 값/); return num(ev(w, {a, b, c})); };
+mc('c_coefsum', ({q}) => ({val: coef(q)}));
+const subst = q => { const m = q.match(/^A = (.+?), B = (.+?)일 때, (.+?)[을를] x, y에 대한 식으로/); return c => S.PTS.every(p => eq(ev(c, p), ev(m[3], {A: ev(m[1], p), B: ev(m[2], p)}))); };
+mc('c_subst', ({q}) => ({same: subst(q)}));
+mc('c_solve', ({q}) => { const eqn = (q.match(/등식 (.+?)[을를] [a-zA-Z]에 관하여/) || q.match(/나타내면 (.+?)입니다/))[1]; const v = q.match(/([a-zA-Z])에 관하여 풀면/)[1]; const [l, r] = eqn.split(' = ');
+  return {pred: c => { const m = c.match(/^([a-zA-Z]) = (.+)$/); if (!m || m[1] !== v) return false; const env0 = {}; return S.PTS.every(p => { const e = {...p}; e[v] = ev(m[2], p); return eq(ev(l, e), ev(r, e)); }); }}; });
+mc('c_value', ({q}) => { const m = q.match(/^x = (\S+), y = (\S+)일 때, (.+)의 값은/); return {val: num(ev(m[3], {x: ev(m[1]), y: ev(m[2])}))}; });
+const box2 = (line, names) => { const [l, r] = line.split(' = '); const h = solveNat(names, e => idt(l, r, e), 20); if (h.length !== 1) throw new Error('해 개수 ' + h.length); return h[0]; };
+mc('c_box2', ({q}) => { const h = box2(L2(q), ['a', 'b']); return {val: num(S.add(h.a, h.b))}; });
+const expEq = line => { const [l, r] = line.split(' = '); const h = solveNat(['x'], e => eq(ev(l, e), ev(r, e)), 60); if (h.length !== 1) throw new Error('해 ' + h.length); return num(h[0].x); };
+mc('c_eq', ({q}) => ({val: expEq(L2(q))}));
+const dig2 = e => { const v = ev(e)[0]; const s = String(v); return V.Q(s.length + [...s].reduce((a, d) => a + +d, 0)); };
+mc('c_digits2', ({q}) => ({val: dig2(q.match(/^(.+?)은 n자리/)[1])}));
+mc('c_prime', ({q}) => { const [l, r] = q.match(/^(.+?)일 때/)[1].split(' = '); const L = ev(l); const h = []; for (let a = 0; a <= 60; a++) for (let b = 0; b <= 40; b++) if (eq(L, ev(r, {a: R(a), b: R(b)}))) h.push(Number(ev(q.match(/에 대하여 (.+?)의 값/)[1], {a: R(a), b: R(b)})[0])); if (h.length !== 1) throw new Error('해 ' + h); return {val: V.Q(h[0])}; });
+const wrong = q => { const m = q.match(/어떤 다항식에 (.+?)[을를] (빼야|더해야) 할 것을 잘못하여 (더했|뺐)더니 (.+?)[이가] 되었습니다/); const P = m[1], Res = m[4];
+  // 원래 = Res ∓ P, 바른 = 원래 ± P
+  return m[2] === '빼야' ? `(${Res}) - (${P}) - (${P})` : `(${Res}) + (${P}) + (${P})`; };
+mc('c_wrongcalc', ({q}) => { const e = wrong(q); return {same: c => same(c, e)}; });
+const vol = q => { const m = q.match(/가로의 길이가 (.+?), 세로의 길이가 (.+?)인 직육면체의 부피가 (.+?)일 때/); return `(${m[3]}) / ((${m[1]})*(${m[2]}))`; };
+mc('c_volume', ({q}) => { const e = vol(q); return {same: c => same(c, e)}; });
+mc('c_parity', ({q}) => { const odd = /홀수/.test(q); const e = L2(q); const vs = [1, 3, 5, 7].map(k => ev(e, {n: R(odd ? k : k + 1)})); if (!vs.every(v => eq(v, vs[0]))) throw new Error('n에 따라 다름'); return {val: num(vs[0])}; });
+sr('cs_wrong', ({q}) => { const e = wrong(q); return {same: a => same(a, e), show: e}; });
+sr('cs_box', ({q}) => { const h = box2(L2(q), ['a', 'b', 'c']); return {val: num(S.add(S.add(h.a, h.b), h.c))}; });
+sr('cs_volume', ({q}) => { const e = vol(q); return {same: a => same(a, e), show: e}; });
+sr('cs_subst', ({q}) => ({same: subst(q)}));
+sr('cs_digits', ({q}) => ({val: dig2(q.match(/^(.+?)은 n자리/)[1])}));
+sr('cs_eq', ({q}) => ({val: expEq(L2(q))}));
+V.report(R_, 'calc');
