@@ -5,6 +5,11 @@
 //   unit 은 단원 이름(예: 연립방정식, 정수의 계산) 또는 id(int, expr, lineq, prop, decimal, expo, ineq, sys, slope, sqrt, mult, factor, quad, parab,
 //   문장제: lineqw, sysw, ineqw, slopew, quadw / 일차방정식의 활용 등)
 // 결과: outdir/<반>_<단원>.pdf (문제 + 정답·풀이지), outdir/summary.json
+//
+// 모의고사 (학교 시험처럼 객관식 18 + 서술형 5, 100점, 45분):
+//   { "class": "중2A", "type": "모의고사", "range": "연립방정식, 일차함수", "who": "" }
+//   range: 중2 단원 1~5개를 쉼표로 (유리수와 순환소수, 식의 계산, 일차부등식, 연립방정식, 일차함수)
+//   결과: <반>_모의고사_<범위>.pdf (문제지 + OMR 답안지), <반>_모의고사_<범위>_정답해설.pdf (선생님용)
 function LEVEL(v) { v = String(v == null ? "" : v).trim(); var i = ["기본", "실전", "도전"].indexOf(v); if (i >= 0) return i; return [1, 2].includes(+v) ? +v : 0; }
 const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path");
@@ -35,6 +40,17 @@ const UNITS = [
 ];
 const norm = s => String(s || "").replace(/\s+/g, "").toLowerCase();
 function findUnit(u) { return UNITS.find(x => x.names.some(n => norm(n) === norm(u))) || UNITS.find(x => x.names.some(n => norm(u).includes(norm(n)) && norm(n).length > 1)); }
+const EXAM = "file://" + path.resolve(__dirname, "..", "exam.html");
+// 모의고사 단원 이름 → id (활용 단원 이름도 같은 단원으로 받아요)
+const EXAM_TOPICS = [
+  { id: "dec", name: "유리수와 순환소수", names: ["유리수와 순환소수", "순환소수", "유한소수", "유리수", "decimal", "dec"] },
+  { id: "calc", name: "식의 계산", names: ["식의 계산", "지수법칙", "단항식의 계산", "다항식의 계산", "단항식", "calc", "expo"] },
+  { id: "ineq", name: "일차부등식", names: ["일차부등식", "일차부등식의 활용", "부등식", "ineq", "ineqw"] },
+  { id: "sys", name: "연립방정식", names: ["연립방정식", "연립방정식의 활용", "연립일차방정식", "sys", "sysw"] },
+  { id: "func", name: "일차함수", names: ["일차함수", "일차함수의 기울기", "일차함수의 활용", "일차함수와 일차방정식", "일차함수의 그래프", "slope", "slopew", "func"] }
+];
+function findExamTopic(u) { return EXAM_TOPICS.find(x => x.names.some(n => norm(n) === norm(u))); }
+const isExam = j => /모의고사|시험/.test(String(j.type || "")) || (j.range && !j.unit);
 const safe = s => String(s).replace(/[\\/:*?"<>|\s]+/g, "_");
 
 (async () => {
@@ -43,6 +59,7 @@ const safe = s => String(s).replace(/[\\/:*?"<>|\s]+/g, "_");
   const b = await chromium.launch();
   const summary = [];
   for (const j of jobs) {
+    if (isExam(j)) { summary.push(await makeExam(b, j, out)); continue; }
     const u = findUnit(j.unit);
     if (!u) { summary.push({ ...j, ok: false, error: "단원을 찾지 못했어요: " + j.unit }); console.log("!! 단원을 찾지 못했어요: " + j.unit); continue; }
     const count = [10, 16, 20].includes(+j.count) ? +j.count : 10, level = LEVEL(j.level);
@@ -61,3 +78,37 @@ const safe = s => String(s).replace(/[\\/:*?"<>|\s]+/g, "_");
   fs.writeFileSync(path.join(out, "summary.json"), JSON.stringify(summary, null, 1));
   await b.close();
 })();
+
+// 모의고사 한 벌: 문제지+답안지 PDF 하나, 정답·해설 PDF 하나 (같은 시험지 번호)
+async function makeExam(b, j, out) {
+  const parts = String(j.range || "").split(/[,、·\/]|\s{2,}/).map(x => x.trim()).filter(Boolean);
+  const found = [], miss = [];
+  parts.forEach(x => { const t = findExamTopic(x); if (!t) miss.push(x); else if (!found.includes(t)) found.push(t); });
+  if (!found.length || miss.length) {
+    const error = "모의고사 범위를 찾지 못했어요: " + (miss.join(", ") || "(비어 있음)");
+    console.log("!! " + error);
+    return { ...j, ok: false, error };
+  }
+  const topics = EXAM_TOPICS.filter(t => found.includes(t)); // 교과서 순서로
+  const seed = 1000 + Math.floor(Math.random() * 9000);
+  const base = "range=" + topics.map(t => t.id).join(",") + "&seed=" + seed + (j.who ? "&who=" + encodeURIComponent(j.who) : "") + (j.class ? "&cls=" + encodeURIComponent(j.class) : "");
+  const name = safe((j.class ? j.class + "_" : "") + (j.who ? j.who + "_" : "") + "모의고사_" + topics.map(t => t.name).join("+"));
+  const files = [];
+  let info = null;
+  for (const [suffix, opt] of [["", "&sheet=1&ans=0"], ["_정답해설", "&sheet=0&ans=1"]]) {
+    const p = await b.newPage();
+    const errs = []; p.on("pageerror", e => errs.push(String(e)));
+    await p.goto(EXAM + "#" + base + opt);
+    await p.waitForFunction(() => window.__ready === true, null, { timeout: 90000 });
+    const r = await p.evaluate(() => ({ mc: window.__exam.mc.length, sr: window.__exam.sr.length, over: document.querySelectorAll("[data-over]").length, pages: document.querySelectorAll(".page").length }));
+    if (errs.length) r.errors = errs;
+    if (suffix === "") info = r;
+    const file = path.join(out, name + suffix + ".pdf");
+    await p.pdf({ path: file, format: "A4", printBackground: true, preferCSSPageSize: true });
+    await p.close();
+    files.push(file);
+  }
+  const ok = info && info.mc === 18 && info.sr === 5 && !info.over && !info.errors;
+  console.log((ok ? "OK " : "?? ") + files.join(" , ") + " (모의고사 #" + seed + ")");
+  return { ...j, ok, type: "모의고사", file: files[0], answerFile: files[1], range: topics.map(t => t.name).join(", "), seed, problems: info ? info.mc + info.sr : 0, pages: info ? info.pages : 0 };
+}
