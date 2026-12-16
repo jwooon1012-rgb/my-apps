@@ -85,7 +85,7 @@ window.makeG2b = function (K) {
   function solveFor(k, s) { // 해가 x s k인 부등식 하나
     return retry(function () {
       var a = nz(-4, 4), b = ri(-8, 8), rel = a > 0 ? s : FLIP[s];
-      return { e: ineqS(a, b, rel, a * k + b), w: poly([[a, "x"]]) + " " + IH(rel) + " " + num(a * k) + " → " + sol(s, k) };
+      return { e: ineqS(a, b, rel, a * k + b), w: (a === 1 ? "" : poly([[a, "x"]]) + " " + IH(rel) + " " + num(a * k) + " → ") + sol(s, k) };
     });
   }
   function n_line() { return retry(function () {
@@ -109,7 +109,7 @@ window.makeG2b = function (K) {
       var bd = Q(R, k), w1 = Q(c + k1 * a - k2 * b, k), w2 = Q(L * c + k1 * a + k2 * b, k);
       var ws = [sol(sg === res ? FLIP[res] : sg, bd), sol(res, w1), sol(res, w2), sol(STRICT[res], bd), sol(res, Q(-R, k))];
       return mcStr("일차부등식 " + X(FE(px(-a), p) + " " + M + " " + FE(px(-b), q) + " " + IH(sg) + " " + num(c)) + "의 해는?", X(sol(res, bd)), ws.map(X),
-        "양변에 " + L + jo(L, "을") + " 곱하면 " + K.cp(k1, px(-a)) + " " + M + " " + K.cp(k2, px(-b)) + " " + IH(sg) + " " + num(L * c) + " (우변에도 곱해요) → " + poly([[k, "x"]]) + " " + IH(sg) + " " + num(R) + (k < 0 ? " → 음수로 나누면 방향이 바뀌어요" : "") + " → " + sol(res, bd));
+        "양변에 " + L + jo(L, "을") + " 곱하면 " + K.cp(k1, px(-a)) + " " + M + " " + K.cp(k2, px(-b)) + " " + IH(sg) + " " + num(L * c) + " (우변에도 곱해요) → " + poly([[k, "x"]]) + " " + IH(sg) + " " + num(R) + (k < 0 ? " → 음수로 나누면 방향이 바뀌어요" : "") + (k === 1 ? "" : " → " + sol(res, bd)));
     }
     var a1 = nz(-9, 9), b1 = ri(-30, 30), a2 = nz(-9, 9), x0 = nz(-8, 8); if (a1 === a2) return null;
     var sg2 = pick(["<", ">", "≤", "≥"]), b2 = (a1 - a2) * x0 + b1, res2 = a1 - a2 > 0 ? sg2 : FLIP[sg2];
@@ -118,7 +118,7 @@ window.makeG2b = function (K) {
     var wb = Q(b2 - b1, 10 * (a1 - a2));
     var ws2 = [sol(FLIP[res2], x0), sol(res2, -x0), sol(res2, wb), sol(STRICT[res2], x0), sol(FLIP[res2], -x0)];
     return mcStr("일차부등식 " + X(lhs + " " + IH(sg2) + " " + rhs) + "의 해는?", X(sol(res2, x0)), ws2.map(X),
-      "양변에 10을 곱하면 " + poly([[a1, "x"], [b1, ""]]) + " " + IH(sg2) + " " + poly([[a2, "x"], [b2, ""]]) + " → " + poly([[a1 - a2, "x"]]) + " " + IH(sg2) + " " + num(b2 - b1) + (a1 - a2 < 0 ? " → 음수로 나누면 방향이 바뀌어요" : "") + " → " + sol(res2, x0));
+      "양변에 10을 곱하면 " + poly([[a1, "x"], [b1, ""]]) + " " + IH(sg2) + " " + poly([[a2, "x"], [b2, ""]]) + " → " + poly([[a1 - a2, "x"]]) + " " + IH(sg2) + " " + num(b2 - b1) + (a1 - a2 < 0 ? " → 음수로 나누면 방향이 바뀌어요" : "") + (a1 - a2 === 1 ? "" : " → " + sol(res2, x0)));
   }); }
   function n_nat() { return retry(function () {
     var s = pick(["<", "≤"]), B = Q(ri(3, 27), pick([1, 2, 3])), val = B[0] / B[1]; if (val < 1.5 || val > 9) return null;
@@ -148,7 +148,7 @@ window.makeG2b = function (K) {
     var B = nz(-6, 6), e = ri(1, 4), p = nz(-5, 5), s2 = p - e, r = ri(-9, 9), t = r + e * B, sg = pick(["<", "≤"]);
     var f = ri(1, 3), v = nz(-4, 4), u = v + f, w = ri(-8, 8), a = f * B - w; if (!u) return null;
     return mcNum("다음 두 일차부등식의 해가 서로 같을 때, 상수 a의 값은?<br>" + X(poly([[p, "x"], [r, ""]]) + " " + IH(sg) + " " + poly([[s2, "x"], [t, ""]])) + ",&nbsp;&nbsp;" + X(poly([[u, "x"]]) + " " + M + " a " + IH(sg) + " " + poly([[v, "x"], [w, ""]])), a, [f * B + w, -a, B - w, a + f],
-      "첫째 부등식: " + poly([[e, "x"]]) + " " + IH(sg) + " " + num(e * B) + " → x " + IH(sg) + " " + num(B) + ". 둘째 부등식: " + poly([[f, "x"]]) + " " + IH(sg) + " a" + sc(w) + " → x " + IH(sg) + " " + (f === 1 ? "a" + sc(w) : FE("a" + sc(w), f)) + " → " + (f === 1 ? "a" + sc(w) : FE("a" + sc(w), f)) + " = " + num(B) + " → a = " + num(a), { ok: OK.int });
+      "첫째 부등식: " + (e === 1 ? "" : poly([[e, "x"]]) + " " + IH(sg) + " " + num(e * B) + " → ") + "x " + IH(sg) + " " + num(B) + ". 둘째 부등식: " + (f === 1 ? "" : poly([[f, "x"]]) + " " + IH(sg) + " a" + sc(w) + " → ") + "x " + IH(sg) + " " + (f === 1 ? "a" + sc(w) : FE("a" + sc(w), f)) + " → " + (f === 1 ? "a" + sc(w) : FE("a" + sc(w), f)) + " = " + num(B) + " → a = " + num(a), { ok: OK.int });
   }); }
   function n_param() {
     var k = nz(-6, 6), m = nz(-5, 5), less = pick([1, 0]), s0 = pick(["<", ">", "≤", "≥"]), res = less ? FLIP[s0] : s0;
@@ -209,7 +209,7 @@ window.makeG2b = function (K) {
     var N = pick([20, 25, 30, 40, 50]), d = pick([10, 20, 25, 30]), p = 1000 * ri(2, 8), thr = N * (100 - d) / 100;
     var mn = Math.floor(thr) + 1;
     return mcNum("어느 박물관의 입장료는 한 사람당 " + cm(p) + "원이고, " + N + "명 이상의 단체는 입장료의 " + d + "%를 할인해 줍니다. " + N + "명 미만의 단체가 입장할 때, 몇 명 이상이면 " + N + "명의 단체 입장권을 사는 것이 유리한가?", mn, [mn - 1, mn + 1, Math.floor(N * d / 100) + 1, N - 1],
-      "x명이 입장한다면 " + cm(p) + "x " + GT + " " + cm(p) + " × " + N + " × " + FE(100 - d, 100) + " → x " + GT + " " + dec(Math.round(thr * 10)) + " → " + mn + "명 이상", { ok: OK.nat, u: "명" });
+      "x명이 입장한다면 " + cm(p) + "x " + GT + " " + cm(p) + " × " + N + " × " + FE(100 - d, 100) + " → x " + GT + " " + K.qdec(Q(N * (100 - d), 100)) + " → " + mn + "명 이상", { ok: OK.nat, u: "명" });
   }); }
   function nw_shop() { return retry(function () {
     var v = pick([3, 4, 5, 6]), t = pick([30, 40, 45, 50, 60, 70, 80, 90]), s = pick([5, 10, 15, 20]); if (s >= t - 10) return null;
@@ -232,7 +232,7 @@ window.makeG2b = function (K) {
     var N = pick([20, 25, 30, 40]), d = pick([10, 20, 25, 30]), p = 1000 * ri(2, 8), thr = N * (100 - d) / 100, mn = Math.floor(thr) + 1;
     return sr("어느 미술관의 입장료는 한 사람당 " + cm(p) + "원이고, " + N + "명 이상의 단체는 입장료의 " + d + "%를 할인해 줍니다. " + N + "명 미만의 단체가 입장할 때, 몇 명 이상이면 " + N + "명의 단체 입장권을 사는 것이 유리한지 구하는 과정을 쓰고 답을 구하세요.", [
       ["미지수를 정하고 부등식을 세운 경우", "x명이 입장한다고 하면 (x명의 입장료) " + GT + " (" + N + "명 단체 입장료): " + cm(p) + "x " + GT + " " + cm(p) + " × " + N + " × " + FE(100 - d, 100), 3],
-      ["부등식을 푼 경우", "x " + GT + " " + N + " × " + FE(100 - d, 100) + " = " + dec(Math.round(thr * 10)), 2],
+      ["부등식을 푼 경우", "x " + GT + " " + N + " × " + FE(100 - d, 100) + " = " + K.qdec(Q(N * (100 - d), 100)), 2],
       ["답을 구한 경우", "x는 자연수이므로 " + mn + "명 이상이면 유리해요.", 1]
     ], mn + "명 이상");
   }); }
@@ -690,7 +690,7 @@ window.makeG2b = function (K) {
   function f_cross() { return retry(function () {
     var S = sysPair(1), x = S.x, y = S.y;
     return mcStr("두 일차방정식 " + X(e2(S.a1, S.b1, S.c1)) + ", " + X(e2(S.a2, S.b2, S.c2)) + "의 그래프의 교점의 좌표는?", X(pt(x, y)), [pt(y, x), pt(-x, -y), pt(x, -y), pt(-x, y), pt(x + 1, y)].map(X),
-      "두 그래프의 교점의 좌표는 연립방정식의 해와 같아요. " + elimSol(S).replace(/①/g, "첫째 식").replace(/②/g, "둘째 식") + " → 교점 " + pt(x, y));
+      "두 그래프의 교점의 좌표는 연립방정식의 해와 같아요. " + elimSol(S).replace(/②로/g, "둘째 식으로").replace(/①/g, "첫째 식").replace(/②/g, "둘째 식") + " → 교점 " + pt(x, y));
   }); }
   function f_crossPar() { return retry(function () {
     var x0 = nz(-4, 4), y0 = nz(-4, 4), a = nz(-4, 4), b = nz(-4, 4), c1 = a * x0 + 2 * y0, c2 = x0 - b * y0;
@@ -769,7 +769,7 @@ window.makeG2b = function (K) {
     return sr("두 점 " + pt(x1, y1) + ", " + pt(x2, y2) + jo(y2, "을") + " 지나는 직선이 점 (" + num(x3) + ", k)를 지날 때, k의 값을 구하는 과정을 쓰고 답을 구하세요.", [
       ["기울기를 구한 경우", "(기울기) = " + FE(num(y2) + " " + M + " " + pi(y1), num(x2) + " " + M + " " + pi(x1)) + " = " + num(a), 2],
       ["직선의 식을 구한 경우", "y = " + poly([[a, "x"]]) + " + b에 " + pt(x1, y1) + jo(y1, "을") + " 대입하면 b = " + num(b) + " → y = " + poly([[a, "x"], [b, ""]]), 2],
-      ["k의 값을 구한 경우", "x = " + num(x3) + jo(x3, "을") + " 대입하면 k = " + num(a) + " × " + pi(x3) + sc(b) + " = " + num(k), 2]
+      ["k의 값을 구한 경우", "x = " + num(x3) + jo(x3, "을") + " 대입하면 k = " + (a === 1 ? num(x3) : a === -1 ? M + pi(x3) : num(a) + " × " + pi(x3)) + sc(b) + " = " + num(k), 2]
     ], "k = " + num(k));
   }); }
   function fs_tri() { return retry(function () {

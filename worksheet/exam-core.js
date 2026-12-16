@@ -257,6 +257,22 @@ window.makeExamCore = function (H) {
 
   /* ---------- 시험지 짜기 ---------- */
   // topics: [{id, name, mc: [[함수, 난이도]], sr: [[함수, 난이도]]}], spec: {mc: 18, sr: 5}
+  // 풀이에서 "x < 3 → x < 3"처럼 같은 식이 바로 다시 나오면 한 번만 써요.
+  // (앞 식의 끝부분이 연산 기호 뒤에 붙어 있는 "4 − b = 2 → b = 2"는 실제 풀이 단계라 그대로 둬요.)
+  function tidy(h) {
+    var seg = String(h).split(" → "), out = [seg[0]];
+    for (var i = 1; i < seg.length; i++) {
+      var a = out[out.length - 1], b = seg[i];
+      var head = b.split(/[.,]\s|\s\(|<br>/)[0], rest = b.slice(head.length), at = a.length - head.length;
+      var pre = at >= 0 && a.slice(at) === head ? a.slice(0, at) : null;
+      if (head.trim().length > 2 && pre !== null && (pre === "" || /(^|[:가-힣\s])\s*$/.test(pre) && !/[−+=×÷<>≤≥]\s*$/.test(pre))) {
+        if (rest) out[out.length - 1] = a + rest;
+        continue;
+      }
+      out.push(b);
+    }
+    return out.join(" → ");
+  }
   function assemble(topics, spec) {
     spec = spec || {};
     var nMC = spec.mc || 18, nSR = spec.sr === undefined ? 5 : spec.sr, T = topics.length, seenQ = {};
@@ -330,7 +346,7 @@ window.makeExamCore = function (H) {
     }
     mc.forEach(function (it, i) {
       var r = res[i];
-      outMC.push({ q: it.q, ch: r.ch, ans: r.ans, s: r.s, d: it.d, topic: it.topic, tname: it.tname, gen: it.gen, wide: r.wide });
+      outMC.push({ q: it.q, ch: r.ch, ans: r.ans, s: tidy(r.s), d: it.d, topic: it.topic, tname: it.tname, gen: it.gen, wide: r.wide });
     });
     // 배점: 객관식 70점(0.1점 단위), 서술형 30점(1점 단위)
     var mcTot = nSR ? 70 : 100, wM = { 1: 34, 2: 39, 3: 45 }, sumW = outMC.reduce(function (s, it) { return s + wM[it.d]; }, 0);
@@ -348,7 +364,7 @@ window.makeExamCore = function (H) {
       var ord = rr.map(function (v, k) { return [v - Math.floor(v), k]; }).sort(function (a, b) { return b[0] - a[0]; });
       for (var z = 0; lf > 0; z = (z + 1) % ord.length) { sp[ord[z][1]]++; lf--; }
       for (var z2 = sp.length - 1; lf < 0; z2 = (z2 + sp.length - 1) % sp.length) { if (sp[z2] > 1) { sp[z2]--; lf++; } }
-      return { q: it.q, a: it.a, steps: it.steps.map(function (s, k) { return { c: s[0], t: s[1], p: sp[k] }; }), pts: P_, d: it.d, topic: it.topic, tname: it.tname, gen: it.gen };
+      return { q: it.q, a: it.a, steps: it.steps.map(function (s, k) { return { c: s[0], t: tidy(s[1]), p: sp[k] }; }), pts: P_, d: it.d, topic: it.topic, tname: it.tname, gen: it.gen };
     });
     return { mc: outMC, sr: outSR };
   }
@@ -356,7 +372,7 @@ window.makeExamCore = function (H) {
   return {
     K: { ri: ri, nz: nz, pick: pick, num: num, poly: poly, gcd: gcd, M: M, LT: LT, GT: GT, lcm: lcm, Q: Q, qa: qa, qs: qs, qm: qm, qd: qd, qeq: qeq, qcmp: qcmp, isInt: isInt, qv: qv, toQ: toQ,
       FE: FE, F: F, P: P, pi: pi, X: X, cm: cm, sc: sc, term: term, px: px, cp: cp, lin: lin, pq: pq, dec: dec, qdec: qdec, sup: sup, bx: bx, IH: IH, FLIP: FLIP, jo: jo, joE: joE, joN: joN,
-      retry: retry, shuffle: shuffle, norm: norm, factorize: factorize, factStr: factStr, hm: hm, NUMS: NUMS, GA: GA,
+      tidy: tidy, retry: retry, shuffle: shuffle, norm: norm, factorize: factorize, factStr: factStr, hm: hm, NUMS: NUMS, GA: GA,
       mcNum: mcNum, mcStr: mcStr, mcList: mcList, mcTF: mcTF, mcBogi: mcBogi, sr: sr, OK: OK, numLine: numLine, plane: plane },
     assemble: assemble
   };
