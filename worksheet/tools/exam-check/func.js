@@ -117,4 +117,17 @@ sr('fs_cross', ({q}) => { const m = q.match(/두 일차방정식 (.+?), (.+?)의
 sr('fs_tri', ({q}) => ({val: tri(q, /y축으로 둘러싸인/.test(q) ? 'y' : 'x')}));
 sr('fs_seg', ({q}) => { const {T, extra} = segTest(q); const as = AS.concat(extra); return {same: c => { const F = rangeFn(c, 'a'); return F && as.every(a => F(a) === T(a)); }}; });
 sr('fs_three', ({q}) => ({val: three(q)}));
+// 새 유형: ax + by + c = 0의 부호, x = p·y = q와 둘러싸인 넓이, y절편의 범위
+mc('f_signLine', ({q}) => { let m = q.match(/ab (<|>) 0, bc (<|>) 0일 때/), a, b, c;
+  if (m) { b = 1; a = m[1] === '<' ? -2 : 2; c = m[2] === '<' ? -3 : 3; } else { m = q.match(/a (<|>) 0, b (<|>) 0, c (<|>) 0일 때/); a = m[1] === '<' ? -2 : 2; b = m[2] === '<' ? -1 : 1; c = m[3] === '<' ? -3 : 3; }
+  const mm = Q(-a, b), k = Q(-c, b), miss = [1, 2, 3, 4].filter(d => !passes(mm, k, d)); if (miss.length !== 1) throw new Error('사분면 ' + miss); return {pred: ch => quadOf(ch) === miss[0]}; });
+const boxArea = q => { const m = q.match(/일차함수 y = (.+?)의 그래프와 (?:x축 및 직선 x = (\S+?)(?:으로|로)|두 직선 x = (\S+?), y = (\S+?)(?:으로|로)) 둘러싸인 삼각형의 넓이/);
+  const L = fn('y = ' + m[1]), p = ev(m[2] || m[3]), qq = m[4] ? ev(m[4]) : Z;
+  const P = [[p, qq], [p, add(mul(L.m, p), L.k)], [div(sub(qq, L.k), L.m), qq]];
+  const cr = sub(mul(sub(P[1][0], P[0][0]), sub(P[2][1], P[0][1])), mul(sub(P[2][0], P[0][0]), sub(P[1][1], P[0][1]))); return Q(Math.abs(cr[0]), cr[1] * 2); };
+mc('f_box', ({q}) => ({val: boxArea(q)}));
+sr('fs_box', ({q}) => ({val: boxArea(q)}));
+mc('f_bRange', ({q}) => { const m = q.match(/일차함수 y = (.+?) \+ b의 그래프가 두 점 A\((\S+), (\S+)\), B\((\S+), (\S+)\)[을를] 이은 선분 AB와 만나도록/); const sl = ev(m[1], {x: O});
+  const bs = [[m[2], m[3]], [m[4], m[5]]].map(([x, y]) => sub(ev(y), mul(sl, ev(x)))), lo = cmp(bs[0], bs[1]) < 0 ? bs[0] : bs[1], hi = lo === bs[0] ? bs[1] : bs[0];
+  return {pred: c => { const r = c.match(/^(\S+) (≤|<) b (≤|<) (\S+)$/); return !!r && r[2] === '≤' && r[3] === '≤' && eq(ev(r[1]), lo) && eq(ev(r[4]), hi); }}; });
 V.report(R, 'func');

@@ -73,4 +73,11 @@ sr('ds_eq', ({q}) => ({val: linSolve(q.split('\n')[1])}));
 sr('ds_two', ({q}) => ({val: two(q)}));
 sr('ds_mistake', ({q}) => ({val: mistake(q)}));
 sr('ds_both', ({q}) => ({val: both(q)}));
+// 새 유형: 0.ȧḃ + 0.ḃȧ, 분모에 미지수
+mc('d_digitsum', ({q}) => { const m = q.match(/0\.\[a\]\[b\] \+ 0\.\[b\]\[a\] = (\S+?)이고 a − b = (\d+)일 때, ab의 값/); const S = rd(m[1]), k = +m[2], h = [];
+  for (let a = 1; a <= 9; a++) for (let b = 1; b <= 9; b++) if (a !== b && a - b === k && eq(V.add(Q(10 * a + b, 99), Q(10 * b + a, 99)), S)) h.push(a * b);
+  if (h.length !== 1) throw new Error('해 ' + h); return {val: Q(h[0])}; });
+mc('d_denom', ({q}) => { const [[n, d]] = fr(q); if (!/한 자리 자연수 a/.test(q)) throw new Error('범위'); const xs = [];
+  for (let a = 1; a <= 9; a++) { const D = ev(d, {a: Q(a)}); if (finite(Q(+n * D[1], D[0]))) xs.push(a); }
+  return {val: Q(/더하면/.test(q) ? xs.reduce((s, x) => s + x, 0) : xs.length)}; });
 V.report(R, 'dec');

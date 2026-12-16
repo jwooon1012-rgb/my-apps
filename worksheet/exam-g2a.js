@@ -305,6 +305,28 @@ window.makeG2a = function (K) {
   }); }
 
   // 서술형
+  // 0.ȧḃ + 0.ḃȧ = (a + b)/9 를 이용해 a, b 구하기
+  function d_digitsum() { return retry(function () {
+    var a = ri(2, 9), b = ri(1, a - 1), s = a + b, k = a - b; if (s === 9) return null;
+    var R = s < 9 ? "0." + dot(s) : "1." + dot(s - 9), ab = dot("a") + dot("b"), ba = dot("b") + dot("a");
+    var errs = [s, 10 * a + b, a * b + k, a * b - 1];
+    if (s > 9 && (s - 9 + k) % 2 === 0 && s - 9 > k) errs.unshift(((s - 9 + k) / 2) * ((s - 9 - k) / 2)); // 받아올림을 빼먹고 a + b = y로 본 경우
+    return mcNum("서로 다른 한 자리 자연수 a, b에 대하여 " + X("0." + ab + " + 0." + ba + " = " + R) + "이고 " + X("a " + M + " b = " + k) + "일 때, ab의 값은?", a * b, errs,
+      "0." + ab + " = " + FE("10a + b", 99) + ", 0." + ba + " = " + FE("10b + a", 99) + " → 두 수의 합은 " + FE("11(a + b)", 99) + " = " + FE("a + b", 9) + ". " + R + " = " + FE(s, 9) + "이므로 a + b = " + s + ". a " + M + " b = " + k + jo(k, "과") + " 연립하면 a = " + a + ", b = " + b + " → ab = " + a * b, { ok: OK.nat });
+  }); }
+  // 분모에 미지수가 있는 분수가 유한소수가 되는 조건
+  function d_denom() { return retry(function () {
+    var N = pick([3, 6, 7, 9, 12, 14, 18, 21, 27, 33, 39, 42, 49, 63]), base = pick([[4, "2" + sup(2)], [10, "2 × 5"], [5, "5"], [8, "2" + sup(3)], [2, "2"], [20, "2" + sup(2) + " × 5"]]);
+    var ok = [], basic = [];
+    for (var a = 1; a <= 9; a++) { var D = base[0] * a, d2 = D / gcd(N, D); if (only25(d2) === 1) ok.push(a); if (only25(a) === 1) basic.push(a); }
+    var extra = ok.filter(function (a) { return basic.indexOf(a) < 0; }); if (!extra.length) return null;
+    var sumAsk = pick([0, 1]), sm = function (l) { return l.reduce(function (p, c) { return p + c; }, 0); }, v = sumAsk ? sm(ok) : ok.length;
+    var noComp = ok.filter(function (a) { return only25(a) === 1 || [3, 7, 9].indexOf(a) >= 0 && N % a === 0; }); // 6처럼 2와 3이 섞인 수를 빠뜨림
+    var errs = sumAsk ? [sm(basic), sm(noComp), v - extra[extra.length - 1], v + 3] : [basic.length, noComp.length, ok.length + 1, ok.length - 1];
+    var dn = base[1] + " × a", why = extra.map(function (a) { return a; }).join(", ");
+    return mcNum("분수 " + X(FE(N, dn)) + jo(N, "을") + " 유한소수로 나타낼 수 있도록 하는 한 자리 자연수 a의 " + (sumAsk ? "값을 모두 더하면?" : "개수는?"), v, errs,
+      "기약분수로 나타냈을 때 분모의 소인수가 2나 5뿐이면 돼요. a = " + basic.join(", ") + "이면 분모가 2와 5만의 곱이에요. 또 a = " + why + "이면 분자 " + (N === 7 || N === 3 ? N : N + " = " + factStr(N)) + joE(N === 7 || N === 3 ? String(N) : factStr(N), "과") + " 약분되어 분모에 2, 5 이외의 소인수가 남지 않아요. → a = " + ok.join(", ") + " → " + (sumAsk ? "합은 " + v : ok.length + "개"), { ok: OK.nat, u: sumAsk ? "" : "개" });
+  }); }
   function ds_conv() { return retry(function () {
     var r = genRep({ pl: pick([1, 1, 2]), cl: pick([1, 2]), ips: [0, 1, 2, 3] }), f = r.f, o = r.o, big = pow10(f.k + f.L), small = pow10(f.k);
     if (f.k === 2 && f.L === 2) return null;
@@ -373,8 +395,8 @@ window.makeG2a = function (K) {
 
   var dec = { id: "dec", name: "유리수와 순환소수",
     mc: [[d_notation, 1], [d_cycle, 1], [d_finite, 1], [d_power, 1], [d_tofrac, 1], [d_props, 1],
-      [d_fracform, 2], [d_min, 2], [d_canbe, 2], [d_count, 2], [d_nth, 2], [d_compare, 2], [d_calc, 2], [d_eq, 2], [d_mulnat, 2],
-      [d_two, 3], [d_mistake, 3], [d_range, 3], [d_both, 3], [d_sum, 3], [d_list, 3]],
+      [d_fracform, 2], [d_min, 2], [d_canbe, 2], [d_count, 2], [d_nth, 2], [d_compare, 2], [d_calc, 2], [d_eq, 2], [d_mulnat, 2], [d_denom, 2],
+      [d_two, 3], [d_mistake, 3], [d_range, 3], [d_both, 3], [d_sum, 3], [d_list, 3], [d_digitsum, 3]],
     sr: [[ds_conv, 2], [ds_wrong, 2], [ds_eq, 2], [ds_two, 3], [ds_mistake, 3], [ds_both, 3]] };
 
   /* =================================================================
@@ -664,6 +686,62 @@ window.makeG2a = function (K) {
     return mcNum("n이 " + (odd ? "홀수" : "짝수") + "일 때, 다음 식의 값은?<br>" + X(expr), v, [v2, -v, v + 2, v - 2], vals.join(", ") + " → 식의 값은 " + num(v), { ok: OK.int });
   }
 
+  // 계산 결과의 부호·지수 판단: 넷은 같고 하나만 다른 것
+  function c_signodd() { return retry(function () {
+    var v = pick(["a", "x"]), N = pick([6, 6, 8, 12]), forms = [];
+    function vp(p) { return v + (p > 1 ? sup(p) : ""); }
+    function add(t, s, exp) { forms.push({ t: t, s: s, n: exp || N }); }
+    for (var p = 1; p <= N; p++) {
+      if (N % p) continue; var q = N / p; if (q < 2 || q > 4) continue;
+      if (p > 1) { add("(" + vp(p) + ")" + sup(q), 1); add(M + "(" + vp(p) + ")" + sup(q), -1); }
+      add("(" + M + vp(p) + ")" + sup(q), q % 2 ? -1 : 1); add(M + "(" + M + vp(p) + ")" + sup(q), q % 2 ? 1 : -1);
+    }
+    var r = ri(2, N - 2);
+    add("(" + M + vp(r) + ") × " + vp(N - r), -1); add("(" + M + vp(r) + ") × (" + M + vp(N - r) + ")", 1); add(M + vp(r) + " × (" + M + vp(N - r) + ")", 1);
+    var k = ri(1, 3); add(vp(N + k) + " ÷ (" + M + vp(k) + ")", -1); add("(" + M + vp(N + k) + ") ÷ (" + M + vp(k) + ")", 1);
+    add("(" + M + v + ")" + sup(N), 1); add(M + v + sup(N), -1);
+    var traps = [], tp = [2, 3, 4].filter(function (p) { return N % p === 0 && N / p >= 2 && p + N / p !== N; });
+    tp.forEach(function (p) { traps.push({ t: vp(p) + " × " + vp(N / p), s: 1, n: p + N / p }); traps.push({ t: "(" + M + vp(p) + ") × " + vp(N / p), s: -1, n: p + N / p }); });
+    var S = pick([1, -1]), same = shuffle(forms.filter(function (f) { return f.s === S; })), other = forms.filter(function (f) { return f.s === -S; }).concat(traps.filter(function (f) { return f.s === S; }));
+    if (same.length < 4 || !other.length) return null;
+    var odd = pick(other), four = same.slice(0, 4), val = function (f) { return (f.s < 0 ? M : "") + v + sup(f.n); };
+    return mcStr("다음 중 계산 결과가 나머지 넷과 다른 하나는?", X(odd.t), four.map(function (f) { return X(f.t); }),
+      four.filter(function (f) { return f.t !== val(f); }).map(function (f) { return f.t + " = " + val(f); }).join(", ") + " → 나머지는 모두 " + val(four[0]) + "이고, " + odd.t + " = " + val(odd) + "이에요. (음수의 짝수 제곱은 양수, 홀수 제곱은 음수예요.)");
+  }); }
+  // 도형의 넓이·부피를 다항식으로 나타내기
+  function withPi(s) { return s.replace(/^(−?\d*)/, "$1π"); }
+  function shapeData() {
+    var t = pick([0, 1, 2, 3]), A = function (c, e) { return mo(c, e); };
+    if (t === 0) { // 사다리꼴
+      var t1 = ri(1, 4), t2 = ri(1, 3), u1 = ri(2, 5), u2 = ri(1, 4), m = ri(1, 3); if (t1 === u1 && t2 === u2) return null;
+      var top = sumM([A(t1, { a: 1 }), A(t2, { b: 1 })]), bot = sumM([A(u1, { a: 1 }), A(u2, { b: 1 })]), h = mS(A(2 * m, { b: 1 })), S1 = (t1 + u1) * m, S2 = (t2 + u2) * m;
+      return { q: "윗변의 길이가 " + X(top) + ", 아랫변의 길이가 " + X(bot) + ", 높이가 " + X(h) + "인 사다리꼴의 넓이", ans: sumM([A(S1, { a: 1, b: 1 }), A(S2, { b: 2 })]),
+        ws: [sumM([A(2 * S1, { a: 1, b: 1 }), A(2 * S2, { b: 2 })]), sumM([A(S1, { a: 1, b: 1 }), A(t2 + u2, { b: 1 })]), sumM([A(S1, { a: 1, b: 1 }), A(S2, { b: 1 })]), sumM([A(S1, { a: 1, b: 1 }), A(2 * S2, { b: 2 })]), sumM([A(S1, { a: 2 }), A(S2, { a: 1, b: 1 })])],
+        f: "(사다리꼴의 넓이) = " + FE(1, 2) + " × {(윗변) + (아랫변)} × (높이)", set: FE(1, 2) + " × {(" + top + ") + (" + bot + ")} × " + h, mid: FE(1, 2) + " × (" + sumM([A(t1 + u1, { a: 1 }), A(t2 + u2, { b: 1 })]) + ") × " + h, res: mS(A(m, { b: 1 })) + " × (" + sumM([A(t1 + u1, { a: 1 }), A(t2 + u2, { b: 1 })]) + ") = " + sumM([A(S1, { a: 1, b: 1 }), A(S2, { b: 2 })]) };
+    }
+    if (t === 1) { // 삼각형
+      var bb = 2 * ri(1, 3), p = ri(2, 5), q = ri(1, 4), base = mS(A(bb, { a: 1 })), hh = sumM([A(p, { a: 1 }), A(q, { b: 1 })]), c = bb / 2;
+      return { q: "밑변의 길이가 " + X(base) + ", 높이가 " + X(hh) + "인 삼각형의 넓이", ans: sumM([A(c * p, { a: 2 }), A(c * q, { a: 1, b: 1 })]),
+        ws: [sumM([A(bb * p, { a: 2 }), A(bb * q, { a: 1, b: 1 })]), sumM([A(c * p, { a: 2 }), A(q, { b: 1 })]), sumM([A(c * p, { a: 2 }), A(-c * q, { a: 1, b: 1 })]), sumM([A(c * p, { a: 1 }), A(c * q, { a: 1, b: 1 })]), sumM([A(c * p, { a: 2 }), A(c * q, { b: 2 })])],
+        f: "(삼각형의 넓이) = " + FE(1, 2) + " × (밑변) × (높이)", set: FE(1, 2) + " × " + base + " × (" + hh + ")", res: mS(A(c, { a: 1 })) + " × (" + hh + ") = " + sumM([A(c * p, { a: 2 }), A(c * q, { a: 1, b: 1 })]) };
+    }
+    if (t === 2) { // 직육면체
+      var x = ri(2, 4), y = ri(1, 3), p2 = ri(1, 4), q2 = ri(1, 4), w = mS(A(x, { a: 1 })), d = mS(A(y, { b: 1 })), hh2 = sumM([A(p2, { a: 1 }), A(q2, { b: 1 })]), B = x * y;
+      return { q: "가로의 길이가 " + X(w) + ", 세로의 길이가 " + X(d) + ", 높이가 " + X(hh2) + "인 직육면체의 부피", ans: sumM([A(B * p2, { a: 2, b: 1 }), A(B * q2, { a: 1, b: 2 })]),
+        ws: [sumM([A(B * p2, { a: 2, b: 1 }), A(q2, { b: 1 })]), sumM([A(B * p2, { a: 2, b: 1 }), A(B * q2, { a: 1, b: 1 })]), sumM([A(B * p2, { a: 1, b: 1 }), A(B * q2, { a: 1, b: 2 })]), sumM([A(B * p2, { a: 2, b: 1 }), A(-B * q2, { a: 1, b: 2 })]), sumM([A((x + y) * p2, { a: 2, b: 1 }), A((x + y) * q2, { a: 1, b: 2 })])],
+        f: "(직육면체의 부피) = (가로) × (세로) × (높이)", set: w + " × " + d + " × (" + hh2 + ")", res: mS(A(B, { a: 1, b: 1 })) + " × (" + hh2 + ") = " + sumM([A(B * p2, { a: 2, b: 1 }), A(B * q2, { a: 1, b: 2 })]) };
+    }
+    // 원기둥 (π는 그대로 둠)
+    var r = ri(1, 3), p3 = ri(1, 4), q3 = ri(1, 4), rad = mS(A(r, { a: 1 })), hh3 = sumM([A(p3, { a: 1 }), A(q3, { b: 1 })]), r2 = r * r;
+    var P = function (c1, e1, c2, e2) { var s1 = withPi(mS(A(c1, e1))), s2 = mS(A(Math.abs(c2), e2)); return s1 + (c2 < 0 ? " " + M + " " : " + ") + withPi(s2); };
+    return { q: "밑면의 반지름의 길이가 " + X(rad) + ", 높이가 " + X(hh3) + "인 원기둥의 부피", ans: P(r2 * p3, { a: 3 }, r2 * q3, { a: 2, b: 1 }),
+      ws: [P(2 * r * p3, { a: 2 }, 2 * r * q3, { a: 1, b: 1 }), P(r * p3, { a: 2 }, r * q3, { a: 1, b: 1 }), P(r2 * p3, { a: 3 }, q3, { b: 1 }), P(r2 * p3, { a: 2 }, r2 * q3, { a: 1, b: 1 }), P(2 * r2 * p3, { a: 3 }, 2 * r2 * q3, { a: 2, b: 1 })],
+      f: "(원기둥의 부피) = (밑넓이) × (높이) = π × (반지름)" + sup(2) + " × (높이)", set: "π × " + (r > 1 ? "(" + rad + ")" : rad) + sup(2) + " × (" + hh3 + ")", res: withPi(mS(A(r2, { a: 2 }))) + " × (" + hh3 + ") = " + P(r2 * p3, { a: 3 }, r2 * q3, { a: 2, b: 1 }) };
+  }
+  function c_shape() { return retry(function () {
+    var D = shapeData(); if (!D) return null;
+    return mcStr(D.q + "를 식으로 나타내면?", X(D.ans), D.ws.map(X), D.f + " → " + D.set + (D.mid ? " = " + D.mid : "") + " = " + D.res);
+  }); }
   // 서술형
   function cs_wrong() { return retry(function () {
     var A = [nz(-3, 3), nz(-6, 6), nz(-7, 7)], Pp = [nz(-4, 4), ri(-6, 6), ri(-7, 7)], add = pick([1, 0]);
@@ -723,11 +801,18 @@ window.makeG2a = function (K) {
     ], "x = " + x);
   }); }
 
+  function cs_shape() { return retry(function () {
+    var D = shapeData(); if (!D) return null;
+    return sr(D.q + "를 식으로 나타내는 과정을 쓰고 답을 구하세요." + (/원기둥/.test(D.q) ? " (단, 원주율은 π로 나타냅니다.)" : ""), [
+      [(/넓이$/.test(D.q) ? "넓이" : "부피") + "를 구하는 식을 세운 경우", D.f + " = " + D.set, 3],
+      ["식을 전개하여 간단히 한 경우", D.set + (D.mid ? " = " + D.mid : "") + " = " + D.res, 3]
+    ], X(D.ans));
+  }); }
   var calc = { id: "calc", name: "식의 계산",
     mc: [[c_law, 1], [c_mul, 1], [c_div, 1], [c_addsub, 1], [c_sub, 2], [c_digits, 2],
-      [c_boxmax, 2], [c_mix, 2], [c_monobox, 2], [c_sum, 2], [c_coefsum, 2], [c_bracket, 2], [c_polydiv, 2], [c_subst, 2], [c_solve, 2], [c_value, 2],
+      [c_boxmax, 2], [c_mix, 2], [c_monobox, 2], [c_sum, 2], [c_coefsum, 2], [c_bracket, 2], [c_polydiv, 2], [c_subst, 2], [c_solve, 2], [c_value, 2], [c_signodd, 2], [c_shape, 2],
       [c_box2, 3], [c_eq, 3], [c_digits2, 3], [c_prime, 3], [c_wrongcalc, 3], [c_volume, 3], [c_parity, 3]],
-    sr: [[cs_wrong, 2], [cs_box, 2], [cs_volume, 2], [cs_subst, 2], [cs_digits, 3], [cs_eq, 3]] };
+    sr: [[cs_wrong, 2], [cs_box, 2], [cs_volume, 2], [cs_subst, 2], [cs_shape, 2], [cs_digits, 3], [cs_eq, 3]] };
 
   return { dec: dec, calc: calc };
 };

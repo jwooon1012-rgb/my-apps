@@ -100,4 +100,17 @@ sr('ns_trip', ({q}) => ({val: trip(q)}));
 sr('ns_count', ({q}) => { const T = countRange(q); return {same: a => { const F = rangeFn(a, 'a'); return F && AS.every(x => F(x) === T(x)); }}; });
 sr('ns_same', ({q}) => { const [a1, a2] = q.split('\n')[1].split(', '); const S = solve(a1); return {val: findA(a => sameSol(solve(a2, {a}), S))}; });
 sr('ns_salt', ({q}) => ({val: salt(q)}));
+// 새 유형: 연속하는 수, 정가·원가·이익, 갈 때와 올 때 길이 다름
+const nn = s => +s.replace(/,/g, '');
+mc('nw_consec', ({q}) => { const m = q.match(/연속하는 세 (자연수|짝수|홀수)의 합이 (\d+)( 이하일|보다 작을) 때, 이와 같은 세 \S+ 중 가장 큰 수가 될 수 있는 가장 큰 값/); const S = +m[2], le = m[3] === ' 이하일';
+  let best = null; for (let x = 1; x < 300; x++) { const s = m[1] === '자연수' ? [x, x + 1, x + 2] : [x, x + 2, x + 4]; if (m[1] === '짝수' && x % 2 || m[1] === '홀수' && x % 2 === 0) continue; const t = s[0] + s[1] + s[2]; if (le ? t <= S : t < S) best = s[2]; }
+  return {val: Q(best)}; });
+const profitWon = q => { const m = q.match(/원가가 ([\d,]+)원인 물건에 원가의 (\d+)%의 이익을 붙여 정가를 정했습니다\. 이 물건을 정가에서 할인하여 팔아도 원가의 (\d+)% 이상의 이익을 얻으려면, 최대 얼마까지/); if (!m) return null;
+  const A = Q(nn(m[1])), P = mul(A, Q(100 + +m[2], 100)); return sub(sub(P, A), mul(A, Q(+m[3], 100))); };
+mc('nw_profit', ({q}) => { const w = profitWon(q); if (w) return {val: w};
+  const m = q.match(/원가가 ([\d,]+)원인 물건에 원가의 (\d+)%의 이익을 붙여 정가를 정했습니다\. 이 물건을 정가의 몇 %까지 할인하여 팔아야 원가의 (\d+)% 이상의 이익/); const A = Q(nn(m[1])), P = mul(A, Q(100 + +m[2], 100)), need = mul(A, Q(100 + +m[3], 100));
+  return {val: mul(Q(100), div(sub(P, need), P))}; });
+sr('ns_profit', ({q}) => ({val: profitWon(q)}));
+mc('nw_route', ({q}) => { const m = q.match(/갈 때는 시속 (\d+) km로 걷고, 올 때는 갈 때보다 (\d+) km 더 먼 길을 시속 (\d+) km로 걸어서 전체 걸리는 시간이 (\d+)시간 이내/); const [a, k, b, T] = m.slice(1, 5).map(z => Q(+z));
+  return {val: div(sub(T, div(k, b)), add(div(Q(1), a), div(Q(1), b)))}; });
 V.report(R, 'ineq');
