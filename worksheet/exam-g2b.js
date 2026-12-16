@@ -551,7 +551,7 @@ window.makeG2b = function (K) {
   }); }
 
   var sys = { id: "sys", name: "연립방정식",
-    mc: [[s_is2, 1], [s_natcount, 1], [s_issol, 1], [s_solve, 1], [s_given1, 1], [s_elim, 1], [sw_legs, 1],
+    mc: [[s_is2, 1], [s_natcount, 1], [s_issol, 1], [s_solve, 1], [s_given1, 2], [s_elim, 1], [sw_legs, 1],
       [s_coef, 2], [s_abc, 2], [s_cond, 2], [s_none, 2], [sw_price, 2], [sw_digit, 2], [sw_rate, 2], [sw_walk, 2], [sw_age, 2],
       [s_inf, 3], [s_swap, 3], [s_samesol, 3], [s_misread, 3], [sw_conc, 3], [sw_lake, 3], [sw_tank, 3], [sw_train, 3]],
     sr: [[ss_rate, 2], [ss_walk, 2], [ss_conc, 2], [ss_misread, 3], [ss_samesol, 3], [ss_train, 3]] };
