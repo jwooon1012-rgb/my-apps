@@ -65,7 +65,7 @@ window.makeG2b = function (K) {
     var sg = s(); Y.push({ t: X(ineqS(a, b, sg, c)), w: "일차부등식이에요." });
     k = nz(-5, 5); p = ri(-6, 6); e = nz(-6, 6); if (k !== 0) { var s2 = s(); Y.push({ t: X("x² " + (k < 0 ? M + " " + (Math.abs(k) === 1 ? "" : Math.abs(k)) : "+ " + (k === 1 ? "" : k)) + "x " + IH(s2) + " x²" + sc(e)), w: "정리하면 " + poly([[k, "x"], [-e, ""]]) + " " + IH(s2) + " 0 → 일차부등식이에요." }); }
     var m1 = ri(2, 4), m2 = ri(1, 5); if (m1 !== m2) { var s3 = s(), q = nz(-4, 4); Y.push({ t: X(m1 + "(x" + sc(q) + ") " + IH(s3) + " " + poly([[m2, "x"]])), w: "정리하면 " + poly([[m1 - m2, "x"], [m1 * q, ""]]) + " " + IH(s3) + " 0 → 일차부등식이에요." }); }
-    var u = ri(1, 4), v = ri(-4, 4); if (u !== v) { var s4 = s(); Y.push({ t: X("x² + " + (u === 1 ? "" : u) + "x " + IH(s4) + " x(" + px(v) + ")"), w: "x(" + px(v) + ") = x²" + term(v, "x") + "이므로 정리하면 " + poly([[u - v, "x"]]) + " " + IH(s4) + " 0 → 일차부등식이에요." }); }
+    var u = ri(1, 4), v = nz(-4, 4); if (u !== v) { var s4 = s(); Y.push({ t: X("x² + " + (u === 1 ? "" : u) + "x " + IH(s4) + " x(" + px(v) + ")"), w: "x(" + px(v) + ") = x²" + term(v, "x") + "이므로 정리하면 " + poly([[u - v, "x"]]) + " " + IH(s4) + " 0 → 일차부등식이에요." }); }
     N.push({ t: X(poly([[nz(-5, 5), "x"], [ri(-9, 9), ""]]) + " = " + num(ri(-9, 9))), w: "등식(방정식)이에요." });
     var g = nz(-5, 5), h1 = ri(-9, 9), h2 = ri(-9, 9); if (h1 !== h2) { var s5 = s(); N.push({ t: X(poly([[g, "x"], [h1, ""]]) + " " + IH(s5) + " " + poly([[g, "x"], [h2, ""]])), w: "정리하면 x가 없어져서 일차부등식이 아니에요." }); }
     N.push({ t: X("x² " + M + " " + ri(1, 9) + " " + IH(s()) + " 0"), w: "x²이 남아 일차부등식이 아니에요." });
@@ -368,7 +368,7 @@ window.makeG2b = function (K) {
     else { var dd = nz(-5, 5); x0 = y0 + dd; if (!x0) return null; cond = "x의 값이 y의 값보다 " + Math.abs(dd) + "만큼 " + (dd > 0 ? "크다는" : "작다는"); cw = "x = y" + sc(dd); }
     if (!x0) return null;
     var p = nz(-4, 4), q = nz(-4, 4), r = p * x0 + q * y0, a = nz(-5, 5), s2 = nz(-4, 4), tt = a * x0 + s2 * y0;
-    if (t === 1 && p === q) return null;
+    var cB = t === 0 ? -k : t === 1 ? 1 : -1; if (p * cB - q === 0) return null; // 조건식과 첫째 식이 평행(또는 같은 식)이면 해가 정해지지 않음
     var wa = (tt - s2 * x0) % y0 === 0 ? (tt - s2 * x0) / y0 : null;
     return mcNum("연립방정식 " + sysB(e2(p, q, r), "ax" + term(s2, "y") + " = " + num(tt)) + "의 해가 " + cond + " 조건을 만족할 때, 상수 a의 값은?", a, [-a, wa, a + 1, a - 1].filter(function (z) { return z !== null; }),
       "조건 " + cw + joE(cw, "과") + " " + e2(p, q, r) + joE(e2(p, q, r), "을") + " 연립하면 x = " + num(x0) + ", y = " + num(y0) + " → ax" + term(s2, "y") + " = " + num(tt) + "에 대입하면 " + poly([[x0, "a"], [s2 * y0, ""]]) + " = " + num(tt) + " → a = " + num(a), { ok: OK.int });
@@ -419,6 +419,7 @@ window.makeG2b = function (K) {
       var x2 = nz(-5, 5); if ((c1 - a * x2) % p !== 0) return null; var y2 = (c1 - a * x2) / p; if (x2 === x || x2 === x1 || Math.abs(y2) > 9) return null;
       if (!x1 || !x2 || !y1 && !y2) return null;
       if (q * x1 - c2 === 0 || y1 === 0) return null;
+      if (-a * b - p * q === 0) return null; // 처음 연립방정식의 해가 하나로 정해져야 함
       return { a: a, b: b, x: x, y: y, p: p, q: q, c1: c1, c2: c2, x1: x1, y1: y1, x2: x2, y2: y2 };
     });
   }
@@ -613,6 +614,7 @@ window.makeG2b = function (K) {
   }
   function f_prop() { return retry(function () {
     var mode = MODE(), a = nz(-4, 4), b = nz(-6, 6), T = [], Fa = [], xi = Q(-b, a), p = nz(-3, 3), qd_ = quadOf(a, b), miss = [1, 2, 3, 4].filter(function (k) { return qd_.indexOf(k) < 0; })[0];
+    if (a === b) return null; // 기울기와 y절편이 같으면 '기울기는 b', 'y절편은 a'가 참이 되어 버림
     T.push({ t: "기울기는 " + num(a) + "이다.", g: 1 }); Fa.push({ t: "기울기는 " + num(b) + "이다.", w: "기울기는 " + num(a) + "이에요.", g: 1 });
     T.push({ t: "y절편은 " + num(b) + "이다.", g: 2 }); Fa.push({ t: "y절편은 " + num(a) + "이다.", w: "y절편은 " + num(b) + "이에요.", g: 2 });
     T.push({ t: "x절편은 " + F(xi) + "이다.", g: 3 }); Fa.push({ t: "x절편은 " + F(Q(b, a)) + "이다.", w: "y = 0일 때 x = " + F(xi) + "이므로 x절편은 " + F(xi) + "이에요.", g: 3 });
@@ -722,7 +724,7 @@ window.makeG2b = function (K) {
   function f_seg() { return retry(function () {
     var c = ri(-3, 3), x1 = ri(1, 5), x2 = ri(1, 5), y1 = ri(-4, 6), y2 = ri(-4, 6), s1 = Q(y1 - c, x1), s2 = Q(y2 - c, x2);
     if (qeq(s1, s2)) return null;
-    var lo = qcmp(s1, s2) < 0 ? s1 : s2, hi = lo === s1 ? s2 : s1, f = function (l, h, a, b) { return X(F(l) + " " + (a ? "≤" : LT) + " a " + (b ? "≤" : LT) + " " + F(h)); };
+    var lo = qcmp(s1, s2) < 0 ? s1 : s2, hi = lo === s1 ? s2 : s1, f = function (l, h, a, b) { if (qcmp(l, h) === 0) return null; if (qcmp(l, h) > 0) { var t = l; l = h; h = t; } return X(F(l) + " " + (a ? "≤" : LT) + " a " + (b ? "≤" : LT) + " " + F(h)); }; // 오답 보기도 작은 수 ≤ a ≤ 큰 수 모양으로
     return mcStr("일차함수 " + X("y = ax" + sc(c)) + "의 그래프가 두 점 A" + pt(x1, y1) + ", B" + pt(x2, y2) + jo(y2, "을") + " 이은 선분 AB와 만나도록 하는 상수 a의 값의 범위는?", f(lo, hi, 1, 1),
       [f(lo, hi, 0, 0), f(Q(y1, x1), Q(y2, x2), 1, 1), f(Q(-hi[0], hi[1]), Q(-lo[0], lo[1]), 1, 1), f(Q(x1, y1 - c || 1), Q(x2, y2 - c || 1), 1, 1), f(lo, hi, 1, 0)],
       "그래프는 항상 점 (0, " + num(c) + ")" + jo(c, "을") + " 지나요. 점 A를 지날 때 a = " + F(s1) + ", 점 B를 지날 때 a = " + F(s2) + " → 그 사이에서 기울기가 움직이므로 " + F(lo) + " ≤ a ≤ " + F(hi));
