@@ -48,4 +48,17 @@ sr('cs_volume', ({q}) => { const e = vol(q); return {same: a => same(a, e), show
 sr('cs_subst', ({q}) => ({same: subst(q)}));
 sr('cs_digits', ({q}) => ({val: dig2(q.match(/^(.+?)은 n자리/)[1])}));
 sr('cs_eq', ({q}) => ({val: expEq(L2(q))}));
+// 새 유형: 넷과 다른 하나, 도형의 넓이·부피
+mc('c_signodd', ({ch}) => { const vs = ch.map(c => [2, 3].map(t => ev(c, {a: R(t), x: R(t)})));
+  const key = v => v.map(z => z.join('/')).join(','), cnt = {}; vs.forEach(v => cnt[key(v)] = (cnt[key(v)] || 0) + 1);
+  const odd = vs.map((v, i) => cnt[key(v)] === 1 ? i : -1).filter(i => i >= 0); if (odd.length !== 1 || Object.keys(cnt).length !== 2) throw new Error('다른 것 ' + odd.length); return {idx: odd[0]}; });
+const shapeExpr = q => { let m;
+  if (m = q.match(/윗변의 길이가 (.+?), 아랫변의 길이가 (.+?), 높이가 (.+?)인 사다리꼴의 넓이/)) return `((${m[1]}) + (${m[2]})) * (${m[3]}) / 2`;
+  if (m = q.match(/밑변의 길이가 (.+?), 높이가 (.+?)인 삼각형의 넓이/)) return `(${m[1]}) * (${m[2]}) / 2`;
+  if (m = q.match(/가로의 길이가 (.+?), 세로의 길이가 (.+?), 높이가 (.+?)인 직육면체의 부피/)) return `(${m[1]}) * (${m[2]}) * (${m[3]})`;
+  if (m = q.match(/밑면의 반지름의 길이가 (.+?), 높이가 (.+?)인 원기둥의 부피/)) return `P * (${m[1]})^(2) * (${m[2]})`;
+  throw new Error('도형 못 읽음'); };
+const piSame = (c, e) => same(c.replace(/π/g, 'P'), e, {P: R(7)});
+mc('c_shape', ({q}) => { const e = shapeExpr(q); return {same: c => piSame(c, e)}; });
+sr('cs_shape', ({q}) => { const e = shapeExpr(q); return {same: a => piSame(a, e), show: e}; });
 V.report(R_, 'calc');

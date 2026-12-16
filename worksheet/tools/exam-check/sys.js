@@ -101,4 +101,23 @@ sr('ss_conc', ({q}) => { const r = conc(q); return {same: a => Object.keys(r).ev
 sr('ss_misread', ({q}) => { const s = solveSys(q, misread(q)); return {same: a => samePt(pt(a), s), show: V.fs(s.x) + ',' + V.fs(s.y)}; });
 sr('ss_samesol', ({q}) => { const r = samesol(q); return {same: a => eq(nm(a, 'a ='), r.a) && eq(nm(a, 'b ='), r.b), show: V.fs(r.a) + ',' + V.fs(r.b)}; });
 sr('ss_train', ({q}) => { const t = train(q); return {same: a => eq(nm(a, '길이'), t.len) && eq(nm(a, '초속'), t.v), show: V.fs(t.len) + ',' + V.fs(t.v)}; });
+// 새 유형: 정가·할인·이익, 뒤따라가 만나기, 가위바위보 계단
+const nn = s => +s.replace(/,/g, '');
+const two = (A1, B1, C1, A2, B2, C2) => { const D = sub(mul(A1, B2), mul(B1, A2)); return {x: div(sub(mul(C1, B2), mul(B1, C2)), D), y: div(sub(mul(A1, C2), mul(C1, A2)), D)}; };
+mc('sw_sale', ({q}) => { let m = q.match(/^(\S+?)[과와] (\S+?)의 정가의 합은 ([\d,]+)원입니다\. \S+ 정가의 (\d+)%, \S+ 정가의 (\d+)%를 할인받아 사서 모두 ([\d,]+)원을 냈습니다\. (\S+?)의 정가는/), r;
+  if (m) r = two(Q(1), Q(1), Q(nn(m[3])), Q(100 - m[4], 100), Q(100 - m[5], 100), Q(nn(m[6])));
+  else { m = q.match(/^(\S+?)[과와] (\S+?)[을를] 합하여 ([\d,]+)원에 사 와서 \S+ 원가의 (\d+)%, \S+ 원가의 (\d+)%의 이익을 붙여 모두 팔았더니 ([\d,]+)원의 이익이 생겼습니다\. (\S+?)의 원가는/);
+    r = two(Q(1), Q(1), Q(nn(m[3])), Q(+m[4], 100), Q(+m[5], 100), Q(nn(m[6]))); }
+  if (m[7] !== m[1] && m[7] !== m[2]) throw new Error('물건 이름'); return {val: m[7] === m[1] ? r.x : r.y}; });
+const chase = q => { const m = q.match(/(\S+?)[이가] 집을 출발한 지 (\d+)분 후에 (\S+?)[이가] 같은 길을 따라 출발하였습니다\. \S+ 분속 (\d+) m로, \S+ 분속 (\d+) m로 걸을 때/); const t = +m[2], a = +m[4], b = +m[5];
+  for (let y = 1; y <= 300; y++) if (a * (y + t) === b * y) return {y, d: b * y}; throw new Error('못 만남'); };
+mc('sw_chase', ({q}) => { const c = chase(q); return {val: Q(/몇 m 떨어진/.test(q) ? c.d : c.y)}; });
+sr('ss_chase', ({q}) => ({val: Q(chase(q).y)}));
+const stairs = q => { const m = q.match(/이긴 사람은 (\d+)계단씩 올라가고, 진 사람은 (\d+)계단씩 내려가기로 하였습니다\. 얼마 후 (\S+?)[은는] 처음 위치보다 (\d+)계단 (올라|내려)가 있었고, (\S+?)[은는] 처음 위치보다 (\d+)계단 (올라|내려)가 있었습니다/);
+  const p = +m[1], qq = +m[2], u = (m[5] === '올라' ? 1 : -1) * m[4], v = (m[8] === '올라' ? 1 : -1) * m[7], h = [];
+  for (let x = 0; x <= 60; x++) for (let y = 0; y <= 60; y++) if (p * x - qq * y === u && p * y - qq * x === v) h.push({x, y});
+  if (h.length !== 1) throw new Error('해 ' + h.length); return {A: m[3], B: m[6], ...h[0]}; };
+mc('sw_stairs', ({q}) => { const s = stairs(q); if (/모두 몇 번/.test(q)) return {val: Q(s.x + s.y)}; const who = q.match(/(\S+)[이가] 이긴 횟수는\?/)[1];
+  const nm = [s.A, s.B].find(n => who === n || who === n + '이' || who.slice(0, -1) === n); if (!nm) throw new Error('이름 ' + who); return {val: Q(nm === s.A ? s.x : s.y)}; });
+sr('ss_stairs', ({q}) => { const s = stairs(q); return {same: a => { const m = a.match(/^(\S+) (\d+)번, (\S+) (\d+)번$/); return m && m[1] === s.A && +m[2] === s.x && m[3] === s.B && +m[4] === s.y; }, show: s.A + ' ' + s.x + ', ' + s.B + ' ' + s.y}; });
 V.report(R, 'sys');

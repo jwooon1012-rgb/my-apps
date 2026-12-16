@@ -218,6 +218,45 @@ window.makeG2b = function (K) {
       "상점까지의 거리를 x km라 하면 (가는 시간) + (사는 시간) + (오는 시간) ≤ " + t + "분: " + FE("x", v) + " + " + FE(s, 60) + " + " + FE("x", v) + " ≤ " + FE(t, 60) + " → x ≤ " + qdec(D), { dec: true, u: " km", ok: OK.pos });
   }); }
 
+  function nw_consec() { return retry(function () {
+    var kind = pick([["자연수", 1], ["짝수", 2], ["홀수", 2]]), d = kind[1], S = ri(30, 150), le = pick([1, 0]);
+    var bound = Q(S - 3 * d, 3), ok = function (x) { return x >= 1 && (kind[0] === "자연수" || (kind[0] === "짝수" ? x % 2 === 0 : x % 2 === 1)) && (le ? 3 * x + 3 * d <= S : 3 * x + 3 * d < S); };
+    var x = Math.floor((S - 3 * d) / 3) + 2; while (x > 0 && !ok(x)) x--; if (x < 1) return null;
+    var big = x + 2 * d, par = function (v) { return d === 1 || (v - big) % 2 === 0; }, errs = [x, x + d, big + d, big - d, Math.floor(S / 3) + d, Math.floor(S / 3) + 2 * d].filter(par);
+    var ex = kind[0] === "자연수" ? "x, x + 1, x + 2" : "x, x + 2, x + 4";
+    return mcNum("연속하는 세 " + kind[0] + "의 합이 " + S + (le ? " 이하일" : "보다 작을") + " 때, 이와 같은 세 " + kind[0] + " 중 가장 큰 수가 될 수 있는 가장 큰 값은?", big, errs,
+      "세 " + kind[0] + "를 " + ex + "라 하면 " + (kind[0] === "자연수" ? "x + (x + 1) + (x + 2) = 3x + 3" : "x + (x + 2) + (x + 4) = 3x + 6") + " " + (le ? "≤" : LT) + " " + S + " → 3x " + (le ? "≤" : LT) + " " + (S - 3 * d) + " → x " + (le ? "≤" : LT) + " " + F(bound) +
+      (kind[0] === "자연수" ? "" : " → x는 " + kind[0]) + " → x의 최댓값은 " + x + " → 가장 큰 수는 " + x + " + " + 2 * d + " = " + big, { ok: OK.nat, near: function () { return [-3, -2, -1, 1, 2, 3].map(function (k) { return big + k * d; }); } });
+  }); }
+  // 정가·원가·이익
+  function profitData() {
+    return retry(function () {
+      var A = 1000 * ri(4, 30), p = pick([20, 25, 30, 40, 50]), q = 5 * ri(1, p / 5 - 1), x = A * (p - q) / 100;
+      if (x % 100) return null;
+      return { A: A, p: p, q: q, x: x, P: A * (100 + p) / 100 };
+    });
+  }
+  function nw_profit() { return retry(function () {
+    if (pick([0, 1])) {
+      var D = profitData(), A = D.A, p = D.p, q = D.q, Pp = D.P;
+      return mcNum("원가가 " + cm(A) + "원인 물건에 원가의 " + p + "%의 이익을 붙여 정가를 정했습니다. 이 물건을 정가에서 할인하여 팔아도 원가의 " + q + "% 이상의 이익을 얻으려면, 최대 얼마까지 할인할 수 있는가?", D.x,
+        [A * q / 100, A * p / 100, Pp * (p - q) / 100, A * (p + q) / 100],
+        "정가는 " + cm(A) + " × " + FE(100 + p, 100) + " = " + cm(Pp) + "원. x원 할인한다고 하면 (판 값) " + M + " (원가) ≥ (원가의 " + q + "%): (" + cm(Pp) + " " + M + " x) " + M + " " + cm(A) + " ≥ " + cm(A) + " × " + FE(q, 100) + " → " + cm(A * p / 100) + " " + M + " x ≥ " + cm(A * q / 100) + " → x ≤ " + cm(D.x) + " → 최대 " + cm(D.x) + "원", { ok: OK.nat, u: "원", fmt: function (v) { return cm(v[0]); }, near: function () { return [-3, -2, -1, 1, 2, 3].map(function (k) { return D.x + 100 * k; }); } });
+    }
+    var p2 = pick([20, 25, 30, 40, 50, 60, 80, 100]), q2 = ri(1, p2 - 1), r = Q(100 * (p2 - q2), 100 + p2); if (!isInt(r) || r[0] % 5 && r[0] > 10 || r[0] < 5) return null;
+    var A2 = 1000 * ri(2, 20), P2 = A2 * (100 + p2) / 100, R2 = A2 * (100 + q2) / 100;
+    return mcNum("원가가 " + cm(A2) + "원인 물건에 원가의 " + p2 + "%의 이익을 붙여 정가를 정했습니다. 이 물건을 정가의 몇 %까지 할인하여 팔아야 원가의 " + q2 + "% 이상의 이익을 얻을 수 있는가?", r, [p2 - q2, Q(100 * (p2 - q2), 100 + q2), Q(100 * (p2 + q2), 100 + p2)],
+      "정가는 " + cm(A2) + " × " + FE(100 + p2, 100) + " = " + cm(P2) + "원. 정가의 x%를 할인하여 판 값이 원가의 " + (100 + q2) + "% 이상이어야 하므로 " + cm(P2) + " × (1 " + M + " " + FE("x", 100) + ") ≥ " + cm(A2) + " × " + FE(100 + q2, 100) + " → " + cm(P2) + " " + M + " " + F(Q(P2, 100)) + "x ≥ " + cm(R2) + " → " + F(Q(P2, 100)) + "x ≤ " + cm(P2 - R2) + " → x ≤ " + F(r) + " → 최대 " + F(r) + "%", { ok: OK.nat, u: "%", near: function () { return [-10, -5, 5, 10, 15].map(function (k) { return r[0] + k; }); } });
+  }); }
+  // 갈 때와 올 때 길이 다른 경우
+  function nw_route() { return retry(function () {
+    var a = pick([2, 3, 4, 5]), b = pick([3, 4, 5, 6]), k = pick([1, 2, 3]), T = pick([2, 3, 4]); if (a === b) return null;
+    var D = Q(T * a * b - k * a, a + b); if (D[0] <= 0 || 10 % D[1]) return null;
+    var w1 = Q(T * a * b, a + b), w2 = Q(T * a * b + k * a, a + b), w3 = qa(D, Q(k)), w4 = Q(T * a * b - k, a + b);
+    var place = pick(["공원", "도서관", "전망대", "약수터"]);
+    return mcNum("집에서 " + place + "까지 갈 때는 시속 " + a + " km로 걷고, 올 때는 갈 때보다 " + k + " km 더 먼 길을 시속 " + b + " km로 걸어서 전체 걸리는 시간이 " + T + "시간 이내가 되게 하려고 합니다. 갈 때 걷는 거리는 최대 몇 km인가?", D, [w1, w2, w3, w4],
+      "갈 때 걷는 거리를 x km라 하면 올 때는 (x + " + k + ") km → " + FE("x", a) + " + " + FE("x + " + k, b) + " ≤ " + T + " → 양변에 " + a * b + jo(a * b, "을") + " 곱하면 " + b + "x + " + a + "(x + " + k + ") ≤ " + T * a * b + " → " + (a + b) + "x ≤ " + (T * a * b - k * a) + " → x ≤ " + qdec(D) + " → 최대 " + qdec(D) + " km", { dec: true, u: " km", ok: OK.pos });
+  }); }
   // 서술형
   function ns_max() { return retry(function () {
     var a = 100 * ri(8, 20), b = 100 * ri(4, a / 100 - 2), n = ri(8, 20), x0 = ri(2, n - 2), Mx = a * x0 + b * (n - x0) + 100 * ri(1, (a - b) / 100 - 1);
@@ -272,11 +311,19 @@ window.makeG2b = function (K) {
     ], x + " g");
   }); }
 
+  function ns_profit() { return retry(function () {
+    var D = profitData(), A = D.A, p = D.p, q = D.q, Pp = D.P;
+    return sr("원가가 " + cm(A) + "원인 물건에 원가의 " + p + "%의 이익을 붙여 정가를 정했습니다. 이 물건을 정가에서 할인하여 팔아도 원가의 " + q + "% 이상의 이익을 얻으려면, 최대 얼마까지 할인할 수 있는지 구하는 과정을 쓰고 답을 구하세요.", [
+      ["정가를 구한 경우", "(정가) = " + cm(A) + " × (1 + " + FE(p, 100) + ") = " + cm(Pp) + "(원)", 1],
+      ["미지수를 정하고 부등식을 세운 경우", "x원 할인한다고 하면 (" + cm(Pp) + " " + M + " x) " + M + " " + cm(A) + " ≥ " + cm(A) + " × " + FE(q, 100), 3],
+      ["부등식을 풀어 답을 구한 경우", cm(A * p / 100) + " " + M + " x ≥ " + cm(A * q / 100) + " → x ≤ " + cm(D.x) + " → 최대 " + cm(D.x) + "원까지 할인할 수 있어요.", 2]
+    ], cm(D.x) + "원");
+  }); }
   var ineq = { id: "ineq", name: "일차부등식",
     mc: [[n_prop, 1], [n_write, 1], [n_isineq, 1], [n_solve, 1], [n_line, 1], [n_lineQ, 1],
-      [n_frac, 2], [n_nat, 2], [n_given, 2], [n_range, 2], [nw_max, 2], [nw_better, 2], [nw_avg, 2], [nw_trip, 2], [nw_plan, 2],
-      [n_same, 3], [n_param, 3], [n_count, 3], [nw_salt, 3], [nw_group, 3], [nw_shop, 3]],
-    sr: [[ns_max, 2], [ns_better, 2], [ns_trip, 2], [ns_count, 3], [ns_same, 3], [ns_salt, 3]] };
+      [n_frac, 2], [n_nat, 2], [n_given, 2], [n_range, 2], [nw_max, 2], [nw_better, 2], [nw_avg, 2], [nw_trip, 2], [nw_plan, 2], [nw_consec, 2],
+      [n_same, 3], [n_param, 3], [n_count, 3], [nw_salt, 3], [nw_group, 3], [nw_shop, 3], [nw_profit, 3], [nw_route, 3]],
+    sr: [[ns_max, 2], [ns_better, 2], [ns_trip, 2], [ns_profit, 2], [ns_count, 3], [ns_same, 3], [ns_salt, 3]] };
 
   /* =================================================================
      연립방정식
@@ -494,6 +541,62 @@ window.makeG2b = function (K) {
   }); }
 
   // 서술형
+  function sw_sale() { return retry(function () {
+    var it = pick([["티셔츠", "바지"], ["가방", "신발"], ["모자", "장갑"], ["필통", "가방"]]), x = 1000 * ri(5, 40), y = 1000 * ri(5, 40), N = x + y, askA = pick([1, 0]), money = function (v) { return cm(v[0]); };
+    if (x === y) return null;
+    var A = joN(it[0], "은"), B = joN(it[1], "은"), ans = askA ? x : y, oth = askA ? y : x, near = function () { return [-3, -2, -1, 1, 2, 3].map(function (k) { return ans + 1000 * k; }); };
+    if (pick([0, 1])) {
+      var p = pick([10, 20, 25, 30, 40]), q = pick([10, 15, 20, 30, 50]); if (p === q) return null;
+      var Mm = x * (100 - p) / 100 + y * (100 - q) / 100;
+      return mcNum(joN(it[0], "과") + " " + it[1] + "의 정가의 합은 " + cm(N) + "원입니다. " + A + " 정가의 " + p + "%, " + B + " 정가의 " + q + "%를 할인받아 사서 모두 " + cm(Mm) + "원을 냈습니다. " + it[askA ? 0 : 1] + "의 정가는?", ans,
+        [oth, askA ? x * (100 - p) / 100 : y * (100 - q) / 100, N / 2],
+        it[0] + "의 정가를 x원, " + it[1] + "의 정가를 y원이라 하면 x + y = " + cm(N) + ", " + FE(100 - p, 100) + "x + " + FE(100 - q, 100) + "y = " + cm(Mm) + " → 둘째 식에 100을 곱하면 " + (100 - p) + "x + " + (100 - q) + "y = " + cm(100 * Mm) + " → x = " + cm(x) + ", y = " + cm(y) + " → " + it[askA ? 0 : 1] + "의 정가는 " + cm(ans) + "원",
+        { ok: OK.nat, u: "원", fmt: money, near: near });
+    }
+    var p2 = pick([10, 20, 25, 30]), q2 = pick([10, 15, 20, 40]); if (p2 === q2) return null;
+    var E = x * p2 / 100 + y * q2 / 100;
+    return mcNum(joN(it[0], "과") + " " + joN(it[1], "을") + " 합하여 " + cm(N) + "원에 사 와서 " + A + " 원가의 " + p2 + "%, " + B + " 원가의 " + q2 + "%의 이익을 붙여 모두 팔았더니 " + cm(E) + "원의 이익이 생겼습니다. " + it[askA ? 0 : 1] + "의 원가는?", ans,
+      [oth, askA ? x * (100 + p2) / 100 : y * (100 + q2) / 100, N / 2],
+      it[0] + "의 원가를 x원, " + it[1] + "의 원가를 y원이라 하면 x + y = " + cm(N) + ", " + FE(p2, 100) + "x + " + FE(q2, 100) + "y = " + cm(E) + " → 둘째 식에 100을 곱하면 " + p2 + "x + " + q2 + "y = " + cm(100 * E) + " → x = " + cm(x) + ", y = " + cm(y) + " → " + it[askA ? 0 : 1] + "의 원가는 " + cm(ans) + "원",
+      { ok: OK.nat, u: "원", fmt: money, near: near });
+  }); }
+  // 먼저 출발한 사람을 뒤따라가 만나기
+  function chaseData() {
+    return retry(function () {
+      var nm = pick([["동생", "형"], ["동생", "누나"], ["언니", "엄마"], ["민서", "아빠"]]), a = pick([40, 50, 60, 70, 80]), b = a + 10 * ri(2, 8), t = pick([5, 6, 8, 10, 12, 15, 20]), y = a * t / (b - a);
+      if (y !== Math.floor(y) || y < 4 || y > 40) return null;
+      return { nm: nm, a: a, b: b, t: t, y: y, x: y + t, d: b * y };
+    });
+  }
+  function chaseQ(D, tail) {
+    return joN(D.nm[0], "이") + " 집을 출발한 지 " + D.t + "분 후에 " + joN(D.nm[1], "이") + " 같은 길을 따라 출발하였습니다. " + joN(D.nm[0], "은") + " 분속 " + D.a + " m로, " + joN(D.nm[1], "은") + " 분속 " + D.b + " m로 걸을 때, " + tail;
+  }
+  function sw_chase() { return retry(function () {
+    var D = chaseData(), askD = pick([0, 1]);
+    var q = chaseQ(D, askD ? "두 사람이 만나는 곳은 집에서 몇 m 떨어진 곳인가?" : joN(D.nm[1], "이") + " 출발한 지 몇 분 후에 두 사람이 만나는가?");
+    var sol = joN(D.nm[0], "이") + " 걸은 시간을 x분, " + joN(D.nm[1], "이") + " 걸은 시간을 y분이라 하면 x = y + " + D.t + ", " + D.a + "x = " + D.b + "y → " + D.a + "(y + " + D.t + ") = " + D.b + "y → " + (D.b - D.a) + "y = " + D.a * D.t + " → y = " + D.y + ", x = " + D.x;
+    if (askD) return mcNum(q, D.d, [D.a * D.y, D.b * D.x, D.a * D.t, D.d + D.a * D.t / 2 | 0], sol + " → 만나는 곳까지의 거리는 " + D.b + " × " + D.y + " = " + cm(D.d) + " m", { ok: OK.nat, u: " m", fmt: function (v) { return cm(v[0]); }, near: function () { return [-2, -1, 1, 2].map(function (k) { return D.d + k * D.b; }); } });
+    return mcNum(q, D.y, [D.x, D.b * D.t / (D.b - D.a), D.y + 1, D.y - 1].filter(function (v) { return v === Math.floor(v); }), sol + " → " + joN(D.nm[1], "이") + " 출발한 지 " + D.y + "분 후 (" + joN(D.nm[0], "이") + " 걸은 시간 " + D.x + "분과 헷갈리지 않도록 해요)", { ok: OK.nat, u: "분 후" });
+  }); }
+  // 가위바위보 계단 오르내리기
+  function stairsData() {
+    return retry(function () {
+      var nm = pick(NAMES), p = pick([2, 3, 3, 4]), q = pick([1, 1, 2]), x = ri(3, 15), y = ri(2, 12); if (p <= q || x === y) return null;
+      var u = p * x - q * y, v = p * y - q * x; if (u <= 0 || !v) return null;
+      return { nm: nm, p: p, q: q, x: x, y: y, u: u, v: v };
+    });
+  }
+  function stairsQ(D, tail) {
+    var mv = function (k) { return k > 0 ? k + "계단 올라가" : -k + "계단 내려가"; };
+    return joN(D.nm[0], "과") + " " + joN(D.nm[1], "이") + " 계단의 같은 칸에 서서 가위바위보를 하여 이긴 사람은 " + D.p + "계단씩 올라가고, 진 사람은 " + D.q + "계단씩 내려가기로 하였습니다. 얼마 후 " + joN(D.nm[0], "은") + " 처음 위치보다 " + mv(D.u) + " 있었고, " + joN(D.nm[1], "은") + " 처음 위치보다 " + mv(D.v) + " 있었습니다. " + tail;
+  }
+  function stairsSys(D) { return "(" + D.nm[0] + "의 위치) " + poly([[D.p, "x"], [-D.q, "y"]]) + " = " + num(D.u) + ", (" + D.nm[1] + "의 위치) " + poly([[-D.q, "x"], [D.p, "y"]]) + " = " + num(D.v); }
+  function sw_stairs() { return retry(function () {
+    var D = stairsData(), t = pick([0, 1, 2]), ans = [D.x, D.y, D.x + D.y][t];
+    var q = stairsQ(D, ["(단, 비기는 경우는 없습니다.) " + joN(D.nm[0], "이") + " 이긴 횟수는?", "(단, 비기는 경우는 없습니다.) " + joN(D.nm[1], "이") + " 이긴 횟수는?", "(단, 비기는 경우는 없습니다.) 가위바위보를 모두 몇 번 하였는가?"][t]);
+    var errs = [D.x, D.y, D.x + D.y, Math.round(D.u / D.p), Math.abs(D.u - D.v)].filter(function (v) { return v !== ans; });
+    return mcNum(q, ans, errs, joN(D.nm[0], "이") + " 이긴 횟수를 x번, " + joN(D.nm[1], "이") + " 이긴 횟수를 y번이라 하면 " + joN(D.nm[0], "은") + " x번 이기고 y번 졌으므로 " + stairsSys(D) + " → 두 식을 연립하여 풀면 x = " + D.x + ", y = " + D.y + " → " + ["", "", "모두 " + D.x + " + " + D.y + " = "][t] + ans + "번", { ok: OK.nat, u: "번" });
+  }); }
   function ss_misread() {
     var S = misread(), nm = pick(NAMES);
     return sr("연립방정식 " + sysB("ax" + term(S.p, "y") + " = " + num(S.c1), poly([[S.q, "x"]]) + " " + M + " by = " + num(S.c2)) + jo(S.c2, "을") + " 푸는데 " + joN(nm[0], "은") + " a를 잘못 보고 풀어서 x = " + num(S.x1) + ", y = " + num(S.y1) + jo(S.y1, "을") + " 얻었고, " + joN(nm[1], "은") + " b를 잘못 보고 풀어서 x = " + num(S.x2) + ", y = " + num(S.y2) + jo(S.y2, "을") + " 얻었습니다. 처음 연립방정식의 해를 구하는 과정을 쓰고 답을 구하세요.", [
@@ -550,11 +653,27 @@ window.makeG2b = function (K) {
     ], "길이 " + Lt + " m, 초속 " + v + " m");
   }); }
 
+  function ss_chase() { return retry(function () {
+    var D = chaseData();
+    return sr(chaseQ(D, joN(D.nm[1], "이") + " 출발한 지 몇 분 후에 두 사람이 만나는지 연립방정식을 세워 구하는 과정을 쓰고 답을 구하세요."), [
+      ["미지수를 정하고 연립방정식을 세운 경우", joN(D.nm[0], "이") + " 걸은 시간을 x분, " + joN(D.nm[1], "이") + " 걸은 시간을 y분이라 하면 x = y + " + D.t + ", " + D.a + "x = " + D.b + "y (두 사람이 걸은 거리가 같아요)", 3],
+      ["연립방정식을 푼 경우", "첫째 식을 둘째 식에 대입하면 " + D.a + "(y + " + D.t + ") = " + D.b + "y → " + (D.b - D.a) + "y = " + D.a * D.t + " → y = " + D.y + ", x = " + D.x, 2],
+      ["답을 구한 경우", joN(D.nm[1], "이") + " 출발한 지 " + D.y + "분 후에 만나요.", 1]
+    ], D.y + "분 후");
+  }); }
+  function ss_stairs() { return retry(function () {
+    var D = stairsData();
+    return sr(stairsQ(D, "(단, 비기는 경우는 없습니다.) " + joN(D.nm[0], "이") + " 이긴 횟수와 " + joN(D.nm[1], "이") + " 이긴 횟수를 각각 구하는 과정을 쓰고 답을 구하세요."), [
+      ["미지수를 정하고 연립방정식을 세운 경우", joN(D.nm[0], "이") + " 이긴 횟수를 x번, " + joN(D.nm[1], "이") + " 이긴 횟수를 y번이라 하면 " + joN(D.nm[0], "은") + " x번 이기고 y번 졌으므로 " + stairsSys(D), 3],
+      ["연립방정식을 푼 경우", "첫째 식에 " + D.p + jo(D.p, "을") + " 곱하고 " + (D.q === 1 ? "둘째 식을" : "둘째 식에 " + D.q + jo(D.q, "을") + " 곱하여") + " 더하면 " + (D.p * D.p - D.q * D.q) + "x = " + (D.p * D.u + D.q * D.v) + " → x = " + D.x + ", y = " + D.y, 2],
+      ["답을 구한 경우", joN(D.nm[0], "이") + " 이긴 횟수 " + D.x + "번, " + joN(D.nm[1], "이") + " 이긴 횟수 " + D.y + "번", 1]
+    ], D.nm[0] + " " + D.x + "번, " + D.nm[1] + " " + D.y + "번");
+  }); }
   var sys = { id: "sys", name: "연립방정식",
     mc: [[s_is2, 1], [s_natcount, 1], [s_issol, 1], [s_solve, 1], [s_given1, 2], [s_elim, 1], [sw_legs, 1],
-      [s_coef, 2], [s_abc, 2], [s_cond, 2], [s_none, 2], [sw_price, 2], [sw_digit, 2], [sw_rate, 2], [sw_walk, 2], [sw_age, 2],
-      [s_inf, 3], [s_swap, 3], [s_samesol, 3], [s_misread, 3], [sw_conc, 3], [sw_lake, 3], [sw_tank, 3], [sw_train, 3]],
-    sr: [[ss_rate, 2], [ss_walk, 2], [ss_conc, 2], [ss_misread, 3], [ss_samesol, 3], [ss_train, 3]] };
+      [s_coef, 2], [s_abc, 2], [s_cond, 2], [s_none, 2], [sw_price, 2], [sw_digit, 2], [sw_rate, 2], [sw_walk, 2], [sw_age, 2], [sw_sale, 2],
+      [s_inf, 3], [s_swap, 3], [s_samesol, 3], [s_misread, 3], [sw_conc, 3], [sw_lake, 3], [sw_tank, 3], [sw_train, 3], [sw_chase, 3], [sw_stairs, 3]],
+    sr: [[ss_rate, 2], [ss_walk, 2], [ss_conc, 2], [ss_chase, 2], [ss_misread, 3], [ss_samesol, 3], [ss_train, 3], [ss_stairs, 3]] };
 
   /* =================================================================
      일차함수 (일차함수와 일차방정식의 관계 포함)
@@ -765,6 +884,41 @@ window.makeG2b = function (K) {
   }); }
 
   // 서술형
+  // ax + by + c = 0에서 a, b, c의 부호로 사분면 판단
+  function f_signLine() {
+    var sa = pick([1, -1]), sb = pick([1, -1]), sc_ = pick([1, -1]), rel = function (s) { return s > 0 ? GT : LT; }, t = pick([0, 1]);
+    var cond = t ? "a " + rel(sa) + " 0, b " + rel(sb) + " 0, c " + rel(sc_) + " 0" : "ab " + rel(sa * sb) + " 0, bc " + rel(sb * sc_) + " 0";
+    var sl = -sa * sb, ic = -sb * sc_, qd_ = quadOf(sl, ic), ex = [1, 2, 3, 4].filter(function (k) { return qd_.indexOf(k) < 0; })[0];
+    return mcList("상수 a, b, c에 대하여 " + cond + "일 때, 일차방정식 " + X("ax + by + c = 0") + "의 그래프가 지나지 않는 사분면은?", QL, ex - 1,
+      "y에 관하여 풀면 y = " + M + FE("a", "b") + "x " + M + " " + FE("c", "b") + ". " + (t ? "a, b의 부호가 " + (sa * sb > 0 ? "같으므로" : "다르므로") + " " + FE("a", "b") + " " + rel(sa * sb) + " 0, b, c의 부호가 " + (sb * sc_ > 0 ? "같으므로" : "다르므로") + " " + FE("c", "b") + " " + rel(sb * sc_) + " 0" : "ab " + rel(sa * sb) + " 0이면 " + FE("a", "b") + " " + rel(sa * sb) + " 0, bc " + rel(sb * sc_) + " 0이면 " + FE("c", "b") + " " + rel(sb * sc_) + " 0") +
+      " → 기울기 " + M + FE("a", "b") + " " + rel(sl) + " 0, y절편 " + M + FE("c", "b") + " " + rel(ic) + " 0 → 그래프는 제" + qd_.join(", ") + "사분면을 지나고 제" + ex + "사분면은 지나지 않아요.");
+  }
+  // 두 직선 x = p, y = q와 일차함수의 그래프로 둘러싸인 삼각형
+  function boxData() {
+    return retry(function () {
+      var m = pick([Q(1), Q(2), Q(3), Q(-1), Q(-2), Q(-3), Q(1, 2), Q(-1, 2)]), w = nz(-5, 5) * m[1], p = nz(-4, 4), q = pick([0, 0, nz(-4, 4)]);
+      if (Math.abs(w) < 2) return null;
+      var H = qm(m, Q(w)), k = qs(qa(Q(q), H), qm(m, Q(p))), xq = p - w; // x = p와 만나는 점 (p, q + H), y = q와 만나는 점 (p − w, q)
+      if (!isInt(k) || !isInt(H) || Math.abs(k[0]) > 12 || !k[0] && pick([0, 1])) return null;
+      var area = qm(Q(Math.abs(w) * Math.abs(H[0]), 2), Q(1)), yp = qa(Q(q), H);
+      return { m: m, k: k, p: p, q: q, w: w, H: H, xq: xq, yp: yp, area: area,
+        q_: "일차함수 " + X(yEq(m, k)) + "의 그래프와 " + (q === 0 ? "x축 및 직선 x = " + num(p) + jo(p, "으로") : "두 직선 x = " + num(p) + ", y = " + num(q) + jo(q, "으로")) + " 둘러싸인 삼각형의 넓이" };
+    });
+  }
+  function f_box() { return retry(function () {
+    var D = boxData(), xi = qd(Q(-D.k[0], D.k[1]), D.m), wrongYP = qa(qm(D.m, Q(D.p)), D.k);
+    return mcNum(D.q_ + "는?", D.area, [Math.abs(D.w * D.H[0]), Q(Math.abs(D.p) * Math.abs(wrongYP[0]), 2), Q(Math.abs(D.w) + Math.abs(D.H[0]), 1), Q(Math.abs(D.w * D.H[0]), 4)],
+      "x = " + num(D.p) + "일 때 y = " + num(D.yp[0]) + " → 점 " + pt(D.p, D.yp[0]) + ", y = " + num(D.q) + "일 때 x = " + num(D.xq) + " → 점 " + pt(D.xq, D.q) + ". 세 꼭짓점이 " + pt(D.p, D.q) + ", " + pt(D.p, D.yp[0]) + ", " + pt(D.xq, D.q) + "이므로 직각을 낀 두 변의 길이는 " + Math.abs(D.w) + ", " + Math.abs(D.H[0]) + " → 넓이 = " + FE(1, 2) + " × " + Math.abs(D.w) + " × " + Math.abs(D.H[0]) + " = " + F(D.area), { ok: OK.pos });
+  }); }
+  // y = mx + b가 선분 AB와 만나도록 하는 b의 범위
+  function f_bRange() { return retry(function () {
+    var m = nz(-3, 3), x1 = ri(-4, 4), x2 = ri(-4, 4), y1 = ri(-5, 6), y2 = ri(-5, 6); if (x1 === x2) return null;
+    var bA = y1 - m * x1, bB = y2 - m * x2; if (bA === bB) return null;
+    var lo = Math.min(bA, bB), hi = Math.max(bA, bB), f = function (l, h, a, b) { if (l === h) return null; if (l > h) { var t = l; l = h; h = t; } return X(num(l) + " " + (a ? "≤" : LT) + " b " + (b ? "≤" : LT) + " " + num(h)); };
+    return mcStr("일차함수 " + X("y = " + poly([[m, "x"]]) + " + b") + "의 그래프가 두 점 A" + pt(x1, y1) + ", B" + pt(x2, y2) + jo(y2, "을") + " 이은 선분 AB와 만나도록 하는 상수 b의 값의 범위는?", f(lo, hi, 1, 1),
+      [f(lo, hi, 0, 0), f(y1 + m * x1, y2 + m * x2, 1, 1), f(-hi, -lo, 1, 1), f(y1, y2, 1, 1), f(lo, hi, 1, 0)],
+      "기울기가 " + num(m) + jo(m, "으로") + " 정해져 있으므로 그래프는 b의 값에 따라 위아래로 평행이동해요. 점 A를 지날 때 " + num(y1) + " = " + num(m * x1) + " + b → b = " + num(bA) + ", 점 B를 지날 때 " + num(y2) + " = " + num(m * x2) + " + b → b = " + num(bB) + " → " + num(lo) + " ≤ b ≤ " + num(hi));
+  }); }
   function fs_two() { return retry(function () {
     var a = nz(-4, 4), b = ri(-6, 6), x1 = ri(-4, 2), x2 = x1 + ri(1, 4), y1 = a * x1 + b, y2 = a * x2 + b, x3 = ri(-6, 6); if (x3 === x1 || x3 === x2) return null;
     var k = a * x3 + b;
@@ -821,11 +975,19 @@ window.makeG2b = function (K) {
     ], "a = " + num(a));
   }); }
 
+  function fs_box() { return retry(function () {
+    var D = boxData();
+    return sr(D.q_ + "를 구하는 과정을 쓰고 답을 구하세요.", [
+      ["직선 x = " + num(D.p) + jo(D.p, "과") + " 만나는 점을 구한 경우", "x = " + num(D.p) + jo(D.p, "을") + " 대입하면 y = " + num(D.yp[0]) + " → " + pt(D.p, D.yp[0]), 2],
+      [(D.q === 0 ? joN("x축", "과") : "직선 y = " + num(D.q) + jo(D.q, "과")) + " 만나는 점을 구한 경우", "y = " + num(D.q) + jo(D.q, "을") + " 대입하면 x = " + num(D.xq) + " → " + pt(D.xq, D.q), 2],
+      ["넓이를 구한 경우", "세 꼭짓점이 " + pt(D.p, D.q) + ", " + pt(D.p, D.yp[0]) + ", " + pt(D.xq, D.q) + "이므로 직각을 낀 두 변의 길이가 " + Math.abs(D.w) + ", " + Math.abs(D.H[0]) + "이므로 넓이는 " + FE(1, 2) + " × " + Math.abs(D.w) + " × " + Math.abs(D.H[0]) + " = " + F(D.area), 2]
+    ], F(D.area));
+  }); }
   var func = { id: "func", name: "일차함수",
     mc: [[f_isfunc, 1], [f_value, 1], [f_intercept, 1], [f_shiftEq, 1], [f_axis, 1], [f_eqLine, 1], [f_graphEq, 1],
-      [f_prop, 2], [f_fx, 2], [f_shiftPt, 2], [f_col, 2], [f_lineEq, 2], [f_area, 2], [f_quad, 2], [f_cross, 2], [f_crossPar, 2], [f_word, 2], [f_rate, 2],
-      [f_graphSign, 3], [f_parallel, 3], [f_tri, 3], [f_seg, 3], [f_three, 3], [f_move, 3]],
-    sr: [[fs_two, 2], [fs_word, 2], [fs_cross, 2], [fs_tri, 3], [fs_seg, 3], [fs_three, 3]] };
+      [f_prop, 2], [f_fx, 2], [f_shiftPt, 2], [f_col, 2], [f_lineEq, 2], [f_area, 2], [f_quad, 2], [f_cross, 2], [f_crossPar, 2], [f_word, 2], [f_rate, 2], [f_box, 2], [f_bRange, 2],
+      [f_graphSign, 3], [f_parallel, 3], [f_tri, 3], [f_seg, 3], [f_three, 3], [f_move, 3], [f_signLine, 3]],
+    sr: [[fs_two, 2], [fs_word, 2], [fs_cross, 2], [fs_box, 2], [fs_tri, 3], [fs_seg, 3], [fs_three, 3]] };
 
   return { ineq: ineq, sys: sys, func: func };
 };
