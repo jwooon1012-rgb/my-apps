@@ -19,11 +19,16 @@
     문장제는 기본에서도 풀이 칸이 넓은 모양(한 장에 10문제).
 - 유형 풀이 영상: 처음 7개 단원만 `<영상 id>-sol` (예: system-sol). 문제지 문제 장에는 개념 영상 QR,
   정답 장에는 유형 풀이 QR(풀이 영상이 없는 새 7개 단원은 개념 영상 QR, 문장제 중 lineqw·ineqw·quadw는 lineq-sol·ineq-sol·quad-sol, sysw·slopew는 개념 영상)이 찍힘.
+- **실전 모의고사**(`worksheet/exam.html`): 학교 시험처럼 객관식 18문항(70점) + 서술형 5문항(30점), 45분, 2단 A4, OMR 답안지, 정답·해설(서술형 채점 기준 포함).
+  - 문제 틀: `exam-core.js`(보기 만들기·배점·시험지 짜기), `exam-g2a.js`(유리수와 순환소수 dec, 식의 계산 calc), `exam-g2b.js`(일차부등식 ineq, 연립방정식 sys, 일차함수 func, 활용 포함).
+  - 오답 보기는 학생들이 실제로 하는 실수에서 만들고, 수 보기는 작은 수부터 차례로. 정답 번호는 시험지마다 고르게(각 3~4번).
+  - 주소 예: `exam.html#range=sys,func&seed=1234` (같은 seed면 같은 시험지).
 - 새 문제 유형을 고친 뒤에는 생성 문제를 많이 뽑아 NaN·"1x"·"+ −"·조사 오류 등을 검사하고, 샘플을 직접 읽어 확인하기.
 
 ## 자주 하는 일
 - **문제지 PDF**: `node worksheet/tools/make-pdf.js jobs.json 출력폴더`
   - jobs.json 예: `[{"class":"중2A","unit":"연립방정식","count":10,"level":0,"who":""}]`
+  - 모의고사: `{"class":"중2A","type":"모의고사","range":"연립방정식, 일차함수","who":""}` → 문제지+답안지 PDF와 `_정답해설` PDF(선생님용) 두 개.
   - count는 10/16/20, level 0(기본)=계산 연습, 1(실전)=교재 B단계 유형, 2(도전)=C단계 응용. "기본"/"실전"/"도전" 글자도 됨. 문제 1장 + 정답·풀이 1장이 나옴. 결과는 출력폴더의 `summary.json`.
 - **개념 영상**: `concept/tools/README.md` 참고 (MeloTTS 목소리 → 배경음악·효과음 → mp4).
   - 영상 목록은 `concept/player.js`의 LIST. 새 영상을 넣으면 `concept/index.html`의 INFO에 한 줄 소개를 쓰고 `node concept/tools/durations.js`로 길이를 적음.
@@ -33,6 +38,7 @@
 
 ## 주간 문제지 공장 (매주 목요일 밤 9시쯤 자동, 예약 작업 trig_01RpCELdb7H5SXBxkivPnyjK)
 - 구글 시트 「이번 주 수업 계획」(ID `1URoW5RgzgNSt_WSv5Cd0zmGNO4U0GeRDnNCipcIcZDk`, 탭 `계획`, 열: 반 | 단원 | 문제 수 | 난이도 | 학생 이름)
+  탭 `모의고사`(열: 반 | 범위1 | 범위2 | 범위3 | 학생 이름, 범위는 중2 다섯 단원 중에서 고름)
 - 구글 계정: jungwon1012 (Claude 커넥터도 이 계정에 연결). GitHub 계정은 jwooon1012-rgb.
 - 결과 폴더: 구글 드라이브 「또박이 주간 문제지」(ID `1PN265-TvpbKwcr3aA3GsJytS03YqJjn_`) 안에 날짜 폴더(예: `2026-12-17 문제지`)를 만들어 PDF를 올림.
 - 학생·학부모에게 보내는 일은 **선생님이 직접** 함. Claude는 만들고 올리기까지만.
