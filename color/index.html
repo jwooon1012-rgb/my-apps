@@ -758,7 +758,10 @@
     if (e.target.closest("[data-open-settings]")) $("#open-settings").click();
   });
   var start = "compare"; try { start = sessionStorage.getItem(KEY + "-tab") || "compare"; } catch (e) {}
+  var hash = location.hash; // 화장품 서랍에서 넘어온 경우: #import(색 찍기) 또는 #mine(내 컬러)
+  if (hash === "#import" || hash === "#mine") { start = "mine"; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
   show(TITLES[start] ? start : "compare");
+  if (hash === "#import") setTimeout(openImport, 150);
 })();
 </script>
 </body>
