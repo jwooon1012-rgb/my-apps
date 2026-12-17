@@ -1102,7 +1102,7 @@
   function openProduct(p, preset) {
     if (p && p.status === "wish") return openWish(p);
     if (p && p.status === "finished") return openFinished(p);
-    var d = blank(Object.assign({ buyDate: ymd(today()), opened: ymd(today()) }, preset || {}, p ? JSON.parse(JSON.stringify(p)) : {}));
+    var d = blank(Object.assign({ buyDate: "", opened: ymd(today()) }, preset || {}, p ? JSON.parse(JSON.stringify(p)) : {})); // 산 날짜는 직접 적을 때만 (모르면 비워 둬요)
     var typeTouched = !!p;
     // 기본은 꼭 필요한 칸만. 이미 적어 둔 정보가 있거나 한정판이면 '더 적기'를 펼쳐 둬요
     var more = !!(preset && preset.limited) || !!(p && (p.photo || p.brand || p.price || p.shop || p.limited || p.pouch || p.size !== "full"));
@@ -1125,7 +1125,8 @@
           '<p class="group-title">구매 정보</p><div class="group">' +
           '<div class="two"><label class="field"><span>산 날짜</span><input type="date" name="buyDate" value="' + d.buyDate + '"></label>' +
           '<label class="field"><span>가격 (원)</span><input type="number" name="price" inputmode="numeric" min="0" step="1000" placeholder="0" value="' + (d.price || "") + '"></label></div>' +
-          '<label class="field"><span>구매처</span><input type="text" name="shop" maxlength="30" placeholder="예: 백화점, 온라인" value="' + esc(d.shop) + '"></label></div>' +
+          '<label class="field"><span>구매처</span><input type="text" name="shop" maxlength="30" placeholder="예: 백화점, 온라인" value="' + esc(d.shop) + '"></label>' +
+          '<span class="preview" id="buy-hint">산 날짜를 모르면 비워 두세요. 가격을 적으면 산 날짜가 오늘로 채워지니, 다르면 고쳐 주세요.</span></div>' +
           '<p class="group-title">한정판 · 파우치</p><div class="group">' +
           '<label class="check"><input type="checkbox" name="limited"' + (d.limited ? " checked" : "") + "> 시즌 한정판이에요</label>" +
           (d.limited ? '<label class="field"><span>시즌</span><input type="text" name="season" maxlength="30" placeholder="예: ' + today().getFullYear() + ' 홀리데이" value="' + esc(d.season) + '"></label><div class="chips">' + seasonChips(d.season) + "</div>" : "") +
@@ -1165,7 +1166,14 @@
           removeProduct(p); dlg.close(); toast("삭제했어요");
         }
       },
-      input: function (e) { // 이름을 적는 동안 종류를 알아서 골라 줘요 (직접 고르면 그대로 둬요)
+      input: function (e) {
+        // 가격을 적었는데 산 날짜가 비어 있으면, 오늘 날짜를 보이게 채워 줘요 (고칠 수 있어요)
+        if (e.target.name === "price" && e.target.value && e.target.form.buyDate && !e.target.form.buyDate.value) {
+          e.target.form.buyDate.value = ymd(today()); d.buyDate = ymd(today());
+          var hint = $("#buy-hint"); if (hint) hint.textContent = "산 날짜를 오늘로 채웠어요. 다른 날 샀다면 고쳐 주세요.";
+          return;
+        }
+        // 이름을 적는 동안 종류를 알아서 골라 줘요 (직접 고르면 그대로 둬요)
         if (e.target.name !== "name" || typeTouched) return;
         var g = guessType(e.target.value); if (!g || g === d.type) return;
         d.type = g;
