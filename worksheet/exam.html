@@ -33,6 +33,7 @@
   .topics label { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; font-size: 14px; background: var(--bg); }
   .topics input, .check input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
   .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  select { width: 100%; font-size: 16px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); min-height: 46px; color: inherit; }
   input[type="text"] { width: 100%; font-size: 16px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); min-height: 46px; }
   .checks { display: flex; flex-wrap: wrap; gap: 14px; }
   .check { display: flex; align-items: center; gap: 7px; font-size: 14px; }
@@ -174,6 +175,10 @@
       <label class="field"><span>반 (선택)</span><input type="text" id="cls" maxlength="12" placeholder="예: 중2A"></label>
       <label class="field"><span>학생 이름 (선택)</span><input type="text" id="who" maxlength="20" placeholder="비우면 빈칸"></label>
     </div>
+    <div class="two">
+      <label class="field"><span>객관식 문항 수</span><select id="nmc"></select></label>
+      <label class="field"><span>서술형 문항 수</span><select id="nsr"></select></label>
+    </div>
     <div class="checks">
       <label class="check"><input type="checkbox" id="optSheet" checked> 답안지(OMR)</label>
       <label class="check"><input type="checkbox" id="optAns" checked> 정답·해설</label>
@@ -182,7 +187,7 @@
       <button class="btn ghost" id="again">새 시험지</button>
       <button class="btn" id="print">인쇄 · PDF</button>
     </div>
-    <p class="hint">객관식 18문항(70점) + 서술형 5문항(30점), 45분. 같은 시험지 번호면 같은 문제가 나와요. 쉬운 문제부터 어려운 문제 순서로 놓여요.</p>
+    <p class="hint"><span id="plan">객관식 18문항(70점) + 서술형 5문항(30점), 45분.</span> 기본은 학교 시험과 같은 객관식 18 + 서술형 5예요. 같은 시험지 번호면 같은 문제가 나와요. 쉬운 문제부터 어려운 문제 순서로 놓여요.</p>
   </div>
   <p class="meta" id="meta"></p>
 </div>
@@ -227,7 +232,11 @@
   function el(html) { var d = document.createElement("div"); d.innerHTML = html.trim(); return d.firstChild; }
 
   /* ---------- 설정 (주소의 # 뒤에 저장) ---------- */
-  var st = { range: ["sys", "func"], seed: 0, who: "", cls: "", sheet: 1, ans: 1 };
+  var st = { range: ["sys", "func"], seed: 0, who: "", cls: "", sheet: 1, ans: 1, mc: 18, sr: 5 };
+  var MAXMC = 30, MAXSR = 10;
+  function clampN(v, lo, hi, d) { v = parseInt(v, 10); return isNaN(v) ? d : Math.max(lo, Math.min(hi, v)); }
+  // 시험 시간: 객관식 한 문항 1.7분, 서술형 3분쯤으로 어림해 5분 단위로 (18 + 5 → 45분)
+  function minutes(nm, ns) { return Math.max(10, Math.round((nm * 1.7 + ns * 3) / 5) * 5); }
   function readHash() {
     var h = {}; location.hash.slice(1).split("&").forEach(function (kv) { var i = kv.indexOf("="); if (i > 0) h[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
     if (h.range) { var r = h.range.split(",").filter(function (x) { return byId[x]; }); if (r.length) st.range = r; }
@@ -236,9 +245,12 @@
     if (h.cls !== undefined) st.cls = h.cls;
     if (h.sheet !== undefined) st.sheet = +h.sheet ? 1 : 0;
     if (h.ans !== undefined) st.ans = +h.ans ? 1 : 0;
+    if (h.mc !== undefined) st.mc = clampN(h.mc, 0, MAXMC, 18);
+    if (h.sr !== undefined) st.sr = clampN(h.sr, 0, MAXSR, 5);
+    if (!st.mc && !st.sr) { st.mc = 18; st.sr = 5; }
   }
   function writeHash() {
-    var s = "range=" + st.range.join(",") + "&seed=" + st.seed + "&sheet=" + st.sheet + "&ans=" + st.ans + (st.cls ? "&cls=" + encodeURIComponent(st.cls) : "") + (st.who ? "&who=" + encodeURIComponent(st.who) : "");
+    var s = "range=" + st.range.join(",") + "&seed=" + st.seed + "&sheet=" + st.sheet + "&ans=" + st.ans + (st.mc !== 18 || st.sr !== 5 ? "&mc=" + st.mc + "&sr=" + st.sr : "") + (st.cls ? "&cls=" + encodeURIComponent(st.cls) : "") + (st.who ? "&who=" + encodeURIComponent(st.who) : "");
     history.replaceState(null, "", "#" + s);
   }
 
@@ -246,7 +258,7 @@
   function build() {
     var topics = TOPICS.filter(function (t) { return st.range.indexOf(t.id) >= 0; });
     R = rng(st.seed * 7919 + st.range.join(",").length * 31 + 17);
-    var ex = CORE.assemble(topics, { mc: 18, sr: 5 });
+    var ex = CORE.assemble(topics, { mc: st.mc, sr: st.sr });
     ex.topics = topics;
     return ex;
   }
@@ -265,7 +277,12 @@
     this.root.appendChild(p);
     this.pages.push(p); this.cols = cols.children; this.ci = 0; this.col = this.cols[0];
   };
-  Paginator.prototype.fits = function () { return this.col.scrollHeight <= this.col.clientHeight + 1; };
+  Paginator.prototype.fits = function () {
+    if (this.col.scrollHeight > this.col.clientHeight + 1) return false;
+    // 글꼴이 늦게 들어와 몇 px 늘어나도 넘치지 않게, 마지막 블록 아래에 4px 여유를 둬요
+    var last = this.col.lastElementChild; if (!last) return true;
+    return last.getBoundingClientRect().bottom <= this.col.getBoundingClientRect().bottom - 4;
+  };
   Paginator.prototype.add = function (node, prep) {
     if (!this.col) this.newPage();
     for (var tries = 0; tries < 3; tries++) {
@@ -315,18 +332,18 @@
     /* 1) 문제지 */
     var firstHead = function () {
       return '<div class="head">' +
-        '<div class="top"><span>또박이 공부방</span><span>제한 시간 45분</span></div>' +
+        '<div class="top"><span>또박이 공부방</span><span>제한 시간 ' + minutes(nMC, nSR) + '분</span></div>' +
         '<div class="ttl"><b>2학년 수학 실전 모의고사</b><small>시험 범위: ' + esc(rangeNames(ex)) + "</small></div>" +
         '<table><tr><th>반</th><td class="fill">' + cls + '</td><th>번호</th><td></td><th>이름</th><td class="fill" colspan="2">' + who + '</td><th>점수</th><td></td></tr></table>' +
         '<div class="rules"><ol>' +
-        "<li>선택형 " + nMC + "문항(" + mcTot + "점), 서술형 " + nSR + "문항(" + srTot + "점)으로 모두 " + (nMC + nSR) + "문항, 100점 만점입니다.</li>" +
-        "<li>선택형은 알맞은 답을 하나만 골라 " + (st.sheet ? "답안지에 표기하세요." : "번호에 ○표 하세요.") + "</li>" +
-        "<li>서술형은 <b>풀이 과정과 답</b>을 모두 쓰세요. 풀이 과정에 따라 부분 점수가 있습니다.</li>" +
+        "<li>" + (nMC && nSR ? "선택형 " + nMC + "문항(" + mcTot + "점), 서술형 " + nSR + "문항(" + srTot + "점)으로 모두 " + (nMC + nSR) + "문항, " : nMC ? "선택형 " + nMC + "문항, " : "서술형 " + nSR + "문항, ") + "100점 만점입니다.</li>" +
+        (nMC ? "<li>선택형은 알맞은 답을 하나만 골라 " + (st.sheet ? "답안지에 표기하세요." : "번호에 ○표 하세요.") + "</li>" : "") +
+        (nSR ? "<li>서술형은 <b>풀이 과정과 답</b>을 모두 쓰세요. 풀이 과정에 따라 부분 점수가 있습니다.</li>" : "") +
         "<li>문항마다 배점이 [ ] 안에 있습니다.</li></ol></div></div>";
     };
     var pageHead = function () { return '<div class="pagehead"><span>2학년 수학 실전 모의고사</span><span>' + esc(rangeNames(ex)) + "</span></div>"; };
     var P = new Paginator(root, { firstHead: firstHead, head: pageHead, footL: "2학년 수학", footR: footR });
-    P.add(el('<div class="sec">선택형 <small>(' + nMC + "문항 · " + mcTot + "점)</small></div>"));
+    if (nMC) P.add(el('<div class="sec">선택형 <small>(' + nMC + "문항 · " + mcTot + "점)</small></div>"));
     ex.mc.forEach(function (q, i) {
       var wide = q.wide || q.ch.some(function (c) { return /<svg|class="bogi"/.test(c); });
       var html = '<div class="qb"><div class="qt"><span class="qn">' + (i + 1) + ".</span>" + withPts(glue(q.q), '<span class="pt">[' + ptsStr(q.pts) + "]</span>") + "</div>" +
@@ -345,7 +362,7 @@
     P.pages.forEach(function (p, k) { p.querySelector(".pg").textContent = "- " + (k + 1) + " / " + examPages + " -"; });
 
     /* 2) 답안지 */
-    if (st.sheet) {
+    if (st.sheet && nMC) {
       var rows = function (a, b) {
         var s = '<table><tr><th>번호</th><th>답 란</th></tr>';
         for (var n = a; n <= b; n++) s += '<tr><td class="no">' + n + "</td><td>" + [1, 2, 3, 4, 5].map(function (k) { return '<span class="bub">' + k + "</span>"; }).join("") + "</td></tr>";
@@ -357,8 +374,8 @@
         '<div class="head"><table><tr><th>범위</th><td colspan="8" style="text-align:left">' + esc(rangeNames(ex)) + '</td></tr><tr><th>반</th><td class="fill">' + cls + '</td><th>번호</th><td></td><th>이름</th><td class="fill" colspan="2">' + who + '</td><th>시험지</th><td>#' + st.seed + "</td></tr></table></div>" +
         '<p class="sheet-note">선택형은 알맞은 번호의 동그라미 안을 검게 칠하세요. 서술형은 시험지에 풀이와 답을 쓰고, 채점한 점수를 아래 칸에 적어요.</p>' +
         '<div class="omr">' + rows(1, half) + rows(half + 1, nMC) + "</div>" +
-        '<table class="score"><tr><th rowspan="2">서술형</th>' + ex.sr.map(function (q, i) { return "<th>" + (i + 1) + " (" + q.pts + "점)</th>"; }).join("") + "</tr><tr>" + ex.sr.map(function () { return "<td></td>"; }).join("") + "</tr></table>" +
-        '<table class="score"><tr><th>선택형 (' + mcTot + '점)</th><th>서술형 (' + srTot + '점)</th><th>합계 (100점)</th></tr><tr><td></td><td></td><td></td></tr></table></div>'));
+        (nSR ? '<table class="score"><tr><th rowspan="2">서술형</th>' + ex.sr.map(function (q, i) { return "<th>" + (i + 1) + " (" + q.pts + "점)</th>"; }).join("") + "</tr><tr>" + ex.sr.map(function () { return "<td></td>"; }).join("") + "</tr></table>" +
+        '<table class="score"><tr><th>선택형 (' + mcTot + '점)</th><th>서술형 (' + srTot + '점)</th><th>합계 (100점)</th></tr><tr><td></td><td></td><td></td></tr></table>' : "") + "</div>"));
       sp.appendChild(el('<div style="flex:1"></div>'));
       sp.appendChild(el('<div class="foot"><span>2학년 수학 실전 모의고사</span><b>답안지</b><span>' + footR + "</span></div>"));
       root.appendChild(sp);
@@ -375,7 +392,7 @@
           for (var k = r0; k < Math.min(nMC, r0 + 9); k++) { nums += "<th>" + (k + 1) + "</th>"; as += "<td><b>" + NUMS[ex.mc[k].ans] + "</b></td>"; }
           quick += "<tr>" + nums + "</tr><tr>" + as + "</tr>";
         }
-        quick += "</table>";
+        quick += "</table>"; if (!nMC) quick = "";
         return '<div class="head"><div class="ttl"><b>정답 및 해설</b><small>시험 범위: ' + esc(rangeNames(ex)) + " · 시험지 번호 #" + st.seed + "</small></div>" + '<div style="margin-top:3mm">' + quick + "</div></div>";
       }, head: ansHead, footL: "정답 및 해설", footR: footR });
       ex.mc.forEach(function (q, i) {
@@ -390,6 +407,7 @@
       S.pages.forEach(function (p, k) { p.querySelector(".pg").textContent = "해설 " + (k + 1) + " / " + n0; });
     }
     window.__exam = ex;
+    $("plan").textContent = (nMC ? "객관식 " + nMC + "문항(" + mcTot + "점)" : "") + (nMC && nSR ? " + " : "") + (nSR ? "서술형 " + nSR + "문항(" + srTot + "점)" : "") + ", " + minutes(nMC, nSR) + "분.";
     $("meta").textContent = "시험지 번호 #" + st.seed + " · " + rangeNames(ex) + " · 문제 " + examPages + "장" + (st.sheet ? " + 답안지" : "") + (st.ans ? " + 정답·해설" : "");
     fitScreen();
   }
@@ -419,6 +437,14 @@
   readHash();
   if (!st.seed) newSeed();
   drawTopics();
+  function opts(max, v) { var o = ""; for (var i = 0; i <= max; i++) o += '<option value="' + i + '"' + (i === v ? " selected" : "") + ">" + i + "문항" + (i === (max === MAXMC ? 18 : 5) ? " (기본)" : "") + "</option>"; return o; }
+  $("nmc").innerHTML = opts(MAXMC, st.mc); $("nsr").innerHTML = opts(MAXSR, st.sr);
+  function setN() {
+    var m = +$("nmc").value, r = +$("nsr").value;
+    if (!m && !r) { $("nmc").value = st.mc; $("nsr").value = st.sr; return; } // 둘 다 0은 안 돼요
+    st.mc = m; st.sr = r; newSeed(); go();
+  }
+  $("nmc").addEventListener("change", setN); $("nsr").addEventListener("change", setN);
   $("who").value = st.who; $("cls").value = st.cls; $("optSheet").checked = !!st.sheet; $("optAns").checked = !!st.ans;
   $("topics").addEventListener("change", function () {
     var r = Array.prototype.filter.call($("topics").querySelectorAll("input"), function (i) { return i.checked; }).map(function (i) { return i.value; });

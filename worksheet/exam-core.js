@@ -275,7 +275,7 @@ window.makeExamCore = function (H) {
   }
   function assemble(topics, spec) {
     spec = spec || {};
-    var nMC = spec.mc || 18, nSR = spec.sr === undefined ? 5 : spec.sr, T = topics.length, seenQ = {};
+    var nMC = spec.mc === undefined ? 18 : spec.mc, nSR = spec.sr === undefined ? 5 : spec.sr, T = topics.length, seenQ = {};
     function make(gen) { // 같은 문제 두 번 안 나오게
       for (var k = 0; k < 40; k++) { var it = gen(); if (it && !seenQ[norm(it.q)]) { seenQ[norm(it.q)] = 1; return it; } }
       return null;
@@ -348,15 +348,16 @@ window.makeExamCore = function (H) {
       var r = res[i];
       outMC.push({ q: it.q, ch: r.ch, ans: r.ans, s: tidy(r.s), d: it.d, topic: it.topic, tname: it.tname, gen: it.gen, wide: r.wide });
     });
-    // 배점: 객관식 70점(0.1점 단위), 서술형 30점(1점 단위)
-    var mcTot = nSR ? 70 : 100, wM = { 1: 34, 2: 39, 3: 45 }, sumW = outMC.reduce(function (s, it) { return s + wM[it.d]; }, 0);
+    // 배점: 기본(18 + 5)은 객관식 70점(0.1점 단위), 서술형 30점(1점 단위).
+    // 문항 수를 바꾸면 한 문항 무게(객관식 3.9, 서술형 6)에 맞춰 100점을 나눠요. 서술형은 한 문항에 3점 이상.
+    var mcTot = !nMC ? 0 : !nSR ? 100 : Math.min(100 - 3 * nSR, Math.round(100 * nMC * 3.9 / (nMC * 3.9 + nSR * 6))), srTot = 100 - mcTot, wM = { 1: 34, 2: 39, 3: 45 }, sumW = outMC.reduce(function (s, it) { return s + wM[it.d]; }, 0);
     outMC.forEach(function (it) { it.p10 = Math.round(wM[it.d] * mcTot * 10 / sumW); });
     var diff = mcTot * 10 - outMC.reduce(function (s, it) { return s + it.p10; }, 0);
     var byD = outMC.slice().sort(function (a, b) { return b.d - a.d; });
-    for (var j = 0; diff !== 0; j = (j + 1) % byD.length) { var st = diff > 0 ? 1 : -1; byD[j].p10 += st; diff -= st; }
+    for (var j = 0; diff !== 0 && byD.length; j = (j + 1) % byD.length) { var st = diff > 0 ? 1 : -1; byD[j].p10 += st; diff -= st; }
     outMC.forEach(function (it) { it.pts = it.p10 / 10; });
     var wS = { 1: 5, 2: 6, 3: 7 }, sumS = srs.reduce(function (s, it) { return s + wS[it.d]; }, 0);
-    var raw = srs.map(function (it) { return wS[it.d] * 30 / sumS; }), pts = raw.map(Math.floor), left = 30 - pts.reduce(function (a, b) { return a + b; }, 0);
+    var raw = srs.map(function (it) { return wS[it.d] * srTot / sumS; }), pts = raw.map(Math.floor), left = (nSR ? srTot : 0) - pts.reduce(function (a, b) { return a + b; }, 0);
     raw.map(function (v, i) { return [v - Math.floor(v), i]; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, left).forEach(function (x) { pts[x[1]]++; });
     var outSR = srs.map(function (it, i) {
       var P_ = pts[i], ws = it.steps.map(function (s) { return s[2] || 1; }), tw = ws.reduce(function (a, b) { return a + b; }, 0);
