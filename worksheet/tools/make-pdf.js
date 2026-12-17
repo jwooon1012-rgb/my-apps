@@ -6,8 +6,9 @@
 //   문장제: lineqw, sysw, ineqw, slopew, quadw / 일차방정식의 활용 등)
 // 결과: outdir/<반>_<단원>.pdf (문제 + 정답·풀이지), outdir/summary.json
 //
-// 모의고사 (학교 시험처럼 객관식 18 + 서술형 5, 100점, 45분):
-//   { "class": "중2A", "type": "모의고사", "range": "연립방정식, 일차함수", "who": "" }
+// 모의고사 (기본은 학교 시험처럼 객관식 18 + 서술형 5, 100점, 45분):
+//   { "class": "중2A", "type": "모의고사", "range": "연립방정식, 일차함수", "who": "", "mc": 18, "sr": 5 }
+//   mc: 객관식 문항 수 0~30, sr: 서술형 문항 수 0~10 (비우면 18, 5). 시험 시간과 배점(100점)은 문항 수에 맞춰 바뀌어요.
 //   range: 중2 단원 1~5개를 쉼표로 (유리수와 순환소수, 식의 계산, 일차부등식, 연립방정식, 일차함수)
 //   결과: <반>_모의고사_<범위>.pdf (문제지 + OMR 답안지), <반>_모의고사_<범위>_정답해설.pdf (선생님용)
 function LEVEL(v) { v = String(v == null ? "" : v).trim(); var i = ["기본", "실전", "도전"].indexOf(v); if (i >= 0) return i; return [1, 2].includes(+v) ? +v : 0; }
@@ -90,9 +91,15 @@ async function makeExam(b, j, out) {
     return { ...j, ok: false, error };
   }
   const topics = EXAM_TOPICS.filter(t => found.includes(t)); // 교과서 순서로
+  // 문항 수: 비어 있으면 기본(18, 5). "12", 12, "12문항" 모두 받아요.
+  const cnt = (v, d, max, what) => { const t = String(v == null ? "" : v).trim(); if (!t) return d; const n = parseInt(t, 10); if (isNaN(n) || n < 0 || n > max) throw new Error(what + " 문항 수는 0~" + max + " 사이로 적어 주세요: " + t); return n; };
+  let nMC, nSR;
+  try { nMC = cnt(j.mc, 18, 30, "객관식"); nSR = cnt(j.sr, 5, 10, "서술형"); if (!nMC && !nSR) throw new Error("객관식과 서술형이 모두 0문항이에요"); }
+  catch (e) { console.log("!! " + e.message); return { ...j, ok: false, error: e.message }; }
+  const dflt = nMC === 18 && nSR === 5;
   const seed = 1000 + Math.floor(Math.random() * 9000);
-  const base = "range=" + topics.map(t => t.id).join(",") + "&seed=" + seed + (j.who ? "&who=" + encodeURIComponent(j.who) : "") + (j.class ? "&cls=" + encodeURIComponent(j.class) : "");
-  const name = safe((j.class ? j.class + "_" : "") + (j.who ? j.who + "_" : "") + "모의고사_" + topics.map(t => t.name).join("+"));
+  const base = "range=" + topics.map(t => t.id).join(",") + "&seed=" + seed + (j.who ? "&who=" + encodeURIComponent(j.who) : "") + (j.class ? "&cls=" + encodeURIComponent(j.class) : "") + (dflt ? "" : "&mc=" + nMC + "&sr=" + nSR);
+  const name = safe((j.class ? j.class + "_" : "") + (j.who ? j.who + "_" : "") + "모의고사_" + topics.map(t => t.name).join("+") + (dflt ? "" : "_객관식" + nMC + "+서술형" + nSR));
   const files = [];
   let info = null;
   for (const [suffix, opt] of [["", "&sheet=1&ans=0"], ["_정답해설", "&sheet=0&ans=1"]]) {
@@ -108,7 +115,7 @@ async function makeExam(b, j, out) {
     await p.close();
     files.push(file);
   }
-  const ok = info && info.mc === 18 && info.sr === 5 && !info.over && !info.errors;
+  const ok = info && info.mc === nMC && info.sr === nSR && !info.over && !info.errors;
   console.log((ok ? "OK " : "?? ") + files.join(" , ") + " (모의고사 #" + seed + ")");
-  return { ...j, ok, type: "모의고사", file: files[0], answerFile: files[1], range: topics.map(t => t.name).join(", "), seed, problems: info ? info.mc + info.sr : 0, pages: info ? info.pages : 0 };
+  return { ...j, ok, type: "모의고사", file: files[0], answerFile: files[1], range: topics.map(t => t.name).join(", "), seed, mc: nMC, sr: nSR, problems: info ? info.mc + info.sr : 0, pages: info ? info.pages : 0 };
 }
