@@ -315,6 +315,13 @@
   .welcome { padding: 22px 18px; display: grid; gap: 10px; text-align: center; justify-items: center; }
   .welcome b { font-family: var(--serif); font-size: 19px; }
   .welcome .btn { width: 100%; max-width: 320px; }
+  .color-link { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--soft); color: var(--fg); text-decoration: none; font-size: 14px; }
+  .color-link > span:nth-child(2) { flex: 1; min-width: 0; }
+  .color-link b { font-weight: 500; }
+  .sw-dot { width: 34px; height: 34px; border-radius: 50%; flex: none; box-shadow: inset 0 -5px 10px rgba(0,0,0,.12), inset 0 4px 8px rgba(255,255,255,.3); }
+  .sw-dot.empty { background: conic-gradient(#e8735f, #d89ab8, #b5656b, #d8b98a, #8a5a3c, #e8735f); opacity: .75; }
+  .card-preview { border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--bg); min-height: 120px; display: grid; place-items: center; }
+  .card-preview img { width: 100%; height: auto; display: block; }
   .toast {
     position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(10px);
     background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: 13.5px;
@@ -409,6 +416,10 @@
     </button>
   </header>
 
+  <div class="notice" id="space-notice" hidden>
+    <p id="space-text"></p>
+    <button class="btn small ghost" data-open-settings>공간 늘리기</button>
+  </div>
   <div class="notice" id="ex-notice" hidden>
     <p><span class="tag ex">예시</span> 표시는 사용법을 보여 주는 예시예요.</p>
     <button class="btn small ghost" data-clear-examples>예시 모두 지우기</button>
@@ -467,7 +478,7 @@
     <div id="rec-done" hidden>
       <div class="stats" id="done-stats"></div>
       <div class="chips filter-chips" id="done-chips"></div>
-      <div class="sec-head"><h2>다 쓴 화장품</h2></div>
+      <div class="sec-head"><h2>다 쓴 화장품</h2><button class="btn small" id="make-card">공병 결산 카드</button></div>
       <ul class="list" id="done-list"></ul>
     </div>
   </section>
@@ -621,7 +632,7 @@
     try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
     catch (e) {
       if (!canStore) return false;
-      toast(e && e.name === "QuotaExceededError" ? "저장 공간이 꽉 찼어요. 사진을 몇 개 빼 주세요" : "이 브라우저에서는 저장이 안 돼요");
+      toast(e && e.name === "QuotaExceededError" ? "저장 공간이 꽉 찼어요. ⋯ 메뉴에서 사진을 작게 줄여 주세요" : "이 브라우저에서는 저장이 안 돼요");
       return false;
     }
   }
@@ -1029,15 +1040,37 @@
 
   /* ---------- 사진: 작게 줄여서 저장 (저장 공간 아끼기) ---------- */
   var photoCb = null;
+  /* 사진은 화면에서 보기 충분한 크기로 작게 저장해요 (저장 공간 아끼기) */
+  var PHOTO_MAX = 360, PHOTO_Q = 0.68;
+  var CAP = 5 * 1024 * 1024; // 휴대폰 브라우저가 한 사이트에 주는 저장 공간(대략 5MB). 같은 주소의 다른 앱과 함께 써요
+  function usedBytes() {
+    var n = 0;
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); n += (k.length + (localStorage.getItem(k) || "").length) * 2; } } catch (e) {}
+    return n;
+  }
+  function usedPct() { return Math.min(100, Math.round(usedBytes() / CAP * 100)); }
+  function shrinkPhoto(data) { // 이미 넣은 사진을 작게 다시 저장해요
+    return new Promise(function (res) {
+      var img = new Image();
+      img.onload = function () {
+        var r = Math.min(1, PHOTO_MAX / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * r); c.height = Math.round(img.naturalHeight * r);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        var out = c.toDataURL("image/jpeg", PHOTO_Q); res(out.length < data.length ? out : data);
+      };
+      img.onerror = function () { res(data); };
+      img.src = data;
+    });
+  }
   function pickPhoto(cb) { photoCb = cb; $("#photo-input").value = ""; $("#photo-input").click(); }
   $("#photo-input").addEventListener("change", function (e) {
     var f = e.target.files[0]; if (!f || !photoCb) return;
     var url = URL.createObjectURL(f), img = new Image();
     img.onload = function () {
-      var max = 480, r = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      var max = PHOTO_MAX, r = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
       var c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * r); c.height = Math.round(img.naturalHeight * r);
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url); photoCb(c.toDataURL("image/jpeg", 0.72));
+      URL.revokeObjectURL(url); photoCb(c.toDataURL("image/jpeg", PHOTO_Q));
     };
     img.onerror = function () { URL.revokeObjectURL(url); toast("이 사진은 읽을 수 없어요"); };
     img.src = url;
@@ -1098,6 +1131,7 @@
           (d.limited ? '<label class="field"><span>시즌</span><input type="text" name="season" maxlength="30" placeholder="예: ' + today().getFullYear() + ' 홀리데이" value="' + esc(d.season) + '"></label><div class="chips">' + seasonChips(d.season) + "</div>" : "") +
           '<label class="check"><input type="checkbox" name="pouch"' + (d.pouch ? " checked" : "") + "> 여행 파우치에 넣기</label></div>"
           : "") +
+        (p && COLOR_TYPES[d.type] ? colorLink(p) : "") +
         foot(p ? '<button type="button" class="btn danger small" data-act="del">삭제</button>' : "", "저장", p ? '<button type="button" class="btn ghost" data-act="finish">다 썼어요</button>' : "") + "</form>";
       var top = dlg.open ? dlg.scrollTop : 0;
       openSheet(html, H); dlg.scrollTop = top; preview();
@@ -1199,6 +1233,17 @@
     save();
   }
 
+  /* ===== 컬러 서랍(같은 사이트의 다른 앱)으로 가는 길 ===== */
+  var COLOR_TYPES = { "립": 1, "아이섀도": 1, "블러셔": 1 };
+  function colorLink(p) {
+    var linked = null;
+    try { var c = JSON.parse(localStorage.getItem("color-drawer-v1") || "null"); linked = c && c.items && c.items.find(function (it) { return it.srcId === p.id; }); } catch (e) {}
+    return '<a class="color-link" href="../color/' + (linked ? "#mine" : "#import") + '">' +
+      (linked ? '<span class="sw-dot" style="background:' + esc(linked.hex) + '"></span><span><b>컬러 서랍에 색이 있어요</b><span class="muted small" style="display:block">눌러서 비슷한 색 확인하기</span></span>'
+              : '<span class="sw-dot empty"></span><span><b>컬러 서랍에서 색 찍기</b><span class="muted small" style="display:block">색을 넣어 두면 사기 전에 비슷한 색을 찾아 줘요</span></span>') +
+      '<span aria-hidden="true">→</span></a>';
+  }
+
   /* ===== 다 썼어요 (공병 기록) ===== */
   function openFinished(p, fromOwn) {
     var rebuy = p.rebuy || "";
@@ -1256,13 +1301,129 @@
     draw();
   }
 
+
+  /* ===== 공병 결산 카드: 인스타에 올릴 이미지 한 장 (1080×1350) ===== */
+  var REBUY_SHORT = { yes: "재구매 O", maybe: "고민 중", no: "안 살래요" };
+  function finishedByMonth() {
+    var g = {};
+    state.products.forEach(function (p) { if (p.status === "finished" && p.finishedDate) { var k = p.finishedDate.slice(0, 7); (g[k] = g[k] || []).push(p); } });
+    return g;
+  }
+  function loadImg(src) { return new Promise(function (res) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { res(null); }; i.src = src; }); }
+  function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function fit(ctx, text, max) { if (ctx.measureText(text).width <= max) return text; while (text.length > 1 && ctx.measureText(text + "…").width > max) text = text.slice(0, -1); return text + "…"; }
+  function drawCard(ym) {
+    var list = (finishedByMonth()[ym] || []).slice().sort(function (a, b) { return (a.finishedDate < b.finishedDate) ? -1 : 1; });
+    var W = 1080, H = 1350, SERIF = '"Gowun Batang", serif', SANS = '"Noto Sans KR", sans-serif';
+    var c = document.createElement("canvas"); c.width = W; c.height = H; var ctx = c.getContext("2d");
+    var fonts = document.fonts ? Promise.all([document.fonts.load("700 80px " + SERIF), document.fonts.load("500 36px " + SANS), document.fonts.load("400 28px " + SANS)]).catch(function () {}) : Promise.resolve();
+    var shown = list.slice(0, list.length > 7 ? 6 : 7);
+    var thumbs = Promise.all(shown.map(function (p) {
+      if (p.photo) return loadImg(p.photo);
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="none" stroke="#9b3a5e" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">' + ICONS[TYPE_ICON[p.type] || "other"] + "</svg>";
+      return loadImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg));
+    }));
+    return Promise.all([fonts, thumbs]).then(function (r) {
+      var imgs = r[1], m = +ym.slice(5), y = ym.slice(0, 4);
+      var bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#fbf1f3"); bg.addColorStop(1, "#f3dde4"); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      // 위쪽 띠
+      var band = ctx.createLinearGradient(0, 0, W, 300); band.addColorStop(0, "#5b1d36"); band.addColorStop(0.6, "#8a3557"); band.addColorStop(1, "#a04a6a");
+      ctx.fillStyle = band; rr(ctx, 0, -60, W, 360, 60); ctx.fill();
+      ctx.fillStyle = "#e2c08d"; ctx.font = "500 26px " + SANS; ctx.letterSpacing = "8px"; ctx.fillText("MY VANITY", 80, 112); ctx.letterSpacing = "0px";
+      ctx.fillStyle = "#fff4f1"; ctx.font = "400 84px " + SERIF; ctx.fillText(y + "년 " + m + "월 공병", 80, 210);
+      ctx.fillStyle = "rgba(255,244,241,.85)"; ctx.font = "400 34px " + SANS; ctx.fillText("다 쓴 화장품 " + list.length + "개", 80, 262);
+      var gl = ctx.createLinearGradient(80, 0, W - 80, 0); gl.addColorStop(0, "rgba(226,192,141,0)"); gl.addColorStop(0.5, "rgba(226,192,141,.9)"); gl.addColorStop(1, "rgba(226,192,141,0)");
+      ctx.fillStyle = gl; ctx.fillRect(80, 282, W - 160, 2);
+      // 목록
+      // 개수가 적으면 줄을 크게, 목록은 가운데에 와요
+      var rows = shown.length + (list.length > shown.length ? 1 : 0), avail = H - 170 - 330;
+      var rowH = Math.max(118, Math.min(210, avail / rows)), k = rowH / 118, top = 330 + (avail - rowH * rows) / 2;
+      shown.forEach(function (p, i) {
+        var yy = top + i * rowH, boxH = rowH - 16;
+        ctx.fillStyle = "#fffbfb"; rr(ctx, 60, yy, W - 120, boxH, 28); ctx.fill();
+        ctx.strokeStyle = "#efe0e4"; ctx.lineWidth = 2; ctx.stroke();
+        var ts = boxH - 26, tx = 84, ty = yy + 13;
+        ctx.save(); rr(ctx, tx, ty, ts, ts, 18 * Math.min(k, 1.4)); ctx.clip();
+        var ph = ctx.createLinearGradient(tx, ty, tx + ts, ty + ts); ph.addColorStop(0, "#fbeef1"); ph.addColorStop(1, "#f1d9e0"); ctx.fillStyle = ph; ctx.fillRect(tx, ty, ts, ts);
+        var im = imgs[i];
+        if (im) {
+          if (p.photo) { var s0 = Math.min(im.width, im.height); ctx.drawImage(im, (im.width - s0) / 2, (im.height - s0) / 2, s0, s0, tx, ty, ts, ts); }
+          else ctx.drawImage(im, tx + ts * 0.22, ty + ts * 0.22, ts * 0.56, ts * 0.56);
+        }
+        ctx.restore();
+        var mid = yy + boxH / 2;
+        var tag = REBUY_SHORT[p.rebuy] || "", tagW = 0;
+        if (tag) {
+          ctx.font = "500 28px " + SANS; tagW = ctx.measureText(tag).width + 40;
+          var bx = W - 84 - tagW, by = mid - 23;
+          rr(ctx, bx, by, tagW, 46, 23);
+          if (p.rebuy === "yes") { ctx.fillStyle = "#9b3a5e"; ctx.fill(); ctx.fillStyle = "#fff8f9"; }
+          else { ctx.strokeStyle = p.rebuy === "maybe" ? "#a8844f" : "#c9b3ba"; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = p.rebuy === "maybe" ? "#8a6a3c" : "#8c7178"; }
+          ctx.fillText(tag, bx + 20, by + 33);
+        }
+        var nx = tx + ts + 26, maxW = W - 84 - (tagW ? tagW + 24 : 0) - nx, nameSize = Math.round(36 * Math.min(k, 1.25)), metaSize = Math.round(26 * Math.min(k, 1.2));
+        ctx.fillStyle = "#2b1a1f"; ctx.font = "500 " + nameSize + "px " + SANS; ctx.fillText(fit(ctx, p.name, maxW), nx, mid - 6);
+        ctx.fillStyle = "#8c7178"; ctx.font = "400 " + metaSize + "px " + SANS; ctx.fillText(fit(ctx, [p.brand, p.type].filter(Boolean).join(" · "), maxW), nx, mid + metaSize + 8);
+      });
+      if (list.length > shown.length) {
+        ctx.fillStyle = "#8c7178"; ctx.font = "400 30px " + SANS; ctx.fillText("외 " + (list.length - shown.length) + "개", 84, top + shown.length * rowH + 40);
+      }
+      // 아래 요약
+      var cnt = function (k) { return list.filter(function (p) { return p.rebuy === k; }).length; };
+      ctx.fillStyle = "#5b1d36"; ctx.font = "400 34px " + SERIF;
+      ctx.fillText("재구매 " + cnt("yes") + "  ·  고민 " + cnt("maybe") + "  ·  안 살래요 " + cnt("no"), 80, H - 96);
+      ctx.fillStyle = "#a8844f"; ctx.font = "400 24px " + SANS; ctx.fillText("내 화장품 서랍으로 기록했어요", 80, H - 52);
+      return c;
+    });
+  }
+  function openCard() {
+    var g = finishedByMonth(), months = Object.keys(g).sort().reverse();
+    if (!months.length) { toast("다 쓴 화장품이 아직 없어요. 화장품을 누르고 ‘다 썼어요’를 눌러 보세요"); return; }
+    var cur = ymd(today()).slice(0, 7), ym = g[cur] ? cur : months[0], url = "";
+    function chips() { return months.slice(0, 6).map(function (k) { return '<button type="button" data-act="ym" data-v="' + k + '" aria-pressed="' + (k === ym) + '">' + (+k.slice(5)) + "월 " + g[k].length + "개</button>"; }).join(""); }
+    function draw() {
+      openSheet('<div class="sheet">' + head("공병 결산 카드", "인스타에 올리기 좋은 크기(4:5)로 만들어요") +
+        '<div class="chips" id="card-months">' + chips() + "</div>" +
+        '<div class="card-preview" id="card-preview"><span class="muted small">카드를 만드는 중…</span></div>' +
+        '<p class="small muted" style="margin:0">사진이 있는 화장품은 사진이, 없으면 종류 아이콘이 들어가요. 한 장에 7개까지 보여요.</p>' +
+        '<div class="sheet-foot"><div class="right"><button type="button" class="btn ghost" data-act="close">닫기</button><button type="button" class="btn" data-act="save" id="card-save" disabled>이미지 저장</button></div></div></div>', H);
+      drawCard(ym).then(function (cv) {
+        url = cv.toDataURL("image/png");
+        var box = $("#card-preview"); if (!box) return;
+        box.innerHTML = '<img src="' + url + '" alt="' + (+ym.slice(5)) + '월 공병 결산 카드">';
+        $("#card-save").disabled = false;
+      });
+    }
+    var H = {
+      click: function (act, el) {
+        if (act === "ym") { ym = el.dataset.v; draw(); }
+        if (act === "save" && url) {
+          var name = "공병결산-" + ym + ".png";
+          fetch(url).then(function (r) { return r.blob(); }).then(function (b) {
+            var file = new File([b], name, { type: "image/png" });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) { // 휴대폰: 사진 앱에 저장하거나 바로 인스타로 보내기
+              navigator.share({ files: [file] }).catch(function () {});
+            } else {
+              var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click();
+              setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast("이미지를 저장했어요");
+            }
+          });
+        }
+      }
+    };
+    draw();
+  }
+  $("#make-card").addEventListener("click", openCard);
   /* ===== 설정 · 백업 ===== */
   $("#open-settings").addEventListener("click", function () {
     var bytes = 0; try { bytes = (localStorage.getItem(KEY) || "").length * 2; } catch (e) {}
     var photos = state.products.filter(function (p) { return p.photo; }).length;
     var html = '<div class="sheet">' + head("설정과 백업") +
       '<p class="small muted" style="margin:0">기록과 사진은 이 휴대폰 브라우저에만 저장돼요. 휴대폰을 바꾸거나 브라우저 기록을 지우면 사라질 수 있으니 가끔 백업 파일을 받아 두세요. (카톡 ‘나와의 채팅’에 올려 두면 편해요)</p>' +
-      '<p class="small" style="margin:0">마지막 백업: ' + (state.settings.lastBackup ? kDate(parse(state.settings.lastBackup)) : "아직 없어요") + " · 사진 " + photos + "장 · 사용 중 " + Math.round(bytes / 1024) + "KB</p>" +
+      '<p class="small" style="margin:0">마지막 백업: ' + (state.settings.lastBackup ? kDate(parse(state.settings.lastBackup)) : "아직 없어요") + " · 사진 " + photos + "장</p>" +
+      '<div class="field"><span>저장 공간 약 ' + usedPct() + '% 사용 중</span><div class="bar ' + (usedPct() >= 70 ? "warn" : "accent") + '" style="height:6px"><i style="width:' + Math.max(2, usedPct()) + '%"></i></div>' +
+      '<span class="small muted">같은 주소의 다른 앱(컬러 서랍 등)과 함께 쓰는 공간이에요. 사진이 가장 많이 차지해요.</span></div>' +
+      (photos ? '<button type="button" class="btn ghost block" data-act="shrink">사진 ' + photos + '장 작게 줄여서 공간 늘리기</button>' : "") +
       '<div class="two"><button type="button" class="btn" data-act="export">백업 파일 받기</button><button type="button" class="btn ghost" data-act="import">백업 불러오기</button></div>' +
       '<button type="button" class="btn ghost block" data-act="clear-ex">예시 모두 지우기</button>' +
       '<div style="height:8px"></div></div>';
@@ -1277,6 +1438,12 @@
         }
         if (act === "import") { $("#import-file").value = ""; $("#import-file").click(); }
         if (act === "clear-ex") { dlg.close(); clearExamples(); }
+        if (act === "shrink") {
+          var before = usedBytes(), list = state.products.filter(function (p) { return p.photo; });
+          toast("사진을 줄이는 중이에요…");
+          list.reduce(function (pr, p) { return pr.then(function () { return shrinkPhoto(p.photo).then(function (d) { p.photo = d; }); }); }, Promise.resolve())
+            .then(function () { save(); var saved = Math.max(0, Math.round((before - usedBytes()) / 1024)); dlg.close(); render(); toast("사진 " + list.length + "장을 줄였어요 · " + saved + "KB 늘어났어요"); });
+        }
       }
     });
   });
@@ -1317,6 +1484,9 @@
   function render() {
     var hasEx = state.products.some(function (p) { return p.example; }) || state.procs.some(function (p) { return p.example; });
     $("#ex-notice").hidden = !hasEx;
+    var pct = usedPct();
+    $("#space-notice").hidden = pct < 70;
+    $("#space-text").textContent = "저장 공간이 " + pct + "% 찼어요. 사진을 작게 줄이고 백업해 두세요.";
     ({ drawer: renderDrawer, collection: renderCollection, record: renderRecord, routine: renderRoutine, clinic: renderClinic })[view]();
   }
   $$("nav.tabs button").forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.view); }); });
@@ -1324,6 +1494,7 @@
     var t;
     if ((t = e.target.closest("[data-filter]"))) { filter = filter === t.dataset.filter ? "all" : t.dataset.filter; renderDrawer(); return; }
     if ((t = e.target.closest("[data-edit]"))) { openProduct(prod(t.dataset.edit)); return; }
+    if (e.target.closest("[data-open-settings]")) { $("#open-settings").click(); return; }
     if ((t = e.target.closest("[data-proc]"))) { openProc(state.procs.find(function (x) { return x.id === t.dataset.proc; })); return; }
     if (e.target.closest("[data-clear-examples]")) clearExamples();
     if (e.target.closest("[data-bulk]")) openBulk();
