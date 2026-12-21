@@ -370,10 +370,10 @@ window.makeG3a = function (K) {
     var V = [[b, 0], [b + p, q], [b + p - q, q + p], [b - q, p]], nm = ["A", "B", "C", "D"], off = [[-3, 10], [4, 3], [-3, -4], [-9, 3]];
     s += '<polygon points="' + V.map(function (v) { return X_(v[0]) + "," + Y_(v[1]); }).join(" ") + '" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>';
     V.forEach(function (v, i) { if (i) s += '<text x="' + (+X_(v[0]) + off[i][0]) + '" y="' + (+Y_(v[1]) + off[i][1]) + '" font-size="8.5" fill="#222">' + nm[i] + "</text>"; });
-    s += '<text x="' + (+X_(b) + 2) + '" y="' + (+Y_(0) - 3) + '" font-size="8.5" fill="#222">A</text>';
+    s += '<text x="' + (+X_(b) + 3 * (p / q - q / p)).toFixed(1) + '" y="' + (+Y_(0) - 4) + '" font-size="8.5" text-anchor="middle" fill="#222">A</text>'; // A는 두 변 사이(정사각형 안쪽)에
     var rad = Math.sqrt(p * p + q * q), P = right ? b + rad : b - rad, from = right ? V[1] : V[3], R = (rad * u).toFixed(1);
     s += '<path d="M' + X_(from[0]) + " " + Y_(from[1]) + " A" + R + " " + R + " 0 0 " + (right ? 1 : 0) + " " + X_(P) + " " + Y_(0) + '" fill="none" stroke="#a07c45" stroke-width="1" stroke-dasharray="3 2"/>';
-    s += '<circle class="pt" cx="' + X_(P) + '" cy="' + Y_(0) + '" r="2.2" fill="#222"/><text x="' + (+X_(P) - 3) + '" y="' + (+Y_(0) - 5) + '" font-size="9" fill="#222">P</text>';
+    s += '<circle class="pt" cx="' + X_(P) + '" cy="' + Y_(0) + '" r="2.2" fill="#222"/><text x="' + (+X_(P) + (right ? 3 : -9)) + '" y="' + (+Y_(0) - 4) + '" font-size="9" fill="#222">P</text>'; // P는 호의 바깥쪽에
     return s + "</svg>";
   }
   function r_line() { return retry(function () {

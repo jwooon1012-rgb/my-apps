@@ -745,7 +745,7 @@ window.makeG1a = function (K) {
     var expr = (c < 0 ? M : "") + FE(Math.abs(c), "x") + (d < 0 ? " " + M + " " : " + ") + FE(Math.abs(d), "y") + (e ? (e < 0 ? " " + M + " " : " + ") + (Math.abs(e) === 1 ? "" : Math.abs(e)) + "xy" : "");
     var e1 = qa(qa(qm(Q(c), x), qm(Q(d), y)), t3), e2 = qa(qa(neg(t1), t2), t3), e3 = qa(qa(t1, neg(t2)), t3);
     return mcNum("x = " + X(F(x)) + ", y = " + X(F(y)) + "일 때, " + X(expr) + "의 값은?", ans, [e1, e2, e3],
-      sfe(c, "x") + " = " + num(c) + " ÷ x = " + num(c) + " ÷ " + P(x) + " = " + F(t1) + ", " + sfe(d, "y") + " = " + F(t2) + (e ? ", " + e + "xy = " + F(t3) : "") + " → " + F(ans));
+      sfe(c, "x") + " = " + num(c) + " ÷ x = " + num(c) + " ÷ " + P(x) + " = " + F(t1) + ", " + sfe(d, "y") + " = " + F(t2) + (e ? ", " + (e === 1 ? "" : e === -1 ? M : num(e)) + "xy = " + F(t3) : "") + " → " + F(ans));
   }); }
   function e_terms() { return retry(function () {
     var A = nz(-5, 5), Bq = pick([Q(nz(-5, 5)), Q(pick([1, -1]), ri(2, 5)), Q(nz(-7, 7), ri(2, 5))]), C = nz(-9, 9), quad = pick([1, 1, 0]), mode = MODE();
@@ -873,19 +873,19 @@ window.makeG1a = function (K) {
   // 성냥개비 그림: kind 0 정사각형(3n + 1), 1 삼각형(2n + 1), 2 육각형(5n + 1)
   var PAT = [{ name: "정사각형", a: 3, b: 1 }, { name: "정삼각형", a: 2, b: 1 }, { name: "정육각형", a: 5, b: 1 }];
   function patSvg(kind) {
-    var s = '<svg class="pat" viewBox="0 0 300 52" aria-hidden="true">', x0 = 6, u = 14, st = '" stroke="#1f3a5f" stroke-width="2" stroke-linecap="round"/>';
+    var s = "", x0 = 6, u = 14, st = '" stroke="#1f3a5f" stroke-width="2" stroke-linecap="round"/>';
     var line = function (x1, y1, x2, y2) { s += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + st; };
     for (var n = 1; n <= 3; n++) {
       var y = 34;
       if (kind === 0) { for (var i = 0; i < n; i++) { line(x0 + i * u, y, x0 + (i + 1) * u, y); line(x0 + i * u, y - u, x0 + (i + 1) * u, y - u); } for (var j = 0; j <= n; j++) line(x0 + j * u, y, x0 + j * u, y - u); s += '<text x="' + (x0 + n * u / 2) + '" y="49" font-size="9" text-anchor="middle" fill="#222">[' + n + "]</text>"; x0 += n * u + 26; }
-      else if (kind === 1) { var h = u * 0.866, pts = []; for (var t = 0; t <= n; t++) pts.push(t % 2 ? [x0 + t * u / 2, y - h] : [x0 + t * u / 2, y]);
-        for (var k = 0; k < n; k++) line(pts[k][0], pts[k][1], pts[k + 1][0], pts[k + 1][1]);
-        for (var m = 0; m + 2 <= n; m++) line(pts[m][0], pts[m][1], pts[m + 2][0], pts[m + 2][1]);
-        s += '<text x="' + (x0 + n * u / 4) + '" y="49" font-size="9" text-anchor="middle" fill="#222">[' + n + "]</text>"; x0 += (n + 1) * u / 2 + 26; }
+      else if (kind === 1) { var h = u * 0.866, pts = []; for (var t = 0; t <= n + 1; t++) pts.push(t % 2 ? [x0 + t * u / 2, y - h] : [x0 + t * u / 2, y]);
+        for (var k = 0; k <= n; k++) line(pts[k][0], pts[k][1], pts[k + 1][0], pts[k + 1][1]);
+        for (var m = 0; m + 1 <= n; m++) line(pts[m][0], pts[m][1], pts[m + 2][0], pts[m + 2][1]);
+        s += '<text x="' + (x0 + (n + 1) * u / 4) + '" y="49" font-size="9" text-anchor="middle" fill="#222">[' + n + "]</text>"; x0 += (n + 1) * u / 2 + 26; }
       else { var r = 8, cy = y - 8; for (var hh = 0; hh < n; hh++) { var cx = x0 + r + hh * r * 1.732; for (var e = 0; e < 6; e++) { if (hh > 0 && e === 3) continue; var a1 = Math.PI / 6 + e * Math.PI / 3, a2 = a1 + Math.PI / 3; line(cx + r * Math.cos(a1), cy + r * Math.sin(a1), cx + r * Math.cos(a2), cy + r * Math.sin(a2)); } }
         s += '<text x="' + (x0 + r + (n - 1) * r * 0.866) + '" y="49" font-size="9" text-anchor="middle" fill="#222">[' + n + "]</text>"; x0 += 2 * r + (n - 1) * r * 1.732 + 26; }
     }
-    return s + "</svg>";
+    return '<svg class="pat" viewBox="0 0 ' + Math.round(x0 - 20) + ' 52" aria-hidden="true">' + s + "</svg>"; // 그림 너비에 맞춘 틀
   }
   function e_pattern() { return retry(function () {
     var kind = ri(0, 2), Pt = PAT[kind], n = ri(10, 30), ask = pick([0, 1]), ans = Pt.a * n + Pt.b;
@@ -981,7 +981,7 @@ window.makeG1a = function (K) {
     return sr("x = " + X(F(x)) + ", y = " + X(F(y)) + "일 때, " + X(expr) + "의 값을 구하는 과정을 쓰고 답을 구하세요.", [
       [sfe(c, "x") + "의 값을 구한 경우", sfe(c, "x") + " = " + num(c) + " ÷ x = " + num(c) + " ÷ " + P(x) + " = " + F(t1), 2],
       [sfe(d, "y") + "의 값을 구한 경우", sfe(d, "y") + " = " + num(d) + " ÷ " + P(y) + " = " + F(t2), 2],
-      ["답을 구한 경우", num(e) + "xy = " + num(e) + " × " + P(x) + " × " + P(y) + " = " + F(t3) + " → " + F(t1) + " + " + P(t2) + " + " + P(t3) + " = " + F(ans), 2]
+      ["답을 구한 경우", (e === 1 ? "" : e === -1 ? M : num(e)) + "xy = " + num(e) + " × " + P(x) + " × " + P(y) + " = " + F(t3) + " → " + F(t1) + " + " + P(t2) + " + " + P(t3) + " = " + F(ans), 2]
     ], X(F(ans)));
   }); }
   var expr = { id: "expr", name: "문자와 식",

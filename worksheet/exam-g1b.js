@@ -121,7 +121,7 @@ window.makeG1b = function (K) {
     if (q < 0) lhs = lin(p, 0) + " " + M + " " + (q === -1 ? "" : -q) + "a";
     var e1 = (r - p) * x0 / (q - 1), e2 = -aa, e3 = (p - r) * x0 / (q + 1) === -aa ? aa + 1 : (r + p) * x0 / (q + 1);
     return mcNum("x에 대한 일차방정식 " + X(lhs + " = " + rhs) + "의 해가 x = " + num(x0) + "일 때, 상수 a의 값은?", aa, [e1, e2, e3].filter(function (z) { return z === Math.round(z); }),
-      "x = " + num(x0) + jo(x0, "을") + " 대입하면 " + num(p * x0) + (q < 0 ? " " + M + " " + (q === -1 ? "" : -q) : " + " + (q === 1 ? "" : q)) + "a = " + num(r * x0) + " " + M + " a → " + (q + 1 === 1 ? "" : q + 1 === -1 ? M : q + 1) + "a = " + num((r - p) * x0) + " → a = " + num(aa), { ok: OK.int });
+      "x = " + num(x0) + jo(x0, "을") + " 대입하면 " + num(p * x0) + (q < 0 ? " " + M + " " + (q === -1 ? "" : -q) : " + " + (q === 1 ? "" : q)) + "a = " + num(r * x0) + " " + M + " a → " + (q + 1 === 1 ? "" : q + 1 === -1 ? M : num(q + 1)) + "a = " + num((r - p) * x0) + " → a = " + num(aa), { ok: OK.int });
   }); }
   function l_same() { return retry(function () {
     var x0 = nz(-6, 6), a1 = nz(-5, 5), c1 = nz(-5, 5), b1 = nz(-9, 9); if (a1 === c1) return null; var d1 = (a1 - c1) * x0 + b1; if (Math.abs(d1) > 30) return null;
