@@ -350,7 +350,8 @@ window.makeExamCore = function (H) {
     });
     // 배점: 기본(18 + 5)은 객관식 70점(0.1점 단위), 서술형 30점(1점 단위).
     // 문항 수를 바꾸면 한 문항 무게(객관식 3.9, 서술형 6)에 맞춰 100점을 나눠요. 서술형은 한 문항에 3점 이상.
-    var mcTot = !nMC ? 0 : !nSR ? 100 : Math.min(100 - 3 * nSR, Math.round(100 * nMC * 3.9 / (nMC * 3.9 + nSR * 6))), srTot = 100 - mcTot, wM = { 1: 34, 2: 39, 3: 45 }, sumW = outMC.reduce(function (s, it) { return s + wM[it.d]; }, 0);
+    var minS = srs.map(function (it) { return Math.max(3, it.steps.length); }), minTot = minS.reduce(function (a, b) { return a + b; }, 0);
+    var mcTot = !nMC ? 0 : !nSR ? 100 : Math.min(100 - minTot, Math.round(100 * nMC * 3.9 / (nMC * 3.9 + nSR * 6))), srTot = 100 - mcTot, wM = { 1: 34, 2: 39, 3: 45 }, sumW = outMC.reduce(function (s, it) { return s + wM[it.d]; }, 0);
     outMC.forEach(function (it) { it.p10 = Math.round(wM[it.d] * mcTot * 10 / sumW); });
     var diff = mcTot * 10 - outMC.reduce(function (s, it) { return s + it.p10; }, 0);
     var byD = outMC.slice().sort(function (a, b) { return b.d - a.d; });
@@ -359,6 +360,11 @@ window.makeExamCore = function (H) {
     var wS = { 1: 5, 2: 6, 3: 7 }, sumS = srs.reduce(function (s, it) { return s + wS[it.d]; }, 0);
     var raw = srs.map(function (it) { return wS[it.d] * srTot / sumS; }), pts = raw.map(Math.floor), left = (nSR ? srTot : 0) - pts.reduce(function (a, b) { return a + b; }, 0);
     raw.map(function (v, i) { return [v - Math.floor(v), i]; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, left).forEach(function (x) { pts[x[1]]++; });
+    // 단계마다 1점 이상 주려면 문항 점수가 단계 수보다 커야 해요: 모자라면 여유 있는 문항에서 옮겨 와요
+    for (var gi = 0; gi < srs.length; gi++) while (pts[gi] < srs[gi].steps.length) {
+      var dn = -1; for (var gj = 0; gj < srs.length; gj++) if (pts[gj] > minS[gj] && (dn < 0 || pts[gj] - minS[gj] > pts[dn] - minS[dn])) dn = gj;
+      if (dn < 0) break; pts[dn]--; pts[gi]++;
+    }
     var outSR = srs.map(function (it, i) {
       var P_ = pts[i], ws = it.steps.map(function (s) { return s[2] || 1; }), tw = ws.reduce(function (a, b) { return a + b; }, 0);
       var rr = ws.map(function (w) { return w * P_ / tw; }), sp = rr.map(function (v) { return Math.max(1, Math.floor(v)); }), lf = P_ - sp.reduce(function (a, b) { return a + b; }, 0);

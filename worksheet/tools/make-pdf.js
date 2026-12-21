@@ -9,8 +9,11 @@
 // 모의고사 (기본은 학교 시험처럼 객관식 18 + 서술형 5, 100점, 45분):
 //   { "class": "중2A", "type": "모의고사", "range": "연립방정식, 일차함수", "who": "", "mc": 18, "sr": 5 }
 //   mc: 객관식 문항 수 0~30, sr: 서술형 문항 수 0~10 (비우면 18, 5). 시험 시간과 배점(100점)은 문항 수에 맞춰 바뀌어요.
-//   range: 중2 단원 1~5개를 쉼표로 (유리수와 순환소수, 식의 계산, 일차부등식, 연립방정식, 일차함수)
-//   결과: <반>_모의고사_<범위>.pdf (문제지 + OMR 답안지), <반>_모의고사_<범위>_정답해설.pdf (선생님용)
+//   range: 한 학년의 단원 1~5개를 쉼표로 (학년이 섞이면 안 돼요)
+//     중1: 소인수분해, 정수와 유리수, 문자와 식, 일차방정식, 좌표평면과 그래프
+//     중2: 유리수와 순환소수, 식의 계산, 일차부등식, 연립방정식, 일차함수
+//     중3: 제곱근과 실수, 다항식의 곱셈, 인수분해, 이차방정식, 이차함수
+//   결과: <반>_중<학년>_모의고사_<범위>.pdf (문제지 + OMR 답안지), <반>_중<학년>_모의고사_<범위>_정답해설.pdf (선생님용)
 function LEVEL(v) { v = String(v == null ? "" : v).trim(); var i = ["기본", "실전", "도전"].indexOf(v); if (i >= 0) return i; return [1, 2].includes(+v) ? +v : 0; }
 const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path");
@@ -44,13 +47,27 @@ function findUnit(u) { return UNITS.find(x => x.names.some(n => norm(n) === norm
 const EXAM = "file://" + path.resolve(__dirname, "..", "exam.html");
 // 모의고사 단원 이름 → id (활용 단원 이름도 같은 단원으로 받아요)
 const EXAM_TOPICS = [
-  { id: "dec", name: "유리수와 순환소수", names: ["유리수와 순환소수", "순환소수", "유한소수", "유리수", "decimal", "dec"] },
-  { id: "calc", name: "식의 계산", names: ["식의 계산", "지수법칙", "단항식의 계산", "다항식의 계산", "단항식", "calc", "expo"] },
-  { id: "ineq", name: "일차부등식", names: ["일차부등식", "일차부등식의 활용", "부등식", "ineq", "ineqw"] },
-  { id: "sys", name: "연립방정식", names: ["연립방정식", "연립방정식의 활용", "연립일차방정식", "sys", "sysw"] },
-  { id: "func", name: "일차함수", names: ["일차함수", "일차함수의 기울기", "일차함수의 활용", "일차함수와 일차방정식", "일차함수의 그래프", "slope", "slopew", "func"] }
+  // 중1
+  { g: 1, id: "prime", name: "소인수분해", names: ["소인수분해", "소인수 분해", "최대공약수와 최소공배수", "최대공약수", "최소공배수", "prime"] },
+  { g: 1, id: "intq", name: "정수와 유리수", names: ["정수와 유리수", "정수와 유리수의 계산", "정수의 계산", "정수", "intq", "int"] },
+  { g: 1, id: "expr", name: "문자와 식", names: ["문자와 식", "문자와식", "일차식의 계산", "일차식", "expr"] },
+  { g: 1, id: "lineq", name: "일차방정식", names: ["일차방정식", "일차방정식의 활용", "일차방정식 풀기", "lineq", "lineqw"] },
+  { g: 1, id: "coord", name: "좌표평면과 그래프", names: ["좌표평면과 그래프", "좌표평면", "좌표와 그래프", "그래프", "정비례와 반비례", "정비례", "반비례", "coord", "prop"] },
+  // 중2
+  { g: 2, id: "dec", name: "유리수와 순환소수", names: ["유리수와 순환소수", "순환소수", "유한소수", "유리수", "decimal", "dec"] },
+  { g: 2, id: "calc", name: "식의 계산", names: ["식의 계산", "지수법칙", "단항식의 계산", "다항식의 계산", "단항식", "calc", "expo"] },
+  { g: 2, id: "ineq", name: "일차부등식", names: ["일차부등식", "일차부등식의 활용", "부등식", "ineq", "ineqw"] },
+  { g: 2, id: "sys", name: "연립방정식", names: ["연립방정식", "연립방정식의 활용", "연립일차방정식", "sys", "sysw"] },
+  { g: 2, id: "func", name: "일차함수", names: ["일차함수", "일차함수의 기울기", "일차함수의 활용", "일차함수와 일차방정식", "일차함수의 그래프", "slope", "slopew", "func"] },
+  // 중3
+  { g: 3, id: "sqrt", name: "제곱근과 실수", names: ["제곱근과 실수", "제곱근", "제곱근과 근호의 계산", "근호의 계산", "근호를 포함한 식의 계산", "실수", "무리수", "sqrt"] },
+  { g: 3, id: "mult", name: "다항식의 곱셈", names: ["다항식의 곱셈", "곱셈 공식", "곱셈공식", "mult"] },
+  { g: 3, id: "factor", name: "인수분해", names: ["인수분해", "다항식의 인수분해", "factor"] },
+  { g: 3, id: "quad", name: "이차방정식", names: ["이차방정식", "이차방정식의 활용", "이차방정식 풀기", "quad", "quadw"] },
+  { g: 3, id: "parab", name: "이차함수", names: ["이차함수", "이차함수의 그래프", "이차함수와 그래프", "포물선", "parab"] }
 ];
-function findExamTopic(u) { return EXAM_TOPICS.find(x => x.names.some(n => norm(n) === norm(u))); }
+// "중3 인수분해", "(중1) 일차방정식"처럼 앞에 학년을 붙여 적어도 받아요
+function findExamTopic(u) { const v = norm(u).replace(/^[(\[]?중?[123](학년)?[)\]]?[-:.]?/, ""); return EXAM_TOPICS.find(x => x.names.some(n => norm(n) === v)); }
 const isExam = j => /모의고사|시험/.test(String(j.type || "")) || (j.range && !j.unit);
 const safe = s => String(s).replace(/[\\/:*?"<>|\s]+/g, "_");
 
@@ -90,6 +107,13 @@ async function makeExam(b, j, out) {
     console.log("!! " + error);
     return { ...j, ok: false, error };
   }
+  const grades = [...new Set(found.map(t => t.g))];
+  if (grades.length > 1) {
+    const error = "모의고사 범위는 한 학년 안에서만 골라 주세요: " + found.map(t => "중" + t.g + " " + t.name).join(", ");
+    console.log("!! " + error);
+    return { ...j, ok: false, error };
+  }
+  const grade = grades[0];
   const topics = EXAM_TOPICS.filter(t => found.includes(t)); // 교과서 순서로
   // 문항 수: 비어 있으면 기본(18, 5). "12", 12, "12문항" 모두 받아요.
   const cnt = (v, d, max, what) => { const t = String(v == null ? "" : v).trim(); if (!t) return d; const n = parseInt(t, 10); if (isNaN(n) || n < 0 || n > max) throw new Error(what + " 문항 수는 0~" + max + " 사이로 적어 주세요: " + t); return n; };
@@ -99,7 +123,7 @@ async function makeExam(b, j, out) {
   const dflt = nMC === 18 && nSR === 5;
   const seed = 1000 + Math.floor(Math.random() * 9000);
   const base = "range=" + topics.map(t => t.id).join(",") + "&seed=" + seed + (j.who ? "&who=" + encodeURIComponent(j.who) : "") + (j.class ? "&cls=" + encodeURIComponent(j.class) : "") + (dflt ? "" : "&mc=" + nMC + "&sr=" + nSR);
-  const name = safe((j.class ? j.class + "_" : "") + (j.who ? j.who + "_" : "") + "모의고사_" + topics.map(t => t.name).join("+") + (dflt ? "" : "_객관식" + nMC + "+서술형" + nSR));
+  const name = safe((j.class ? j.class + "_" : "") + (j.who ? j.who + "_" : "") + "중" + grade + "_모의고사_" + topics.map(t => t.name).join("+") + (dflt ? "" : "_객관식" + nMC + "+서술형" + nSR));
   const files = [];
   let info = null;
   for (const [suffix, opt] of [["", "&sheet=1&ans=0"], ["_정답해설", "&sheet=0&ans=1"]]) {
@@ -117,5 +141,5 @@ async function makeExam(b, j, out) {
   }
   const ok = info && info.mc === nMC && info.sr === nSR && !info.over && !info.errors;
   console.log((ok ? "OK " : "?? ") + files.join(" , ") + " (모의고사 #" + seed + ")");
-  return { ...j, ok, type: "모의고사", file: files[0], answerFile: files[1], range: topics.map(t => t.name).join(", "), seed, mc: nMC, sr: nSR, problems: info ? info.mc + info.sr : 0, pages: info ? info.pages : 0 };
+  return { ...j, ok, type: "모의고사", grade: "중" + grade, file: files[0], answerFile: files[1], range: topics.map(t => t.name).join(", "), seed, mc: nMC, sr: nSR, problems: info ? info.mc + info.sr : 0, pages: info ? info.pages : 0 };
 }

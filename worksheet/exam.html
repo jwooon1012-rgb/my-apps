@@ -113,6 +113,11 @@
   .nlq svg { width: 48mm; height: auto; }
   .plq svg { width: 32mm; height: auto; }
   .nlw svg { width: 34mm; height: auto; vertical-align: middle; }
+  .plq.wide svg { width: 58mm; }
+  .patq { display: block; text-align: center; margin: 1.4mm 0 .4mm; }
+  .patq svg { height: 15mm; width: auto; max-width: 100%; }
+  svg.nl2 { width: 44mm; height: auto; }
+  .rt { display: inline-block; border-top: .8px solid currentColor; line-height: 1.05; padding: .02em .06em 0 0; margin-left: -.2em; } /* 제곱근 기호 위의 줄 (√ 끝에 이어지게) */
   .chs .nlw svg { width: 100%; max-width: 34mm; }
 
   /* 답안지 */
@@ -170,6 +175,7 @@
   <h1>실전 모의고사 만들기</h1>
   <p class="hint" style="margin:-6px 0 12px"><a href="index.html" style="color:var(--accent);font-weight:600">← 한 단원씩 연습하는 보충 문제지 만들기</a></p>
   <div class="panel">
+    <div class="field"><span>학년</span><div class="topics" id="grade"></div></div>
     <div class="field"><span>시험 범위 (여러 개 고를 수 있어요)</span><div class="topics" id="topics"></div></div>
     <div class="two">
       <label class="field"><span>반 (선택)</span><input type="text" id="cls" maxlength="12" placeholder="예: 중2A"></label>
@@ -197,6 +203,10 @@
 <script src="exam-core.js"></script>
 <script src="exam-g2a.js"></script>
 <script src="exam-g2b.js"></script>
+<script src="exam-g1a.js"></script>
+<script src="exam-g1b.js"></script>
+<script src="exam-g3a.js"></script>
+<script src="exam-g3b.js"></script>
 <script>
 (function () {
   "use strict";
@@ -222,9 +232,13 @@
 
   var CORE = window.makeExamCore({ ri: ri, nz: nz, pick: pick, num: num, poly: poly, gcd: gcd });
   var A = window.makeG2a(CORE.K), B = window.makeG2b(CORE.K);
-  // 중2 단원 (교과서 순서)
-  var TOPICS = [A.dec, A.calc, B.ineq, B.sys, B.func];
-  var byId = {}; TOPICS.forEach(function (t) { byId[t.id] = t; });
+  var A1 = window.makeG1a(CORE.K), B1 = window.makeG1b(CORE.K), A3 = window.makeG3a(CORE.K), B3 = window.makeG3b(CORE.K);
+  // 학년별 단원 (교과서 순서)
+  var GRADES = { 1: [A1.prime, A1.intq, A1.expr, B1.lineq, B1.coord], 2: [A.dec, A.calc, B.ineq, B.sys, B.func], 3: [A3.sqrt, A3.mult, B3.factor, B3.quad, B3.parab] };
+  var DEFR = { 1: ["lineq", "coord"], 2: ["sys", "func"], 3: ["factor", "quad"] };
+  var byId = {}, gradeOf = {};
+  [1, 2, 3].forEach(function (g) { GRADES[g].forEach(function (t) { byId[t.id] = t; gradeOf[t.id] = g; }); });
+  var TOPICS = GRADES[2];
   var NUMS = ["①", "②", "③", "④", "⑤"], DIFF = ["", "하", "중", "상"];
 
   var $ = function (id) { return document.getElementById(id); };
@@ -232,14 +246,17 @@
   function el(html) { var d = document.createElement("div"); d.innerHTML = html.trim(); return d.firstChild; }
 
   /* ---------- 설정 (주소의 # 뒤에 저장) ---------- */
-  var st = { range: ["sys", "func"], seed: 0, who: "", cls: "", sheet: 1, ans: 1, mc: 18, sr: 5 };
+  var st = { grade: 2, range: ["sys", "func"], seed: 0, who: "", cls: "", sheet: 1, ans: 1, mc: 18, sr: 5 };
   var MAXMC = 30, MAXSR = 10;
   function clampN(v, lo, hi, d) { v = parseInt(v, 10); return isNaN(v) ? d : Math.max(lo, Math.min(hi, v)); }
   // 시험 시간: 객관식 한 문항 1.7분, 서술형 3분쯤으로 어림해 5분 단위로 (18 + 5 → 45분)
   function minutes(nm, ns) { return Math.max(10, Math.round((nm * 1.7 + ns * 3) / 5) * 5); }
   function readHash() {
     var h = {}; location.hash.slice(1).split("&").forEach(function (kv) { var i = kv.indexOf("="); if (i > 0) h[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
-    if (h.range) { var r = h.range.split(",").filter(function (x) { return byId[x]; }); if (r.length) st.range = r; }
+    // 학년은 시험 범위로 알아내요 (한 시험지에는 한 학년 단원만)
+    if (h.range) { var r = h.range.split(",").filter(function (x) { return byId[x]; }); if (r.length) { var g = gradeOf[r[0]]; st.range = r.filter(function (x) { return gradeOf[x] === g; }); } }
+    else if (+h.g >= 1 && +h.g <= 3) st.range = DEFR[+h.g].slice();
+    st.grade = gradeOf[st.range[0]]; TOPICS = GRADES[st.grade];
     st.seed = +h.seed > 0 ? +h.seed : 0;
     if (h.who !== undefined) st.who = h.who;
     if (h.cls !== undefined) st.cls = h.cls;
@@ -302,7 +319,8 @@
     var chs = qb.querySelector(".chs"); if (!chs) return;
     chs.className = "chs m";
     var W = chs.clientWidth, mx = 0;
-    Array.prototype.forEach.call(chs.children, function (c) { mx = Math.max(mx, c.getBoundingClientRect().width); });
+    // 잴 때는 줄 모양(inline-block)이라 번호와 보기 사이 간격(1mm)이 빠져 있어서 더해 줘요
+    Array.prototype.forEach.call(chs.children, function (c) { mx = Math.max(mx, c.getBoundingClientRect().width + 4); });
     var gap = 9.5; // 2.5mm
     var n = chs.dataset.wide ? (2 * mx + gap <= W ? 2 : 1) : 5 * mx + 4 * gap <= W ? 5 : 3 * mx + 2 * gap <= W ? 3 : 2 * mx + gap <= W ? 2 : 1;
     chs.className = "chs c" + n;
@@ -311,11 +329,16 @@
   // "1 cm"처럼 수와 단위가 줄 끝에서 갈라지지 않게
   // 위첨자 숫자(²)는 글꼴마다 모양이 달라서 <sup>으로 바꿔 써요 (그림 안은 그대로)
   var SUPC = "⁰¹²³⁴⁵⁶⁷⁸⁹";
-  function supify(h) { return h.split(/(<svg[\s\S]*?<\/svg>)/).map(function (part, i) { return i % 2 ? part : part.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, function (r) { return "<sup>" + r.split("").map(function (c) { return SUPC.indexOf(c); }).join("") + "</sup>"; }); }).join(""); }
-  function glue(h) { return supify(String(h).replace(/(\d) (?=(cm|km|m|g|kg|L|mL|%)(?![a-zA-Z]))/g, "$1&nbsp;")); }
+  // 그림(svg) 안은 건드리지 않아요 (그림의 path 글자 "12 L34"가 깨지지 않게)
+  function glue(h) {
+    return String(h).split(/(<svg[\s\S]*?<\/svg>)/).map(function (part, i) {
+      if (i % 2) return part;
+      return part.replace(/(\d) (?=(cm|km|m|g|kg|L|mL|%)(?![a-zA-Z]))/g, "$1&nbsp;").replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, function (r) { return "<sup>" + r.split("").map(function (c) { return SUPC.indexOf(c); }).join("") + "</sup>"; });
+    }).join("");
+  }
   // 그림·보기 상자가 있으면 배점을 문장 끝(그림 앞)에 붙여요
   function withPts(q, pt) {
-    var m = /(<br>)?<span class="(nlq|plq)"|<div class="bogi"/.exec(q);
+    var m = /(<br>)?<span class="(nlq|plq)( wide)?"|<div class="bogi"/.exec(q);
     return m ? q.slice(0, m.index) + pt + q.slice(m.index) : q + pt;
   }
   function ptsStr(p) { return (Math.round(p * 10) / 10).toFixed(1).replace(/\.0$/, "") + "점"; }
@@ -333,7 +356,7 @@
     var firstHead = function () {
       return '<div class="head">' +
         '<div class="top"><span>또박이 공부방</span><span>제한 시간 ' + minutes(nMC, nSR) + '분</span></div>' +
-        '<div class="ttl"><b>2학년 수학 실전 모의고사</b><small>시험 범위: ' + esc(rangeNames(ex)) + "</small></div>" +
+        '<div class="ttl"><b>' + st.grade + '학년 수학 실전 모의고사</b><small>시험 범위: ' + esc(rangeNames(ex)) + "</small></div>" +
         '<table><tr><th>반</th><td class="fill">' + cls + '</td><th>번호</th><td></td><th>이름</th><td class="fill" colspan="2">' + who + '</td><th>점수</th><td></td></tr></table>' +
         '<div class="rules"><ol>' +
         "<li>" + (nMC && nSR ? "선택형 " + nMC + "문항(" + mcTot + "점), 서술형 " + nSR + "문항(" + srTot + "점)으로 모두 " + (nMC + nSR) + "문항, " : nMC ? "선택형 " + nMC + "문항, " : "서술형 " + nSR + "문항, ") + "100점 만점입니다.</li>" +
@@ -341,8 +364,8 @@
         (nSR ? "<li>서술형은 <b>풀이 과정과 답</b>을 모두 쓰세요. 풀이 과정에 따라 부분 점수가 있습니다.</li>" : "") +
         "<li>문항마다 배점이 [ ] 안에 있습니다.</li></ol></div></div>";
     };
-    var pageHead = function () { return '<div class="pagehead"><span>2학년 수학 실전 모의고사</span><span>' + esc(rangeNames(ex)) + "</span></div>"; };
-    var P = new Paginator(root, { firstHead: firstHead, head: pageHead, footL: "2학년 수학", footR: footR });
+    var pageHead = function () { return '<div class="pagehead"><span>' + st.grade + '학년 수학 실전 모의고사</span><span>' + esc(rangeNames(ex)) + "</span></div>"; };
+    var P = new Paginator(root, { firstHead: firstHead, head: pageHead, footL: st.grade + "학년 수학", footR: footR });
     if (nMC) P.add(el('<div class="sec">선택형 <small>(' + nMC + "문항 · " + mcTot + "점)</small></div>"));
     ex.mc.forEach(function (q, i) {
       var wide = q.wide || q.ch.some(function (c) { return /<svg|class="bogi"/.test(c); });
@@ -377,13 +400,13 @@
         (nSR ? '<table class="score"><tr><th rowspan="2">서술형</th>' + ex.sr.map(function (q, i) { return "<th>" + (i + 1) + " (" + q.pts + "점)</th>"; }).join("") + "</tr><tr>" + ex.sr.map(function () { return "<td></td>"; }).join("") + "</tr></table>" +
         '<table class="score"><tr><th>선택형 (' + mcTot + '점)</th><th>서술형 (' + srTot + '점)</th><th>합계 (100점)</th></tr><tr><td></td><td></td><td></td></tr></table>' : "") + "</div>"));
       sp.appendChild(el('<div style="flex:1"></div>'));
-      sp.appendChild(el('<div class="foot"><span>2학년 수학 실전 모의고사</span><b>답안지</b><span>' + footR + "</span></div>"));
+      sp.appendChild(el('<div class="foot"><span>' + st.grade + '학년 수학 실전 모의고사</span><b>답안지</b><span>' + footR + "</span></div>"));
       root.appendChild(sp);
     }
 
     /* 3) 정답·해설 */
     if (st.ans) {
-      var ansHead = function () { return '<div class="pagehead"><span>정답 및 해설 · 2학년 수학 실전 모의고사</span><span>' + footR + "</span></div>"; };
+      var ansHead = function () { return '<div class="pagehead"><span>정답 및 해설 · ' + st.grade + '학년 수학 실전 모의고사</span><span>' + footR + "</span></div>"; };
       var S = new Paginator(root, { firstHead: function () {
         var cells = "", head = "";
         var quick = '<table class="quick">';
@@ -430,13 +453,20 @@
 
   /* ---------- 조작판 ---------- */
   function newSeed() { st.seed = 1000 + Math.floor(Math.random() * 9000); }
+  function drawGrade() {
+    $("grade").innerHTML = [1, 2, 3].map(function (g) { return '<label><input type="radio" name="grade" value="' + g + '"' + (g === st.grade ? " checked" : "") + "> 중" + g + "</label>"; }).join("");
+  }
   function drawTopics() {
     $("topics").innerHTML = TOPICS.map(function (t) { return '<label><input type="checkbox" value="' + t.id + '"' + (st.range.indexOf(t.id) >= 0 ? " checked" : "") + "> " + esc(t.name) + "</label>"; }).join("");
   }
   function go() { writeHash(); render(); }
   readHash();
   if (!st.seed) newSeed();
-  drawTopics();
+  drawGrade(); drawTopics();
+  $("grade").addEventListener("change", function () {
+    var g = +document.querySelector('#grade input:checked').value; if (g === st.grade) return;
+    st.grade = g; TOPICS = GRADES[g]; st.range = DEFR[g].slice(); drawTopics(); newSeed(); go();
+  });
   function opts(max, v) { var o = ""; for (var i = 0; i <= max; i++) o += '<option value="' + i + '"' + (i === v ? " selected" : "") + ">" + i + "문항" + (i === (max === MAXMC ? 18 : 5) ? " (기본)" : "") + "</option>"; return o; }
   $("nmc").innerHTML = opts(MAXMC, st.mc); $("nsr").innerHTML = opts(MAXSR, st.sr);
   function setN() {
