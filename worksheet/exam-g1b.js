@@ -64,7 +64,7 @@ window.makeG1b = function (K) {
     return mcTF("다음 중 x에 대한 일차방정식" + (yes ? "인 것은?" : "이 아닌 것은?"), yes ? "옳은" : "옳지 않은", Y, N, "모든 항을 좌변으로 옮겨 정리했을 때 (일차식) = 0 꼴이면 일차방정식이에요.", { all: true });
   }); }
   function l_trans() { return retry(function () {
-    var a = ri(2, 9), b = ri(2, 9), c = ri(2, 9), d = ri(2, 9), mode = MODE(); if (a === b || c === d) return null;
+    var a = ri(2, 9), b = ri(2, 9), c = ri(2, 9), d = ri(2, 9), mode = MODE(); if (a === b || c === d || a === d || b === c) return null;
     var items = [
       { t: X("x " + M + " " + a + " = " + b + " → x = " + b + " + " + a), ok: 1, w: "", g: 1 }, { t: X("x " + M + " " + a + " = " + b + " → x = " + b + " " + M + " " + a), ok: 0, w: X("x = " + b + " + " + a), g: 1 },
       { t: X(c + "x = x + " + d + " → " + c + "x " + M + " x = " + d), ok: 1, w: "", g: 2 }, { t: X(c + "x = " + d + " " + M + " x → " + c + "x " + M + " x = " + d), ok: 0, w: X(c + "x + x = " + d), g: 2 },
@@ -140,7 +140,7 @@ window.makeG1b = function (K) {
       "우변을 정리하면 " + lin(p * r, p * q) + "이므로 a = " + num(A) + ", " + M + "b = " + num(p * q) + " → b = " + num(B) + " → " + ask + " = " + num(v(A, B)), { ok: OK.int });
   }); }
   function l_ratio() { return retry(function () {
-    var x = nz(-6, 9), p = ri(2, 7), q = ri(2, 7), a = nz(-6, 6), b = ri(1, 4); if (p === q) return null;
+    var x = nz(-6, 9), p = ri(2, 7), q = ri(2, 7), a = nz(-6, 6), b = ri(1, 4); if (p === q || q === p * b) return null;
     // (x + a) : p = (bx + c) : q → q(x + a) = p(bx + c)
     var cnum = q * (x + a) - p * b * x; if (cnum % p) return null; var c = cnum / p; if (!c) return null;
     var e1 = Q(p * c - q * a, q - p * b), e2 = Q(q * c - p * a, p - q * b);
@@ -258,7 +258,7 @@ window.makeG1b = function (K) {
   function ls_share() { return retry(function () {
     var n = ri(6, 30), a = ri(3, 7), b = a + ri(1, 3), r1 = ri(1, 9), short = (b - a) * n - r1; if (short <= 0 || short > 25) return null;
     var tot = a * n + r1, it = pick([["사탕", "개"], ["공책", "권"], ["색종이", "장"]]);
-    return sr("학생들에게 " + joN(it[0], "을") + " 나누어 주는데 한 학생에게 " + a + it[1] + "씩 주면 " + r1 + it[1] + "이 남고, " + b + it[1] + "씩 주면 " + short + it[1] + "이 부족하다. 학생 수와 " + it[0] + "의 개수를 각각 구하는 과정을 쓰고 답을 구하세요.", [
+    return sr("학생들에게 " + joN(it[0], "을") + " 나누어 주는데 한 학생에게 " + a + it[1] + "씩 주면 " + r1 + joN(it[1], "이") + " 남고, " + b + it[1] + "씩 주면 " + short + joN(it[1], "이") + " 부족하다. 학생 수와 " + it[0] + "의 개수를 각각 구하는 과정을 쓰고 답을 구하세요.", [
       ["방정식을 세운 경우", "학생 수를 x명이라 하면 " + a + "x + " + r1 + " = " + b + "x " + M + " " + short, 3],
       ["학생 수를 구한 경우", poly([[a - b, "x"]]) + " = " + num(-short - r1) + " → x = " + n, 2],
       [it[0] + "의 개수를 구한 경우", a + " × " + n + " + " + r1 + " = " + tot + "(" + it[1] + ")", 1]
@@ -401,7 +401,7 @@ window.makeG1b = function (K) {
     var ans = [stay, D / t3, tot][ask]; if (ask === 1 && D % t3) return null;
     var errs = [[t1 + stay, t1, stay + 5, tot], [D / t1 === Math.round(D / t1) ? D / t1 : ans + 10, D / tot === Math.round(D / tot) ? D / tot : ans - 10, ans + 20, ans * 2], [tot - stay, t1 + stay, tot + 5, tot - 5]][ask];
     return mcNum(joN(nm, "은") + " 집에서 출발하여 " + place + "에 다녀왔다. 다음 그래프는 " + joN(nm, "이") + " 집을 출발한 지 x분 후 집으로부터 떨어진 거리를 y m라 할 때, x와 y 사이의 관계를 나타낸 것이다. " + joN(nm, "이") + " " + (ask === 0 ? place + "에 " : "") + qs_ + '<span class="plq wide">' + storySvg(seg, tot, D, "x(분)", "y(m)") + "</span>",
-      ans, errs, ["그래프가 수평인 구간(" + t1 + "분 ~ " + (t1 + stay) + "분)이 머문 시간 → " + stay + "분", "돌아올 때 " + t3 + "분 동안 " + D + " m를 이동 → 분속 " + D / t3 + " m", "y = 0이 다시 되는 때가 " + tot + "분"][ask], { ok: OK.nat, u: ask === 1 ? " m" : "분", pre: ask === 1 ? "분속 " : "" });
+      ans, errs, ["그래프가 수평인 구간(" + t1 + "분 ~ " + (t1 + stay) + "분)이 머문 시간 → " + stay + "분", "돌아올 때 " + t3 + "분 동안 " + D + " m를 이동 → 분속 " + D / t3 + " m", "y = 0이 다시 되는 때가 " + tot + "분"][ask], { ok: OK.nat, u: ask === 1 ? " m" : "분", pre: ask === 1 ? "분속 " : "", near: function (A) { var st = ask === 1 ? 10 : 5; return [Q(A[0] + st), Q(A[0] - st), Q(A[0] + 2 * st), Q(A[0] + 3 * st)]; } });
   }); }
   function c_prop() { return retry(function () {
     var k = ri(2, 9), j = ri(2, 6), want = pick(["정비례", "반비례"]), PR = [], IN = [], OT = [];
