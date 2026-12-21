@@ -29,7 +29,7 @@
 
       { name: "소수와 합성수", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "ding"]]; },
         sub: ["소수: 약수가 1과 자기 자신뿐", "합성수: 약수 3개 이상, 1은 둘 다 아님"],
-        say: ["약수가 일과 자기 자신, 딱 두 개뿐인 수를 소수라고 해. 이, 삼, 오, 칠, 십일 같은 수야.", "약수가 세 개 이상인 수는 합성수. 사, 육, 팔, 구 같은 수지.", "그리고 일은 약수가 하나뿐이라서, 소수도 합성수도 아니야!"],
+        say: ["약수가 1과 자기 자신뿐인 수가 소수야. 이, 삼, 오, 칠, 십일 같은 수지.", "약수가 세 개 이상이면 합성수.", "일은 약수가 하나뿐이라 소수도 합성수도 아니야!"],
         draw: function (t, S) {
           var c = S.c, s = "";
           for (var n = 1; n <= 12; n++) {
@@ -48,7 +48,7 @@
 
       { name: "거듭제곱", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "ding"], [c[2] + .3, "pop"]]; },
         sub: ["같은 수를 여러 번 곱하면 거듭제곱", "2 × 2 × 2 = 2³  (밑 2, 지수 3)"],
-        say: ["같은 수를 여러 번 곱할 때는 거듭제곱으로 짧게 써.", "이를 세 번 곱하면 이의 세제곱. 아래의 이를 밑, 오른쪽 위의 삼을 지수라고 해.", "삼을 네 번 곱하면 삼의 네제곱이야."],
+        say: ["같은 수를 여러 번 곱하면 거듭제곱으로 짧게 써.", "이를 세 번 곱하면 이의 세제곱. 아래 이는 밑, 위의 삼은 지수야.", "삼을 네 번 곱하면 삼의 네제곱."],
         draw: function (t, S) {
           var c = S.c;
           var a = T.steps(t, [{ s: "2 × 2 × 2", at: c[0] + .3, y: 210, size: 54, w: 900 }]);
@@ -60,17 +60,17 @@
           return a + br + T.down(270, 318, t, c[1] + .1) + pw + lb + ex + T.mascot(452, 688, .56, t, { talk: S.talk(t), point: t > c[1] && t < c[2], tilt: -6 });
         } },
 
-      { name: "소인수분해", sfx: function (S) { var c = S.c; return [[c[0] + .4, "pop"], [c[1] + .3, "swish"], [c[1] + 1.9, "swish"], [c[1] + 3.5, "swish"], [c[2] + 1.4, "ding"]]; },
+      { name: "소인수분해", sfx: function (S) { var c = S.c; return [[c[0] + .4, "pop"], [c[1] + .3, "swish"], [c[1] + 1.4, "swish"], [c[1] + 2.5, "swish"], [c[2] + 1.4, "ding"]]; },
         sub: ["작은 소수부터 차례로 나누어요", "60 = 2² × 3 × 5"],
-        say: ["자연수를 소수들만의 곱으로 나타내는 걸 소인수분해라고 해. 육십을 해 볼게.", "작은 소수부터 나눠. 육십 나누기 이는 삼십, 삼십 나누기 이는 십오, 십오 나누기 삼은 오.", "오는 소수니까 여기서 멈춰! 나눈 수를 모두 곱하면, 육십은 이의 제곱 곱하기 삼 곱하기 오야."],
+        say: ["소수들만의 곱으로 나타내는 게 소인수분해야. 육십으로 해 볼게.", "작은 소수부터 나눠. 이로, 또 이로, 그다음 삼으로 나누면 오가 남아.", "그래서 육십은 이의 제곱 곱하기 삼 곱하기 오!"],
         draw: function (t, S) {
           var c = S.c, X = 170, rows = [[60, 2], [30, 2], [15, 3], [5, 0]], s = "";
           rows.forEach(function (r, i) {
-            var y = 190 + i * 72, at = i === 0 ? c[0] + .4 : c[1] + .3 + (i - 1) * 1.6, p = prog(t, at, at + .5);
+            var y = 190 + i * 72, at = i === 0 ? c[0] + .4 : c[1] + .3 + (i - 1) * 1.1, p = prog(t, at, at + .5);
             if (p <= 0) return;
             s += g(txt(X + 24, y, String(r[0]), { size: 44, w: 900, fill: i === 3 ? C.red : C.navy2 }), "translate(0 " + (1 - ease(p)) * 14 + ")", p);
             if (r[1]) {
-              var q = prog(t, c[1] + .3 + i * 1.6 - .2, c[1] + .3 + i * 1.6 + .3);
+              var q = prog(t, c[1] + .3 + i * 1.1 - .2, c[1] + .3 + i * 1.1 + .3);
               s += g(txt(X - 6, y, String(r[1]), { size: 40, w: 900, anchor: "end", fill: C.blue }) +
                 '<path d="M' + X + " " + (y - 42) + " L" + X + " " + (y + 16) + " L" + (X + 130) + " " + (y + 16) + '" fill="none" stroke="' + C.navy2 + '" stroke-width="3.5" stroke-linecap="round"/>', "", q);
             }
@@ -81,29 +81,27 @@
           return s + rg + note + res(470, "60 = 2^{2} × 3 × 5", prog(t, c[2] + 1.4, c[2] + 1.9), 44) + T.mascot(452, 688, .56, t, { talk: S.talk(t), point: t > c[1] && t < c[2], tilt: -6 });
         } },
 
-      { name: "약수의 개수", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[1] + 1.3, "pop"], [c[1] + 2.3, "pop"], [c[1] + 3.6, "ding"], [c[2] + .3, "sparkle"]]; },
+      { name: "약수의 개수", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[1] + .8, "pop"], [c[1] + 1.3, "pop"], [c[1] + 2.4, "ding"]]; },
         sub: ["약수의 개수 = (지수 + 1)끼리 곱하기", "(2+1) × (1+1) × (1+1) = 12개"],
-        say: ["소인수분해를 하면 약수의 개수도 바로 알 수 있어.", "각 지수에 일을 더해서 곱해. 이 더하기 일, 일 더하기 일, 일 더하기 일. 삼 곱하기 이 곱하기 이, 십이 개!", "정말 그런지 볼까? 일, 이, 삼, 사, 오, 육, 십, 십이, 십오, 이십, 삼십, 육십. 열두 개 맞지?"],
+        say: ["소인수분해를 하면 약수의 개수도 바로 알 수 있어.", "지수에 일씩 더해서 곱해. 삼 곱하기 이 곱하기 이, 십이 개!"],
         draw: function (t, S) {
           var c = S.c;
           var top = g(txt(160, 190, "60 =", { size: 44, w: 900, anchor: "end", fill: C.navy2 }) + txt(222, 190, "2²", { size: 44, w: 900, anchor: "middle", fill: C.blue }) +
             txt(272, 190, "×", { size: 40, w: 700, anchor: "middle", fill: C.muted }) + txt(322, 190, "3", { size: 44, w: 900, anchor: "middle", fill: C.green }) + txt(318 + 22, 164, "1", { size: 22, w: 800, anchor: "middle", fill: C.green, op: .55 }) +
             txt(382, 190, "×", { size: 40, w: 700, anchor: "middle", fill: C.muted }) + txt(432, 190, "5", { size: 44, w: 900, anchor: "middle", fill: C.wine }) + txt(428 + 22, 164, "1", { size: 22, w: 800, anchor: "middle", fill: C.wine, op: .55 }), "", prog(t, c[0] + .3, c[0] + .8));
           var adds = [[222, "(2+1)", C.blue], [322, "(1+1)", C.green], [432, "(1+1)", C.wine]].map(function (a, i) {
-            var p = prog(t, c[1] + .3 + i, c[1] + .8 + i);
+            var p = prog(t, c[1] + .3 + i * .5, c[1] + .7 + i * .5);
             return p > 0 ? g(T.arrow(a[0], 206, a[0], 236, a[2], 3) + txt(a[0], 278, a[1], { size: 30, w: 900, anchor: "middle", fill: a[2] }), "", p) : "";
-          }).join("") + g(txt(272, 278, "×", { size: 30, w: 700, anchor: "middle", fill: C.muted }) + txt(382, 278, "×", { size: 30, w: 700, anchor: "middle", fill: C.muted }), "", prog(t, c[1] + 2.3, c[1] + 2.6));
-          var r = res(310, "3 × 2 × 2 = 12 (개)", prog(t, c[1] + 3.6, c[1] + 4.1), 38);
-          var dv = [1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60].map(function (d, i) {
-            var p = prog(t, c[2] + 1.8 + i * .42, c[2] + 2.1 + i * .42), x = 84 + (i % 6) * 74, y = 460 + Math.floor(i / 6) * 70;
-            return p > 0 ? T.pop('<circle cx="' + x + '" cy="' + y + '" r="30" fill="#fff" stroke="' + C.gold + '" stroke-width="3"/>' + txt(x, y + 10, String(d), { size: 26, w: 900, anchor: "middle", fill: C.navy2 }), x, y, back(p)) : "";
-          }).join("");
-          return top + adds + r + dv + T.mascot(470, 700, .5, t, { talk: S.talk(t), tilt: -6 });
+          }).join("") + g(txt(272, 278, "×", { size: 30, w: 700, anchor: "middle", fill: C.muted }) + txt(382, 278, "×", { size: 30, w: 700, anchor: "middle", fill: C.muted }), "", prog(t, c[1] + 1.3, c[1] + 1.6));
+          var r = res(310, "3 × 2 × 2 = 12 (개)", prog(t, c[1] + 2.4, c[1] + 2.9), 38);
+          
+          var dv = g(T.rect(40, 424, 380, 116, { r: 20, fill: "#fff", stroke: C.gold, sw: 2.5 }) + txt(60, 464, "60의 약수 12개", { size: 22, w: 900, fill: C.orange }) + txt(60, 512, "1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60", { size: 20, w: 800, fill: C.navy2 }), "", prog(t, c[1] + 3.4, c[1] + 3.9));
+          return top + adds + r + dv + T.mascot(452, 688, .56, t, { talk: S.talk(t), tilt: -6 });
         } },
 
       { name: "최대공약수·최소공배수", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[1] + 2.6, "ding"], [c[2] + .3, "swish"], [c[2] + 2.8, "ding"]]; },
         sub: ["최대공약수: 공통 소인수, 작은 지수", "최소공배수: 모든 소인수, 큰 지수"],
-        say: ["두 수를 소인수분해하면 최대공약수와 최소공배수도 쉽게 구할 수 있어. 십이와 십팔로 해 볼게.", "최대공약수는 공통인 소인수를 지수가 작은 쪽으로 곱해. 이 곱하기 삼, 육이야.", "최소공배수는 모든 소인수를 지수가 큰 쪽으로 곱해. 이의 제곱 곱하기 삼의 제곱, 삼십육!"],
+        say: ["최대공약수와 최소공배수도 소인수분해로 구해. 십이와 십팔로 볼게.", "최대공약수는 공통 소인수를 작은 지수로 곱해. 이 곱하기 삼, 육.", "최소공배수는 모든 소인수를 큰 지수로 곱해. 이의 제곱 곱하기 삼의 제곱, 삼십육!"],
         draw: function (t, S) {
           var c = S.c, A = 250, B = 360;
           function cell(x, y, s, col, at) { return g(txt(x, y, s, { size: 42, w: 900, anchor: "middle", fill: col || C.navy2 }), "", prog(t, at, at + .4)); }
@@ -123,7 +121,7 @@
 
       { name: "제곱인 수 만들기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .6, "wrong"], [c[2] + .3, "pop"], [c[2] + 2.4, "ding"]]; },
         sub: ["제곱인 수는 지수가 모두 짝수", "12 × 3 = 36 = 6²"],
-        say: ["어떤 자연수의 제곱이 되려면, 소인수분해했을 때 지수가 모두 짝수여야 해.", "십이는 이의 제곱 곱하기 삼. 삼의 지수가 일이니까 홀수지?", "그래서 삼을 한 번 더 곱해 주면 삼십육. 이의 제곱 곱하기 삼의 제곱, 바로 육의 제곱이야!"],
+        say: ["어떤 수의 제곱이 되려면, 지수가 모두 짝수여야 해.", "십이는 이의 제곱 곱하기 삼. 삼의 지수가 홀수지?", "삼을 곱하면 삼십육, 육의 제곱이 돼!"],
         draw: function (t, S) {
           var c = S.c;
           var rule = g(T.rect(40, 126, 460, 70, { r: 20, fill: C.sky }) + txt(270, 171, "제곱인 수 ⇔ 지수가 모두 짝수", { size: 28, w: 900, anchor: "middle", fill: C.blue }), "", prog(t, c[0] + .3, c[0] + .8));
@@ -134,11 +132,11 @@
         } },
 
       { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["4는 소수가 아니에요!", "4를 2²으로 바꿔 써요"],
-        say: ["소인수분해에서 많이 하는 실수!", "육십을 사 곱하기 삼 곱하기 오라고 쓰면 안 돼. 사는 소수가 아니거든.", "사를 이의 제곱으로 바꿔서, 이의 제곱 곱하기 삼 곱하기 오라고 써야 해!"],
+        say: ["소인수분해에서 많이 하는 실수!", "육십을 사 곱하기 삼 곱하기 오로 쓰면 안 돼. 사는 소수가 아니야.", "이의 제곱 곱하기 삼 곱하기 오로 써야 해!"],
         draw: function (t, S) { return T.oops(t, S, ["60 = 4 × 3 × 5", "4는 소수가 아니에요"], ["60 = 2^{2} × 3 × 5", "모두 소수의 곱"], { size: 32, italic: false }); } },
 
       { name: "핵심 정리", sfx: T.summarySfx, sub: ["소수는 약수가 2개, 1은 소수 아님", "최대공약수 작은 지수, 최소공배수 큰 지수"],
-        say: ["핵심을 정리해 볼게.", "소수는 약수가 일과 자기 자신뿐인 수. 일은 소수가 아니야.", "소인수분해는 작은 소수부터 차례로 나눠서, 소수들의 곱으로 나타내.", "약수의 개수는 지수에 일을 더해서 모두 곱하면 돼.", "최대공약수는 공통 소인수를 작은 지수로, 최소공배수는 모든 소인수를 큰 지수로 곱해!"],
+        say: ["핵심을 정리해 볼게.", "소수는 약수가 두 개. 일은 소수가 아니야.", "작은 소수부터 나눠서 소인수분해.", "약수의 개수는 지수에 일을 더해서 곱하기.", "최대공약수는 작은 지수, 최소공배수는 큰 지수로!"],
         draw: function (t, S) { return T.summary(t, S, "소인수분해 정리", [["소수: 약수가 1과 자기 자신뿐", "1은 소수도 합성수도 아님"], ["작은 소수부터 나누어", "소수들의 곱으로 나타내기"], ["약수의 개수:", "(지수 + 1)끼리 곱하기"], ["최대공약수: 공통, 작은 지수", "최소공배수: 모두, 큰 지수"]], { gap: 96, size: 23 }); } },
 
       { name: "퀴즈", sfx: T.quizSfx, script: "72를 소인수분해하면? 정답은 2³ × 3²!",
