@@ -758,10 +758,13 @@ window.makeG3a = function (K) {
     ], X(F(ans)));
   }); }
   function ms_recip() { return retry(function () {
-    var k = ri(3, 7), x1 = FE(1, "x"), x2 = FE(1, "x²"), A = k * k - 2, B = A * A - 2, kind = pick([0, 1]);
-    return sr(X("x² " + M + " " + k + "x + 1 = 0") + "일 때, " + (kind ? X("x⁴ + " + FE(1, "x⁴")) : X("x² + " + x2)) + "의 값을 구하는 과정을 쓰고 답을 구하세요.", [
-      ["x + " + x1 + "의 값을 구한 경우", "x = 0이면 1 = 0이 되어 성립하지 않으므로 x ≠ 0 → 양변을 x로 나누면 x " + M + " " + k + " + " + x1 + " = 0 → x + " + x1 + " = " + k, 2],
-      ["x² + " + x2 + "의 값을 구한 경우", "x² + " + x2 + " = (x + " + x1 + ")² " + M + " 2 = " + k * k + " " + M + " 2 = " + A, kind ? 2 : 4]
+    // neg = 0: x² − kx + 1 = 0 → x + 1/x = k → x² + 1/x² = k² − 2
+    // neg = 1: x² − kx − 1 = 0 → x − 1/x = k → x² + 1/x² = k² + 2
+    var neg = pick([0, 1]), k = neg ? ri(2, 7) : ri(3, 7), x1 = FE(1, "x"), x2 = FE(1, "x²"), kind = pick([0, 1]);
+    var op = neg ? M : "+", pm = neg ? "+" : M, A = neg ? k * k + 2 : k * k - 2, B = A * A - 2;
+    return sr(X("x² " + M + " " + k + "x " + (neg ? M : "+") + " 1 = 0") + "일 때, " + (kind ? X("x⁴ + " + FE(1, "x⁴")) : X("x² + " + x2)) + "의 값을 구하는 과정을 쓰고 답을 구하세요.", [
+      ["x " + op + " " + x1 + "의 값을 구한 경우", "x = 0이면 " + (neg ? M : "") + "1 = 0이 되어 성립하지 않으므로 x ≠ 0 → 양변을 x로 나누면 x " + M + " " + k + " " + (neg ? M : "+") + " " + x1 + " = 0 → x " + op + " " + x1 + " = " + k, 2],
+      ["x² + " + x2 + "의 값을 구한 경우", "x² + " + x2 + " = (x " + op + " " + x1 + ")² " + pm + " 2 = " + k * k + " " + pm + " 2 = " + A, kind ? 2 : 4]
     ].concat(kind ? [["x⁴ + " + FE(1, "x⁴") + "의 값을 구한 경우", "x⁴ + " + FE(1, "x⁴") + " = (x² + " + x2 + ")² " + M + " 2 = " + A + "² " + M + " 2 = " + B, 2]] : []), String(kind ? B : A));
   }); }
   function ms_area() { return retry(function () {

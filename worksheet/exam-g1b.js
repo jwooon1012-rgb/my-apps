@@ -502,10 +502,16 @@ window.makeG1b = function (K) {
       "y = " + per + "x → x = " + L + "일 때 y = " + per * L, { ok: OK.nat, u: " km" });
   }); }
   function c_rect() { return retry(function () {
-    var S = pick([4, 6, 8, 10, 12, 14, 16, 18, 20]), q0 = pick([0, 1, 2, 3]), a = q0 === 0 || q0 === 2 ? S : -S;
-    var fig = '<span class="plq">' + planeInv(a / Math.max(1, S / 4), 5, {}) + "</span>";
-    return mcNum("반비례 관계 " + X("y = " + FE("a", "x")) + "의 그래프가 " + (a > 0 ? "제1, 3사분면" : "제2, 4사분면") + "을 지난다. 이 그래프 위의 한 점 P에서 x축, y축에 각각 수선을 그어 만든 직사각형의 넓이가 " + S + "일 때, 상수 a의 값은?", a, [-a, S / 2, a * 2, a > 0 ? S + 1 : -S - 1],
-      "점 P(p, " + FE("a", "p") + ")라 하면 직사각형의 넓이는 |p| × |" + FE("a", "p") + "| = |a| = " + S + " → 그래프가 " + (a > 0 ? "제1, 3사분면" : "제2, 4사분면") + "을 지나므로 a = " + num(a), { ok: OK.int });
+    // tri = 0: 점 P에서 두 축에 수선 → 직사각형 넓이 = |a|, tri = 1: 원점 O, 수선의 발 A → 삼각형 OAP 넓이 = |a| ÷ 2
+    var tri = pick([0, 1]), S = tri ? ri(2, 12) : ri(3, 20), sg = pick([1, -1]), a = sg * (tri ? 2 * S : S);
+    var Q13 = a > 0 ? "제1, 3사분면" : "제2, 4사분면";
+    var head = "반비례 관계 " + X("y = " + FE("a", "x")) + "의 그래프가 " + Q13 + "을 지난다. ";
+    var q = tri ? head + "이 그래프 위의 한 점 P에서 x축에 수선을 그어 x축과 만나는 점을 A라 하자. 삼각형 OAP의 넓이가 " + S + "일 때, 상수 a의 값은? (단, O는 원점)"
+      : head + "이 그래프 위의 한 점 P에서 x축, y축에 각각 수선을 그어 만든 직사각형의 넓이가 " + S + "일 때, 상수 a의 값은?";
+    var errs = tri ? [-a, sg * S, sg * S / 2, sg * 4 * S] : [-a, sg * S / 2, sg * 2 * S, sg * (S + 1)];
+    var sol = "점 P(p, " + FE("a", "p") + ")라 하면 " + (tri ? "삼각형 OAP의 넓이는 " + FE(1, 2) + " × |p| × |" + FE("a", "p") + "| = " + FE("|a|", 2) + " = " + S + " → |a| = " + (2 * S)
+      : "직사각형의 넓이는 |p| × |" + FE("a", "p") + "| = |a| = " + S) + " → 그래프가 " + Q13 + "을 지나므로 a = " + num(a);
+    return mcNum(q, a, errs.filter(function (e) { return e === Math.round(e); }), sol, { ok: OK.int });
   }); }
   function c_range() { return retry(function () {
     var A = [ri(1, 4), ri(5, 9)], B = [ri(5, 9), ri(1, 4)]; if (A[0] === B[0]) return null;
@@ -556,13 +562,17 @@ window.makeG1b = function (K) {
     ], "y = " + pq([[A, "x"]]) + ", " + m + "번");
   }); }
   function cs_lattice() { return retry(function () {
-    var x0 = ri(2, 6), y0 = ri(2, 6), a = x0 * y0; if (a < 8 || divs(a).length < 4) return null;
-    var ds = divs(a);
-    return sr("반비례 관계 " + X("y = " + FE("a", "x")) + "의 그래프가 점 " + X(pt(x0, y0)) + joE(pt(x0, y0), "을") + " 지난다. 이 그래프 위의 점 중에서 x좌표와 y좌표가 모두 정수인 점의 개수를 구하는 과정을 쓰고 답을 구하세요. (단, a는 상수)", [
-      ["a의 값을 구한 경우", "a = " + x0 + " × " + y0 + " = " + a + " → y = " + FE(a, "x"), 2],
-      ["x좌표가 될 수 있는 수를 구한 경우", "y가 정수이려면 x는 " + a + "의 약수 또는 그 음수예요. " + a + "의 약수: " + ds.join(", "), 2],
-      ["점의 개수를 구한 경우", ds.length + " × 2 = " + ds.length * 2 + "(개)", 2]
-    ], ds.length * 2 + "개");
+    // 점의 부호를 바꿔 a가 음수인 경우도 내고, "x좌표가 자연수인 점"만 세는 경우도 내요
+    var x0 = ri(2, 8), y0 = ri(2, 8), sg = pick([[1, 1], [-1, -1], [-1, 1], [1, -1]]), nat = pick([0, 0, 1]);
+    var a = x0 * y0; if (a < 8 || a > 48 || divs(a).length < 4) return null;
+    var px = sg[0] * x0, py = sg[1] * y0, A = px * py, ds = divs(a), cnt = nat ? ds.length : ds.length * 2;
+    var what = nat ? "x좌표가 자연수이고 y좌표가 정수인 점" : "x좌표와 y좌표가 모두 정수인 점";
+    return sr("반비례 관계 " + X("y = " + FE("a", "x")) + "의 그래프가 점 " + X(pt(px, py)) + joE(pt(px, py), "을") + " 지난다. 이 그래프 위의 점 중에서 " + what + "의 개수를 구하는 과정을 쓰고 답을 구하세요. (단, a는 상수)", [
+      ["a의 값을 구한 경우", "a = " + (px < 0 ? "(" + num(px) + ")" : px) + " × " + (py < 0 ? "(" + num(py) + ")" : py) + " = " + num(A) + " → y = " + (A < 0 ? "−" + FE(-A, "x") : FE(A, "x")), 2],
+      ["x좌표가 될 수 있는 수를 구한 경우", nat ? "y가 정수이려면 자연수 x는 " + a + "의 약수예요. " + a + "의 약수: " + ds.join(", ")
+        : "y가 정수이려면 x는 " + a + "의 약수 또는 그 약수에 −를 붙인 수예요. " + a + "의 약수: " + ds.join(", "), 2],
+      ["점의 개수를 구한 경우", nat ? "약수 " + ds.length + "개마다 점이 하나씩 → " + cnt + "개" : ds.length + " × 2 = " + cnt + "(개)", 2]
+    ], cnt + "개");
   }); }
   var coord = { id: "coord", name: "좌표평면과 그래프",
     mc: [[c_quad, 1], [c_quadTF, 1], [c_axis, 1], [c_sym, 1], [c_prop, 1], [c_val, 1], [c_quadAB, 2], [c_symab, 2], [c_area, 2], [c_story, 2], [c_propG, 2], [c_invG, 2], [c_fig, 2], [c_word, 2],

@@ -83,7 +83,7 @@ mc('c_meet', ({q}) => { let m = q.match(/^정비례 관계 y = (.*?)x의 그래�
   m = q.match(/^정비례 관계 y = ax의 그래프와 반비례 관계 (y = .+?)의 그래프가 점 \((.+?), k\)에서 만날 때, a \+ k/); const p = E(m[2]), k = rhs(m[1], p); return {val: add(div(k, p), k)}; });
 const divisors = n => { const o = []; for (let i = 1; i <= n; i++) if (n % i === 0) o.push(i); return o; };
 mc('c_lattice', ({q}) => { const m = q.match(/^반비례 관계 (y = .+?)의 그래프 위의 점 중에서 (x좌표가 자연수이고 )?x좌표와 y좌표가 모두 정수인 점의 개수는/); const k = Math.abs(rhs(m[1], Q(1))[0]); const d = divisors(k).length; return {val: Q(m[2] ? d : 2 * d)}; });
-mc('c_rect', ({q}) => { const m = q.match(/그래프가 제(\d), (\d)사분면을 지난다\..* 직사각형의 넓이가 (\d+)일 때/); return {val: Q((m[1] === '1' ? 1 : -1) * m[3])}; });
+mc('c_rect', ({q}) => { const m = q.match(/그래프가 제(\d), (\d)사분면을 지난다\..* (직사각형|삼각형 OAP)의 넓이가 (\d+)일 때/); return {val: Q((m[1] === '1' ? 1 : -1) * m[4] * (m[3] === '직사각형' ? 1 : 2))}; });
 mc('c_range', ({q}) => { const m = q.match(/두 점 A\((\d+), (\d+)\), B\((\d+), (\d+)\)를 이은 선분 AB와/); let s1 = Q(+m[2], +m[1]), s2 = Q(+m[4], +m[3]); if (cmp(s1, s2) > 0) [s1, s2] = [s2, s1]; return {pred: c => c === fq(s1) + ' ≤ a ≤ ' + fq(s2)}; });
 // 서술형
 sr('cs_area', ({q}) => ({val: tri(q)}));
@@ -92,5 +92,6 @@ sr('cs_inv', ({q}) => { const m = q.match(/^y가 x에 반비례하고, x = (.+?)
 sr('cs_meet', ({q}) => { const m = q.match(/반비례 관계 (y = .+?)의 그래프가 점 \((.+?), k\)에서 만난다\. 반비례 관계의 그래프가 점 \((.+?), m\)을 지날 때/); const p = E(m[2]), k = rhs(m[1], p), mm = rhs(m[1], E(m[3]));
   return {val: add(add(div(k, p), k), mm)}; });
 sr('cs_word', ({q}) => { const m = q.match(/각각 (\d+)개, (\d+)개인 두 톱니바퀴 .* A가 (\d+)번 회전할 때/); const k = Q(+m[1], +m[2]); const n = mul(k, Q(+m[3])); return {same: a => a === 'y = ' + (k[1] === 1 ? k[0] : '{' + k[0] + '|' + k[1] + '}') + 'x, ' + fq(n) + '번', show: fq(n)}; });
-sr('cs_lattice', ({q}) => { const m = q.match(/그래프가 점 \((\d+), (\d+)\)[을를] 지난다/); return {val: Q(2 * divisors(m[1] * m[2]).length)}; });
+sr('cs_lattice', ({q}) => { const m = q.match(/그래프가 점 \((−?\d+), (−?\d+)\)[을를] 지난다\. 이 그래프 위의 점 중에서 (x좌표가 자연수이고 y좌표가 정수인 점|x좌표와 y좌표가 모두 정수인 점)의 개수/);
+  const k = Math.abs(V.ev(m[1])[0] * V.ev(m[2])[0]), d = divisors(k).length; return {val: Q(m[3].includes('자연수') ? d : 2 * d)}; });
 V.report(R_, 'coord');
