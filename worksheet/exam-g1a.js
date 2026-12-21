@@ -98,7 +98,7 @@ window.makeG1a = function (K) {
       { t: X(rep(FE(1, a), n) + " = " + FE(n, a)), ok: 0, w: X(rep(FE(1, a), n) + " = (" + FE(1, a) + ")" + sup(n) + " = " + FE(1, Math.pow(a, n))), g: 8 },
       { t: X(rep(b, n) + " = " + b + sup(n)), ok: 1, w: "", g: 9 }
     ];
-    if (m === a || c * k === Math.pow(c, k) || n === 1) return null;
+    if (m === a || Math.pow(m, a) === Math.pow(a, m) || c * k === Math.pow(c, k) || n === 1) return null;
     return TF("다음 중 거듭제곱을 사용하여 나타낸 것으로 ", items, mode, "같은 수를 여러 번 곱한 것만 거듭제곱으로 나타내요.");
   }); }
   function stoppedEarly(f) { // 소인수분해를 끝까지 하지 않은 모양 (값은 같아요)
@@ -646,7 +646,7 @@ window.makeG1a = function (K) {
     var d = ri(3, 14), ab = pick([0, 1]), shift = ri(1, 6);
     // 절댓값이 같고 부호가 반대인 두 수 사이 거리 d → 두 수 ±d/2. 큰 수에서 shift만큼 왼쪽으로
     var half = Q(d, 2), big = half, small = neg(half), res = qs(big, Q(shift));
-    return sr("절댓값이 같고 부호가 반대인 두 수를 수직선 위에 나타내었더니 두 수를 나타내는 두 점 사이의 거리가 " + d + "이었다. 두 수 중 큰 수를 나타내는 점에서 왼쪽으로 " + shift + "만큼 이동한 점이 나타내는 수를 구하는 과정을 쓰고 답을 구하세요.", [
+    return sr("절댓값이 같고 부호가 반대인 두 수를 수직선 위에 나타내었더니 두 수를 나타내는 두 점 사이의 거리가 " + d + (jo(d, "이") === "이" ? "이었다" : "였다") + ". 두 수 중 큰 수를 나타내는 점에서 왼쪽으로 " + shift + "만큼 이동한 점이 나타내는 수를 구하는 과정을 쓰고 답을 구하세요.", [
       ["두 수가 원점으로부터 떨어진 거리를 구한 경우", "두 점은 원점으로부터 같은 거리에 있으므로 " + d + " ÷ 2 = " + F(half), 2],
       ["두 수를 구한 경우", "두 수는 " + F(small) + ", " + F(big), 2],
       ["이동한 점이 나타내는 수를 구한 경우", F(big) + " " + M + " " + shift + " = " + F(res), 2]

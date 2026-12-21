@@ -167,7 +167,7 @@ window.makeG1b = function (K) {
     var a = nz(-6, 6), wa = a + nz(-3, 3), b = nz(-9, 9), c = nz(-5, 5); if (wa === a) return null;
     // 2(x − ?) 꼴: c x + a = b 에서 a를 wa로 잘못 봄 → x1 = (b − wa)/c, 원래 해 x0 = (b − a)/c
     var x1 = (b - wa) / c, x0 = (b - a) / c; if (x1 !== Math.round(x1) || x0 !== Math.round(x0) || !x0) return null;
-    return mcNum("일차방정식 " + X(lin(c, 0) + " + □ = " + num(b)) + "에서 □ 안의 수를 " + num(wa) + jo(wa, "으로") + " 잘못 보고 풀었더니 해가 x = " + num(x1) + "이었다. □ 안의 수가 " + num(a) + "일 때, 이 방정식의 바른 해는?", Q(x0), [Q(x1), Q(-x0), Q((b + a) / c === Math.round((b + a) / c) ? (b + a) / c : x0 + 1)],
+    return mcNum("일차방정식 " + X(lin(c, 0) + " + □ = " + num(b)) + "에서 □ 안의 수를 " + num(wa) + jo(wa, "으로") + " 잘못 보고 풀었더니 해가 x = " + num(x1) + (jo(x1, "이") === "이" ? "이었다" : "였다") + ". □ 안의 수가 " + num(a) + "일 때, 이 방정식의 바른 해는?", Q(x0), [Q(x1), Q(-x0), Q((b + a) / c === Math.round((b + a) / c) ? (b + a) / c : x0 + 1)],
       "바른 방정식은 " + lin(c, a) + " = " + num(b) + " → " + lin(c, 0) + " = " + num(b - a) + " → x = " + num(x0), { pre: "x = ", ok: OK.int });
   }); }
   // 활용
