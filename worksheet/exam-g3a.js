@@ -4,6 +4,9 @@
    근호(√)는 √<span class="rt">…</span>로 써서 숫자 위에 가로줄이 이어지게 해요. */
 window.makeG3a = function (K) {
   "use strict";
+  // 제곱·곱 쓰기: x, 5 같은 한 글자·자연수는 괄호 없이 (x² , 2 × x × 5), 음수·여러 글자는 괄호
+  function SQ(t) { return /^([a-z]|\d+)$/.test(t) ? t + "²" : "(" + t + ")²"; }
+  function PR(t) { return /^−/.test(t) ? "(" + t + ")" : t; }
   var ri = K.ri, nz = K.nz, pick = K.pick, num = K.num, poly = K.poly, gcd = K.gcd, M = K.M, Q = K.Q, qa = K.qa, qs = K.qs, qm = K.qm, qd = K.qd, qeq = K.qeq, isInt = K.isInt, qv = K.qv;
   var FE = K.FE, F = K.F, X = K.X, cm = K.cm, sc = K.sc, lin = K.lin, px = K.px, dec = K.dec, LT = K.LT, GT = K.GT;
   var jo = K.jo, joE = K.joE, retry = K.retry, shuffle = K.shuffle, lcm = K.lcm, factorize = K.factorize, factStr = K.factStr, NUMS = K.NUMS;
@@ -523,10 +526,10 @@ window.makeG3a = function (K) {
     if (a === b && !v) return null;
     var c = neg ? [-a, sg * b] : [a, sg * b], ex = "(" + L2(c[0], c[1], v) + ")²";
     var f = function (x2, x1, x0) { return X(v ? PY([x2, x1, x0], "y") : PX([x2, x1, x0])); }, mid = 2 * c[0] * c[1];
-    var right = f(a * a, mid, b * b);
+    var right = f(a * a, mid, b * b), cv = (v && c[1] === 1 ? "" : v && c[1] === -1 ? M : num(c[1])) + v; // 둘째 항 (1y → y)
     var wr = [f(a * a, 0, b * b), f(a * a, mid / 2, b * b), f(a * a, -mid, b * b), f(a * a, mid, -b * b), a > 1 ? f(a, mid, b * b) : f(a * a, 2 * mid, b * b), f(a * a, mid / 2, -b * b)];
     return mcStr(X(ex) + joE(ex, "을") + " 전개한 것은?", right, uniq(wr).filter(function (w) { return w !== right; }),
-      ex + " = (" + lin(c[0], 0) + ")² + 2 × (" + lin(c[0], 0) + ") × (" + num(c[1]) + v + ") + (" + num(c[1]) + v + ")² = " + (v ? PY([a * a, mid, b * b], "y") : PX([a * a, mid, b * b])));
+      ex + " = " + SQ(lin(c[0], 0)) + " + 2 × " + PR(lin(c[0], 0)) + " × " + PR(cv) + " + " + SQ(cv) + " = " + (v ? PY([a * a, mid, b * b], "y") : PX([a * a, mid, b * b])));
   }); }
   function m_diff() { return retry(function () {
     var a = ri(1, 5), b = ri(1, 7), kind = ri(0, 2), v = kind === 0 ? pick(["", "y"]) : "", ex, R;
@@ -537,7 +540,7 @@ window.makeG3a = function (K) {
     var wr = [f([-R[0], 0, -R[2]]), f([R[0], 0, -R[2]]), f([-R[0], 0, R[2]]), f([R[0], -2 * a * b, R[2]]), f([R[0] / Math.abs(R[0]) * a, 0, R[2] / Math.abs(R[2]) * b]), f([R[0], 2 * a * b, R[2]])];
     return mcStr(X(ex) + joE(ex, "을") + " 전개한 것은?", right, uniq(wr).filter(function (w) { return w !== right; }),
       kind === 2 ? ex + " = (" + b + " " + M + " " + (a === 1 ? "" : a) + "x)(" + b + " + " + (a === 1 ? "" : a) + "x) = " + b * b + " " + M + " " + (a * a === 1 ? "" : a * a) + "x² = " + PX(R)
-        : ex + " = (" + lin(kind ? -a : a, 0) + ")² " + M + " " + (v ? "(" + b + v + ")" : b) + "² = " + (v ? PY(R, "y") : PX(R)));
+        : ex + " = " + SQ(lin(kind ? -a : a, 0)) + " " + M + " " + SQ(b + v) + " = " + (v ? PY(R, "y") : PX(R)));
   }); }
   function m_xab() { return retry(function () {
     var a = nz(-9, 9), b = nz(-9, 9); if (a === -b) return null;
@@ -667,7 +670,7 @@ window.makeG3a = function (K) {
     var co = { xy: 2 * a, y: 2 * a * b, x: 2 * b, "y²": a * a }, keys = shuffle(["xy", "y", "x"]).slice(0, 2), ans = co[keys[0]] + co[keys[1]];
     var ex = "(" + poly([[1, "x"], [a, "y"], [b, ""]]) + ")²", half = co[keys[0]] / 2 + co[keys[1]] / 2;
     return mcNum(X(ex) + joE(ex, "을") + " 전개한 식에서 " + keys[0] + "의 계수를 p, " + keys[1] + "의 계수를 q라 할 때, p + q의 값은?", ans, [half, co[keys[0]] - co[keys[1]], -ans, co[keys[0]] / 2 + co[keys[1]], co[keys[0]] + co[keys[1]] / 2],
-      ex + " = x² + (" + poly([[a, "y"]]) + ")² + " + K.pi(b) + "² + 2 × x × (" + poly([[a, "y"]]) + ") + 2 × (" + poly([[a, "y"]]) + ") × " + K.pi(b) + " + 2 × " + K.pi(b) + " × x = " + poly([[1, "x²"], [a * a, "y²"], [2 * a, "xy"], [2 * a * b, "y"], [2 * b, "x"], [b * b, ""]]) + " → p = " + num(co[keys[0]]) + ", q = " + num(co[keys[1]]) + " → p + q = " + num(ans), { ok: OK.int });
+      ex + " = x² + " + SQ(poly([[a, "y"]])) + " + " + K.pi(b) + "² + 2 × x × " + PR(poly([[a, "y"]])) + " + 2 × " + PR(poly([[a, "y"]])) + " × " + K.pi(b) + " + 2 × " + K.pi(b) + " × x = " + poly([[1, "x²"], [a * a, "y²"], [2 * a, "xy"], [2 * a * b, "y"], [2 * b, "x"], [b * b, ""]]) + " → p = " + num(co[keys[0]]) + ", q = " + num(co[keys[1]]) + " → p + q = " + num(ans), { ok: OK.int });
   }); }
   function m_sub4() { return retry(function () {
     var t = nz(-6, 6), p = nz(-6, 6), q = nz(-6, 6), s = t - p, r = t - q;

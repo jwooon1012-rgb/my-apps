@@ -20,8 +20,12 @@ window.makeG3b = function (K) {
   function fa(t, e) { return { t: t, e: e || 1 }; }
   function L(a, b) { return fa([[a, "x"], [b, ""]]); } // ax + b
   function fS(o) {
-    var head = (o.k === 1 ? "" : o.k === -1 ? M : num(o.k)) + (o.m ? "x" + (o.m > 1 ? "²" : "") : "");
-    var body = o.f.map(function (f) { return "(" + poly(f.t) + ")" + (f.e === 2 ? "²" : ""); }).join("");
+    // 한 항뿐인 인수(예: x)는 괄호 없이 앞으로: (x − 2)(x) → x(x − 2)
+    var k = o.k, m = o.m, fs = [];
+    o.f.forEach(function (f) { var nz_ = f.t.filter(function (t) { return t[0]; });
+      if (nz_.length === 1 && (nz_[0][1] === "x" || nz_[0][1] === "")) { k *= Math.pow(nz_[0][0], f.e); if (nz_[0][1] === "x") m += f.e; } else fs.push(f); });
+    var head = (k === 1 ? "" : k === -1 ? M : num(k)) + (m ? "x" + (m > 1 ? (m === 2 ? "²" : "³") : "") : "");
+    var body = fs.map(function (f) { return "(" + poly(f.t) + ")" + (f.e === 2 ? "²" : ""); }).join("");
     return head + body || "1";
   }
   function fV(o, x, y) {
@@ -67,11 +71,11 @@ window.makeG3b = function (K) {
     if (kind === 0) {
       ex = PX([a * a, 0, -b * b]); right = fo(1, 0, [L(a, b), L(a, -b)]);
       wr = [fo(1, 0, [L(a, -b)], 0), fo(1, 0, [fa([[a, "x"], [-b, ""]], 2)]), fo(1, 0, [fa([[a, "x"], [b, ""]], 2)]), fo(1, 0, [L(a * a, b), L(1, -b)]), fo(1, 0, [L(a, b * b), L(a, -1)]), fo(1, 0, [L(b, a), L(b, -a)])];
-      sol = ex + " = (" + (a === 1 ? "" : a) + "x)² " + M + " " + b + "² = " + fS(right);
+      sol = ex + " = " + (a === 1 ? "x²" : "(" + a + "x)²") + " " + M + " " + b + "² = " + fS(right);
     } else if (kind === 1) {
       ex = poly([[a * a, "x²"], [-b * b, "y²"]]); right = fo(1, 0, [fa([[a, "x"], [b, "y"]]), fa([[a, "x"], [-b, "y"]])]);
       wr = [fo(1, 0, [fa([[a, "x"], [-b, "y"]], 2)]), fo(1, 0, [fa([[a, "x"], [b, "y"]], 2)]), fo(1, 0, [fa([[a * a, "x"], [b, "y"]]), fa([[1, "x"], [-b, "y"]])]), fo(1, 0, [fa([[b, "x"], [a, "y"]]), fa([[b, "x"], [-a, "y"]])]), fo(1, 0, [fa([[a, "x"], [b * b, "y"]]), fa([[a, "x"], [-1, "y"]])])];
-      sol = ex + " = (" + (a === 1 ? "" : a) + "x)² " + M + " (" + (b === 1 ? "" : b) + "y)² = " + fS(right);
+      sol = ex + " = " + (a === 1 ? "x²" : "(" + a + "x)²") + " " + M + " " + (b === 1 ? "y²" : "(" + b + "y)²") + " = " + fS(right);
     } else {
       var k = ri(2, 5); a = 1; ex = PX([k, 0, -k * b * b]); right = fo(k, 0, [L(1, b), L(1, -b)]);
       wr = [fo(k, 0, [fa([[1, "x"], [-b, ""]], 2)]), fo(k, 0, [L(1, b * b), L(1, -b * b)]), fo(1, 0, [L(k, b), L(1, -b)]), fo(k, 0, [L(1, k * b), L(1, -k * b)]), fo(1, 0, [L(k, b), L(k, -b)])];
@@ -108,7 +112,7 @@ window.makeG3b = function (K) {
     var ex = PX(c), right = fo(1, 0, [L(p, q), L(r, s)]);
     var wr = [fo(1, 0, [L(p, s), L(r, q)]), fo(1, 0, [L(p, -q), L(r, -s)]), fo(1, 0, [L(p, q), L(r, -s)]), fo(1, 0, [L(p, -q), L(r, s)]), fo(1, 0, [L(p, -s), L(r, -q)]), fo(1, 0, [L(p * r, q), L(1, s)])];
     return mcF(X(ex) + joE(ex, "을") + " 인수분해하면?", right, wr,
-      "x²의 계수 " + c[0] + " = " + p + " × " + r + ", 상수항 " + num(c[2]) + " = " + pp(q) + " × " + pp(s) + "로 놓고 엇갈려 곱한 합이 " + p + " × " + pp(s) + " + " + r + " × " + pp(q) + " = " + num(c[1]) + " → " + fS(right));
+      "x²의 계수 " + c[0] + " = " + p + " × " + r + ", 상수항 " + num(c[2]) + " = " + pp(q) + " × " + pp(s) + joE(pp(s), "으로") + " 놓고 엇갈려 곱한 합이 " + p + " × " + pp(s) + " + " + r + " × " + pp(q) + " = " + num(c[1]) + " → " + fS(right));
   }); }
   function f_sumCoef() { return retry(function () {
     var a = ri(1, 4), b = nz(-7, 7), c = ri(1, 4), d = nz(-7, 7); if (a * c === 1 || gcd(a, Math.abs(b)) !== 1 || gcd(c, Math.abs(d)) !== 1) return null;
@@ -223,7 +227,7 @@ window.makeG3b = function (K) {
     var Ls = function (c, d) { return X(lin(c, d)); }, right = Ls(co, cn);
     var wr = uniq([Ls(0, b - a).replace(/^/, ""), Ls(0, a - b), Ls(-2, a + b), Ls(2, a + b), Ls(0, -a - b), Ls(2, a - b)]).filter(function (z) { return z !== right; });
     return mcStr(X(num(a) + " " + LT + " x " + LT + " " + num(b)) + "일 때, " + X(ex) + joE(ex, "을") + " 간단히 하면?", right, wr,
-      rt(PX([1, -2 * a, a * a])) + " = " + rt("(" + px(-a) + ")²") + ", " + rt(PX([1, -2 * b, b * b])) + " = " + rt("(" + px(-b) + ")²") + " → " + px(-a) + " " + GT + " 0, " + px(-b) + " " + LT + " 0 → (" + px(-a) + ") " + M + " {" + M + "(" + px(-b) + ")} = " + lin(co, cn));
+      rt(PX([1, -2 * a, a * a])) + " = " + rt(a ? "(" + px(-a) + ")²" : "x²") + ", " + rt(PX([1, -2 * b, b * b])) + " = " + rt(b ? "(" + px(-b) + ")²" : "x²") + " → " + px(-a) + " " + GT + " 0, " + px(-b) + " " + LT + " 0 → " + (a ? "(" + px(-a) + ")" : "x") + " " + M + " {" + M + (b ? "(" + px(-b) + ")" : "x") + "} = " + lin(co, cn));
   }); }
   function f_wrongRead() { return retry(function () {
     var u = nz(-7, 7), v = nz(-7, 7); if (u === v || !(u + v)) return null;
@@ -233,7 +237,7 @@ window.makeG3b = function (K) {
     for (t = 0; t < 40 && !ok; t++) { s1 = nz(-9, 9); s2 = b - s1; if (s2 && s1 * s2 !== c && Math.abs(s2) <= 12) ok = true; }
     if (!ok) return null;
     var right = fo(1, 0, [L(1, u), L(1, v)]);
-    return mcF("x²의 계수가 1인 어떤 이차식을 인수분해하는데, 준수는 x의 계수를 잘못 보고 " + X("(" + px(r1) + ")(" + px(r2) + ")") + "로, 민지는 상수항을 잘못 보고 " + X("(" + px(s1) + ")(" + px(s2) + ")") + "로 인수분해하였다. 처음 이차식을 바르게 인수분해한 것은?", right,
+    return mcF("x²의 계수가 1인 어떤 이차식을 인수분해하는데, 준수는 x의 계수를 잘못 보고 " + X("(" + px(r1) + ")(" + px(r2) + ")") + joE(px(r2), "으로") + ", 민지는 상수항을 잘못 보고 " + X("(" + px(s1) + ")(" + px(s2) + ")") + joE(px(s2), "으로") + " 인수분해하였다. 처음 이차식을 바르게 인수분해한 것은?", right,
       [fo(1, 0, [L(1, -u), L(1, -v)]), fo(1, 0, [L(1, r1), L(1, r2)]), fo(1, 0, [L(1, s1), L(1, s2)]), fo(1, 0, [L(1, u), L(1, -v)]), fo(1, 0, [L(1, -u), L(1, v)])],
       "준수: 상수항은 맞게 봄 → " + pp(r1) + " × " + pp(r2) + " = " + num(c) + ", 민지: x의 계수는 맞게 봄 → " + num(s1) + " + " + pp(s2) + " = " + num(b) + " → " + PX([1, b, c]) + " = " + fS(right));
   }); }
@@ -267,7 +271,7 @@ window.makeG3b = function (K) {
     var bad; for (var t = 0; t < 50; t++) { var z = ri(-15, 15); if (sums[z] === undefined && z) { bad = z; break; } }
     if (bad === undefined) return null;
     var list = shuffle(ok).slice(0, 4).concat([bad]).sort(function (a, b) { return a - b; }), ai = list.indexOf(bad);
-    return mcList(X("x² + ax" + sc(c)) + "가 " + X("(x + p)(x + q)") + " (p, q는 정수)로 인수분해될 때, 상수 a의 값이 될 수 <b>없는</b> 것은?", list.map(function (v) { return num(v); }), ai,
+    return mcList(X("x² + ax" + sc(c)) + joE("x² + ax" + sc(c), "이") + " " + X("(x + p)(x + q)") + " (p, q는 정수)로 인수분해될 때, 상수 a의 값이 될 수 <b>없는</b> 것은?", list.map(function (v) { return num(v); }), ai,
       "곱이 " + num(c) + "인 두 정수의 쌍과 합: " + ok.filter(function (v) { return v >= 0 || true; }).map(function (v) { return "(" + num(sums[v][0]) + ", " + num(sums[v][1]) + ") → " + num(v); }).join(", ") + " → " + num(bad) + jo(bad, "은") + " 될 수 없어요");
   }); }
 
@@ -295,8 +299,8 @@ window.makeG3b = function (K) {
     return sr(X(ex) + joE("k", "이") + " 완전제곱식이 되도록 하는 상수 k의 값을 구하고, 그 완전제곱식을 구하는 과정을 쓰고 답을 구하세요.", [
       ["식을 전개한 경우", ex + " = " + poly([[1, "x²"], [a + b, "x"]]) + sc(a * b) + " + k", 2],
       ["k의 값을 구한 경우", "상수항이 (x의 계수의 절반)² = " + pp(m) + "² = " + m * m + "이어야 하므로 " + pp(a * b) + " + k = " + m * m + " → k = " + num(k), 2],
-      ["완전제곱식을 구한 경우", PX([1, a + b, m * m]) + " = (" + px(m) + ")²", 2]
-    ], "k = " + num(k) + ", (" + px(m) + ")²");
+      ["완전제곱식을 구한 경우", PX([1, a + b, m * m]) + " = " + (m ? "(" + px(m) + ")²" : "x²"), 2]
+    ], "k = " + num(k) + ", " + (m ? "(" + px(m) + ")²" : "x²"));
   }); }
   function fs_wrong() { return retry(function () {
     var u = nz(-7, 7), v = nz(-7, 7); if (u === v || !(u + v)) return null;
@@ -305,7 +309,7 @@ window.makeG3b = function (K) {
     if (!ok) return null; ok = false;
     for (t = 0; t < 40 && !ok; t++) { s1 = nz(-9, 9); s2 = b - s1; if (s2 && s1 * s2 !== c && Math.abs(s2) <= 12) ok = true; }
     if (!ok) return null;
-    return sr("x²의 계수가 1인 어떤 이차식을 인수분해하는데, 수아는 x의 계수를 잘못 보고 " + X("(" + px(r1) + ")(" + px(r2) + ")") + "로, 도윤이는 상수항을 잘못 보고 " + X("(" + px(s1) + ")(" + px(s2) + ")") + "로 인수분해하였다. 처음 이차식을 바르게 인수분해하는 과정을 쓰고 답을 구하세요.", [
+    return sr("x²의 계수가 1인 어떤 이차식을 인수분해하는데, 수아는 x의 계수를 잘못 보고 " + X("(" + px(r1) + ")(" + px(r2) + ")") + joE(px(r2), "으로") + ", 도윤이는 상수항을 잘못 보고 " + X("(" + px(s1) + ")(" + px(s2) + ")") + joE(px(s2), "으로") + " 인수분해하였다. 처음 이차식을 바르게 인수분해하는 과정을 쓰고 답을 구하세요.", [
       ["상수항을 구한 경우", "수아는 상수항을 바르게 보았으므로 (" + px(r1) + ")(" + px(r2) + ") = " + PX([1, r1 + r2, c]) + " → 상수항 " + num(c), 2],
       ["x의 계수를 구한 경우", "도윤이는 x의 계수를 바르게 보았으므로 (" + px(s1) + ")(" + px(s2) + ") = " + PX([1, b, s1 * s2]) + " → x의 계수 " + num(b), 2],
       ["바르게 인수분해한 경우", PX([1, b, c]) + " = (" + px(u) + ")(" + px(v) + ")", 2]
@@ -463,6 +467,7 @@ window.makeG3b = function (K) {
     if (kind === 0) { var d = nz(-9, 9); ex = "a²" + sc(p).replace(/(\d+)$/, "$1a").replace(/ 1a$/, " a") + sc(d); ans = d - q; errs = [d + q, -q, d, q - d]; sol = poly([[1, "a²"], [p, "a"], [q, ""]]) + " = 0 → a²" + sc(p).replace(/(\d+)$/, "$1a").replace(/ 1a$/, " a") + " = " + num(-q) + " → " + ex + " = " + num(-q) + sc(d) + " = " + num(ans); }
     else if (kind === 1) { var m = ri(2, 3), d2 = nz(-9, 9); ex = m + "a²" + sc(m * p).replace(/(\d+)$/, "$1a") + sc(d2); ans = -m * q + d2; errs = [m * q + d2, -q + d2, -m * q - d2, d2]; sol = "a²" + sc(p).replace(/(\d+)$/, "$1a").replace(/ 1a$/, " a") + " = " + num(-q) + " → " + ex + " = " + m + "(a²" + sc(p).replace(/(\d+)$/, "$1a").replace(/ 1a$/, " a") + ")" + sc(d2) + " = " + m + " × " + pp(-q) + sc(d2) + " = " + num(ans); }
     else { q = 1; eq = PX([1, p, 1]) + " = 0"; ex = "a + " + FE(1, "a"); ans = -p; errs = [p, -p + 1, p * p - 2, -p - 1]; sol = "a ≠ 0이므로 양변을 a로 나누면 a" + sc(p) + " + " + FE(1, "a") + " = 0 → a + " + FE(1, "a") + " = " + num(-p); }
+    if (p * p - 4 * q < 0) return null; // 실근이 없으면 "한 근 a"가 없어요
     return mcNum(X("x = a") + joE("a", "이") + " 이차방정식 " + X(eq) + "의 한 근일 때, " + X(ex) + "의 값은?", ans, errs, sol, { ok: OK.int });
   }); }
   function q_link() { return retry(function () {
@@ -692,7 +697,7 @@ window.makeG3b = function (K) {
     var a = pick([1, -1, 2, -2]), r = nz(-6, 5), s = ri(r + 1, 7); if (!s) return null;
     var c = [a, -a * (r + s), a * r * s], kind = pick([0, 1]);
     if (kind === 0) return mcNum("이차함수 " + X(GF(c)) + "의 그래프가 x축과 만나는 두 점을 A, B라 할 때, " + X("AB") + "의 길이는?", s - r, [r + s, Math.abs(r + s) + 1, Math.abs(r) + Math.abs(s) === s - r ? s - r + 2 : Math.abs(r) + Math.abs(s), s - r + 1, Math.abs(a * r * s)],
-      "y = 0을 대입하면 " + PX(c) + " = 0 → " + (a === 1 ? "" : a === -1 ? M : num(a)) + "(" + px(-r) + ")(" + px(-s) + ") = 0 → x = " + num(r) + " 또는 x = " + num(s) + " → AB = " + num(s) + " " + M + " " + pp(r) + " = " + (s - r), { ok: OK.nat });
+      "y = 0을 대입하면 " + PX(c) + " = 0 → " + (a === 1 ? "" : a === -1 ? M : num(a)) + (r === 0 ? "x(" + px(-s) + ")" : s === 0 ? "x(" + px(-r) + ")" : "(" + px(-r) + ")(" + px(-s) + ")") + " = 0 → x = " + num(r) + " 또는 x = " + num(s) + " → AB = " + num(s) + " " + M + " " + pp(r) + " = " + (s - r), { ok: OK.nat });
     return mcNum("이차함수 " + X(GF(c)) + "의 그래프가 x축과 만나는 두 점의 x좌표를 p, q라 할 때, p + q의 값은?", r + s, [-(r + s), r * s, -r * s, s - r],
       PX(c) + " = 0 → (" + px(-r) + ")(" + px(-s) + ") = 0 → x = " + num(r) + ", " + num(s) + " → p + q = " + num(r + s), { ok: OK.int });
   }); }
@@ -800,7 +805,7 @@ window.makeG3b = function (K) {
   function gs_area() { return retry(function () {
     var a = pick([1, -1, 2, -2]), h = ri(1, 4), p = nz(-4, 4), r = p - h, s = p + h, q = -a * h * h, c = [a, -2 * a * p, a * p * p + q], base = 2 * h, area = base * Math.abs(q) / 2;
     return sr("이차함수 " + X(GF(c)) + "의 그래프가 x축과 만나는 두 점을 A, B, 꼭짓점을 C라 할 때, 삼각형 ABC의 넓이를 구하는 과정을 쓰고 답을 구하세요.", [
-      ["두 점 A, B의 좌표를 구한 경우", PX(c) + " = 0 → " + (a === 1 ? "" : a === -1 ? M : num(a)) + "(" + px(-r) + ")(" + px(-s) + ") = 0 → x = " + num(r) + " 또는 x = " + num(s) + " → AB = " + base, 2],
+      ["두 점 A, B의 좌표를 구한 경우", PX(c) + " = 0 → " + (a === 1 ? "" : a === -1 ? M : num(a)) + (r === 0 ? "x(" + px(-s) + ")" : s === 0 ? "x(" + px(-r) + ")" : "(" + px(-r) + ")(" + px(-s) + ")") + " = 0 → x = " + num(r) + " 또는 x = " + num(s) + " → AB = " + base, 2],
       ["꼭짓점 C의 좌표를 구한 경우", GF(c) + " = " + VR(Q(a), p, q) + " → C" + vt(p, q), 2],
       ["넓이를 구한 경우", FE(1, 2) + " × " + base + " × " + Math.abs(q) + " = " + area, 2]
     ], String(area));
