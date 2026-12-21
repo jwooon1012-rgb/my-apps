@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 개념 영상 · 소인수분해</title>
+<meta name="description" content="공부방 마스코트 또박이가 소수와 거듭제곱, 소인수분해, 약수의 개수, 최대공약수와 최소공배수를 짧은 영상으로 설명해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<script src="player.js"></script>
+<script src="voice/prime.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  function res(y, s, p, size) { return p > 0 ? T.pop(T.rect(40, y, 460, 84, { r: 24, fill: C.navy2 }) + txt(270, y + 56, m(s), { size: size || 40, w: 900, anchor: "middle", fill: C.gold2 }), 270, y + 42, back(p)) : ""; }
+  var PR = [2, 3, 5, 7, 11];
+
+  T.video({
+    id: "prime", grade: "중1", title: "소인수분해",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘소인수분해’를 알아볼게!"],
+        say: ["안녕! 나는 연필 또박이야.", "오늘은 소인수분해와 최대공약수, 최소공배수를 알아볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "소인수분해"); } },
+
+      { name: "소수와 합성수", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "ding"]]; },
+        sub: ["소수: 약수가 1과 자기 자신뿐", "합성수: 약수 3개 이상, 1은 둘 다 아님"],
+        say: ["약수가 1과 자기 자신뿐인 수가 소수야. 이, 삼, 오, 칠, 십일 같은 수지.", "약수가 세 개 이상이면 합성수.", "일은 약수가 하나뿐이라 소수도 합성수도 아니야!"],
+        draw: function (t, S) {
+          var c = S.c, s = "";
+          for (var n = 1; n <= 12; n++) {
+            var i = n - 1, cx = 120 + (i % 4) * 100, cy = 180 + Math.floor(i / 4) * 96, pr = PR.indexOf(n) >= 0;
+            var pc = pr ? prog(t, c[0] + .3 + PR.indexOf(n) * .25, c[0] + .6 + PR.indexOf(n) * .25) : n > 1 ? prog(t, c[1] + .3 + i * .08, c[1] + .6 + i * .08) : 0;
+            var fill = pc > 0 ? (pr ? C.sky : "#f8ead0") : "#fff", stroke = pc > 0 ? (pr ? C.blue : C.gold) : C.grid;
+            var cell = T.rect(cx - 42, cy - 40, 84, 80, { r: 18, fill: fill, stroke: stroke, sw: 3 }) + txt(cx, cy + 14, String(n), { size: 38, w: 900, anchor: "middle", fill: pc > 0 ? (pr ? C.blue : C.orange) : C.navy2 });
+            s += g(n === 1 ? cell : T.pop(cell, cx, cy, 1 + .12 * Math.sin(Math.PI * pc)), "", prog(t, .1 + i * .04, .4 + i * .04));
+          }
+          s += T.ring(120, 180, 52, 48, prog(t, c[2] + .3, c[2] + 1), C.muted);
+          var leg = g(T.rect(50, 470, 22, 22, { r: 6, fill: C.sky, stroke: C.blue, sw: 2.5 }) + txt(84, 490, "소수: 약수가 2개", { size: 25, w: 800, fill: C.blue }), "", prog(t, c[0] + 1.6, c[0] + 2)) +
+            g(T.rect(50, 518, 22, 22, { r: 6, fill: "#f8ead0", stroke: C.gold, sw: 2.5 }) + txt(84, 538, "합성수: 약수가 3개 이상", { size: 25, w: 800, fill: C.orange }), "", prog(t, c[1] + 1.4, c[1] + 1.8)) +
+            g(T.rect(50, 566, 22, 22, { r: 6, fill: "#fff", stroke: C.muted, sw: 2.5 }) + txt(84, 586, "1: 소수도 합성수도 아님", { size: 25, w: 800, fill: C.muted }), "", prog(t, c[2] + .6, c[2] + 1));
+          return s + leg + T.mascot(452, 688, .56, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "거듭제곱", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "ding"], [c[2] + .3, "pop"]]; },
+        sub: ["같은 수를 여러 번 곱하면 거듭제곱", "2 × 2 × 2 = 2³  (밑 2, 지수 3)"],
+        say: ["같은 수를 여러 번 곱하면 거듭제곱으로 짧게 써.", "이를 세 번 곱하면 이의 세제곱. 아래 이는 밑, 위의 삼은 지수야.", "삼을 네 번 곱하면 삼의 네제곱."],
+        draw: function (t, S) {
+          var c = S.c;
+          var a = T.steps(t, [{ s: "2 × 2 × 2", at: c[0] + .3, y: 210, size: 54, w: 900 }]);
+          var br = g('<path d="M120 236 Q120 258 270 258 Q420 258 420 236" fill="none" stroke="' + C.gold + '" stroke-width="4"/>' + txt(270, 292, "3번", { size: 26, w: 900, anchor: "middle", fill: C.gold }), "", prog(t, c[0] + 1.2, c[0] + 1.6));
+          var pw = c[1] > 0 && t > c[1] + .3 ? T.pop(txt(250, 430, "2", { size: 120, w: 900, anchor: "middle", fill: C.navy2 }) + txt(312, 372, "3", { size: 64, w: 900, anchor: "middle", fill: C.red }), 270, 400, back(prog(t, c[1] + .3, c[1] + .9))) : "";
+          var lb = g(T.arrow(150, 418, 205, 405, C.navy, 3.5) + txt(110, 428, "밑", { size: 30, w: 900, anchor: "middle", fill: C.navy }) +
+            T.arrow(395, 352, 340, 352, C.red, 3.5) + txt(430, 362, "지수", { size: 30, w: 900, anchor: "middle", fill: C.red }), "", prog(t, c[1] + 2, c[1] + 2.5));
+          var ex = g(T.rect(40, 486, 340, 76, { r: 20, fill: "#fff", stroke: C.gold, sw: 2.5 }) + txt(210, 537, "3 × 3 × 3 × 3 = 3⁴", { size: 32, w: 800, anchor: "middle", fill: C.navy2 }), "", prog(t, c[2] + .3, c[2] + .8));
+          return a + br + T.down(270, 318, t, c[1] + .1) + pw + lb + ex + T.mascot(452, 688, .56, t, { talk: S.talk(t), point: t > c[1] && t < c[2], tilt: -6 });
+        } },
+
+      { name: "소인수분해", sfx: function (S) { var c = S.c; return [[c[0] + .4, "pop"], [c[1] + .3, "swish"], [c[1] + 1.4, "swish"], [c[1] + 2.5, "swish"], [c[2] + 1.4, "ding"]]; },
+        sub: ["작은 소수부터 차례로 나누어요", "60 = 2² × 3 × 5"],
+        say: ["소수들만의 곱으로 나타내는 게 소인수분해야. 육십으로 해 볼게.", "작은 소수부터 나눠. 이로, 또 이로, 그다음 삼으로 나누면 오가 남아.", "그래서 육십은 이의 제곱 곱하기 삼 곱하기 오!"],
+        draw: function (t, S) {
+          var c = S.c, X = 170, rows = [[60, 2], [30, 2], [15, 3], [5, 0]], s = "";
+          rows.forEach(function (r, i) {
+            var y = 190 + i * 72, at = i === 0 ? c[0] + .4 : c[1] + .3 + (i - 1) * 1.1, p = prog(t, at, at + .5);
+            if (p <= 0) return;
+            s += g(txt(X + 24, y, String(r[0]), { size: 44, w: 900, fill: i === 3 ? C.red : C.navy2 }), "translate(0 " + (1 - ease(p)) * 14 + ")", p);
+            if (r[1]) {
+              var q = prog(t, c[1] + .3 + i * 1.1 - .2, c[1] + .3 + i * 1.1 + .3);
+              s += g(txt(X - 6, y, String(r[1]), { size: 40, w: 900, anchor: "end", fill: C.blue }) +
+                '<path d="M' + X + " " + (y - 42) + " L" + X + " " + (y + 16) + " L" + (X + 130) + " " + (y + 16) + '" fill="none" stroke="' + C.navy2 + '" stroke-width="3.5" stroke-linecap="round"/>', "", q);
+            }
+          });
+          var rg = T.ring(X - 26, 260, 34, 128, prog(t, c[2] + .3, c[2] + 1.1), C.blue) + T.ring(X + 50, 406, 30, 30, prog(t, c[2] + .3, c[2] + .9), C.red);
+          var note = g(T.rect(330, 150, 180, 112, { r: 20, fill: "#fff", stroke: C.gold, sw: 2.5 }) + txt(420, 192, "작은 소수부터", { size: 23, w: 800, anchor: "middle", fill: C.orange }) +
+            txt(420, 236, "2, 3, 5, 7 …", { size: 28, w: 900, anchor: "middle", fill: C.navy2 }), "", prog(t, c[1], c[1] + .5));
+          return s + rg + note + res(470, "60 = 2^{2} × 3 × 5", prog(t, c[2] + 1.4, c[2] + 1.9), 44) + T.mascot(452, 688, .56, t, { talk: S.talk(t), point: t > c[1] && t < c[2], tilt: -6 });
+        } },
+
+      { name: "약수의 개수", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[1] + .8, "pop"], [c[1] + 1.3, "pop"], [c[1] + 2.4, "ding"]]; },
+        sub: ["약수의 개수 = (지수 + 1)끼리 곱하기", "(2+1) × (1+1) × (1+1) = 12개"],
+        say: ["소인수분해를 하면 약수의 개수도 바로 알 수 있어.", "지수에 일씩 더해서 곱해. 삼 곱하기 이 곱하기 이, 십이 개!"],
+        draw: function (t, S) {
+          var c = S.c;
+          var top = g(txt(160, 190, "60 =", { size: 44, w: 900, anchor: "end", fill: C.navy2 }) + txt(222, 190, "2²", { size: 44, w: 900, anchor: "middle", fill: C.blue }) +
+            txt(272, 190, "×", { size: 40, w: 700, anchor: "middle", fill: C.muted }) + txt(322, 190, "3", { size: 44, w: 900, anchor: "middle", fill: C.green }) + txt(318 + 22, 164, "1", { size: 22, w: 800, anchor: "middle", fill: C.green, op: .55 }) +
+            txt(382, 190, "×", { size: 40, w: 700, anchor: "middle", fill: C.muted }) + txt(432, 190, "5", { size: 44, w: 900, anchor: "middle", fill: C.wine }) + txt(428 + 22, 164, "1", { size: 22, w: 800, anchor: "middle", fill: C.wine, op: .55 }), "", prog(t, c[0] + .3, c[0] + .8));
+          var adds = [[222, "(2+1)", C.blue], [322, "(1+1)", C.green], [432, "(1+1)", C.wine]].map(function (a, i) {
+            var p = prog(t, c[1] + .3 + i * .5, c[1] + .7 + i * .5);
+            return p > 0 ? g(T.arrow(a[0], 206, a[0], 236, a[2], 3) + txt(a[0], 278, a[1], { size: 30, w: 900, anchor: "middle", fill: a[2] }), "", p) : "";
+          }).join("") + g(txt(272, 278, "×", { size: 30, w: 700, anchor: "middle", fill: C.muted }) + txt(382, 278, "×", { size: 30, w: 700, anchor: "middle", fill: C.muted }), "", prog(t, c[1] + 1.3, c[1] + 1.6));
+          var r = res(310, "3 × 2 × 2 = 12 (개)", prog(t, c[1] + 2.4, c[1] + 2.9), 38);
+          
+          var dv = g(T.rect(40, 424, 380, 116, { r: 20, fill: "#fff", stroke: C.gold, sw: 2.5 }) + txt(60, 464, "60의 약수 12개", { size: 22, w: 900, fill: C.orange }) + txt(60, 512, "1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60", { size: 20, w: 800, fill: C.navy2 }), "", prog(t, c[1] + 3.4, c[1] + 3.9));
+          return top + adds + r + dv + T.mascot(452, 688, .56, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "최대공약수·최소공배수", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[1] + 2.6, "ding"], [c[2] + .3, "swish"], [c[2] + 2.8, "ding"]]; },
+        sub: ["최대공약수: 공통 소인수, 작은 지수", "최소공배수: 모든 소인수, 큰 지수"],
+        say: ["최대공약수와 최소공배수도 소인수분해로 구해. 십이와 십팔로 볼게.", "최대공약수는 공통 소인수를 작은 지수로 곱해. 이 곱하기 삼, 육.", "최소공배수는 모든 소인수를 큰 지수로 곱해. 이의 제곱 곱하기 삼의 제곱, 삼십육!"],
+        draw: function (t, S) {
+          var c = S.c, A = 250, B = 360;
+          function cell(x, y, s, col, at) { return g(txt(x, y, s, { size: 42, w: 900, anchor: "middle", fill: col || C.navy2 }), "", prog(t, at, at + .4)); }
+          var top = g(txt(170, 196, "12 =", { size: 42, w: 900, anchor: "end", fill: C.navy2 }) + txt(170, 260, "18 =", { size: 42, w: 900, anchor: "end", fill: C.navy2 }) +
+            txt(305, 196, "×", { size: 36, w: 700, anchor: "middle", fill: C.muted }) + txt(305, 260, "×", { size: 36, w: 700, anchor: "middle", fill: C.muted }), "", prog(t, c[0] + .3, c[0] + .8)) +
+            cell(A, 196, "2²", null, c[0] + .5) + cell(B, 196, "3", null, c[0] + .5) + cell(A, 260, "2", null, c[0] + .8) + cell(B, 260, "3²", null, c[0] + .8) +
+            g('<line x1="60" y1="286" x2="480" y2="286" stroke="' + C.navy2 + '" stroke-width="3"/>', "", prog(t, c[0] + 1, c[0] + 1.4));
+          var r1 = T.ring(A, 246, 30, 32, prog(t, c[1] + .3, c[1] + .9), C.blue) + T.ring(B, 182, 30, 32, prog(t, c[1] + .9, c[1] + 1.5), C.blue);
+          var g1 = g(txt(40, 352, "최대공약수", { size: 24, w: 900, fill: C.blue }) + cell(A, 352, "2", C.blue, c[1] + 1.4) + txt(305, 352, "×", { size: 36, w: 700, anchor: "middle", fill: C.muted }) + cell(B, 352, "3", C.blue, c[1] + 1.8), "", prog(t, c[1] + 1.2, c[1] + 1.6)) +
+            (t > c[1] + 2.6 ? T.pop(T.rect(404, 316, 100, 50, { r: 16, fill: C.blue }) + txt(454, 351, "6", { size: 32, w: 900, anchor: "middle", fill: "#fff" }), 454, 341, back(prog(t, c[1] + 2.6, c[1] + 3.1))) : "");
+          var r2 = T.ring(A, 182, 34, 34, prog(t, c[2] + .3, c[2] + .9), C.red) + T.ring(B, 246, 34, 34, prog(t, c[2] + .9, c[2] + 1.5), C.red);
+          var g2 = g(txt(40, 430, "최소공배수", { size: 24, w: 900, fill: C.red }) + cell(A, 430, "2²", C.red, c[2] + 1.5) + txt(305, 430, "×", { size: 36, w: 700, anchor: "middle", fill: C.muted }) + cell(B, 430, "3²", C.red, c[2] + 1.9), "", prog(t, c[2] + 1.3, c[2] + 1.7)) +
+            (t > c[2] + 2.8 ? T.pop(T.rect(404, 394, 100, 50, { r: 16, fill: C.red }) + txt(454, 429, "36", { size: 32, w: 900, anchor: "middle", fill: "#fff" }), 454, 419, back(prog(t, c[2] + 2.8, c[2] + 3.3))) : "");
+          var tip = g(T.rect(40, 478, 340, 110, { r: 20, fill: "#fff", stroke: C.gold, sw: 2.5 }) + txt(60, 520, "공통 · 작은 지수 → 최대공약수", { size: 21, w: 800, fill: C.blue }) + txt(60, 562, "모두 · 큰 지수 → 최소공배수", { size: 21, w: 800, fill: C.red }), "", prog(t, c[2] + 3.4, c[2] + 3.9));
+          return top + r1 + g1 + r2 + g2 + tip + T.mascot(452, 688, .56, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "제곱인 수 만들기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .6, "wrong"], [c[2] + .3, "pop"], [c[2] + 2.4, "ding"]]; },
+        sub: ["제곱인 수는 지수가 모두 짝수", "12 × 3 = 36 = 6²"],
+        say: ["어떤 수의 제곱이 되려면, 지수가 모두 짝수여야 해.", "십이는 이의 제곱 곱하기 삼. 삼의 지수가 홀수지?", "삼을 곱하면 삼십육, 육의 제곱이 돼!"],
+        draw: function (t, S) {
+          var c = S.c;
+          var rule = g(T.rect(40, 126, 460, 70, { r: 20, fill: C.sky }) + txt(270, 171, "제곱인 수 ⇔ 지수가 모두 짝수", { size: 28, w: 900, anchor: "middle", fill: C.blue }), "", prog(t, c[0] + .3, c[0] + .8));
+          var e = g(txt(300, 280, "12 = 2² ×", { size: 48, w: 900, anchor: "end", fill: C.navy2 }) + txt(320, 280, "3", { size: 48, w: 900, fill: C.navy2 }), "", prog(t, c[1], c[1] + .5));
+          var rg = T.ring(336, 264, 30, 36, prog(t, c[1] + .6, c[1] + 1.2), C.red) + T.bubble(360, 204, 140, "지수 1", prog(t, c[1] + 1, c[1] + 1.5), { size: 22, h: 46, color: C.red, stroke: C.red, tail: .2 });
+          var st = T.steps(t, [{ s: "12 × 3 = 36", at: c[2] + .3, y: 370, size: 42, w: 900, fill: C.orange }, { s: "= 2² × 3²", at: c[2] + 1.3, y: 440, size: 42, w: 900 }]);
+          return rule + e + rg + st + res(480, "36 = 6^{2}", prog(t, c[2] + 2.4, c[2] + 2.9), 44) + T.mascot(452, 688, .56, t, { talk: S.talk(t), cheer: t > c[2] + 2.6, tilt: -6 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["4는 소수가 아니에요!", "4를 2²으로 바꿔 써요"],
+        say: ["소인수분해에서 많이 하는 실수!", "육십을 사 곱하기 삼 곱하기 오로 쓰면 안 돼. 사는 소수가 아니야.", "이의 제곱 곱하기 삼 곱하기 오로 써야 해!"],
+        draw: function (t, S) { return T.oops(t, S, ["60 = 4 × 3 × 5", "4는 소수가 아니에요"], ["60 = 2^{2} × 3 × 5", "모두 소수의 곱"], { size: 32, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["소수는 약수가 2개, 1은 소수 아님", "최대공약수 작은 지수, 최소공배수 큰 지수"],
+        say: ["핵심을 정리해 볼게.", "소수는 약수가 두 개. 일은 소수가 아니야.", "작은 소수부터 나눠서 소인수분해.", "약수의 개수는 지수에 일을 더해서 곱하기.", "최대공약수는 작은 지수, 최소공배수는 큰 지수로!"],
+        draw: function (t, S) { return T.summary(t, S, "소인수분해 정리", [["소수: 약수가 1과 자기 자신뿐", "1은 소수도 합성수도 아님"], ["작은 소수부터 나누어", "소수들의 곱으로 나타내기"], ["약수의 개수:", "(지수 + 1)끼리 곱하기"], ["최대공약수: 공통, 작은 지수", "최소공배수: 모두, 큰 지수"]], { gap: 96, size: 23 }); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "72를 소인수분해하면? 정답은 2³ × 3²!",
+        sub: function (t, S) { return t < S.c[1] ? ["72를 소인수분해하면?", "3초 안에 생각해 봐!"] : ["정답은 2³ × 3²!", "72 = 8 × 9 = 2³ × 3²"]; },
+        say: ["퀴즈! 칠십이를 소인수분해하면?", { text: "정답은 이의 세제곱 곱하기 삼의 제곱! 칠십이는 팔 곱하기 구야.", gap: 3.4 }, "숙제에서 확인해 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "72를 소인수분해하면?", "2³ × 3²", { asize: 48 }); } }
+    ]
+  });
+
+})();
+</script>
+</body>
+</html>

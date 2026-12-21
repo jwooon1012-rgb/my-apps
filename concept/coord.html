@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 개념 영상 · 좌표평면과 그래프</title>
+<meta name="description" content="공부방 마스코트 또박이가 순서쌍과 좌표, 사분면, 상황을 나타낸 그래프 읽기를 짧은 영상으로 설명해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<script src="player.js"></script>
+<script src="voice/coord.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  function pt(x, y, col, p) { return p > 0 ? T.pop('<circle cx="' + x + '" cy="' + y + '" r="10" fill="' + col + '" stroke="#fff" stroke-width="3"/>', x, y, back(p)) : ""; }
+  function tag(x, y, s, col, p, size) { if (p <= 0) return ""; var w = 24; s.split("").forEach(function (ch) { w += (/[\u3131-\uD79D]/.test(ch) ? 1 : .6) * (size || 24); }); return T.pop(T.rect(x - w / 2, y - 24, w, 42, { r: 14, fill: col }) + txt(x, y + 6, s, { size: size || 24, w: 900, anchor: "middle", fill: "#fff" }), x, y, back(p)); }
+  /* 점선 화살표로 이동: 가로 → 세로 */
+  function walk(ox, oy, u, x, y, t, a, col) {
+    var p1 = ease(prog(t, a, a + .9)), p2 = ease(prog(t, a + 1, a + 1.8)), s = "";
+    if (p1 > 0) s += '<line x1="' + ox + '" y1="' + oy + '" x2="' + (ox + x * u * p1) + '" y2="' + oy + '" stroke="' + col + '" stroke-width="5" stroke-dasharray="10 7" stroke-linecap="round"/>';
+    if (p2 > 0) s += '<line x1="' + (ox + x * u) + '" y1="' + oy + '" x2="' + (ox + x * u) + '" y2="' + (oy - y * u * p2) + '" stroke="' + col + '" stroke-width="5" stroke-dasharray="10 7" stroke-linecap="round"/>';
+    return s;
+  }
+
+  T.video({
+    id: "coord", grade: "중1", title: "좌표평면과 그래프",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘좌표평면과 그래프’!"],
+        say: ["안녕! 나는 연필 또박이야.", "오늘은 좌표평면과 그래프를 알아볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "좌표평면과 그래프"); } },
+
+      { name: "좌표", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[1] + .3, "swish"], [c[1] + 1.3, "swish"], [c[1] + 2.2, "pop"], [c[2] + .3, "ding"]]; },
+        sub: ["점 P(3, 2): 오른쪽으로 3, 위로 2", "앞은 x좌표, 뒤는 y좌표"],
+        say: ["가로인 엑스축과 세로인 와이축이 원점 오에서 만나는 평면을 좌표평면이라고 해.", "점 피 삼 콤마 이는, 원점에서 오른쪽으로 삼, 위로 이만큼 간 자리야.", "앞의 수가 엑스좌표, 뒤의 수가 와이좌표! 순서가 바뀌면 다른 점이 돼."],
+        draw: function (t, S) {
+          var c = S.c, ox = 130, oy = 520, u = 50;
+          var pl = T.plane(ox, oy, u, -1, 7, -1, 6, prog(t, c[0] + .3, c[0] + .9));
+          var o = g('<circle cx="' + ox + '" cy="' + oy + '" r="8" fill="' + C.gold + '"/>' + txt(ox - 34, oy + 58, "원점", { size: 20, w: 900, anchor: "middle", fill: C.gold }), "", prog(t, c[0] + 1.2, c[0] + 1.6));
+          var w = walk(ox, oy, u, 3, 2, t, c[1] + .3, C.blue);
+          var P = pt(ox + 3 * u, oy - 2 * u, C.red, prog(t, c[1] + 2.2, c[1] + 2.6)) + g(txt(ox + 3 * u + 18, oy - 2 * u - 16, "P(3, 2)", { size: 30, w: 900, fill: C.red }), "", prog(t, c[1] + 2.4, c[1] + 2.8));
+          var lb = tag(ox + 1.5 * u, oy + 46, "x좌표 3", C.blue, prog(t, c[2] + .3, c[2] + .8), 22) + tag(ox + 3 * u + 70, oy - 1 * u, "y좌표 2", C.green, prog(t, c[2] + 1, c[2] + 1.5), 22);
+          var card = g(T.rect(130, 120, 280, 70, { r: 22, fill: C.navy2 }) + txt(270, 168, "( x좌표 ,  y좌표 )", { size: 28, w: 900, anchor: "middle", fill: C.gold2 }), "", prog(t, c[2] + 1.8, c[2] + 2.3));
+          return pl + o + w + P + lb + card + T.mascot(470, 712, .46, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "사분면", sfx: function (S) { var c = S.c; return [[c[0] + .6, "pop"], [c[0] + 1.4, "pop"], [c[0] + 2.2, "pop"], [c[0] + 3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "wrong"]]; },
+        sub: ["제1사분면 (+, +)  제2사분면 (−, +)", "제3사분면 (−, −)  제4사분면 (+, −)"],
+        say: ["두 축이 좌표평면을 네 부분으로 나눠. 오른쪽 위부터 시계 반대 방향으로 제일, 제이, 제삼, 제사 사분면이야.", "제일 사분면은 플러스 플러스, 제이는 마이너스 플러스, 제삼은 마이너스 마이너스, 제사는 플러스 마이너스!", "그리고 축 위에 있는 점은 어느 사분면에도 속하지 않아."],
+        draw: function (t, S) {
+          var c = S.c, ox = 270, oy = 370, u = 40;
+          var shade = [[1, 1, "#e4edf8"], [-1, 1, "#f6e3e1"], [-1, -1, "#e6f3ec"], [1, -1, "#f8ead0"]].map(function (q, i) {
+            var p = prog(t, c[0] + .6 + i * .8, c[0] + 1 + i * .8);
+            return p > 0 ? '<rect x="' + (q[0] > 0 ? ox : ox - 5 * u) + '" y="' + (q[1] > 0 ? oy - 5 * u : oy) + '" width="' + 5 * u + '" height="' + 5 * u + '" fill="' + q[2] + '" opacity="' + p + '"/>' : "";
+          }).join("");
+          var pl = T.plane(ox, oy, u, -5, 5, -5, 5, prog(t, 0, .5));
+          var names = [[1, 1, "제1사분면", "(+, +)"], [-1, 1, "제2사분면", "(−, +)"], [-1, -1, "제3사분면", "(−, −)"], [1, -1, "제4사분면", "(+, −)"]].map(function (q, i) {
+            var x = ox + q[0] * 2.5 * u, y = oy - q[1] * 2.5 * u;
+            return g(txt(x, y - 6, q[2], { size: 24, w: 900, anchor: "middle", fill: C.navy2 }), "", prog(t, c[0] + .6 + i * .8, c[0] + 1 + i * .8)) +
+              g(txt(x, y + 32, q[3], { size: 28, w: 900, anchor: "middle", fill: C.red }), "", prog(t, c[1] + .3 + i * 1.1, c[1] + .7 + i * 1.1));
+          }).join("");
+          var ax = prog(t, c[2] + .3, c[2] + .8);
+          var axes = ax > 0 ? g('<line x1="' + (ox - 5 * u) + '" y1="' + oy + '" x2="' + (ox + 5 * u) + '" y2="' + oy + '" stroke="' + C.red + '" stroke-width="6" opacity=".7"/><line x1="' + ox + '" y1="' + (oy - 5 * u) + '" x2="' + ox + '" y2="' + (oy + 5 * u) + '" stroke="' + C.red + '" stroke-width="6" opacity=".7"/>' +
+            txt(60, 630, "축 위의 점: 어느 사분면도 아님", { size: 24, w: 900, fill: C.red }), "", ax) : "";
+          return shade + pl + names + axes + T.mascot(480, 720, .42, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "점 찍기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[0] + 1.3, "swish"], [c[0] + 2.2, "pop"], [c[1] + .3, "swish"], [c[1] + 1.3, "swish"], [c[1] + 2.2, "pop"]]; },
+        sub: ["A(−2, 3): 왼쪽 2, 위 3 → 제2사분면", "B(4, −1): 오른쪽 4, 아래 1 → 제4사분면"],
+        say: ["점 에이, 마이너스 이 콤마 삼은 왼쪽으로 이, 위로 삼. 제이 사분면에 있어.", "점 비, 사 콤마 마이너스 일은 오른쪽으로 사, 아래로 일. 제사 사분면이야."],
+        draw: function (t, S) {
+          var c = S.c, ox = 270, oy = 370, u = 40;
+          var pl = T.plane(ox, oy, u, -5, 5, -5, 5, prog(t, 0, .4));
+          var A = walk(ox, oy, u, -2, 3, t, c[0] + .3, C.blue) + pt(ox - 2 * u, oy - 3 * u, C.blue, prog(t, c[0] + 2.2, c[0] + 2.6)) +
+            tag(ox - 2 * u, oy - 3 * u - 40, "A(−2, 3)", C.blue, prog(t, c[0] + 2.4, c[0] + 2.9), 22) + tag(ox - 3.4 * u, oy - 1.2 * u, "제2사분면", C.navy2, prog(t, c[0] + 3.4, c[0] + 3.9), 20);
+          var B = walk(ox, oy, u, 4, -1, t, c[1] + .3, C.wine) + pt(ox + 4 * u, oy + 1 * u, C.wine, prog(t, c[1] + 2.2, c[1] + 2.6)) +
+            tag(ox + 3.4 * u, oy + 1 * u + 44, "B(4, −1)", C.wine, prog(t, c[1] + 2.4, c[1] + 2.9), 22) + tag(ox + 3 * u, oy + 4.2 * u, "제4사분면", C.navy2, prog(t, c[1] + 3.4, c[1] + 3.9), 20);
+          return pl + A + B + T.mascot(480, 720, .42, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "그래프 읽기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[1] + 2.4, "swish"], [c[2] + .3, "swish"], [c[2] + 2.4, "ding"]]; },
+        sub: ["올라가면 거리가 늘어나요 (걷는 중)", "평평하면 그대로 (쉬는 중)"],
+        say: ["그래프는 두 양 사이의 관계를 한눈에 보여 줘. 집에서 도서관까지 간 시간과 거리를 나타낸 그래프야.", "처음 십 분 동안은 거리가 늘어나니까 걷는 중이고, 십 분부터 이십 분까지는 평평하니까 멈춰서 쉰 거야.", "다시 올라가서, 삼십 분 만에 천이백 미터 떨어진 도서관에 도착했어!"],
+        draw: function (t, S) {
+          var c = S.c, ox = 110, oy = 540, sx = 11, sy = .3;
+          function X(v) { return ox + v * sx; } function Y(v) { return oy - v * sy; }
+          var ax = "";
+          [10, 20, 30].forEach(function (v) { ax += '<line x1="' + X(v) + '" y1="' + Y(0) + '" x2="' + X(v) + '" y2="' + Y(1300) + '" stroke="' + C.grid + '" stroke-width="1.5"/>' + txt(X(v), oy + 32, String(v), { size: 20, w: 700, anchor: "middle", fill: C.muted }); });
+          [600, 1200].forEach(function (v) { ax += '<line x1="' + X(0) + '" y1="' + Y(v) + '" x2="' + X(34) + '" y2="' + Y(v) + '" stroke="' + C.grid + '" stroke-width="1.5"/>' + txt(ox - 10, Y(v) + 7, String(v), { size: 20, w: 700, anchor: "end", fill: C.muted }); });
+          ax += T.arrow(ox, oy, X(35), oy, C.axis, 2.5) + T.arrow(ox, oy, ox, Y(1380), C.axis, 2.5) + txt(X(35), oy + 62, "시간(분)", { size: 20, w: 800, anchor: "end", fill: C.muted }) + txt(ox + 10, Y(1380) - 6, "거리(m)", { size: 20, w: 800, fill: C.muted }) + txt(ox - 12, oy + 30, "0", { size: 20, w: 700, anchor: "end", fill: C.muted });
+          var axg = g(ax, "", prog(t, c[0] + .3, c[0] + .8));
+          function seg(a, b, va, vb, p, col) { return p > 0 ? '<line x1="' + X(a) + '" y1="' + Y(va) + '" x2="' + (X(a) + (X(b) - X(a)) * p) + '" y2="' + (Y(va) + (Y(vb) - Y(va)) * p) + '" stroke="' + col + '" stroke-width="7" stroke-linecap="round"/>' : ""; }
+          var p1 = ease(prog(t, c[1] + .3, c[1] + 1.3)), p2 = ease(prog(t, c[1] + 2.4, c[1] + 3.4)), p3 = ease(prog(t, c[2] + .3, c[2] + 1.3));
+          var line = seg(0, 10, 0, 600, p1, C.blue) + seg(10, 20, 600, 600, p2, C.orange) + seg(20, 30, 600, 1200, p3, C.blue);
+          var lab = tag(X(3), Y(420), "걷기", C.blue, prog(t, c[1] + 1.1, c[1] + 1.5), 22) + tag(X(15), Y(600) - 34, "쉬기", C.orange, prog(t, c[1] + 3.2, c[1] + 3.6), 22) + tag(X(22.5), Y(1000), "걷기", C.blue, prog(t, c[2] + 1.1, c[2] + 1.5), 22);
+          var fin = pt(X(30), Y(1200), C.red, prog(t, c[2] + 1.3, c[2] + 1.7)) + g(T.rect(300, 128, 210, 56, { r: 18, fill: C.navy2 }) + txt(405, 165, "도서관 도착!", { size: 24, w: 900, anchor: "middle", fill: C.gold2 }), "", prog(t, c[2] + 2.4, c[2] + 2.9));
+          return axg + line + lab + fin + T.mascot(470, 712, .46, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["(3, 2)를 위로 3, 오른쪽으로 2 (×)", "오른쪽으로 3 먼저, 그다음 위로 2 (○)"],
+        say: ["좌표에서 많이 하는 실수!", "삼 콤마 이를 위로 삼, 오른쪽으로 이로 찍으면 틀려.", "앞의 수는 엑스좌표니까 먼저 오른쪽으로 삼, 그다음 위로 이!"],
+        draw: function (t, S) { return T.oops(t, S, ["(3, 2) → 위로 3,", "오른쪽으로 2"], ["(3, 2) → 오른쪽으로 3,", "위로 2"], { size: 32, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["(x좌표, y좌표): 가로 먼저, 그다음 세로", "사분면 부호와 그래프 읽기"],
+        say: ["핵심을 정리해 볼게.", "좌표는 엑스좌표, 와이좌표 순서. 가로로 먼저, 그다음 세로로 가.", "사분면의 부호는 제일부터 플러스 플러스, 마이너스 플러스, 마이너스 마이너스, 플러스 마이너스.", "그래프가 올라가면 늘어나는 것, 평평하면 변화가 없는 거야!"],
+        draw: function (t, S) { return T.summary(t, S, "좌표평면 정리", [["(x좌표, y좌표):", "가로 먼저, 그다음 세로"], ["사분면 부호: 1 (+, +)  2 (−, +)", "3 (−, −)  4 (+, −)"], ["그래프가 올라가면 증가,", "평평하면 변화 없음"]]); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "점 (−3, −5)는 제몇사분면? 정답은 제3사분면!",
+        sub: function (t, S) { return t < S.c[1] ? ["점 (−3, −5)는 제몇사분면에 있을까?", "3초 안에 생각해 봐!"] : ["정답은 제3사분면!", "x좌표도 y좌표도 음수 (−, −)"]; },
+        say: ["퀴즈! 점 마이너스 삼 콤마 마이너스 오는 제 몇 사분면에 있을까?", { text: "정답은 제삼 사분면! 엑스좌표도 와이좌표도 음수야.", gap: 3.4 }, "숙제에서 확인해 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "점 (−3, −5)는 제몇사분면?", "제3사분면", { qsize: 30, asize: 46 }); } }
+    ]
+  });
+
+})();
+</script>
+</body>
+</html>

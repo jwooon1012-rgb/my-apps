@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>또박이 개념 영상</title>
-<meta name="description" content="공부방 마스코트 또박이가 중학 수학 개념을 1분 영상으로 설명해요. 정수의 계산부터 이차함수까지 개념 14편과 유형 풀이 7편.">
+<meta name="description" content="공부방 마스코트 또박이가 중학 수학 개념을 2분 안팎의 영상으로 설명해요. 소인수분해부터 이차함수까지 개념 18편과 유형 풀이 7편.">
 <meta name="theme-color" content="#f4f2ec">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
@@ -27,7 +27,7 @@
   <a class="back" href="../">‹ 앱 목록</a>
   <p class="eyebrow">또박이 개념 영상</p>
   <h1>또박이 수학 영상</h1>
-  <p class="lead">연필 또박이가 목소리로 설명해 주는 중학 수학 영상이에요. 개념 영상 14편, 유형 풀이 7편. 보충 문제지의 QR코드를 휴대폰으로 찍으면 바로 열려요.</p>
+  <p class="lead">연필 또박이가 목소리로 설명해 주는 중학 수학 영상이에요. 개념 영상 18편, 유형 풀이 7편. 보충 문제지의 QR코드를 휴대폰으로 찍으면 바로 열려요.</p>
   <div id="list"></div>
 </div>
 <script src="player.js"></script>
@@ -36,12 +36,16 @@
   "use strict";
   /* 영상 길이(초)와 한 줄 소개 (길이는 tools/durations.js 가 영상 파일에서 다시 적어요) */
   var INFO = {
+    prime: { dur: 146.3, note: "작은 소수부터 나누기, 최대공약수·최소공배수" },
+    intq: { dur: 141.8, note: "절댓값은 0에서의 거리, 음수의 크기 비교" },
     integer: { dur: 104.7, note: "수직선으로 보는 덧셈·뺄셈, 곱셈의 부호" },
     expr: { dur: 143.0, note: "곱셈 기호 생략, 식의 값, 동류항" },
     lineq: { dur: 96.4, note: "저울로 이해하는 방정식과 이항" },
+    coord: { dur: 143.5, note: "가로 먼저 세로, 사분면 부호, 그래프 읽기" },
     prop: { dur: 129.5, note: "2배 → 2배는 정비례, ½배는 반비례" },
     decimal: { dur: 145.6, note: "순환마디와 점, 순환소수를 분수로" },
     expo: { dur: 132.7, note: "곱하면 더하고, 나누면 빼요" },
+    calc: { dur: 155.7, note: "수끼리 문자끼리, 나눗셈은 역수 곱하기" },
     ineq: { dur: 96.8, note: "수직선 표시, 음수로 나누면 방향이 바뀌어요" },
     system: { dur: 92.8, note: "두 식을 더해서 하나 없애기, 대입" },
     slope: { dur: 95.7, note: "오른쪽으로 1칸 갈 때 위로 몇 칸?" },
@@ -64,7 +68,7 @@
     return '<a class="vid" href="' + u.id + '.html"><span class="thumb"><img src="poster/' + u.id + '.jpg" alt="" loading="lazy">' +
       (i.dur ? '<span class="dur">' + fmt(i.dur) + "</span>" : "") + "</span><b>" + u.title + "</b><small>" + (i.note || "") + "</small></a>";
   }
-  var html = '<h2 class="sec">개념 영상</h2><p class="lead">단원의 핵심 개념을 1~2분 만에 알려 줘요.</p>';
+  var html = '<h2 class="sec">개념 영상</h2><p class="lead">단원의 핵심 개념을 2분 안팎으로 알려 줘요.</p>';
   ["중1", "중2", "중3"].forEach(function (gr) {
     html += '<p class="grade">' + gr + '</p><div class="list">' + TB.LIST.filter(function (u) { return u.grade === gr && !u.kind; }).map(card).join("") + "</div>";
   });
