@@ -51,23 +51,23 @@ const EXAM = "file://" + path.resolve(__dirname, "..", "exam.html");
 // 모의고사 단원 이름 → id (활용 단원 이름도 같은 단원으로 받아요)
 const EXAM_TOPICS = [
   // 중1
-  { g: 1, id: "prime", name: "소인수분해", names: ["소인수분해", "소인수 분해", "최대공약수와 최소공배수", "최대공약수", "최소공배수", "prime"] },
-  { g: 1, id: "intq", name: "정수와 유리수", names: ["정수와 유리수", "정수와 유리수의 계산", "정수의 계산", "정수", "intq", "int"] },
-  { g: 1, id: "expr", name: "문자와 식", names: ["문자와 식", "문자와식", "일차식의 계산", "일차식", "expr"] },
-  { g: 1, id: "lineq", name: "일차방정식", names: ["일차방정식", "일차방정식의 활용", "일차방정식 풀기", "lineq", "lineqw"] },
-  { g: 1, id: "coord", name: "좌표평면과 그래프", names: ["좌표평면과 그래프", "좌표평면", "좌표와 그래프", "그래프", "정비례와 반비례", "정비례", "반비례", "coord", "prop"] },
+  { g: 1, id: "prime", videos: ["prime"], name: "소인수분해", names: ["소인수분해", "소인수 분해", "최대공약수와 최소공배수", "최대공약수", "최소공배수", "prime"] },
+  { g: 1, id: "intq", videos: ["intq", "integer"], name: "정수와 유리수", names: ["정수와 유리수", "정수와 유리수의 계산", "정수의 계산", "정수", "intq", "int"] },
+  { g: 1, id: "expr", videos: ["expr"], name: "문자와 식", names: ["문자와 식", "문자와식", "일차식의 계산", "일차식", "expr"] },
+  { g: 1, id: "lineq", videos: ["lineq"], name: "일차방정식", names: ["일차방정식", "일차방정식의 활용", "일차방정식 풀기", "lineq", "lineqw"] },
+  { g: 1, id: "coord", videos: ["coord", "prop"], name: "좌표평면과 그래프", names: ["좌표평면과 그래프", "좌표평면", "좌표와 그래프", "그래프", "정비례와 반비례", "정비례", "반비례", "coord", "prop"] },
   // 중2
-  { g: 2, id: "dec", name: "유리수와 순환소수", names: ["유리수와 순환소수", "순환소수", "유한소수", "유리수", "decimal", "dec"] },
-  { g: 2, id: "calc", name: "식의 계산", names: ["식의 계산", "지수법칙", "단항식의 계산", "다항식의 계산", "단항식", "calc", "expo"] },
-  { g: 2, id: "ineq", name: "일차부등식", names: ["일차부등식", "일차부등식의 활용", "부등식", "ineq", "ineqw"] },
-  { g: 2, id: "sys", name: "연립방정식", names: ["연립방정식", "연립방정식의 활용", "연립일차방정식", "sys", "sysw"] },
-  { g: 2, id: "func", name: "일차함수", names: ["일차함수", "일차함수의 기울기", "일차함수의 활용", "일차함수와 일차방정식", "일차함수의 그래프", "slope", "slopew", "func"] },
+  { g: 2, id: "dec", videos: ["decimal"], name: "유리수와 순환소수", names: ["유리수와 순환소수", "순환소수", "유한소수", "유리수", "decimal", "dec"] },
+  { g: 2, id: "calc", videos: ["expo", "calc"], name: "식의 계산", names: ["식의 계산", "지수법칙", "단항식의 계산", "다항식의 계산", "단항식", "calc", "expo"] },
+  { g: 2, id: "ineq", videos: ["ineq"], name: "일차부등식", names: ["일차부등식", "일차부등식의 활용", "부등식", "ineq", "ineqw"] },
+  { g: 2, id: "sys", videos: ["system"], name: "연립방정식", names: ["연립방정식", "연립방정식의 활용", "연립일차방정식", "sys", "sysw"] },
+  { g: 2, id: "func", videos: ["slope"], name: "일차함수", names: ["일차함수", "일차함수의 기울기", "일차함수의 활용", "일차함수와 일차방정식", "일차함수의 그래프", "slope", "slopew", "func"] },
   // 중3
-  { g: 3, id: "sqrt", name: "제곱근과 실수", names: ["제곱근과 실수", "제곱근", "제곱근과 근호의 계산", "근호의 계산", "근호를 포함한 식의 계산", "실수", "무리수", "sqrt"] },
-  { g: 3, id: "mult", name: "다항식의 곱셈", names: ["다항식의 곱셈", "곱셈 공식", "곱셈공식", "mult"] },
-  { g: 3, id: "factor", name: "인수분해", names: ["인수분해", "다항식의 인수분해", "factor"] },
-  { g: 3, id: "quad", name: "이차방정식", names: ["이차방정식", "이차방정식의 활용", "이차방정식 풀기", "quad", "quadw"] },
-  { g: 3, id: "parab", name: "이차함수", names: ["이차함수", "이차함수의 그래프", "이차함수와 그래프", "포물선", "parab"] }
+  { g: 3, id: "sqrt", videos: ["sqrt"], name: "제곱근과 실수", names: ["제곱근과 실수", "제곱근", "제곱근과 근호의 계산", "근호의 계산", "근호를 포함한 식의 계산", "실수", "무리수", "sqrt"] },
+  { g: 3, id: "mult", videos: ["mult"], name: "다항식의 곱셈", names: ["다항식의 곱셈", "곱셈 공식", "곱셈공식", "mult"] },
+  { g: 3, id: "factor", videos: ["factor"], name: "인수분해", names: ["인수분해", "다항식의 인수분해", "factor"] },
+  { g: 3, id: "quad", videos: ["quad"], name: "이차방정식", names: ["이차방정식", "이차방정식의 활용", "이차방정식 풀기", "quad", "quadw"] },
+  { g: 3, id: "parab", videos: ["parab"], name: "이차함수", names: ["이차함수", "이차함수의 그래프", "이차함수와 그래프", "포물선", "parab"] }
 ];
 // "중3 인수분해", "(중1) 일차방정식"처럼 앞에 학년을 붙여 적어도 받아요
 function findExamTopic(u) { const v = norm(u).replace(/^[(\[]?중?[123](학년)?[)\]]?[-:.]?/, ""); return EXAM_TOPICS.find(x => x.names.some(n => norm(n) === v)); }
@@ -150,5 +150,5 @@ async function makeExam(b, j, out) {
   }
   const ok = info && info.mc === nMC && info.sr === nSR && !info.over && !info.errors;
   console.log((ok ? "OK " : "?? ") + files.join(" , ") + " (모의고사 #" + seed + ")");
-  return { ...j, ok, type: "모의고사", grade: "중" + grade, file: files[0], answerFile: files[1], range: topics.map(t => t.name).join(", "), seed, mc: nMC, sr: nSR, problems: info ? info.mc + info.sr : 0, pages: info ? info.pages : 0 };
+  return { ...j, ok, type: "모의고사", grade: "중" + grade, file: files[0], answerFile: files[1], range: topics.map(t => t.name).join(", "), videos: [].concat(...topics.map(t => t.videos)), seed, mc: nMC, sr: nSR, problems: info ? info.mc + info.sr : 0, pages: info ? info.pages : 0 };
 }

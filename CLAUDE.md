@@ -37,6 +37,9 @@
   - 모의고사: `{"class":"중2A","type":"모의고사","range":"중2 연립방정식, 중2 일차함수","who":"","mc":18,"sr":5}` (mc·sr은 비우면 18·5, 범위 앞의 "중2 "는 있어도 없어도 됨, 학년이 섞이면 실패) → 문제지+답안지 PDF와 `_정답해설` PDF(선생님용) 두 개.
   - count는 10/16/20, level 0(기본)=계산 연습, 1(실전)=교재 B단계 유형, 2(도전)=C단계 응용. "기본"/"실전"/"도전" 글자도 됨. 문제 1장 + 정답·풀이 1장이 나옴. 결과는 출력폴더의 `summary.json`.
 - **개념 영상**: `concept/tools/README.md` 참고 (MeloTTS 목소리 → 배경음악·효과음 → mp4).
+  - 개념 영상 18편 + 유형 풀이 7편. 모의고사 전용 단원 영상 4편: 소인수분해 prime(최대공약수·최소공배수 포함), 정수와 유리수 intq, 좌표평면과 그래프 coord, 식의 계산 calc.
+    모의고사 범위 → 복습 영상은 make-pdf.js EXAM_TOPICS의 `videos`(예: coord → coord, prop / calc → expo, calc), 요약(summary.json)의 `videos`로 나옴.
+    MeloTTS 모델이 ~/.cache/huggingface 에 있으면 `HF_HUB_OFFLINE=1` 로 돌아감(huggingface.co 접속이 막혀 있어도 됨). 영상을 만드는 중에 페이지를 고치면 실패하니 다 고친 뒤 build.js 돌리기.
   - 영상 목록은 `concept/player.js`의 LIST. 새 영상을 넣으면 `concept/index.html`의 INFO에 한 줄 소개를 쓰고 `node concept/tools/durations.js`로 길이를 적음.
   - 장면 도우미: `T.problem`(문제 카드), `T.oops`(자주 하는 실수), `T.summary`(핵심 정리), `T.brace`, `T.sqrt`, `T.fnOn`, `T.m`(위첨자 `x^{2}`).
 - 개념 영상 주소: `https://jwooon1012-rgb.github.io/my-apps/concept/<id>.html`

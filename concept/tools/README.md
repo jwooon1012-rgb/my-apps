@@ -40,6 +40,6 @@ node poster.js integer lineq ineq system slope factor quad
 
 ## 영상 종류
 
-- 개념 영상: `<id>.html` (14편). 장면 순서: 인사 → 개념 장면들 → 자주 하는 실수(`T.oops`) → 핵심 정리(`T.summary`) → 퀴즈.
+- 개념 영상: `<id>.html` (18편). 장면 순서: 인사 → 개념 장면들 → 자주 하는 실수(`T.oops`) → 핵심 정리(`T.summary`) → 퀴즈.
 - 유형 풀이 영상: `<id>-sol.html` (7편, `kind: "sol"`, `of: <개념 영상 id>`). 장면 순서: 인사 → 문제 읽기(`T.problem`) → 풀이 단계 → 자주 하는 실수 → 핵심 정리 → 퀴즈.
 - 새 영상을 만든 뒤: `node poster.js <id>` (표지), `node durations.js` (목록 페이지 길이).

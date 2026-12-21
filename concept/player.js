@@ -8,12 +8,16 @@
 window.TB = (function () {
   "use strict";
   var LIST = [
+    { id: "prime", grade: "중1", title: "소인수분해" },
+    { id: "intq", grade: "중1", title: "정수와 유리수" },
     { id: "integer", grade: "중1", title: "정수의 계산" },
     { id: "expr", grade: "중1", title: "문자와 식" },
     { id: "lineq", grade: "중1", title: "일차방정식" },
+    { id: "coord", grade: "중1", title: "좌표평면과 그래프" },
     { id: "prop", grade: "중1", title: "정비례와 반비례" },
     { id: "decimal", grade: "중2", title: "유리수와 순환소수" },
     { id: "expo", grade: "중2", title: "지수법칙" },
+    { id: "calc", grade: "중2", title: "식의 계산" },
     { id: "ineq", grade: "중2", title: "일차부등식" },
     { id: "system", grade: "중2", title: "연립방정식" },
     { id: "slope", grade: "중2", title: "일차함수의 기울기" },
