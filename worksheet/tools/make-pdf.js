@@ -4,6 +4,7 @@
 //   level: 0 또는 "기본" (계산 연습), 1 또는 "실전" (교재 B단계 유형), 2 또는 "도전" (C단계 응용)
 //   unit 은 단원 이름(예: 연립방정식, 정수의 계산) 또는 id(int, expr, lineq, prop, decimal, expo, ineq, sys, slope, sqrt, mult, factor, quad, parab,
 //   문장제: lineqw, sysw, ineqw, slopew, quadw / 일차방정식의 활용 등)
+//   여러 단원을 한 장에 섞으려면 쉼표로 (최대 3개): "unit": "중1 정수의 계산, 중1 문자와 식" → 문제 수를 나눠 단원 순서대로
 // 결과: outdir/<반>_<단원>.pdf (문제 + 정답·풀이지), outdir/summary.json
 //
 // 모의고사 (기본은 학교 시험처럼 객관식 18 + 서술형 5, 100점, 45분):
@@ -42,6 +43,8 @@ const UNITS = [
   { id: "mult", video: "mult", names: ["곱셈 공식", "곱셈공식", "다항식의 곱셈", "mult"] },
   { id: "parab", video: "parab", names: ["이차함수의 그래프", "이차함수", "포물선", "parab"] }
 ];
+// 교과서 순서 (문제지 화면과 같아요)
+const ORDER = ["int", "expr", "lineq", "lineqw", "prop", "decimal", "expo", "ineq", "ineqw", "sys", "sysw", "slope", "slopew", "sqrt", "mult", "factor", "quad", "quadw", "parab"];
 const norm = s => String(s || "").replace(/\s+/g, "").toLowerCase();
 function findUnit(u) { return UNITS.find(x => x.names.some(n => norm(n) === norm(u))) || UNITS.find(x => x.names.some(n => norm(u).includes(norm(n)) && norm(n).length > 1)); }
 const EXAM = "file://" + path.resolve(__dirname, "..", "exam.html");
@@ -78,20 +81,26 @@ const safe = s => String(s).replace(/[\\/:*?"<>|\s]+/g, "_");
   const summary = [];
   for (const j of jobs) {
     if (isExam(j)) { summary.push(await makeExam(b, j, out)); continue; }
-    const u = findUnit(j.unit);
-    if (!u) { summary.push({ ...j, ok: false, error: "단원을 찾지 못했어요: " + j.unit }); console.log("!! 단원을 찾지 못했어요: " + j.unit); continue; }
+    // 여러 단원: "중1 정수의 계산, 중1 문자와 식" 처럼 쉼표로 (구글 시트에서 여러 개 고르면 이렇게 들어와요)
+    const names = String(j.unit || "").split(/[,、\/]/).map(x => x.trim()).filter(Boolean);
+    const us = [], miss = [];
+    names.forEach(x => { const f = findUnit(x); if (!f) miss.push(x); else if (!us.includes(f)) us.push(f); });
+    let err = !us.length || miss.length ? "단원을 찾지 못했어요: " + (miss.join(", ") || "(비어 있음)") : us.length > 3 ? "한 장에 섞을 수 있는 단원은 3개까지예요: " + j.unit : "";
+    if (err) { summary.push({ ...j, ok: false, error: err }); console.log("!! " + err); continue; }
+    us.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+    const u = us[0];
     const count = [10, 16, 20].includes(+j.count) ? +j.count : 10, level = LEVEL(j.level);
     const seed = 1000 + Math.floor(Math.random() * 9000);
-    const hash = "unit=" + u.id + "&count=" + count + "&level=" + level + "&seed=" + seed + (j.who ? "&who=" + encodeURIComponent(j.who) : "");
+    const hash = "unit=" + us.map(x => x.id).join(",") + "&count=" + count + "&level=" + level + "&seed=" + seed + (j.who ? "&who=" + encodeURIComponent(j.who) : "");
     const p = await b.newPage(); // 주소의 # 뒤만 바뀌면 다시 읽지 않아서, 문제지마다 새 페이지로 열어요
     await p.goto(PAGE + "#" + hash);
     await p.evaluate(() => document.fonts.ready);
     const n = await p.evaluate(() => (window.__items || []).length);
-    const file = path.join(out, safe((j.class ? j.class + "_" : "") + (j.who ? j.who + "_" : "") + u.names[0] + ["", "_실전", "_도전"][level]) + ".pdf");
+    const file = path.join(out, safe((j.class ? j.class + "_" : "") + (j.who ? j.who + "_" : "") + us.map(x => x.names[0]).join("+") + ["", "_실전", "_도전"][level]) + ".pdf");
     await p.pdf({ path: file, format: "A4", printBackground: true, preferCSSPageSize: true });
     await p.close();
-    summary.push({ ...j, ok: n > 0, file, unitId: u.id, video: u.video, seed, problems: n, level });
-    console.log((n > 0 ? "OK " : "?? ") + file + " (" + n + "문제, #" + seed + ")");
+    summary.push({ ...j, ok: n === count, file, unitId: us.map(x => x.id).join(","), video: u.video, videos: us.map(x => x.video), units: us.map(x => x.names[0]), seed, problems: n, level });
+    console.log((n === count ? "OK " : "?? ") + file + " (" + n + "문제, #" + seed + ")");
   }
   fs.writeFileSync(path.join(out, "summary.json"), JSON.stringify(summary, null, 1));
   await b.close();
