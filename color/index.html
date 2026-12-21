@@ -229,6 +229,16 @@
   .guide > b { font-family: var(--serif); font-weight: 400; font-size: 18px; }
   .guide ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; color: var(--fg); }
   .guide .btn { justify-self: start; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; border: 1px solid var(--line); background: transparent; }
+  .seg button { border: 0; background: none; border-radius: 999px; padding: 8px 0; min-height: 40px; font-size: 13.5px; color: var(--muted); letter-spacing: .02em; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); font-weight: 500; }
+  .mine-seg { margin-bottom: 10px; }
+  .search { position: relative; display: block; margin-bottom: 10px; }
+  .search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+  .search input { width: 100%; font-size: 16px; padding: 10px 12px 10px 42px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); min-height: 46px; -webkit-appearance: none; appearance: none; }
+  .tile .bl { font-size: 11.5px; color: var(--fg); opacity: .8; line-height: 1.3; overflow-wrap: anywhere; }
+  .brand-head { display: flex; align-items: baseline; gap: 8px; margin: 18px 0 10px; }
+  .brand-head h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 18px; }
   .toast { position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(10px); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: 13.5px; opacity: 0; pointer-events: none; transition: .2s; z-index: 100; max-width: calc(100vw - 32px); text-align: center; }
   .toast.on { opacity: 1; transform: translateX(-50%); }
   .footnote { margin: 28px 4px 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
@@ -270,9 +280,11 @@
   <!-- 2. 내 컬러 -->
   <section class="view" id="view-mine">
     <div id="mine-import"></div>
+    <div class="seg mine-seg" id="mine-seg"><button data-ms="own" aria-pressed="true">가진 색</button><button data-ms="tested" aria-pressed="false">발색 기록</button></div>
+    <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input type="search" id="mine-q" placeholder="브랜드, 호수, 이름으로 찾기" aria-label="내 컬러에서 찾기" autocomplete="off"></label>
     <div class="chips" id="type-filter"></div>
     <div class="sec-head">
-      <h2>내 컬러 <span class="count" id="mine-count"></span></h2>
+      <h2><span id="mine-title">내 컬러</span> <span class="count" id="mine-count"></span></h2>
       <button class="btn small" id="add-color">＋ 색 추가</button>
     </div>
     <div id="mine-list"></div>
@@ -374,6 +386,8 @@
   function toast(msg) { var el = $("#toast"); el.textContent = msg; el.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.classList.remove("on"); }, 2200); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function sw(hex, size, label) { return '<span class="sw s' + size + '" style="--c:' + hex + '" role="img" aria-label="' + esc(label || hex) + '"></span>'; }
+  function owned(it) { return it.owned !== false; } // 발색 기록(테스터로만 찍은 색)은 owned=false
+  function brandLine(it) { return [it.brand, it.shade].filter(Boolean).join(" "); } // 예: 브랜드 + 호수
   function exTag(it) { return it.example ? ' <span class="tag ex">예시</span>' : ""; }
 
   /* ===== 화면 1: 사기 전에 (비교) ===== */
@@ -382,7 +396,9 @@
     var el = $("#cmp-result");
     if (!cmp) { el.innerHTML = ""; return; }
     var SAME = TH()[0], NEAR = TH()[1];
-    var pool = state.items.filter(function (it) { return cmpType === "all" || it.type === cmpType; });
+    var pool = state.items.filter(function (it) { return owned(it) && (cmpType === "all" || it.type === cmpType); });
+    var tested = state.items.filter(function (it) { return !owned(it) && (cmpType === "all" || it.type === cmpType); })
+      .map(function (it) { return { it: it, d: dist(cmp.hex, it.hex) }; }).filter(function (x) { return x.d < NEAR; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 3);
     var ranked = pool.map(function (it) { return { it: it, d: dist(cmp.hex, it.hex) }; }).sort(function (a, b) { return a.d - b.d; });
     var same = ranked.filter(function (x) { return x.d < SAME; }), near = ranked.filter(function (x) { return x.d >= SAME && x.d < NEAR; });
     var cls = same.length ? "same" : (near.length ? "near" : "new");
@@ -392,14 +408,19 @@
     el.innerHTML = '<div class="card verdict ' + cls + '"><div class="top-row">' + sw(cmp.hex, 96, "비교한 색") +
       '<div><div class="msg">' + msg + '</div><div class="sub">' + sub + '</div><div class="sub">이 색은 <b>' + family(cmp.hex) + "</b> 계열이에요.</div></div></div>" +
       '<div class="chips" id="cmp-types">' + types.map(function (t) { return '<button data-ct="' + t + '" aria-pressed="' + (t === cmpType) + '">' + (t === "all" ? "모든 종류" : t + "만") + "</button>"; }).join("") + "</div>" +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" data-cmp-save>샀어요 · 내 컬러에 넣기</button><button class="btn small ghost" data-cmp-skip>안 사기로 했어요</button><button class="btn small ghost" data-cmp-clear>다시 하기</button></div><p class="small muted" style="margin:0">비교 기준: <b>' + (STRICT[state.settings.strict] || STRICT.normal)[0] + '</b> · 결과가 실제와 다르면 ⋯ 메뉴에서 바꿀 수 있어요</p></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" data-cmp-save>샀어요 · 내 컬러에 넣기</button><button class="btn small ghost" data-cmp-skip>안 사기로 했어요</button><button class="btn small ghost" data-cmp-swatch>발색만 기록</button><button class="btn small ghost" data-cmp-clear>다시 하기</button></div><p class="small muted" style="margin:0">비교 기준: <b>' + (STRICT[state.settings.strict] || STRICT.normal)[0] + '</b> · 결과가 실제와 다르면 ⋯ 메뉴에서 바꿀 수 있어요</p></div>' +
       '<div class="sec-head"><h2>가장 비슷한 내 컬러</h2></div>' +
       (ranked.length ? '<ul class="list">' + ranked.slice(0, 6).map(function (x) {
         var c = x.d < SAME ? ["same", "거의 같은 색"] : (x.d < NEAR ? ["near", "비슷한 계열"] : ["", "달라요"]);
         return '<li><button class="match" data-edit="' + x.it.id + '"><span class="pair">' + sw(cmp.hex, 44, "비교한 색") + sw(x.it.hex, 44, x.it.name) + "</span>" +
-          '<span class="body"><span class="name">' + esc(x.it.name) + "</span>" + exTag(x.it) + '<span class="meta" style="display:block">' + esc(x.it.type) + " · " + famOf(x.it) + "</span></span>" +
+          '<span class="body"><span class="name">' + esc(x.it.name) + "</span>" + exTag(x.it) + '<span class="meta" style="display:block">' + esc([x.it.type, brandLine(x.it), famOf(x.it)].filter(Boolean).join(" · ")) + "</span></span>" +
           '<span class="pill ' + c[0] + '">' + c[1] + "</span></button></li>";
-      }).join("") + "</ul>" : '<p class="empty">아직 등록한 색이 없어요. ‘내 컬러’에서 가진 화장품 색을 먼저 넣어 주세요.</p>');
+      }).join("") + "</ul>" : '<p class="empty">아직 등록한 색이 없어요. ‘내 컬러’에서 가진 화장품 색을 먼저 넣어 주세요.</p>') +
+      (tested.length ? '<div class="sec-head"><h2>비슷한 발색 기록</h2><span class="count">테스터로 찍어 둔 색</span></div><ul class="list">' + tested.map(function (x) {
+        return '<li><button class="match" data-edit="' + x.it.id + '"><span class="pair">' + sw(cmp.hex, 44, "비교한 색") + sw(x.it.hex, 44, x.it.name) + "</span>" +
+          '<span class="body"><span class="name">' + esc(x.it.name) + '</span> <span class="tag">발색</span><span class="meta" style="display:block">' + esc([brandLine(x.it), x.it.type].filter(Boolean).join(" · ")) + "</span></span>" +
+          '<span class="pill ' + (x.d < SAME ? "same" : "near") + '">' + (x.d < SAME ? "거의 같은 색" : "비슷한 계열") + "</span></button></li>";
+      }).join("") + "</ul>" : "");
   }
   $("#cmp-photo").addEventListener("click", function () {
     openPicker({ title: "사고 싶은 색 찍기", done: function (hex, crop) { cmp = { hex: hex, photo: crop || "" }; renderCompare(); setTimeout(function () { $("#cmp-result").scrollIntoView({ behavior: "smooth", block: "start" }); }, 80); } });
@@ -408,36 +429,63 @@
   $("#cmp-result").addEventListener("click", function (e) {
     var t = e.target.closest("[data-ct]"); if (t) { cmpType = t.dataset.ct; renderCompare(); return; }
     if (e.target.closest("[data-cmp-skip]")) { openSkip(); return; }
+    if (e.target.closest("[data-cmp-swatch]")) { itemForm(null, { hex: cmp.hex, photo: cmp.photo || "", owned: false }); return; }
     if (e.target.closest("[data-cmp-clear]")) { cmp = null; renderCompare(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     if (e.target.closest("[data-cmp-save]")) { itemForm(null, { hex: cmp.hex, photo: cmp.photo || "" }); }
   });
 
   /* ===== 화면 2: 내 컬러 ===== */
-  var mineType = "all";
-  function typeChips(cur, attr) {
-    var types = ["all"].concat(TYPES.filter(function (t) { return state.items.some(function (it) { return it.type === t; }); }));
-    return types.map(function (t) { var n = t === "all" ? state.items.length : state.items.filter(function (it) { return it.type === t; }).length; return '<button ' + attr + '="' + t + '" aria-pressed="' + (t === cur) + '">' + (t === "all" ? "전체" : t) + " " + n + "</button>"; }).join("");
+  var mineType = "all", mineSeg = "own", mineQ = "", byBrand = false;
+  function typeChips(cur, attr, pool) {
+    pool = pool || state.items.filter(owned);
+    var types = ["all"].concat(TYPES.filter(function (t) { return pool.some(function (it) { return it.type === t; }); }));
+    return types.map(function (t) { var n = t === "all" ? pool.length : pool.filter(function (it) { return it.type === t; }).length; return '<button ' + attr + '="' + t + '" aria-pressed="' + (t === cur) + '">' + (t === "all" ? "전체" : t) + " " + n + "</button>"; }).join("");
   }
   function byColor(a, b) { var fa = FAMS.indexOf(famOf(a)), fb = FAMS.indexOf(famOf(b)); return fa - fb || oklch(b.hex)[0] - oklch(a.hex)[0]; }
   function renderMine() {
     var cand = skincareCandidates();
     $("#mine-import").innerHTML = cand.length ? '<button class="card import-card" data-import><span class="sw s44" style="--c:#c98a8e" aria-hidden="true"></span><span class="body"><span class="name">화장품 서랍에 색조 ' + cand.length + '개가 있어요</span><span class="meta" style="display:block">이름은 그대로 가져오고, 색만 찍으면 돼요</span></span><span class="pill">가져오기</span></button>' : "";
-    $("#type-filter").innerHTML = typeChips(mineType, "data-mt");
-    var list = state.items.filter(function (it) { return mineType === "all" || it.type === mineType; }).sort(byColor);
+    var segPool = state.items.filter(function (it) { return mineSeg === "own" ? owned(it) : !owned(it); });
+    $$("#mine-seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.ms === mineSeg)); b.textContent = (b.dataset.ms === "own" ? "가진 색 " : "발색 기록 ") + state.items.filter(function (it) { return b.dataset.ms === "own" ? owned(it) : !owned(it); }).length; });
+    $("#mine-title").textContent = mineSeg === "own" ? "내 컬러" : "발색 기록";
+    if (!segPool.some(function (it) { return it.type === mineType; })) mineType = "all";
+    $("#type-filter").innerHTML = typeChips(mineType, "data-mt", segPool) + '<button data-brand aria-pressed="' + byBrand + '">브랜드별로 묶기</button>';
+    var q = mineQ.trim().toLowerCase().replace(/\s+/g, "");
+    var list = segPool.filter(function (it) {
+      if (mineType !== "all" && it.type !== mineType) return false;
+      return !q || (it.name + it.brand + (it.shade || "") + it.type).toLowerCase().replace(/\s+/g, "").indexOf(q) >= 0;
+    }).sort(byColor);
     $("#mine-count").textContent = list.length + "개";
-    $("#mine-list").innerHTML = list.length ? '<div class="grid">' + list.map(function (it) {
+    function tile(it) {
       return '<button class="tile" data-edit="' + it.id + '">' + sw(it.hex, 56, it.name) + '<span class="nm">' + esc(it.name) + "</span>" +
+        (brandLine(it) ? '<span class="bl">' + esc(brandLine(it)) + "</span>" : "") +
         '<span class="fm">' + esc(it.type) + " · " + famOf(it) + "</span>" + (it.example ? '<span class="tag ex">예시</span>' : "") + "</button>";
-    }).join("") + "</div>" : '<p class="empty">아직 등록한 색이 없어요.<br>‘＋ 색 추가’로 가진 립, 섀도, 블러셔를 찍어 넣어 보세요.</p>';
+    }
+    var html;
+    if (!list.length) html = '<p class="empty">' + (q ? "찾는 색이 없어요." : mineSeg === "own" ? "아직 등록한 색이 없어요.<br>‘＋ 색 추가’로 가진 립, 섀도, 블러셔를 찍어 넣어 보세요." : "아직 발색 기록이 없어요.<br>매장에서 테스터를 찍고 비교한 뒤 ‘발색만 기록’을 눌러 보세요. 브랜드와 호수를 적어 두면 나중에 찾기 쉬워요.") + "</p>";
+    else if (byBrand) {
+      var g = {}; list.forEach(function (it) { var k = it.brand || "브랜드 미정"; (g[k] = g[k] || []).push(it); });
+      html = Object.keys(g).sort(function (a, b) { if (a === "브랜드 미정") return 1; if (b === "브랜드 미정") return -1; return g[b].length - g[a].length || a.localeCompare(b, "ko"); })
+        .map(function (k) { return '<div class="brand-head"><h3>' + esc(k) + '</h3><span class="count">' + g[k].length + '개</span></div><div class="grid">' + g[k].map(tile).join("") + "</div>"; }).join("");
+    } else html = '<div class="grid">' + list.map(tile).join("") + "</div>";
+    $("#mine-list").innerHTML = html;
   }
-  $("#type-filter").addEventListener("click", function (e) { var b = e.target.closest("[data-mt]"); if (b) { mineType = b.dataset.mt; renderMine(); } });
-  $("#add-color").addEventListener("click", function () { openPicker({ title: "가진 화장품 색 찍기", allowMulti: true, done: function (hex, crop) { itemForm(null, { hex: hex, photo: crop || "" }); }, doneMulti: bulkForm }); });
+  $("#mine-seg").addEventListener("click", function (e) { var b = e.target.closest("[data-ms]"); if (b) { mineSeg = b.dataset.ms; mineType = "all"; renderMine(); } });
+  $("#mine-q").addEventListener("input", function (e) { mineQ = e.target.value; renderMine(); });
+  $("#type-filter").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-mt]"); if (b) { mineType = b.dataset.mt; renderMine(); return; }
+    if (e.target.closest("[data-brand]")) { byBrand = !byBrand; renderMine(); }
+  });
+  $("#add-color").addEventListener("click", function () {
+    var tested = mineSeg === "tested";
+    openPicker({ title: tested ? "테스터 발색 찍기" : "가진 화장품 색 찍기", allowMulti: !tested, done: function (hex, crop) { itemForm(null, { hex: hex, photo: crop || "", owned: !tested }); }, doneMulti: bulkForm });
+  });
 
   /* ===== 화면 3: 색 지도 ===== */
   var mapType = "all";
   function renderMap() {
     $("#map-filter").innerHTML = typeChips(mapType, "data-mp");
-    var list = state.items.filter(function (it) { return mapType === "all" || it.type === mapType; });
+    var list = state.items.filter(function (it) { return owned(it) && (mapType === "all" || it.type === mapType); });
     var groups = {}; FAMS.forEach(function (f) { groups[f] = []; });
     list.forEach(function (it) { groups[famOf(it)].push(it); });
     var max = Math.max.apply(null, FAMS.map(function (f) { return groups[f].length; }).concat([1]));
@@ -570,33 +618,38 @@
 
   /* ===== 색 저장 / 수정 ===== */
   function itemForm(it, preset) {
-    var d = Object.assign({ name: "", brand: "", type: "립", hex: "#c0707a", photo: "", fam: "" }, it || {}, preset || {});
+    var d = Object.assign({ name: "", brand: "", shade: "", type: "립", hex: "#c0707a", photo: "", fam: "", owned: true }, it || {}, preset || {});
+    if (d.owned === undefined) d.owned = true;
+    function ownChips() { return [[true, "가진 화장품"], [false, "발색 기록 (테스터만 찍음)"]].map(function (o) { return '<button type="button" data-act="own" data-v="' + o[0] + '" aria-pressed="' + (o[0] === d.owned) + '">' + o[1] + "</button>"; }).join(""); }
     function chips() { return TYPES.map(function (t) { return '<button type="button" data-act="type" data-v="' + t + '" aria-pressed="' + (t === d.type) + '">' + t + "</button>"; }).join(""); }
     function famChips() {
       return '<button type="button" data-act="fam" data-v="" aria-pressed="' + !d.fam + '">자동 (' + family(d.hex) + ")</button>" +
         FAMS.map(function (f) { return '<button type="button" data-act="fam" data-v="' + f + '" aria-pressed="' + (f === d.fam) + '">' + f + "</button>"; }).join("");
     }
-    var html = '<form class="sheet" autocomplete="off">' + head(it ? "내 컬러" : "내 컬러에 넣기", (d.fam || family(d.hex)) + " 계열") +
+    var html = '<form class="sheet" autocomplete="off">' + head(it ? (d.owned ? "내 컬러" : "발색 기록") : (d.owned ? "내 컬러에 넣기" : "발색 기록하기"), (d.fam || family(d.hex)) + " 계열") +
       '<div class="picked">' + (d.photo ? '<img class="crop" src="' + d.photo + '" alt="찍은 곳">' : "") + sw(d.hex, 56, "색") + '<div class="t"><b id="fam-label">' + (d.fam || family(d.hex)) + '</b> 계열<div class="small muted">' + (d.photo ? "찍을 때 누른 곳과 뽑은 색이에요" : (it ? "색을 다시 찍으려면 ‘색 다시 고르기’" : "이 색으로 저장해요")) + "</div></div></div>" +
-      '<label class="field"><span>이름</span><input type="text" name="name" required maxlength="40" placeholder="예: 말린 장미 립" value="' + esc(d.name) + '"></label>' +
-      '<label class="field"><span>브랜드 <span class="muted">(선택)</span></span><input type="text" name="brand" maxlength="30" value="' + esc(d.brand) + '"></label>' +
+      '<label class="field"><span>이름</span><input type="text" name="name" required maxlength="40" placeholder="예: 말린 장미 립, 매트 립스틱" value="' + esc(d.name) + '"></label>' +
+      '<div class="two"><label class="field"><span>브랜드 <span class="muted">(선택)</span></span><input type="text" name="brand" maxlength="30" value="' + esc(d.brand) + '"></label>' +
+      '<label class="field"><span>호수 · 색 이름 <span class="muted">(선택)</span></span><input type="text" name="shade" maxlength="30" placeholder="예: 102호, 03 코랄" value="' + esc(d.shade || "") + '"></label></div>' +
       '<div class="field"><span>종류</span><div class="chips" id="it-types">' + chips() + "</div></div>" +
+      '<div class="field"><span>기록 종류</span><div class="chips" id="it-own">' + ownChips() + '</div><span class="small muted">발색 기록은 ‘이미 가진 색’ 비교에서 빠지고, 비슷한 발색으로 따로 보여요.</span></div>' +
       '<div class="field"><span>색 계열 <span class="muted">(자동 판단이 틀렸다면 직접 골라 주세요)</span></span><div class="chips" id="it-fams">' + famChips() + "</div></div>" +
       '<div class="sheet-foot">' + (it ? '<button type="button" class="btn danger small" data-act="del">삭제</button><button type="button" class="btn ghost small" data-act="repick">색 다시 고르기</button>' : "") +
       '<div class="right"><button type="button" class="btn ghost" data-act="close">취소</button><button type="submit" class="btn">저장</button></div></div></form>';
     openSheet(html, {
       click: function (act, el) {
         if (act === "type") { d.type = el.dataset.v; $("#it-types").innerHTML = chips(); }
+        if (act === "own") { d.owned = el.dataset.v === "true"; $("#it-own").innerHTML = ownChips(); }
         if (act === "fam") { d.fam = el.dataset.v; $("#it-fams").innerHTML = famChips(); $("#fam-label").textContent = d.fam || family(d.hex); }
         if (act === "del" && confirm("‘" + it.name + "’을(를) 지울까요?")) { state.items = state.items.filter(function (x) { return x !== it; }); save(); dlg.close(); toast("지웠어요"); }
-        if (act === "repick") { var f = $("#sheet-body form"); d.name = f.name.value; d.brand = f.brand.value; openPicker({ title: "색 다시 고르기", done: function (hex, crop) { itemForm(it, { name: d.name, brand: d.brand, type: d.type, fam: d.fam, hex: hex, photo: crop || "" }); } }); }
+        if (act === "repick") { var f = $("#sheet-body form"); d.name = f.name.value; d.brand = f.brand.value; d.shade = f.shade.value; openPicker({ title: "색 다시 고르기", done: function (hex, crop) { itemForm(it, { name: d.name, brand: d.brand, shade: d.shade, type: d.type, fam: d.fam, owned: d.owned, hex: hex, photo: crop || "" }); } }); }
       },
       submit: function (f) {
-        d.name = f.name.value.trim(); d.brand = f.brand.value.trim(); if (!d.name) return false;
-        var data = { name: d.name, brand: d.brand, type: d.type, hex: d.hex, photo: d.photo || "", fam: d.fam || "" };
+        d.name = f.name.value.trim(); d.brand = f.brand.value.trim(); d.shade = f.shade.value.trim(); if (!d.name) return false;
+        var data = { name: d.name, brand: d.brand, shade: d.shade, type: d.type, hex: d.hex, photo: d.photo || "", fam: d.fam || "", owned: d.owned };
         if (it) { Object.assign(it, data); it.example = false; }
         else { data.id = uid(); data.example = false; state.items.push(data); }
-        if (save()) toast(it ? "수정했어요" : "내 컬러에 넣었어요");
+        if (save()) toast(it ? "수정했어요" : (d.owned ? "내 컬러에 넣었어요" : "발색 기록에 넣었어요"));
       }
     });
   }
