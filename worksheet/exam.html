@@ -167,6 +167,8 @@
     .page { box-shadow: none; break-after: page; margin: 0; }
     .page:last-child { break-after: auto; }
   }
+  .gq { display: block; text-align: center; margin: 1.6mm 0 .6mm; }
+  .gq svg { max-width: 100%; max-height: 34mm; width: auto !important; overflow: visible; }
 </style>
 </head>
 <body>
@@ -193,7 +195,7 @@
       <button class="btn ghost" id="again">새 시험지</button>
       <button class="btn" id="print">인쇄 · PDF</button>
     </div>
-    <p class="hint"><span id="plan">객관식 18문항(70점) + 서술형 5문항(30점), 45분.</span> 기본은 학교 시험과 같은 객관식 18 + 서술형 5예요. 같은 시험지 번호면 같은 문제가 나와요. 쉬운 문제부터 어려운 문제 순서로 놓여요. 도형(기하)·통계 단원은 아직 없어요.</p>
+    <p class="hint"><span id="plan">객관식 18문항(70점) + 서술형 5문항(30점), 45분.</span> 기본은 학교 시험과 같은 객관식 18 + 서술형 5예요. 같은 시험지 번호면 같은 문제가 나와요. 쉬운 문제부터 어려운 문제 순서로 놓여요. 중1은 도형 단원(기본 도형·작도와 합동·평면도형·입체도형)도 있어요. 통계 단원은 아직 없어요.</p>
   </div>
   <p class="meta" id="meta"></p>
 </div>
@@ -205,6 +207,9 @@
 <script src="exam-g2b.js"></script>
 <script src="exam-g1a.js"></script>
 <script src="exam-g1b.js"></script>
+<script src="geo.js"></script>
+<script src="geo-g1.js"></script>
+<script src="exam-g1c.js"></script>
 <script src="exam-g3a.js"></script>
 <script src="exam-g3b.js"></script>
 <script>
@@ -232,9 +237,9 @@
 
   var CORE = window.makeExamCore({ ri: ri, nz: nz, pick: pick, num: num, poly: poly, gcd: gcd });
   var A = window.makeG2a(CORE.K), B = window.makeG2b(CORE.K);
-  var A1 = window.makeG1a(CORE.K), B1 = window.makeG1b(CORE.K), A3 = window.makeG3a(CORE.K), B3 = window.makeG3b(CORE.K);
+  var A1 = window.makeG1a(CORE.K), B1 = window.makeG1b(CORE.K), C1 = window.makeG1c(CORE.K, window.makeGeoG1({ ri: ri, nz: nz, pick: pick, num: num, poly: poly, gcd: gcd }, window.makeGeo())), A3 = window.makeG3a(CORE.K), B3 = window.makeG3b(CORE.K);
   // 학년별 단원 (교과서 순서)
-  var GRADES = { 1: [A1.prime, A1.intq, A1.expr, B1.lineq, B1.coord], 2: [A.dec, A.calc, B.ineq, B.sys, B.func], 3: [A3.sqrt, A3.mult, B3.factor, B3.quad, B3.parab] };
+  var GRADES = { 1: [A1.prime, A1.intq, A1.expr, B1.lineq, B1.coord, C1.basic, C1.cong, C1.plane, C1.solid], 2: [A.dec, A.calc, B.ineq, B.sys, B.func], 3: [A3.sqrt, A3.mult, B3.factor, B3.quad, B3.parab] };
   var DEFR = { 1: ["lineq", "coord"], 2: ["sys", "func"], 3: ["factor", "quad"] };
   var byId = {}, gradeOf = {};
   [1, 2, 3].forEach(function (g) { GRADES[g].forEach(function (t) { byId[t.id] = t; gradeOf[t.id] = g; }); });

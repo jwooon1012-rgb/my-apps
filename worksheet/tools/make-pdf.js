@@ -41,10 +41,15 @@ const UNITS = [
   { id: "expo", video: "expo", names: ["지수법칙", "지수법칙과 단항식의 계산", "단항식의 계산", "단항식", "expo"] },
   { id: "sqrt", video: "sqrt", names: ["제곱근", "제곱근과 근호의 계산", "근호의 계산", "제곱근과 실수", "sqrt"] },
   { id: "mult", video: "mult", names: ["곱셈 공식", "곱셈공식", "다항식의 곱셈", "mult"] },
-  { id: "parab", video: "parab", names: ["이차함수의 그래프", "이차함수", "포물선", "parab"] }
+  { id: "parab", video: "parab", names: ["이차함수의 그래프", "이차함수", "포물선", "parab"] },
+  // 도형 단원 (2학기). 개념 영상은 아직 없어요(video 빈칸 → 영상 링크 없음)
+  { id: "basic", video: "", names: ["기본 도형", "기본도형", "점, 선, 면, 각", "위치 관계", "평행선의 성질", "basic"] },
+  { id: "cong", video: "", names: ["작도와 합동", "삼각형의 작도", "삼각형의 합동", "합동", "작도", "cong"] },
+  { id: "plane", video: "", names: ["평면도형의 성질", "평면도형", "다각형", "원과 부채꼴", "부채꼴", "plane"] },
+  { id: "solid", video: "", names: ["입체도형의 성질", "입체도형", "다면체", "회전체", "입체도형의 겉넓이와 부피", "solid"] }
 ];
 // 교과서 순서 (문제지 화면과 같아요)
-const ORDER = ["int", "expr", "lineq", "lineqw", "prop", "decimal", "expo", "ineq", "ineqw", "sys", "sysw", "slope", "slopew", "sqrt", "mult", "factor", "quad", "quadw", "parab"];
+const ORDER = ["int", "expr", "lineq", "lineqw", "prop", "basic", "cong", "plane", "solid", "decimal", "expo", "ineq", "ineqw", "sys", "sysw", "slope", "slopew", "sqrt", "mult", "factor", "quad", "quadw", "parab"];
 const norm = s => String(s || "").replace(/\s+/g, "").toLowerCase();
 function findUnit(u) { return UNITS.find(x => x.names.some(n => norm(n) === norm(u))) || UNITS.find(x => x.names.some(n => norm(u).includes(norm(n)) && norm(n).length > 1)); }
 const EXAM = "file://" + path.resolve(__dirname, "..", "exam.html");
@@ -56,6 +61,11 @@ const EXAM_TOPICS = [
   { g: 1, id: "expr", videos: ["expr"], name: "문자와 식", names: ["문자와 식", "문자와식", "일차식의 계산", "일차식", "expr"] },
   { g: 1, id: "lineq", videos: ["lineq"], name: "일차방정식", names: ["일차방정식", "일차방정식의 활용", "일차방정식 풀기", "lineq", "lineqw"] },
   { g: 1, id: "coord", videos: ["coord", "prop"], name: "좌표평면과 그래프", names: ["좌표평면과 그래프", "좌표평면", "좌표와 그래프", "그래프", "정비례와 반비례", "정비례", "반비례", "coord", "prop"] },
+  // 중1 도형 (개념 영상은 아직 없어요)
+  { g: 1, id: "basic", videos: [], name: "기본 도형", names: ["기본 도형", "기본도형", "점, 선, 면, 각", "위치 관계", "평행선의 성질", "basic"] },
+  { g: 1, id: "cong", videos: [], name: "작도와 합동", names: ["작도와 합동", "삼각형의 작도", "삼각형의 합동", "합동", "작도", "cong"] },
+  { g: 1, id: "plane", videos: [], name: "평면도형의 성질", names: ["평면도형의 성질", "평면도형", "다각형", "원과 부채꼴", "부채꼴", "plane"] },
+  { g: 1, id: "solid", videos: [], name: "입체도형의 성질", names: ["입체도형의 성질", "입체도형", "다면체", "회전체", "입체도형의 겉넓이와 부피", "solid"] },
   // 중2
   { g: 2, id: "dec", videos: ["decimal"], name: "유리수와 순환소수", names: ["유리수와 순환소수", "순환소수", "유한소수", "유리수", "decimal", "dec"] },
   { g: 2, id: "calc", videos: ["expo", "calc"], name: "식의 계산", names: ["식의 계산", "지수법칙", "단항식의 계산", "다항식의 계산", "단항식", "calc", "expo"] },
@@ -99,7 +109,7 @@ const safe = s => String(s).replace(/[\\/:*?"<>|\s]+/g, "_");
     const file = path.join(out, safe((j.class ? j.class + "_" : "") + (j.who ? j.who + "_" : "") + us.map(x => x.names[0]).join("+") + ["", "_실전", "_도전"][level]) + ".pdf");
     await p.pdf({ path: file, format: "A4", printBackground: true, preferCSSPageSize: true });
     await p.close();
-    summary.push({ ...j, ok: n === count, file, unitId: us.map(x => x.id).join(","), video: u.video, videos: us.map(x => x.video), units: us.map(x => x.names[0]), seed, problems: n, level });
+    summary.push({ ...j, ok: n === count, file, unitId: us.map(x => x.id).join(","), video: u.video || null, videos: us.map(x => x.video).filter(Boolean), units: us.map(x => x.names[0]), seed, problems: n, level });
     console.log((n === count ? "OK " : "?? ") + file + " (" + n + "문제, #" + seed + ")");
   }
   fs.writeFileSync(path.join(out, "summary.json"), JSON.stringify(summary, null, 1));
