@@ -38,6 +38,26 @@ node poster.js integer lineq ineq system slope factor quad
   - 효과음: pop(뽁), swish(슥), whoosh(장면 전환), tick(카운트다운), ding(정답), sparkle(반짝), correct(확인), wrong(틀림).
   - 장면마다 효과음 시각은 각 페이지 장면의 `sfx`에 적어요. 첫 장면·퀴즈는 `TB.introSfx`, `TB.quizSfx`.
 
+## 목소리 검사 (소리를 못 듣는 Claude 대신 받아쓰기로 확인)
+
+`build.js`를 돌린 뒤 같은 `WORK_DIR`로 돌려요. 받아쓰기(음성 인식) 프로그램 두 개가 같은 자리에서 둘 다 다르게 들은 줄과,
+소리가 같아 숫자가 헷갈리는 대사(예: '칠십이를'↔'칠십일을')를 알려 줘요.
+
+```bash
+pip install sherpa-onnx soundfile numpy
+```
+
+- 모델 두 개를 GitHub `k2-fsa/sherpa-onnx` releases(asr-models)에서 받아 `ASR_DIR` 폴더에 풀기:
+  `sherpa-onnx-zipformer-korean-2024-06-24.tar.bz2`, `sherpa-onnx-whisper-small.tar.bz2`
+
+```bash
+ASR_DIR=/path/to/asr python voice-check.py $WORK_DIR prime intq
+```
+
+- `--lint-only`: 모델 없이 대본 글만 검사해요.
+- 받아쓰기는 '좌표→자표', '곱하기→고파기'처럼 실제 발음대로 적기도 해요. 이 목소리는 '팔'·'빼기'·'끼리'의 ㅍ·ㅃ·ㄲ 소리가 약한데, 말을 바꿔도 나아지지 않아서 화면 자막·식으로 보완해요.
+- 숫자가 다른 숫자로 들리는 줄을 먼저 고쳐요. 고친 문장은 다시 만들어 한 번 더 검사해요.
+
 ## 영상 종류
 
 - 개념 영상: `<id>.html` (18편). 장면 순서: 인사 → 개념 장면들 → 자주 하는 실수(`T.oops`) → 핵심 정리(`T.summary`) → 퀴즈.
