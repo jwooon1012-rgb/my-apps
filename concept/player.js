@@ -391,15 +391,15 @@ window.TB = (function () {
 
     /* ----- 재생 ----- */
     var $ = function (id) { return document.getElementById(id); };
-    var svg = $("scene"), cur = 0, playing = false, last = 0;
+    var svg = $("scene"), cur = 0, playing = false, last = 0, shownPlaying = null;
     var capture = /[?&]capture=1/.test(location.search);
     function fmt(x) { x = Math.floor(x); return Math.floor(x / 60) + ":" + (x % 60 < 10 ? "0" : "") + (x % 60); }
     var PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
     function ui() {
       $("fill").style.width = (cur / DUR * 100) + "%";
       $("time").textContent = fmt(cur) + " / " + fmt(DUR);
-      $("play").innerHTML = playing ? PAUSE : PLAY;
-      $("play").setAttribute("aria-label", playing ? "일시 정지" : "재생");
+      /* 재생/정지 모양은 바뀔 때만 다시 그려요. 매 순간 다시 그리면 아이폰에서 누른 버튼이 사라진 것으로 여겨 정지가 안 눌려요 */
+      if (shownPlaying !== playing) { shownPlaying = playing; $("play").innerHTML = playing ? PAUSE : PLAY; $("play").setAttribute("aria-label", playing ? "일시 정지" : "재생"); }
       $("bigplay").hidden = playing || cur > 0;
       var idx = sceneAt(cur);
       Array.prototype.forEach.call(document.querySelectorAll("#scenes button"), function (b, i) { b.setAttribute("aria-current", String(i === idx)); });
