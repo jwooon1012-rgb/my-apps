@@ -40,6 +40,9 @@
   - 개념 영상 18편 + 유형 풀이 7편. 모의고사 전용 단원 영상 4편: 소인수분해 prime(최대공약수·최소공배수 포함), 정수와 유리수 intq, 좌표평면과 그래프 coord, 식의 계산 calc.
     모의고사 범위 → 복습 영상은 make-pdf.js EXAM_TOPICS의 `videos`(예: coord → coord, prop / calc → expo, calc), 요약(summary.json)의 `videos`로 나옴.
     MeloTTS 모델이 ~/.cache/huggingface 에 있으면 `HF_HUB_OFFLINE=1` 로 돌아감(huggingface.co 접속이 막혀 있어도 됨). 영상을 만드는 중에 페이지를 고치면 실패하니 다 고친 뒤 build.js 돌리기.
+    목소리 검사: `concept/tools/voice-check.py`(받아쓰기 두 개로 대본과 비교, 사용법은 README). 새 영상·대사를 고치면 꼭 돌리기.
+    대사 쓸 때 주의: 퀴즈 장면은 "문제!"로 시작('퀴즈'는 '피즈'로 들림), 숫자+'이를/일을'은 소리가 같아 쓰지 않기(이는·이가·이도로),
+    '육'·'일'은 문장 끝·쉼표 바로 앞에 두지 않기('육이야'·'일이야'처럼), '답은 오야'(→뭐야로 들림) 대신 '답은 플러스 오야'·'오가 돼'.
   - 영상 목록은 `concept/player.js`의 LIST. 새 영상을 넣으면 `concept/index.html`의 INFO에 한 줄 소개를 쓰고 `node concept/tools/durations.js`로 길이를 적음.
   - 장면 도우미: `T.problem`(문제 카드), `T.oops`(자주 하는 실수), `T.summary`(핵심 정리), `T.brace`, `T.sqrt`, `T.fnOn`, `T.m`(위첨자 `x^{2}`).
 - 개념 영상 주소: `https://jwooon1012-rgb.github.io/my-apps/concept/<id>.html`
