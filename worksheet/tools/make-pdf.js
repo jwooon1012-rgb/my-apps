@@ -46,10 +46,14 @@ const UNITS = [
   { id: "basic", video: "", names: ["기본 도형", "기본도형", "점, 선, 면, 각", "위치 관계", "평행선의 성질", "basic"] },
   { id: "cong", video: "", names: ["작도와 합동", "삼각형의 작도", "삼각형의 합동", "합동", "작도", "cong"] },
   { id: "plane", video: "", names: ["평면도형의 성질", "평면도형", "다각형", "원과 부채꼴", "부채꼴", "plane"] },
-  { id: "solid", video: "", names: ["입체도형의 성질", "입체도형", "다면체", "회전체", "입체도형의 겉넓이와 부피", "solid"] }
+  { id: "solid", video: "", names: ["입체도형의 성질", "입체도형", "다면체", "회전체", "입체도형의 겉넓이와 부피", "solid"] },
+  { id: "tri", video: "", names: ["삼각형의 성질", "이등변삼각형", "삼각형의 외심과 내심", "외심과 내심", "삼각형의 외심", "삼각형의 내심", "직각삼각형의 합동", "tri"] },
+  { id: "para", video: "", names: ["사각형의 성질", "평행사변형", "평행사변형의 성질", "여러 가지 사각형", "사각형", "para"] },
+  { id: "sim", video: "", names: ["도형의 닮음", "닮음", "닮은 도형", "평행선과 선분의 길이의 비", "삼각형의 무게중심", "무게중심", "sim"] },
+  { id: "pyth", video: "", names: ["피타고라스 정리", "피타고라스의 정리", "피타고라스", "pyth"] }
 ];
 // 교과서 순서 (문제지 화면과 같아요)
-const ORDER = ["int", "expr", "lineq", "lineqw", "prop", "basic", "cong", "plane", "solid", "decimal", "expo", "ineq", "ineqw", "sys", "sysw", "slope", "slopew", "sqrt", "mult", "factor", "quad", "quadw", "parab"];
+const ORDER = ["int", "expr", "lineq", "lineqw", "prop", "basic", "cong", "plane", "solid", "decimal", "expo", "ineq", "ineqw", "sys", "sysw", "slope", "slopew", "tri", "para", "sim", "pyth", "sqrt", "mult", "factor", "quad", "quadw", "parab"];
 const norm = s => String(s || "").replace(/\s+/g, "").toLowerCase();
 function findUnit(u) { return UNITS.find(x => x.names.some(n => norm(n) === norm(u))) || UNITS.find(x => x.names.some(n => norm(u).includes(norm(n)) && norm(n).length > 1)); }
 const EXAM = "file://" + path.resolve(__dirname, "..", "exam.html");
@@ -72,6 +76,11 @@ const EXAM_TOPICS = [
   { g: 2, id: "ineq", videos: ["ineq"], name: "일차부등식", names: ["일차부등식", "일차부등식의 활용", "부등식", "ineq", "ineqw"] },
   { g: 2, id: "sys", videos: ["system"], name: "연립방정식", names: ["연립방정식", "연립방정식의 활용", "연립일차방정식", "sys", "sysw"] },
   { g: 2, id: "func", videos: ["slope"], name: "일차함수", names: ["일차함수", "일차함수의 기울기", "일차함수의 활용", "일차함수와 일차방정식", "일차함수의 그래프", "slope", "slopew", "func"] },
+  // 중2 도형 (개념 영상은 아직 없어요)
+  { g: 2, id: "tri", videos: [], name: "삼각형의 성질", names: ["삼각형의 성질", "이등변삼각형", "삼각형의 외심과 내심", "외심과 내심", "삼각형의 외심", "삼각형의 내심", "직각삼각형의 합동", "tri"] },
+  { g: 2, id: "para", videos: [], name: "사각형의 성질", names: ["사각형의 성질", "평행사변형", "평행사변형의 성질", "여러 가지 사각형", "사각형", "para"] },
+  { g: 2, id: "sim", videos: [], name: "도형의 닮음", names: ["도형의 닮음", "닮음", "닮은 도형", "평행선과 선분의 길이의 비", "삼각형의 무게중심", "무게중심", "sim"] },
+  { g: 2, id: "pyth", videos: [], name: "피타고라스 정리", names: ["피타고라스 정리", "피타고라스의 정리", "피타고라스", "pyth"] },
   // 중3
   { g: 3, id: "sqrt", videos: ["sqrt"], name: "제곱근과 실수", names: ["제곱근과 실수", "제곱근", "제곱근과 근호의 계산", "근호의 계산", "근호를 포함한 식의 계산", "실수", "무리수", "sqrt"] },
   { g: 3, id: "mult", videos: ["mult"], name: "다항식의 곱셈", names: ["다항식의 곱셈", "곱셈 공식", "곱셈공식", "mult"] },
