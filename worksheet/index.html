@@ -113,6 +113,8 @@
   /* 단원 이름 줄이 들어가는 만큼 풀이 칸을 조금 줄여 한 장에 맞춰요 */
   @media print { .ans.multi { gap: 4px 22px; } .ans.multi li { font-size: 12.5px; padding-bottom: 6px; } .ans.multi .s { font-size: 11.5px; line-height: 1.5; } }
   @media print { .probs.multi li { min-height: 32mm; } .probs.multi.dense li { min-height: 20.3mm; } .probs.multi.pro li { min-height: 40.5mm; } .probs.multi.pro.dense li { min-height: 32mm; } .utag { margin: 0 0 1px; } }
+  /* 도형 단원은 풀이가 길어서, 16·20문제 정답지를 한 장에 맞추려고 글자를 조금 줄여요 */
+  @media print { .ans.geo.dense { gap: 3px 20px; } .ans.geo.dense li { font-size: 12px; padding-bottom: 4px; line-height: 1.45; } .ans.geo.dense .s { font-size: 10.8px; line-height: 1.42; } }
   @media print { .p-head.multi { flex-wrap: wrap; row-gap: 6px; } .p-head.multi .t b { font-size: 16.5px; } }
   .p-head .qrs-hint { font-size: 9.5px; line-height: 1.3; color: #4a5162; align-self: center; }
   @media (max-width: 560px) {
@@ -179,6 +181,7 @@
 <script src="problems-word.js"></script>
 <script src="geo.js"></script>
 <script src="geo-g1.js"></script>
+<script src="geo-g2.js"></script>
 <script>
 (function () {
   "use strict";
@@ -303,7 +306,9 @@
   // 도형 단원 (geo.js 그림 도구 + 학년별 문제 틀): 그림이 있어서 문장제처럼 풀이 칸이 넓은 모양
   var GEO1 = window.makeGeoG1({ ri: ri, nz: nz, pick: pick, num: num, poly: poly, gcd: gcd }, window.makeGeo());
   GEO1.units.forEach(function (u) { UNITS.push(u); });
-  var ORDER = ["int", "expr", "lineq", "lineqw", "prop", "basic", "cong", "plane", "solid", "decimal", "expo", "ineq", "ineqw", "sys", "sysw", "slope", "slopew", "sqrt", "mult", "factor", "quad", "quadw", "parab"];
+  var GEO2 = window.makeGeoG2({ ri: ri, nz: nz, pick: pick, num: num, poly: poly, gcd: gcd }, window.makeGeo(), GEO1);
+  GEO2.units.forEach(function (u) { UNITS.push(u); });
+  var ORDER = ["int", "expr", "lineq", "lineqw", "prop", "basic", "cong", "plane", "solid", "decimal", "expo", "ineq", "ineqw", "sys", "sysw", "slope", "slopew", "tri", "para", "sim", "pyth", "sqrt", "mult", "factor", "quad", "quadw", "parab"];
   UNITS.sort(function (a, b) { return ORDER.indexOf(a.id) - ORDER.indexOf(b.id); });
 
   /* ---------- 화면 ---------- */
@@ -342,6 +347,7 @@
   MORE.units.forEach(function (u) { PRO[u.id] = MORE.pro[u.id]; });
   WORD.units.forEach(function (u) { PRO[u.id] = WORD.pro[u.id]; });
   GEO1.units.forEach(function (u) { PRO[u.id] = u.pro; });
+  GEO2.units.forEach(function (u) { PRO[u.id] = u.pro; });
   function shuffleIdx(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); for (var j = n - 1; j > 0; j--) { var k = ri(0, j), t = a[j]; a[j] = a[k]; a[k] = t; } return a; }
   /* 문제지 위쪽 QR코드: 휴대폰으로 찍으면 또박이 영상이 열려요 */
   var VIDEO = { int: "integer", lineq: "lineq", ineq: "ineq", sys: "system", slope: "slope", factor: "factor", quad: "quad", expr: "expr", prop: "prop", decimal: "decimal", expo: "expo", sqrt: "sqrt", mult: "mult", parab: "parab", lineqw: "lineq", sysw: "system", ineqw: "ineq", slopew: "slope", quadw: "quad" }; // 도형 단원 영상은 만든 뒤에 넣어요(없으면 QR을 찍지 않음)
@@ -426,7 +432,7 @@
         var q = cut ? it.q.slice(it.q.indexOf("<br>") + 4) : it.q;
         return '<li><span class="n">' + (i + 1) + '</span><span class="q">' + (gTag[i] || "") + q + "</span></li>";
       }).join("") + "</ol>" + foot + "</section>";
-    if (st.withAns) html += '<section class="paper">' + head("정답과 풀이") + '<ol class="ans' + (multi ? " multi" : "") + '">' + items.map(function (it, i) {
+    if (st.withAns) html += '<section class="paper">' + head("정답과 풀이") + '<ol class="ans' + (multi ? " multi" : "") + (geo && items.length > 10 ? " geo dense" : "") + '">' + items.map(function (it, i) {
       return "<li><b>" + (i + 1) + "</b><span>" + (multi && gTag[i] ? gTag[i].replace(/ · .*<\/span>$/, "</span>") : "") + '<span class="a">' + it.a + '</span><br><span class="s">' + it.s + "</span></span></li>";
     }).join("") + "</ol>" + foot + "</section>";
     $("#sheets").innerHTML = html;
