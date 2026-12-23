@@ -91,6 +91,10 @@
   .probs.pro li { min-height: 150px; }
   .probs.pro li .q { font-size: 14.5px; line-height: 1.75; }
   .probs.pro li .q .mx { font-size: 15.5px; }
+  .gq { display: block; text-align: center; margin: 6px 0 2px; }
+  .gq svg { max-width: 100%; max-height: 46mm; width: auto !important; overflow: visible; }
+  @media print { .gq { margin: 3px 0 0; } .gq svg { max-height: 28mm; } .probs.pro.geo li { min-height: 40mm; padding-top: 6px; } .probs.pro.geo li .q { font-size: 12.5px; line-height: 1.55; } .probs.geo .gq svg { max-height: 25mm; } .probs.dense .gq svg { max-height: 24mm; } }
+  .gq svg text { font-family: inherit; }
   .p-foot { margin-top: 12px; display: flex; justify-content: space-between; font-size: 11.5px; color: #9aa1b0; }
   .ans { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
   .ans li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 6px; font-size: 14.5px; padding-bottom: 8px; border-bottom: 1px solid #eee9de; break-inside: avoid; }
@@ -173,6 +177,8 @@
 <script src="problems-pro.js"></script>
 <script src="problems-more.js"></script>
 <script src="problems-word.js"></script>
+<script src="geo.js"></script>
+<script src="geo-g1.js"></script>
 <script>
 (function () {
   "use strict";
@@ -294,7 +300,10 @@
   // 문장제(활용) 단원 5개 (problems-word.js): 각 단원 바로 뒤에 놓아요
   var WORD = window.makeWord({ ri: ri, nz: nz, pick: pick, num: num, poly: poly, gcd: gcd });
   WORD.units.forEach(function (u) { UNITS.push(u); });
-  var ORDER = ["int", "expr", "lineq", "lineqw", "prop", "decimal", "expo", "ineq", "ineqw", "sys", "sysw", "slope", "slopew", "sqrt", "mult", "factor", "quad", "quadw", "parab"];
+  // 도형 단원 (geo.js 그림 도구 + 학년별 문제 틀): 그림이 있어서 문장제처럼 풀이 칸이 넓은 모양
+  var GEO1 = window.makeGeoG1({ ri: ri, nz: nz, pick: pick, num: num, poly: poly, gcd: gcd }, window.makeGeo());
+  GEO1.units.forEach(function (u) { UNITS.push(u); });
+  var ORDER = ["int", "expr", "lineq", "lineqw", "prop", "basic", "cong", "plane", "solid", "decimal", "expo", "ineq", "ineqw", "sys", "sysw", "slope", "slopew", "sqrt", "mult", "factor", "quad", "quadw", "parab"];
   UNITS.sort(function (a, b) { return ORDER.indexOf(a.id) - ORDER.indexOf(b.id); });
 
   /* ---------- 화면 ---------- */
@@ -332,9 +341,10 @@
   var PRO = window.makePro({ ri: ri, nz: nz, pick: pick, num: num, poly: poly, gcd: gcd });
   MORE.units.forEach(function (u) { PRO[u.id] = MORE.pro[u.id]; });
   WORD.units.forEach(function (u) { PRO[u.id] = WORD.pro[u.id]; });
+  GEO1.units.forEach(function (u) { PRO[u.id] = u.pro; });
   function shuffleIdx(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); for (var j = n - 1; j > 0; j--) { var k = ri(0, j), t = a[j]; a[j] = a[k]; a[k] = t; } return a; }
   /* 문제지 위쪽 QR코드: 휴대폰으로 찍으면 또박이 영상이 열려요 */
-  var VIDEO = { int: "integer", lineq: "lineq", ineq: "ineq", sys: "system", slope: "slope", factor: "factor", quad: "quad", expr: "expr", prop: "prop", decimal: "decimal", expo: "expo", sqrt: "sqrt", mult: "mult", parab: "parab", lineqw: "lineq", sysw: "system", ineqw: "ineq", slopew: "slope", quadw: "quad" };
+  var VIDEO = { int: "integer", lineq: "lineq", ineq: "ineq", sys: "system", slope: "slope", factor: "factor", quad: "quad", expr: "expr", prop: "prop", decimal: "decimal", expo: "expo", sqrt: "sqrt", mult: "mult", parab: "parab", lineqw: "lineq", sysw: "system", ineqw: "ineq", slopew: "slope", quadw: "quad" }; // 도형 단원 영상은 만든 뒤에 넣어요(없으면 QR을 찍지 않음)
   var HAS_SOL = { int: 1, lineq: 1, ineq: 1, sys: 1, slope: 1, factor: 1, quad: 1, lineqw: 1, ineqw: 1, quadw: 1 }; // 유형 풀이 영상이 있는 단원
   var VIDEO_BASE = "https://jwooon1012-rgb.github.io/my-apps/concept/";
   function qrSvg(url) {
@@ -354,7 +364,7 @@
     var items = [];
     if (!st.level) {
       for (var tries = 0; items.length < n && tries < n * 30; tries++) {
-        var it = u.gen(0); if (seen[it.q]) continue; seen[it.q] = 1; items.push(it);
+        var it = u.gen(0), ky = it.key || it.q; if (seen[ky]) continue; seen[ky] = 1; items.push(it);
       }
     } else {
       // 실전·도전: 유형을 골고루 섞고, 문제지에는 교재처럼 유형 순서대로 놓아요
@@ -364,7 +374,7 @@
       while (order.length < n) order = order.concat(shuffleIdx(types.length));
       order = order.slice(0, n).sort(function (a, b) { return a - b; });
       order.forEach(function (ti) {
-        for (var k = 0; k < 30; k++) { var it2 = types[ti](); if (seen[it2.q]) continue; seen[it2.q] = 1; items.push(it2); break; }
+        for (var k = 0; k < 30; k++) { var it2 = types[ti](), ky2 = it2.key || it2.q; if (seen[ky2]) continue; seen[ky2] = 1; items.push(it2); break; }
       });
     }
     items.forEach(function (it) { it.unit = u.id; });
@@ -379,7 +389,7 @@
   }
   function build() {
     var us = st.units.map(function (id) { return UNITS.find(function (x) { return x.id === id; }); });
-    var u = us[0], multi = us.length > 1, word = us.some(function (x) { return x.word; });
+    var u = us[0], multi = us.length > 1, word = us.some(function (x) { return x.word || x.fig; }), geo = us.some(function (x) { return x.fig; });
     R = rng(st.seed * 31 + st.unit.length * 7 + st.level * 101 + st.count);
     var items = [], seen = {}, groups = [];
     // 여러 단원이면 문제 수를 고르게 나눠요 (남는 문제는 앞 단원부터 하나씩)
@@ -393,7 +403,7 @@
     var head = function (sub) {
       return '<div class="p-head' + (multi ? " multi" : "") + '"><div class="t"><small>' + esc(academy || "또박이 문제지") + " · " + sub + (multi ? " · " + grades.join("·") + " 단원 섞어 풀기" : "") + "</small><b>" + esc(title) + "</b></div>" +
         '<div class="who"><span>이름 <i>' + esc(st.who || "") + "</i></span><span>날짜 <i>" + today() + "</i></span>" + (sub === "문제" ? "<span>점수 <i>&nbsp;</i></span>" : "") + "</div>" +
-        (multi ? '<div class="qrs">' + us.map(function (x) { return qrMini(sub === "문제" || !HAS_SOL[x.id] ? VIDEO[x.id] : VIDEO[x.id] + "-sol", short(x)); }).join("") + '<span class="qrs-hint">' + (sub === "문제" ? "개념 영상<br>찍어서 보고 풀어요" : "막히면<br>찍어 보세요") + "</span></div>"
+        (multi ? '<div class="qrs">' + us.filter(function (x) { return VIDEO[x.id]; }).map(function (x) { return qrMini(sub === "문제" || !HAS_SOL[x.id] ? VIDEO[x.id] : VIDEO[x.id] + "-sol", short(x)); }).join("") + '<span class="qrs-hint">' + (sub === "문제" ? "개념 영상<br>찍어서 보고 풀어요" : "막히면<br>찍어 보세요") + "</span></div>"
         : sub === "문제" ? qrBox(VIDEO[u.id], "개념 영상", "찍어서 보고 풀어요") : HAS_SOL[u.id] ? qrBox(VIDEO[u.id] + "-sol", "유형 풀이 영상", "막히면 찍어 보세요") : qrBox(VIDEO[u.id], "개념 영상", "막히면 다시 보세요")) + "</div>";
     };
     var foot = '<div class="p-foot"><span>문제지 번호 #' + st.seed + "</span><span>" + items.length + "문제</span></div>";
@@ -411,7 +421,7 @@
       for (var i = g.start; i < g.start + g.n; i++) gCut[i] = gs;
     });
     var html = '<section class="paper">' + head("문제") + '<p class="p-tip">' + tip + "</p>" +
-      '<ol class="probs' + (st.count > 10 && !word ? " dense" : "") + (st.level || word ? " pro" : "") + (multi ? " multi" : "") + '">' + items.map(function (it, i) {
+      '<ol class="probs' + (st.count > 10 && !word ? " dense" : "") + (st.level || word ? " pro" : "") + (multi ? " multi" : "") + (geo ? " geo" : "") + '">' + items.map(function (it, i) {
         var cut = multi ? gCut[i] : same;
         var q = cut ? it.q.slice(it.q.indexOf("<br>") + 4) : it.q;
         return '<li><span class="n">' + (i + 1) + '</span><span class="q">' + (gTag[i] || "") + q + "</span></li>";
