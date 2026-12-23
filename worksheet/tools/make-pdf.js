@@ -2,7 +2,7 @@
 // usage: node make-pdf.js jobs.json outdir
 //   jobs.json: [{ "class": "중2A", "unit": "연립방정식", "count": 10, "level": "실전", "who": "" }, ...]
 //   level: 0 또는 "기본" (계산 연습), 1 또는 "실전" (교재 B단계 유형), 2 또는 "도전" (C단계 응용)
-//   unit 은 단원 이름(예: 연립방정식, 정수의 계산) 또는 id(int, expr, lineq, prop, decimal, expo, ineq, sys, slope, sqrt, mult, factor, quad, parab,
+//   unit 은 단원 이름(예: 연립방정식, 정수의 계산) 또는 id(int, expr, lineq, prop, decimal, expo, ineq, sys, slope, sqrt, mult, factor, quad, parab, trig, circ,
 //   문장제: lineqw, sysw, ineqw, slopew, quadw / 일차방정식의 활용 등)
 //   여러 단원을 한 장에 섞으려면 쉼표로 (최대 3개): "unit": "중1 정수의 계산, 중1 문자와 식" → 문제 수를 나눠 단원 순서대로
 // 결과: outdir/<반>_<단원>.pdf (문제 + 정답·풀이지), outdir/summary.json
@@ -50,10 +50,13 @@ const UNITS = [
   { id: "tri", video: "", names: ["삼각형의 성질", "이등변삼각형", "삼각형의 외심과 내심", "외심과 내심", "삼각형의 외심", "삼각형의 내심", "직각삼각형의 합동", "tri"] },
   { id: "para", video: "", names: ["사각형의 성질", "평행사변형", "평행사변형의 성질", "여러 가지 사각형", "사각형", "para"] },
   { id: "sim", video: "", names: ["도형의 닮음", "닮음", "닮은 도형", "평행선과 선분의 길이의 비", "삼각형의 무게중심", "무게중심", "sim"] },
-  { id: "pyth", video: "", names: ["피타고라스 정리", "피타고라스의 정리", "피타고라스", "pyth"] }
+  { id: "pyth", video: "", names: ["피타고라스 정리", "피타고라스의 정리", "피타고라스", "pyth"] },
+  // 중3 도형 (개념 영상은 아직 없어요)
+  { id: "trig", video: "", names: ["삼각비", "삼각비의 뜻", "삼각비의 값", "삼각비의 활용", "trig"] },
+  { id: "circ", video: "", names: ["원의 성질", "원과 직선", "원주각", "원주각의 성질", "원의 현", "원의 접선", "circ"] }
 ];
 // 교과서 순서 (문제지 화면과 같아요)
-const ORDER = ["int", "expr", "lineq", "lineqw", "prop", "basic", "cong", "plane", "solid", "decimal", "expo", "ineq", "ineqw", "sys", "sysw", "slope", "slopew", "tri", "para", "sim", "pyth", "sqrt", "mult", "factor", "quad", "quadw", "parab"];
+const ORDER = ["int", "expr", "lineq", "lineqw", "prop", "basic", "cong", "plane", "solid", "decimal", "expo", "ineq", "ineqw", "sys", "sysw", "slope", "slopew", "tri", "para", "sim", "pyth", "sqrt", "mult", "factor", "quad", "quadw", "parab", "trig", "circ"];
 const norm = s => String(s || "").replace(/\s+/g, "").toLowerCase();
 function findUnit(u) { return UNITS.find(x => x.names.some(n => norm(n) === norm(u))) || UNITS.find(x => x.names.some(n => norm(u).includes(norm(n)) && norm(n).length > 1)); }
 const EXAM = "file://" + path.resolve(__dirname, "..", "exam.html");
@@ -86,7 +89,9 @@ const EXAM_TOPICS = [
   { g: 3, id: "mult", videos: ["mult"], name: "다항식의 곱셈", names: ["다항식의 곱셈", "곱셈 공식", "곱셈공식", "mult"] },
   { g: 3, id: "factor", videos: ["factor"], name: "인수분해", names: ["인수분해", "다항식의 인수분해", "factor"] },
   { g: 3, id: "quad", videos: ["quad"], name: "이차방정식", names: ["이차방정식", "이차방정식의 활용", "이차방정식 풀기", "quad", "quadw"] },
-  { g: 3, id: "parab", videos: ["parab"], name: "이차함수", names: ["이차함수", "이차함수의 그래프", "이차함수와 그래프", "포물선", "parab"] }
+  { g: 3, id: "parab", videos: ["parab"], name: "이차함수", names: ["이차함수", "이차함수의 그래프", "이차함수와 그래프", "포물선", "parab"] },
+  { g: 3, id: "trig", videos: [], name: "삼각비", names: ["삼각비", "삼각비의 뜻", "삼각비의 값", "삼각비의 활용", "trig"] },
+  { g: 3, id: "circ", videos: [], name: "원의 성질", names: ["원의 성질", "원과 직선", "원주각", "원주각의 성질", "원의 현", "원의 접선", "circ"] }
 ];
 // "중3 인수분해", "(중1) 일차방정식"처럼 앞에 학년을 붙여 적어도 받아요
 function findExamTopic(u) { const v = norm(u).replace(/^[(\[]?중?[123](학년)?[)\]]?[-:.]?/, ""); return EXAM_TOPICS.find(x => x.names.some(n => norm(n) === v)); }
