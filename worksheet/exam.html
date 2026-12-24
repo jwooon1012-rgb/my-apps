@@ -117,6 +117,7 @@
   .patq { display: block; text-align: center; margin: 1.4mm 0 .4mm; }
   .patq svg { height: 15mm; width: auto; max-width: 100%; }
   svg.nl2 { width: 44mm; height: auto; }
+  .ttbl { border-collapse: collapse; margin: 4px 0 2px; font-size: 11px; } .ttbl th, .ttbl td { border: 1px solid #888; padding: 0 5px; text-align: center; } .ttbl th { background: #f1f3f5; font-weight: 600; } /* 삼각비의 표 */
   .rt { display: inline-block; border-top: .8px solid currentColor; line-height: 1.05; padding: .02em .06em 0 0; margin-left: -.2em; } /* 제곱근 기호 위의 줄 (√ 끝에 이어지게) */
   .chs .nlw svg { width: 100%; max-width: 34mm; }
 
@@ -195,7 +196,7 @@
       <button class="btn ghost" id="again">새 시험지</button>
       <button class="btn" id="print">인쇄 · PDF</button>
     </div>
-    <p class="hint"><span id="plan">객관식 18문항(70점) + 서술형 5문항(30점), 45분.</span> 기본은 학교 시험과 같은 객관식 18 + 서술형 5예요. 같은 시험지 번호면 같은 문제가 나와요. 쉬운 문제부터 어려운 문제 순서로 놓여요. 중1은 도형 단원(기본 도형·작도와 합동·평면도형·입체도형), 중2는 도형 단원(삼각형의 성질·사각형의 성질·도형의 닮음·피타고라스 정리)도 있어요. 통계 단원은 아직 없어요.</p>
+    <p class="hint"><span id="plan">객관식 18문항(70점) + 서술형 5문항(30점), 45분.</span> 기본은 학교 시험과 같은 객관식 18 + 서술형 5예요. 같은 시험지 번호면 같은 문제가 나와요. 쉬운 문제부터 어려운 문제 순서로 놓여요. 중1은 도형 단원(기본 도형·작도와 합동·평면도형·입체도형), 중2는 도형 단원(삼각형의 성질·사각형의 성질·도형의 닮음·피타고라스 정리), 중3은 도형 단원(삼각비·원의 성질)도 있어요. 통계 단원은 아직 없어요.</p>
   </div>
   <p class="meta" id="meta"></p>
 </div>
@@ -212,6 +213,8 @@
 <script src="geo-g2.js"></script>
 <script src="exam-g1c.js"></script>
 <script src="exam-g2c.js"></script>
+<script src="geo-g3.js"></script>
+<script src="exam-g3c.js"></script>
 <script src="exam-g3a.js"></script>
 <script src="exam-g3b.js"></script>
 <script>
@@ -242,8 +245,9 @@
   var GH = { ri: ri, nz: nz, pick: pick, num: num, poly: poly, gcd: gcd }, GEO1 = window.makeGeoG1(GH, window.makeGeo());
   var C2 = window.makeG2c(CORE.K, window.makeGeoG2(GH, window.makeGeo(), GEO1));
   var A1 = window.makeG1a(CORE.K), B1 = window.makeG1b(CORE.K), C1 = window.makeG1c(CORE.K, GEO1), A3 = window.makeG3a(CORE.K), B3 = window.makeG3b(CORE.K);
+  var C3 = window.makeG3c(CORE.K, window.makeGeoG3(GH, window.makeGeo(), GEO1));
   // 학년별 단원 (교과서 순서)
-  var GRADES = { 1: [A1.prime, A1.intq, A1.expr, B1.lineq, B1.coord, C1.basic, C1.cong, C1.plane, C1.solid], 2: [A.dec, A.calc, B.ineq, B.sys, B.func, C2.tri, C2.para, C2.sim, C2.pyth], 3: [A3.sqrt, A3.mult, B3.factor, B3.quad, B3.parab] };
+  var GRADES = { 1: [A1.prime, A1.intq, A1.expr, B1.lineq, B1.coord, C1.basic, C1.cong, C1.plane, C1.solid], 2: [A.dec, A.calc, B.ineq, B.sys, B.func, C2.tri, C2.para, C2.sim, C2.pyth], 3: [A3.sqrt, A3.mult, B3.factor, B3.quad, B3.parab, C3.trig, C3.circ] };
   var DEFR = { 1: ["lineq", "coord"], 2: ["sys", "func"], 3: ["factor", "quad"] };
   var byId = {}, gradeOf = {};
   [1, 2, 3].forEach(function (g) { GRADES[g].forEach(function (t) { byId[t.id] = t; gradeOf[t.id] = g; }); });

@@ -32,6 +32,7 @@ window.makeGeo = function () {
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   // 라벨 글자: 낱자 영문(x, a, l 등)은 기울여 써요. "cm"처럼 두 글자 이상은 그대로.
   function lab(s) {
+    if (/^[\d.]+ m$/.test(s)) return esc(s); // 단위 m는 기울이지 않아요
     return esc(s).replace(/(^|[^A-Za-z])([a-z])(?![A-Za-z])/g, function (m, pre, ch) { return pre + '<tspan font-style="italic">' + ch + "</tspan>"; });
   }
   function textW(s, fs) { // 대략적인 글자 폭
