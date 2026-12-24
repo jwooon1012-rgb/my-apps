@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 개념 영상 · 원의 성질</title>
+<meta name="description" content="공부방 마스코트 또박이가 현의 수직이등분선, 원의 접선, 원주각과 중심각, 원에 내접하는 사각형, 접선과 현이 이루는 각을 짧은 영상으로 설명해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+<body>
+<script src="player.js"></script>
+<script src="voice/circ.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  var seg = T.seg, ang = T.ang, lab = T.lab, poly = T.poly, lerp = T.lerp, circ = T.circ, onC = T.onC, ticks = T.ticks;
+  function box(x, y, w, h, s, p, o) { o = o || {}; return p > 0 ? g(T.rect(x, y, w, h, { r: 20, fill: o.fill || C.navy2 }) + txt(x + w / 2, y + h / 2 + (o.size || 26) * .36, m(s), { size: o.size || 26, w: 900, anchor: "middle", fill: o.col || C.gold2 }), "translate(0 " + (1 - ease(p)) * 12 + ")", p) : ""; }
+  /* 직선 a-b 를 양쪽으로 늘린 선분 */
+  function ext(a, b, k) { return [[a[0] - (b[0] - a[0]) * k, a[1] - (b[1] - a[1]) * k], [b[0] + (b[0] - a[0]) * k, b[1] + (b[1] - a[1]) * k]]; }
+
+  T.video({
+    id: "circ", grade: "중3", title: "원의 성질",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘원의 성질’!"],
+        say: ["안녕! 나는 연필 또박이야.", "오늘은 원과 현, 접선, 원주각의 성질을 알아볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "원의 성질"); } },
+
+      { name: "현의 수직이등분선", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[0] + 1.4, "swish"], [c[1] + .3, "pop"], [c[1] + 2, "ding"], [c[2] + .3, "pop"], [c[2] + 2.4, "ding"]]; },
+        sub: ["중심에서 현에 내린 수선은 현을 이등분", "OA = 5, OM = 3 → AM = 4, AB = 8"],
+        say: ["원 위의 두 점을 이은 선분을 현이라고 해.", "원의 중심 오에서 현 에이비에 수선을 내리면, 그 수선은 현을 똑같이 둘로 나눠. 에이엠과 비엠의 길이가 같아.", "반지름이 오, 중심에서 현까지의 거리가 삼이면, 피타고라스 정리로 에이엠은 사. 그래서 현 에이비의 길이는 팔이야!"],
+        draw: function (t, S) {
+          var c = S.c, O = [270, 330], u = 36, R = 5 * u, A = [O[0] - 4 * u, O[1] + 3 * u], B = [O[0] + 4 * u, O[1] + 3 * u], M = [O[0], O[1] + 3 * u], s = "";
+          s += circ(O, R, ease(prog(t, c[0] + .3, c[0] + 1.2)), { w: 4, fill: "#fff" }) + lab(O, "O", -22, -8, prog(t, c[0] + .8, c[0] + 1.2), { dot: true });
+          s += seg(A, B, ease(prog(t, c[0] + 1.4, c[0] + 2)), { col: C.blue, w: 5 }) + lab(A, "A", -22, 14, prog(t, c[0] + 1.8, c[0] + 2.2)) + lab(B, "B", 22, 14, prog(t, c[0] + 1.8, c[0] + 2.2));
+          var p1 = prog(t, c[1] + .3, c[1] + .9);
+          s += seg(O, M, ease(p1), { col: C.red, w: 4 }) + T.right(M, O, B, prog(t, c[1] + .8, c[1] + 1.2), { s: 16 }) + lab(M, "M", 0, 30, prog(t, c[1] + .8, c[1] + 1.2));
+          s += ticks(A, M, 1, prog(t, c[1] + 2, c[1] + 2.4), { col: C.blue }) + ticks(M, B, 1, prog(t, c[1] + 2, c[1] + 2.4), { col: C.blue });
+          var p2 = prog(t, c[2] + .3, c[2] + .8);
+          s += seg(O, A, p2, { col: C.green, w: 3.5 }) + T.side(O, A, "5", p2, { away: B, col: C.green }) + T.side(O, M, "3", p2, { away: B, col: C.red, off: 22 });
+          s += T.side(A, M, "4", prog(t, c[2] + 1.6, c[2] + 2), { away: O, col: C.blue });
+          s += box(70, 580, 400, 60, "AB = 2 × 4 = 8", prog(t, c[2] + 2.4, c[2] + 2.9), { size: 30 });
+          return s + T.mascot(475, 735, .36, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "원의 접선", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[0] + 1.6, "swish"], [c[0] + 2.6, "pop"], [c[1] + .3, "swish"], [c[1] + 2.2, "ding"]]; },
+        sub: ["접선은 접점을 지나는 반지름과 수직", "원 밖의 점 P에서 그은 두 접선: PA = PB"],
+        say: ["원과 한 점에서만 만나는 직선을 접선, 만나는 점을 접점이라고 해. 접선은 접점을 지나는 반지름과 수직이야.", "원 밖의 한 점 피에서 원에 두 접선을 그으면, 피에서 두 접점까지의 길이가 같아. 피에이와 피비가 같아!"],
+        draw: function (t, S) {
+          var c = S.c, O = [170, 360], R = 120, P = [460, 360], d = P[0] - O[0], th = Math.acos(R / d) * 180 / Math.PI, A = onC(O, R, th), B = onC(O, R, -th), s = "";
+          s += circ(O, R, ease(prog(t, c[0] + .3, c[0] + 1.2)), { w: 4, fill: "#fff" }) + lab(O, "O", -24, 8, prog(t, c[0] + .8, c[0] + 1.2), { dot: true });
+          var e = ext(A, P, .25);
+          s += seg(e[0], e[1], ease(prog(t, c[0] + 1.6, c[0] + 2.3)), { col: C.blue, w: 4 }) + lab(A, "A", -10, -22, prog(t, c[0] + 2, c[0] + 2.4));
+          var pr = prog(t, c[0] + 2.6, c[0] + 3.1);
+          s += seg(O, A, pr, { col: C.red, w: 4 }) + T.right(A, O, P, pr, { s: 16 });
+          var p2 = prog(t, c[1] + .3, c[1] + 1);
+          var e2 = ext(B, P, .25);
+          s += seg(e2[0], e2[1], ease(p2), { col: C.blue, w: 4 }) + lab(B, "B", -10, 30, p2) + lab(P, "P", 24, 8, prog(t, c[1] + .3, c[1] + .7), { dot: true });
+          s += g(seg(O, B, 1, { col: C.red, w: 4 }) + T.right(B, O, P, 1, { s: 16 }), "", p2);
+          s += ticks(P, A, 2, prog(t, c[1] + 2.2, c[1] + 2.6), { col: C.red }) + ticks(P, B, 2, prog(t, c[1] + 2.2, c[1] + 2.6), { col: C.red });
+          s += box(110, 560, 320, 64, "PA = PB", prog(t, c[1] + 2.2, c[1] + 2.7), { size: 32 });
+          return s + T.mascot(475, 735, .36, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "원주각과 중심각", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[0] + 1.6, "pop"], [c[1] + .3, "pop"], [c[1] + 2.4, "ding"], [c[2] + .4, "whoosh"]]; },
+        sub: ["원주각 = ½ × 중심각  (100° → 50°)", "같은 호에 대한 원주각의 크기는 모두 같아요"],
+        say: ["호 에이비에 대하여, 원의 중심에서 만든 각 에이오비를 중심각, 원 위의 점 피에서 만든 각 에이피비를 원주각이라고 해.", "원주각의 크기는 중심각의 절반이야. 중심각이 백 도면, 원주각은 오십 도!", "점 피를 원 위에서 움직여 볼까? 같은 호에 대한 원주각은 어디에서나 크기가 같아."],
+        draw: function (t, S) {
+          var c = S.c, O = [270, 360], R = 180, A = onC(O, R, 220), B = onC(O, R, 320), s = "";
+          var pd = t < c[2] + .6 ? 100 : 100 + 35 * Math.sin((t - c[2] - .6) * 1.2), P = onC(O, R, pd);
+          s += circ(O, R, ease(prog(t, c[0] + .3, c[0] + 1.2)), { w: 4, fill: "#fff" });
+          var arc = prog(t, c[0] + .9, c[0] + 1.4);
+          s += g('<path d="M' + A[0].toFixed(1) + " " + A[1].toFixed(1) + " A" + R + " " + R + " 0 0 0 " + B[0].toFixed(1) + " " + B[1].toFixed(1) + '" fill="none" stroke="' + C.orange + '" stroke-width="8" stroke-linecap="round"/>', "", arc);
+          s += lab(A, "A", -24, 14, arc) + lab(B, "B", 24, 14, arc);
+          var pc = prog(t, c[0] + 1.6, c[0] + 2.2);
+          s += g(seg(O, A, 1, { col: C.blue, w: 3.5 }) + seg(O, B, 1, { col: C.blue, w: 3.5 }) + ang(O, A, B, 1, { r: 36, col: C.blue, fill: C.sky, label: t > c[1] + .3 ? "100°" : "", lr: 62, size: 22 }), "", pc) + lab(O, "O", 0, -18, pc, { dot: true });
+          var pp = prog(t, c[0] + 2.6, c[0] + 3.2);
+          s += g(seg(P, A, 1, { col: C.red, w: 3.5 }) + seg(P, B, 1, { col: C.red, w: 3.5 }) + ang(P, A, B, 1, { r: 44, col: C.red, fill: C.pink, label: t > c[1] + 2.4 ? "50°" : "", lr: 70, size: 22 }), "", pp) + lab(P, "P", 0, -22, pp, { dot: true });
+          s += box(70, 590, 400, 60, "원주각 = ½ × 중심각", prog(t, c[1] + .3, c[1] + .8), { size: 28 });
+          return s + T.mascot(475, 735, .36, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "지름과 내접사각형", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[0] + 2, "ding"], [c[1] + .3, "swish"], [c[1] + 2.4, "ding"]]; },
+        sub: ["지름에 대한 원주각은 90°", "원에 내접하는 사각형: 마주 보는 두 각의 합은 180°"],
+        say: ["반원에 대한 중심각은 백팔십 도니까, 지름에 대한 원주각은 그 절반인 구십 도야.", "원에 내접하는 사각형에서 마주 보는 두 각의 합은 백팔십 도야. 한 각이 팔십오 도면, 마주 보는 각은 구십오 도!"],
+        draw: function (t, S) {
+          var c = S.c, s = "", O1 = [135, 330], O2 = [395, 330], R = 105;
+          var p1 = prog(t, c[0] + .3, c[0] + 1.1);
+          var A = onC(O1, R, 180), B = onC(O1, R, 0), P = onC(O1, R, 65);
+          s += circ(O1, R, ease(p1), { w: 4, fill: "#fff" }) + seg(A, B, ease(prog(t, c[0] + .8, c[0] + 1.3)), { col: C.blue, w: 4 }) + lab(O1, "O", 0, 26, prog(t, c[0] + .8, c[0] + 1.3), { dot: true });
+          var pp = prog(t, c[0] + 1.3, c[0] + 1.9);
+          s += g(seg(P, A, 1, { col: C.red, w: 3.5 }) + seg(P, B, 1, { col: C.red, w: 3.5 }), "", pp) + T.right(P, A, B, prog(t, c[0] + 2, c[0] + 2.4), { s: 16 });
+          s += box(35, 470, 200, 56, "90°", prog(t, c[0] + 2, c[0] + 2.5), { size: 30 });
+          var p2 = prog(t, c[1] + .3, c[1] + 1.1), Q = [onC(O2, R, 100), onC(O2, R, 200), onC(O2, R, 290), onC(O2, R, 10)];
+          s += circ(O2, R, ease(p2), { w: 4, fill: "#fff" }) + poly(Q, prog(t, c[1] + .8, c[1] + 1.6), { w: 4, col: C.navy2, fill: C.sky, fop: .7 });
+          var aq = prog(t, c[1] + 1.6, c[1] + 2.1);
+          s += ang(Q[0], Q[3], Q[1], aq, { r: 30, col: C.red, fill: C.pink, label: "85°", lr: 54, size: 20 });
+          s += ang(Q[2], Q[1], Q[3], prog(t, c[1] + 2.4, c[1] + 2.9), { r: 30, col: C.blue, fill: C.sky, label: "95°", lr: 54, size: 20 });
+          s += box(275, 470, 240, 56, "합 180°", prog(t, c[1] + 2.4, c[1] + 2.9), { size: 28 });
+          return s + T.mascot(475, 735, .36, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "접선과 현이 이루는 각", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[0] + 1.6, "pop"], [c[1] + .3, "pop"], [c[1] + 2.2, "ding"]]; },
+        sub: ["접선과 현이 이루는 각 = 호 AT의 원주각", "∠ATX = ∠APT = 60°"],
+        say: ["원의 접선과 그 접점을 지나는 현이 만드는 각을 보자. 접선 티엑스와 현 티에이가 육십 도를 이루고 있어.", "이 각의 크기는, 각 안에 있는 호 에이티에 대한 원주각의 크기와 같아. 그래서 각 에이피티도 육십 도야!"],
+        draw: function (t, S) {
+          var c = S.c, O = [270, 320], R = 160, Tp = onC(O, R, -90), A = onC(O, R, 30), P = onC(O, R, 150), X = [Tp[0] + 210, Tp[1]], s = "";
+          s += circ(O, R, ease(prog(t, c[0] + .3, c[0] + 1.2)), { w: 4, fill: "#fff" });
+          s += seg([Tp[0] - 210, Tp[1]], X, ease(prog(t, c[0] + .8, c[0] + 1.4)), { col: C.blue, w: 4 }) + lab(Tp, "T", -6, 30, prog(t, c[0] + 1, c[0] + 1.4), { dot: true }) + lab(X, "X", 4, -14, prog(t, c[0] + 1, c[0] + 1.4));
+          var p1 = prog(t, c[0] + 1.6, c[0] + 2.2);
+          s += seg(Tp, A, ease(p1), { col: C.green, w: 4 }) + lab(A, "A", 20, -8, p1) + ang(Tp, X, A, prog(t, c[0] + 2.2, c[0] + 2.7), { r: 44, col: C.red, fill: C.pink, label: "60°", lr: 72, size: 22 });
+          var arc = prog(t, c[1] + .3, c[1] + .8);
+          s += g('<path d="M' + Tp[0].toFixed(1) + " " + Tp[1].toFixed(1) + " A" + R + " " + R + " 0 0 0 " + A[0].toFixed(1) + " " + A[1].toFixed(1) + '" fill="none" stroke="' + C.orange + '" stroke-width="8" stroke-linecap="round"/>', "", arc);
+          var pp = prog(t, c[1] + 1, c[1] + 1.6);
+          s += g(seg(P, A, 1, { col: C.red, w: 3.5 }) + seg(P, Tp, 1, { col: C.red, w: 3.5 }), "", pp) + lab(P, "P", -22, -8, pp, { dot: true });
+          s += ang(P, A, Tp, prog(t, c[1] + 2.2, c[1] + 2.7), { r: 40, col: C.red, fill: C.pink, label: "60°", lr: 66, size: 22 });
+          s += box(70, 590, 400, 60, "∠ATX = ∠APT", prog(t, c[1] + 2.2, c[1] + 2.7), { size: 30 });
+          return s + T.mascot(475, 735, .36, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["중심각 80° → 원주각 80° (×)", "원주각은 중심각의 절반: 40° (○)"],
+        say: ["원주각에서 많이 하는 실수!", "중심각이 팔십 도일 때, 원주각도 팔십 도라고 하면 틀려.", "원주각은 중심각의 절반이야. 팔십 도의 절반, 사십 도!"],
+        draw: function (t, S) { return T.oops(t, S, ["중심각 80°", "→ 원주각 80°"], ["원주각 = ½ × 80°", "= 40°"], { size: 32, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["현의 수선은 현을 이등분, 두 접선 PA = PB", "원주각 = ½ 중심각, 내접사각형 대각 합 180°"],
+        say: ["핵심을 정리해 볼게.", "중심에서 현에 내린 수선은 현을 이등분하고, 원 밖의 한 점에서 그은 두 접선의 길이는 같아.", "원주각은 중심각의 절반, 지름에 대한 원주각은 구십 도.", "내접사각형의 마주 보는 각의 합은 백팔십 도, 접선과 현이 이루는 각은 원주각과 같아!"],
+        draw: function (t, S) { return T.summary(t, S, "원의 성질 정리", [["현의 수직이등분선은 중심을 지나요", "접선 ⊥ 반지름, PA = PB"], ["원주각 = ½ × 중심각", "지름에 대한 원주각 = 90°"], ["내접사각형: 대각의 합 180°", "접선과 현이 이루는 각 = 원주각"]], { size: 23 }); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "호 AB에 대한 중심각이 140°일 때 원주각은? 정답은 70°!",
+        sub: function (t, S) { return t < S.c[1] ? ["호 AB에 대한 중심각이 140°일 때", "원주각의 크기는?"] : ["정답은 70°!", "½ × 140° = 70°"]; },
+        say: ["문제! 호 에이비에 대한 중심각이 백사십 도일 때, 원주각의 크기는 얼마일까?", { text: "정답은 칠십 도! 백사십 도의 절반이야.", gap: 3.4 }, "숙제에서 확인해 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "중심각 140°, 원주각은?", "70°", { qsize: 32 }); } }
+    ]
+  });
+
+})();
+</script>
+</body>
+</html>

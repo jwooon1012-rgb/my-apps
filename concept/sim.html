@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 개념 영상 · 도형의 닮음</title>
+<meta name="description" content="공부방 마스코트 또박이가 닮음비와 넓이·부피의 비, 삼각형의 닮음 조건, 평행선과 선분의 길이의 비, 중점 연결 정리, 무게중심을 짧은 영상으로 설명해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+<body>
+<script src="player.js"></script>
+<script src="voice/sim.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  var seg = T.seg, ang = T.ang, lab = T.lab, poly = T.poly, lerp = T.lerp, ticks = T.ticks;
+  function box(x, y, w, h, s, p, o) { o = o || {}; return p > 0 ? g(T.rect(x, y, w, h, { r: 20, fill: o.fill || C.navy2 }) + txt(x + w / 2, y + h / 2 + (o.size || 26) * .36, m(s), { size: o.size || 26, w: 900, anchor: "middle", fill: o.col || C.gold2 }), "translate(0 " + (1 - ease(p)) * 12 + ")", p) : ""; }
+  function sc(P, O, k) { return P.map(function (q) { return [O[0] + (q[0] - O[0]) * k, O[1] + (q[1] - O[1]) * k]; }); }
+
+  T.video({
+    id: "sim", grade: "중2", title: "도형의 닮음",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘도형의 닮음’!"],
+        say: ["안녕! 나는 연필 또박이야.", "오늘은 크기만 다르고 모양이 같은 도형, 닮음을 알아볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "도형의 닮음"); } },
+
+      { name: "닮음비", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[0] + 1.6, "whoosh"], [c[1] + .3, "pop"], [c[2] + .3, "pop"], [c[2] + 1.6, "ding"]]; },
+        sub: ["확대·축소한 도형: 닮은 도형 (△ABC ∽ △DEF)", "대응변의 길이의 비 = 닮음비, 대응각은 같아요"],
+        say: ["한 도형을 일정한 비율로 확대하거나 축소한 도형은, 처음 도형과 서로 닮았다고 해.", "삼각형 에이비씨와 삼각형 디이에프가 닮았을 때, 이렇게 기호로 써. 꼭짓점은 대응하는 순서대로!", "대응변의 길이의 비를 닮음비라고 해. 변이 삼과 여섯, 사와 여덟이니까 닮음비는 일 대 이야. 대응각의 크기는 서로 같아."],
+        draw: function (t, S) {
+          var c = S.c, u = 30, s = "";
+          var A = [60, 210], B = [60, 210 + 3 * u], Cc = [60 + 4 * u, 210 + 3 * u];
+          var D = [240, 180], E = [240, 180 + 6 * u], F = [240 + 8 * u, 180 + 6 * u];
+          s += poly([A, B, Cc], ease(prog(t, c[0] + .3, c[0] + 1)), { w: 4, fill: C.sky, col: C.blue });
+          var gr = ease(prog(t, c[0] + 1.6, c[0] + 2.6));
+          if (gr > 0) { var k = 1 + gr, Q = sc([A, B, Cc], A, k).map(function (q) { return [q[0] + 180 * gr, q[1] - 30 * gr]; }); s += poly(Q, 1, { w: 4, fill: "#e6f3ec", col: C.green, fop: .8 }); }
+          var lb = prog(t, c[1] + .2, c[1] + .6);
+          s += lab(A, "A", 0, -24, lb) + lab(B, "B", -20, 16, lb) + lab(Cc, "C", 18, 16, lb) + lab(D, "D", 0, -24, lb) + lab(E, "E", -20, 16, lb) + lab(F, "F", 18, 16, lb);
+          s += box(110, 460, 320, 64, "△ABC ∽ △DEF", prog(t, c[1] + .3, c[1] + .8), { size: 34 });
+          var sd = prog(t, c[2] + .3, c[2] + .8);
+          s += T.side(A, B, "3", sd, { away: Cc, col: C.blue }) + T.side(B, Cc, "4", sd, { away: A, col: C.blue }) + T.side(D, E, "6", sd, { away: F, col: C.green }) + T.side(E, F, "8", sd, { away: D, col: C.green });
+          s += box(110, 545, 320, 60, "닮음비 3 : 6 = 1 : 2", prog(t, c[2] + 1.6, c[2] + 2.1), { size: 28, fill: C.red, col: "#fff" });
+          s += T.right(B, A, Cc, lb, { s: 14 }) + T.right(E, D, F, lb, { s: 18 });
+          return s + T.mascot(475, 720, .4, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "넓이와 부피의 비", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[1] + 1.4, "ding"], [c[2] + .3, "pop"], [c[2] + 1.4, "ding"]]; },
+        sub: ["닮음비가 m : n이면", "넓이의 비 m² : n², 부피의 비 m³ : n³"],
+        say: ["닮음비가 엠 대 엔이면, 넓이의 비와 부피의 비는 어떻게 될까?", "정사각형의 한 변이 두 배가 되면, 작은 정사각형이 네 개 들어가. 넓이의 비는 일 대 사, 엠 제곱 대 엔 제곱이야.", "정육면체의 한 모서리가 두 배가 되면, 작은 정육면체가 여덟 개 들어가. 부피의 비는 엠 세제곱 대 엔 세제곱이야!"],
+        draw: function (t, S) {
+          var c = S.c, s = box(40, 120, 460, 60, "닮음비 m : n", prog(t, c[0] + .3, c[0] + .8), { size: 28 });
+          var p1 = prog(t, c[1] + .3, c[1] + .8);
+          if (p1 > 0) {
+            var q = "";
+            q += '<rect x="80" y="260" width="50" height="50" fill="' + C.sky + '" stroke="' + C.blue + '" stroke-width="3"/>';
+            for (var i = 0; i < 4; i++) { var pp = prog(t, c[1] + .6 + i * .25, c[1] + .9 + i * .25); q += '<rect x="' + (200 + (i % 2) * 50) + '" y="' + (210 + Math.floor(i / 2) * 50) + '" width="50" height="50" fill="' + C.sky + '" stroke="' + C.blue + '" stroke-width="3" opacity="' + pp + '"/>'; }
+            q += txt(105, 350, "1", { size: 26, w: 900, anchor: "middle", fill: C.blue }) + txt(250, 350, "4", { size: 26, w: 900, anchor: "middle", fill: C.blue });
+            s += g(q, "", p1) + box(330, 240, 170, 60, "m² : n²", prog(t, c[1] + 1.4, c[1] + 1.9), { size: 28, fill: C.blue, col: "#fff" });
+          }
+          var p2 = prog(t, c[2] + .3, c[2] + .8);
+          if (p2 > 0) {
+            var cube = function (x, y, a, op) { var d = a * .45; return '<g opacity="' + op + '"><path d="M' + x + " " + y + " h" + a + " v" + a + " h" + (-a) + 'Z" fill="#e6f3ec" stroke="' + C.green + '" stroke-width="2.5"/><path d="M' + x + " " + y + " l" + d + " " + (-d) + " h" + a + " l" + (-d) + " " + d + 'Z" fill="#cfe8da" stroke="' + C.green + '" stroke-width="2.5"/><path d="M' + (x + a) + " " + y + " l" + d + " " + (-d) + " v" + a + " l" + (-d) + " " + d + 'Z" fill="#b9dcc8" stroke="' + C.green + '" stroke-width="2.5"/></g>'; };
+            var r = cube(80, 470, 44, 1);
+            var order = [[0, 1, 1], [1, 1, 1], [0, 0, 1], [1, 0, 1], [0, 1, 0], [1, 1, 0], [0, 0, 0], [1, 0, 0]];
+            order.forEach(function (o, i) { var pp = prog(t, c[2] + .6 + i * .2, c[2] + .9 + i * .2); var x = 200 + o[0] * 44 + o[2] * 20, y = 470 + (o[1] - 1) * 44 - o[2] * 20; r += cube(x, y, 44, pp); });
+            r += txt(102, 560, "1", { size: 26, w: 900, anchor: "middle", fill: C.green }) + txt(260, 560, "8", { size: 26, w: 900, anchor: "middle", fill: C.green });
+            s += g(r, "", p2) + box(330, 450, 170, 60, "m³ : n³", prog(t, c[2] + 1.4, c[2] + 1.9), { size: 28, fill: C.green, col: "#fff" });
+          }
+          return s + T.mascot(475, 720, .4, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "삼각형의 닮음 조건", sfx: function (S) { var c = S.c; return [[c[0] + .4, "pop"], [c[1] + .2, "pop"], [c[2] + .2, "pop"], [c[3] + .2, "pop"]]; },
+        sub: ["SSS: 세 변의 비 / SAS: 두 변의 비와 끼인각", "AA: 두 각의 크기가 같아요"],
+        say: ["두 삼각형이 닮았는지 알아보는 조건은 세 가지야.", "세 쌍의 대응변의 길이의 비가 같으면, 에스에스에스 닮음.", "두 쌍의 대응변의 길이의 비가 같고, 그 끼인각의 크기가 같으면, 에스에이에스 닮음.", "두 쌍의 대응각의 크기가 각각 같으면, 에이에이 닮음이야. 문제에서 가장 많이 쓰여!"],
+        draw: function (t, S) {
+          var c = S.c, s = box(40, 120, 460, 64, "삼각형의 닮음 조건", prog(t, c[0] + .4, c[0] + .9), { size: 28 });
+          [["SSS", "세 변의 비"], ["SAS", "두 변의 비 + 끼인각"], ["AA", "두 각"]].forEach(function (r, i) {
+            var y = 214 + i * 160, p = prog(t, c[i + 1] + .2, c[i + 1] + .7);
+            if (p <= 0) return;
+            var q = T.rect(40, y, 460, 140, { r: 20, stroke: C.gold, sw: 2.5 }) + txt(66, y + 56, r[0], { size: 32, w: 900, fill: C.red }) + txt(66, y + 96, r[1], { size: 19, w: 800, fill: C.navy2 });
+            [[250, .7], [360, 1]].forEach(function (z, j) {
+              var k = z[1], A = [z[0] + 30 * k, y + 120 - 90 * k], B = [z[0], y + 120], Cc = [z[0] + 110 * k, y + 120];
+              q += poly([A, B, Cc], 1, { w: 3, fill: j ? "#e6f3ec" : C.sky });
+              if (r[0] === "SSS") q += ticks(A, B, 1, 1) + ticks(B, Cc, 2, 1) + ticks(Cc, A, 3, 1);
+              if (r[0] === "SAS") q += ticks(A, B, 1, 1) + ticks(B, Cc, 2, 1) + ang(B, A, Cc, 1, { r: 18, col: C.red, fill: C.pink });
+              if (r[0] === "AA") q += ang(B, A, Cc, 1, { r: 18, col: C.red, fill: C.pink }) + ang(Cc, A, B, 1, { r: 18, col: C.blue, fill: C.sky });
+            });
+            s += g(q, "translate(" + (1 - ease(p)) * 30 + " 0)", p);
+          });
+          return s + T.mascot(480, 770, .32, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "평행선과 선분의 비", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[0] + 1.6, "swish"], [c[1] + .4, "pop"], [c[2] + .4, "pop"], [c[2] + 2.6, "ding"]]; },
+        sub: ["DE // BC 이면 AD : DB = AE : EC", "4 : 2 = 6 : EC → EC = 3"],
+        say: ["삼각형 에이비씨에서 변 비씨에 평행한 선분 디이를 그으면, 작은 삼각형과 큰 삼각형이 닮음이 돼.", "그래서 에이디 대 디비는, 에이이 대 이씨와 같아.", "에이디가 사, 디비가 이, 에이이가 육이면, 사 대 이는 육 대 삼이니까 이씨는 삼이야!"],
+        draw: function (t, S) {
+          var c = S.c, A = [230, 160], B = [80, 520], Cc = [440, 520], D = lerp(A, B, 2 / 3), E = lerp(A, Cc, 2 / 3), s = "";
+          s += poly([A, B, Cc], ease(prog(t, c[0] + .3, c[0] + 1.1)), { w: 4.5, fill: C.sky });
+          s += lab(A, "A", 0, -26, prog(t, c[0] + .8, c[0] + 1.2)) + lab(B, "B", -20, 18, prog(t, c[0] + .8, c[0] + 1.2)) + lab(Cc, "C", 20, 18, prog(t, c[0] + .8, c[0] + 1.2));
+          s += seg(D, E, ease(prog(t, c[0] + 1.6, c[0] + 2.3)), { col: C.red, w: 4.5 }) + lab(D, "D", -24, -4, prog(t, c[0] + 2, c[0] + 2.4)) + lab(E, "E", 24, -4, prog(t, c[0] + 2, c[0] + 2.4));
+          var pr = prog(t, c[0] + 2.4, c[0] + 2.8);
+          s += T.par(D, E, 1, pr, { col: C.red }) + T.par(B, Cc, 1, pr, { col: C.red });
+          var r1 = prog(t, c[1] + .4, c[1] + .9);
+          s += g(seg(A, D, 1, { col: C.blue, w: 7 }) + seg(A, E, 1, { col: C.blue, w: 7 }) + seg(D, B, 1, { col: C.green, w: 7 }) + seg(E, Cc, 1, { col: C.green, w: 7 }), "", r1 * .7);
+          var v = prog(t, c[2] + .4, c[2] + .9);
+          s += T.side(A, D, "4", v, { away: Cc, col: C.blue }) + T.side(D, B, "2", v, { away: Cc, col: C.green }) + T.side(A, E, "6", v, { away: B, col: C.blue }) + T.side(E, Cc, t > c[2] + 2.6 ? "3" : "?", v, { away: B, col: C.red });
+          s += box(60, 580, 420, 60, "AD : DB = AE : EC", prog(t, c[1] + .8, c[1] + 1.3), { size: 28 });
+          s += g(txt(270, 690, "4 : 2 = 6 : 3", { size: 30, w: 900, anchor: "middle", fill: C.red }), "", prog(t, c[2] + 2.6, c[2] + 3.1));
+          return s + T.mascot(475, 735, .36, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "중점 연결 정리", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[0] + 1.6, "pop"], [c[1] + .4, "swish"], [c[1] + 2, "ding"]]; },
+        sub: ["두 변의 중점 M, N을 이으면", "MN // BC,  MN = ½ BC"],
+        say: ["삼각형의 두 변의 중점을 이은 선분은 특별해.", "점 엠과 엔이 두 변의 중점이면, 선분 엠엔은 변 비씨와 평행하고, 길이는 비씨의 절반이야. 비씨의 길이가 십사일 때, 엠엔은 그 절반인 칠이야!"],
+        draw: function (t, S) {
+          var c = S.c, A = [210, 170], B = [70, 490], Cc = [450, 490], M = lerp(A, B, .5), N = lerp(A, Cc, .5), s = "";
+          s += poly([A, B, Cc], ease(prog(t, c[0] + .3, c[0] + 1.1)), { w: 4.5, fill: C.sky });
+          s += lab(A, "A", 0, -26, prog(t, c[0] + .8, c[0] + 1.2)) + lab(B, "B", -20, 18, prog(t, c[0] + .8, c[0] + 1.2)) + lab(Cc, "C", 20, 18, prog(t, c[0] + .8, c[0] + 1.2));
+          var mp = prog(t, c[0] + 1.6, c[0] + 2.1);
+          s += ticks(A, M, 1, mp) + ticks(M, B, 1, mp) + ticks(A, N, 2, mp) + ticks(N, Cc, 2, mp);
+          s += lab(M, "M", -26, 0, mp, { dot: 5 }) + lab(N, "N", 26, 0, mp, { dot: 5 });
+          s += seg(M, N, ease(prog(t, c[1] + .4, c[1] + 1.1)), { col: C.red, w: 5 });
+          var pr = prog(t, c[1] + 1.2, c[1] + 1.6);
+          s += T.par(M, N, 1, pr, { col: C.red }) + T.par(B, Cc, 1, pr, { col: C.red });
+          s += T.side(M, N, "7", prog(t, S.e[1] - 1.4, S.e[1] - .9), { away: B, col: C.red }) + T.side(B, Cc, "14", prog(t, S.e[1] - 3.4, S.e[1] - 2.9), { away: A, col: C.navy2 });
+          s += box(60, 570, 420, 64, "MN // BC,  MN = ½BC", prog(t, c[1] + 2, c[1] + 2.5), { size: 28 });
+          return s + T.mascot(475, 720, .4, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "무게중심", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[0] + 1.4, "swish"], [c[0] + 2.1, "swish"], [c[0] + 2.8, "swish"], [c[1] + .4, "pop"], [c[1] + 2.4, "ding"]]; },
+        sub: ["중선: 꼭짓점과 마주 보는 변의 중점을 이은 선분", "무게중심 G는 중선을 2 : 1로 나눠요"],
+        say: ["꼭짓점과 마주 보는 변의 중점을 이은 선분을 중선이라고 해. 세 중선은 한 점에서 만나는데, 이 점이 무게중심이야.", "무게중심은 각 중선의 길이를 꼭짓점 쪽부터 이 대 일로 나눠. 중선이 아홉이면, 꼭짓점에서 무게중심까지는 여섯이야!"],
+        draw: function (t, S) {
+          var c = S.c, A = [210, 170], B = [70, 490], Cc = [450, 490], s = "";
+          var Ma = lerp(B, Cc, .5), Mb = lerp(A, Cc, .5), Mc = lerp(A, B, .5), G = [(A[0] + B[0] + Cc[0]) / 3, (A[1] + B[1] + Cc[1]) / 3];
+          s += poly([A, B, Cc], ease(prog(t, c[0] + .3, c[0] + 1.1)), { w: 4.5, fill: C.sky });
+          s += lab(A, "A", 0, -26, prog(t, c[0] + .8, c[0] + 1.2)) + lab(B, "B", -20, 18, prog(t, c[0] + .8, c[0] + 1.2)) + lab(Cc, "C", 20, 18, prog(t, c[0] + .8, c[0] + 1.2));
+          [[A, Ma], [B, Mb], [Cc, Mc]].forEach(function (e, i) { s += seg(e[0], e[1], ease(prog(t, c[0] + 1.4 + i * .7, c[0] + 2 + i * .7)), { col: C.green, w: 3 }); });
+          s += ticks(B, Ma, 1, prog(t, c[0] + 1.6, c[0] + 2)) + ticks(Ma, Cc, 1, prog(t, c[0] + 1.6, c[0] + 2));
+          s += lab(G, "G", 22, 4, prog(t, c[0] + 3.4, c[0] + 3.8), { dot: true, col: C.red });
+          var r = prog(t, c[1] + .4, c[1] + .9);
+          s += g(seg(A, G, 1, { col: C.red, w: 7 }) + seg(G, Ma, 1, { col: C.blue, w: 7 }), "", r);
+          s += T.side(A, G, "2", r, { away: Cc, col: C.red, size: 28 }) + T.side(G, Ma, "1", r, { away: Cc, col: C.blue, size: 28 });
+          s += box(60, 570, 420, 64, "AG : GM = 2 : 1", prog(t, c[1] + 2.4, c[1] + 2.9), { size: 30 });
+          return s + T.mascot(475, 720, .4, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["닮음비 2 : 3 → 넓이의 비 2 : 3 (×)", "넓이의 비는 제곱: 4 : 9 (○)"],
+        say: ["닮음에서 많이 하는 실수!", "닮음비가 이 대 삼일 때, 넓이의 비도 이 대 삼이라고 하면 틀려.", "넓이의 비는 닮음비를 제곱해서 사 대 구가 되고, 부피의 비는 세제곱해서 팔 대 이십칠이 돼!"],
+        draw: function (t, S) { return T.oops(t, S, ["닮음비 2 : 3", "→ 넓이의 비 2 : 3"], ["넓이의 비 2² : 3² = 4 : 9", "부피의 비 2³ : 3³ = 8 : 27"], { size: 27, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["닮음비 m : n → 넓이 m² : n², 부피 m³ : n³", "닮음 조건 SSS, SAS, AA / 무게중심 2 : 1"],
+        say: ["핵심을 정리해 볼게.", "닮음비가 엠 대 엔이면, 넓이의 비는 엠 제곱 대 엔 제곱, 부피의 비는 엠 세제곱 대 엔 세제곱.", "삼각형의 닮음 조건은 에스에스에스, 에스에이에스, 에이에이.", "중점을 이은 선분은 밑변의 절반, 무게중심은 중선을 이 대 일로 나눠!"],
+        draw: function (t, S) { return T.summary(t, S, "도형의 닮음 정리", [["닮음비 m : n", "넓이 m² : n², 부피 m³ : n³"], ["닮음 조건", "SSS, SAS, AA"], ["MN = ½BC", "무게중심: 중선을 2 : 1"]]); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "닮음비가 1 : 3인 두 도형의 넓이의 비는? 정답은 1 : 9!",
+        sub: function (t, S) { return t < S.c[1] ? ["닮음비가 1 : 3인 두 평면도형의", "넓이의 비는?"] : ["정답은 1 : 9!", "1² : 3² = 1 : 9"]; },
+        say: ["문제! 닮음비가 일 대 삼인 두 평면도형의 넓이의 비는 얼마일까?", { text: "정답은 일 대 구! 닮음비를 제곱했어.", gap: 3.4 }, "숙제에서 확인해 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "닮음비 1 : 3, 넓이의 비는?", "1 : 9", { qsize: 32, asize: 60 }); } }
+    ]
+  });
+
+})();
+</script>
+</body>
+</html>
