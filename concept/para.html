@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 개념 영상 · 사각형의 성질</title>
+<meta name="description" content="공부방 마스코트 또박이가 평행사변형의 성질과 조건, 직사각형·마름모·정사각형의 대각선, 사각형 사이의 관계, 평행선과 넓이를 짧은 영상으로 설명해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+<body>
+<script src="player.js"></script>
+<script src="voice/para.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  var seg = T.seg, ang = T.ang, lab = T.lab, poly = T.poly, lerp = T.lerp, ticks = T.ticks;
+  function box(x, y, w, h, s, p, o) { o = o || {}; return p > 0 ? g(T.rect(x, y, w, h, { r: 20, fill: o.fill || C.navy2 }) + txt(x + w / 2, y + h / 2 + (o.size || 26) * .36, m(s), { size: o.size || 26, w: 900, anchor: "middle", fill: o.col || C.gold2 }), "translate(0 " + (1 - ease(p)) * 12 + ")", p) : ""; }
+  function labs4(P, names, op, dirs) { return P.map(function (q, i) { return lab(q, names[i], dirs[i][0], dirs[i][1], op); }).join(""); }
+
+  T.video({
+    id: "para", grade: "중2", title: "사각형의 성질",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘사각형의 성질’!"],
+        say: ["안녕! 나는 연필 또박이야.", "오늘은 평행사변형과 여러 가지 사각형을 알아볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "사각형의 성질"); } },
+
+      { name: "평행사변형의 성질", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[1] + .3, "pop"], [c[2] + .3, "pop"], [c[3] + .3, "swish"], [c[3] + 1.6, "ding"]]; },
+        sub: ["평행사변형: 두 쌍의 대변이 각각 평행", "대변의 길이·대각의 크기가 같고, 대각선은 서로를 이등분"],
+        say: ["두 쌍의 대변이 각각 평행한 사각형을 평행사변형이라고 해.", "평행사변형은 두 쌍의 대변의 길이가 각각 같아.", "두 쌍의 대각의 크기도 각각 같아. 그리고 이웃한 두 각을 더하면 백팔십 도야.", "두 대각선은 서로 다른 것을 이등분해. 대각선이 만나는 점에서 양쪽 길이가 같아!"],
+        draw: function (t, S) {
+          var c = S.c, A = [80 + 240 / Math.tan(70 * Math.PI / 180), 190], B = [80, 430], Cc = [390, 430], D = [390 + 240 / Math.tan(70 * Math.PI / 180), 190], s = "", O = lerp(A, Cc, .5);
+          s += poly([A, B, Cc, D], ease(prog(t, c[0] + .3, c[0] + 1.2)), { w: 4.5, fill: C.sky });
+          s += labs4([A, B, Cc, D], ["A", "B", "C", "D"], prog(t, c[0] + .8, c[0] + 1.2), [[-10, -26], [-22, 18], [22, 18], [10, -26]]);
+          var pr = prog(t, c[0] + 1.4, c[0] + 1.9);
+          s += T.par(A, D, 1, pr) + T.par(B, Cc, 1, pr) + T.par(A, B, 2, pr, { col: C.green }) + T.par(D, Cc, 2, pr, { col: C.green });
+          var sl = prog(t, c[1] + .3, c[1] + .8);
+          s += g(seg(A, D, 1, { col: C.red, w: 7 }) + seg(B, Cc, 1, { col: C.red, w: 7 }) + seg(A, B, 1, { col: C.orange, w: 7 }) + seg(D, Cc, 1, { col: C.orange, w: 7 }), "", sl * (t < c[2] ? 1 : .25));
+          var al = prog(t, c[2] + .3, c[2] + .8);
+          s += ang(A, D, B, al, { r: 30, col: C.red, fill: C.pink, label: "110°", lr: 58, size: 20 }) + ang(Cc, B, D, al, { r: 30, col: C.red, fill: C.pink, label: "110°", lr: 58, size: 20 });
+          s += ang(B, A, Cc, al, { r: 34, col: C.blue, fill: C.sky, label: "70°", lr: 60, size: 20 }) + ang(D, Cc, A, al, { r: 34, col: C.blue, fill: C.sky, label: "70°", lr: 60, size: 20 });
+          var dg = ease(prog(t, c[3] + .3, c[3] + 1.1));
+          s += seg(A, Cc, dg, { col: C.green, w: 3.5 }) + seg(D, B, dg, { col: C.green, w: 3.5 });
+          var tk = prog(t, c[3] + 1.6, c[3] + 2);
+          s += ticks(A, O, 1, tk, { col: C.green }) + ticks(O, Cc, 1, tk, { col: C.green }) + ticks(D, O, 2, tk, { col: C.green }) + ticks(O, B, 2, tk, { col: C.green });
+          s += lab(O, "O", 0, 28, tk, { dot: 5 });
+          s += box(40, 510, 440, 60, "OA = OC,  OB = OD", prog(t, c[3] + 2.2, c[3] + 2.7), { size: 28 });
+          return s + T.mascot(475, 720, .4, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "평행사변형이 되는 조건", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[1] + 1, "pop"], [c[1] + 1.7, "pop"], [c[1] + 2.4, "pop"], [c[2] + .3, "ding"]]; },
+        sub: ["다섯 조건 중 하나만 만족해도 평행사변형", "한 쌍의 대변이 평행하고 그 길이가 같아도 OK"],
+        say: ["사각형이 평행사변형이 되려면, 다음 조건 중 하나만 만족하면 돼.", "두 쌍의 대변이 각각 평행하거나, 두 쌍의 대변의 길이가 각각 같거나, 두 쌍의 대각의 크기가 각각 같거나, 두 대각선이 서로 다른 것을 이등분하면 돼.", "그리고 한 쌍의 대변이 평행하고 그 길이가 같을 때도 평행사변형이야. 이때는 같은 쌍인지 꼭 확인해!"],
+        draw: function (t, S) {
+          var c = S.c, s = box(40, 120, 460, 60, "평행사변형이 되는 조건", prog(t, c[0] + .3, c[0] + .8), { size: 27 });
+          var items = ["두 쌍의 대변이 각각 평행", "두 쌍의 대변의 길이가 각각 같다", "두 쌍의 대각의 크기가 각각 같다", "두 대각선이 서로를 이등분", "한 쌍의 대변이 평행하고 길이가 같다"];
+          items.forEach(function (it, i) {
+            var at = i < 4 ? c[1] + .3 + i * .7 : c[2] + .3, p = prog(t, at, at + .5);
+            if (p <= 0) return;
+            var y = 200 + i * 82, hl = i === 4;
+            s += g(T.rect(40, y, 460, 68, { r: 18, fill: hl ? "#fbf1de" : "#fff", stroke: hl ? C.orange : C.gold, sw: 2.5 }) + '<circle cx="76" cy="' + (y + 34) + '" r="18" fill="' + (hl ? C.orange : C.gold) + '"/>' +
+              txt(76, y + 42, String(i + 1), { size: 22, w: 900, anchor: "middle", fill: "#fff" }) + txt(106, y + 43, it, { size: 23, w: 800, fill: C.navy2 }), "translate(" + (1 - ease(p)) * 30 + " 0)", p);
+          });
+          return s + T.mascot(480, 760, .32, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "여러 가지 사각형", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[0] + 1.6, "pop"], [c[1] + .3, "swish"], [c[1] + 1.6, "pop"], [c[2] + .3, "swish"], [c[2] + 1.6, "ding"]]; },
+        sub: ["직사각형: 대각선의 길이가 같아요", "마름모: 대각선이 서로를 수직이등분 / 정사각형: 둘 다"],
+        say: ["네 각의 크기가 모두 같은 직사각형은, 두 대각선의 길이가 같고 서로를 이등분해.", "네 변의 길이가 모두 같은 마름모는, 두 대각선이 서로를 수직이등분해.", "정사각형은 직사각형이면서 마름모야. 그래서 두 대각선의 길이가 같고, 서로를 수직이등분해!"],
+        draw: function (t, S) {
+          var c = S.c, s = "";
+          function shape(P, at, kind, title, y0) {
+            var p = ease(prog(t, at, at + .7)); if (p <= 0) return "";
+            var r = poly(P, p, { w: 4, fill: kind === 0 ? C.sky : kind === 1 ? "#e6f3ec" : "#f8ead0" });
+            var O = lerp(P[0], P[2], .5), q = ease(prog(t, at + 1.3, at + 2));
+            r += seg(P[0], P[2], q, { col: C.red, w: 3.5 }) + seg(P[1], P[3], q, { col: C.red, w: 3.5 });
+            var k = prog(t, at + 2, at + 2.5);
+            if (kind !== 1) r += ticks(P[0], O, 1, k) + ticks(O, P[2], 1, k) + ticks(P[1], O, 1, k) + ticks(O, P[3], 1, k);
+            else r += ticks(P[0], O, 1, k) + ticks(O, P[2], 1, k) + ticks(P[1], O, 2, k) + ticks(O, P[3], 2, k);
+            if (kind !== 0) r += T.right(O, P[0], P[1], k, { s: 14, col: C.red });
+            r += txt(O[0], y0, title, { size: 24, w: 900, anchor: "middle", fill: C.navy2 });
+            return r;
+          }
+          s += shape([[60, 150], [60, 290], [250, 290], [250, 150]], c[0] + .3, 0, "직사각형", 330);
+          s += shape([[400, 140], [310, 230], [400, 320], [490, 230]], c[1] + .3, 1, "마름모", 360);
+          s += shape([[170, 400], [170, 560], [330, 560], [330, 400]], c[2] + .3, 2, "정사각형", 600);
+          return s + T.mascot(470, 712, .42, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "사각형 사이의 관계", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[0] + 1.3, "pop"], [c[0] + 2.3, "pop"], [c[1] + .3, "pop"], [c[1] + 1.3, "ding"]]; },
+        sub: ["사다리꼴 ⊃ 평행사변형 ⊃ 직사각형, 마름모 ⊃ 정사각형", "조건이 하나씩 더해질수록 특별한 사각형"],
+        say: ["한 쌍의 대변이 평행하면 사다리꼴, 한 쌍이 더 평행하면 평행사변형이 돼.", "평행사변형에서 한 내각이 직각이면 직사각형, 이웃한 두 변의 길이가 같으면 마름모. 둘 다 만족하면 정사각형이야!"],
+        draw: function (t, S) {
+          var c = S.c, s = "";
+          function lay(x, y, w, h, col, fill, name, p) { return p > 0 ? g(T.rect(x, y, w, h, { r: 22, fill: fill, stroke: col, sw: 3 }) + txt(x + 18, y + 36, name, { size: 23, w: 900, fill: col }), "", p) : ""; }
+          s += lay(40, 140, 460, 470, C.muted, "#f4efe4", "사각형", prog(t, c[0] + .1, c[0] + .5));
+          s += lay(60, 190, 420, 400, C.orange, "#fbf1de", "사다리꼴", prog(t, c[0] + .3, c[0] + .8));
+          s += lay(80, 240, 380, 330, C.blue, C.sky, "평행사변형", prog(t, c[0] + 1.3, c[0] + 1.8));
+          var p3 = prog(t, c[1] + .3, c[1] + .8);
+          s += g('<rect x="100" y="300" width="230" height="200" rx="20" fill="#e6f3ec" stroke="' + C.green + '" stroke-width="3" opacity=".85"/>' + txt(118, 336, "직사각형", { size: 22, w: 900, fill: C.green }) +
+            '<rect x="210" y="360" width="230" height="190" rx="20" fill="#f6e3e1" stroke="' + C.wine + '" stroke-width="3" opacity=".85"/>' + txt(422, 540, "마름모", { size: 22, w: 900, anchor: "end", fill: C.wine }), "", p3);
+          var p4 = prog(t, c[1] + 1.3, c[1] + 1.8);
+          s += g('<rect x="210" y="360" width="120" height="140" fill="' + C.gold2 + '" stroke="' + C.navy2 + '" stroke-width="3"/>' + txt(270, 438, "정사각형", { size: 21, w: 900, anchor: "middle", fill: C.navy2 }), "", p4);
+          return s + T.mascot(480, 740, .34, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "평행선과 넓이", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[0] + 1.6, "pop"], [c[1] + .3, "whoosh"], [c[1] + 2.4, "ding"]]; },
+        sub: ["l // m 이면 △ABC = △DBC (넓이)", "밑변이 같고 높이가 같으니까"],
+        say: ["평행한 두 직선 엘과 엠이 있고, 점 에이와 디는 직선 엘 위에 있어.", "삼각형 에이비씨와 삼각형 디비씨는 밑변 비씨가 같고, 높이도 두 평행선 사이의 거리로 같아. 그래서 넓이가 같아!"],
+        draw: function (t, S) {
+          var c = S.c, y1 = 210, y2 = 450, B = [150, y2], Cc = [330, y2], s = "";
+          var p0 = ease(prog(t, c[0] + .3, c[0] + 1));
+          s += seg([40, y1], [500, y1], p0, { w: 4 }) + seg([40, y2], [500, y2], p0, { w: 4 }) + lab([500, y1], "l", 0, -24, p0, { italic: true }) + lab([500, y2], "m", 0, 26, p0, { italic: true });
+          s += T.par([400, y1], [470, y1], 1, p0) + T.par([400, y2], [470, y2], 1, p0);
+          var dx = 300 * ease(prog(t, c[1] + .3, c[1] + 2)), A = [100, y1], D = [100 + dx, y1];
+          s += poly([A, B, Cc], prog(t, c[0] + 1.6, c[0] + 2.4), { w: 4, fill: C.sky, col: C.blue, fop: .7 });
+          if (t > c[1] + .3) s += poly([D, B, Cc], 1, { w: 4, fill: C.pink, col: C.red, fop: .6 });
+          s += lab(A, "A", 0, -26, prog(t, c[0] + 1.6, c[0] + 2)) + lab(B, "B", -10, 28, prog(t, c[0] + 1.6, c[0] + 2)) + lab(Cc, "C", 10, 28, prog(t, c[0] + 1.6, c[0] + 2));
+          if (t > c[1] + .3) s += lab(D, "D", 0, -26, 1, { col: C.red });
+          var hp = prog(t, c[1] + 1.6, c[1] + 2.1);
+          s += seg([D[0], y1], [D[0], y2], hp, { col: C.green, w: 3, dash: "8 6" }) + T.right([D[0], y2], [D[0], y1], [500, y2], hp, { s: 14, col: C.green });
+          s += g(txt(D[0] + 14, (y1 + y2) / 2, "h", { size: 26, w: 900, fill: C.green, italic: true }), "", hp);
+          s += box(60, 520, 420, 62, "△ABC = △DBC", prog(t, c[1] + 2.4, c[1] + 2.9), { size: 30 });
+          return s + T.mascot(470, 712, .42, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["마름모의 두 대각선은 길이가 같다 (×)", "마름모의 두 대각선은 서로를 수직이등분 (○)"],
+        say: ["사각형의 대각선에서 많이 하는 실수!", "마름모의 두 대각선은 길이가 같다고 하면 틀려. 길이가 같은 건 직사각형이야.", "마름모의 두 대각선은 서로를 수직이등분해. 정사각형은 두 가지를 모두 가져!"],
+        draw: function (t, S) { return T.oops(t, S, ["마름모: 두 대각선의", "길이가 같다"], ["마름모: 두 대각선이", "서로를 수직이등분"], { size: 30, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["평행사변형: 대변·대각이 같고 대각선은 서로를 이등분", "직사각형 → 대각선 길이 같다, 마름모 → 수직이등분"],
+        say: ["핵심을 정리해 볼게.", "평행사변형은 대변의 길이와 대각의 크기가 같고, 두 대각선이 서로를 이등분해.", "직사각형의 대각선은 길이가 같고, 마름모의 대각선은 서로를 수직이등분해.", "평행선 위에서 밑변과 높이가 같은 삼각형은 넓이가 같아!"],
+        draw: function (t, S) { return T.summary(t, S, "사각형의 성질 정리", [["평행사변형: 대변·대각이 같다", "대각선은 서로를 이등분"], ["직사각형: 대각선 길이 같다", "마름모: 대각선 수직이등분"], ["l // m 이면", "△ABC = △DBC"]]); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "평행사변형 ABCD에서 ∠A = 110°일 때 ∠B의 크기는? 정답은 70°!",
+        sub: function (t, S) { return t < S.c[1] ? ["평행사변형 ABCD에서 ∠A = 110°일 때,", "∠B의 크기는?"] : ["정답은 70°!", "이웃한 두 각의 합은 180°"]; },
+        say: ["문제! 평행사변형 에이비씨디에서 각 에이가 백십 도일 때, 각 비의 크기는 몇 도일까?", { text: "정답은 칠십 도! 이웃한 두 각을 더하면 백팔십 도야.", gap: 3.4 }, "숙제에서 확인해 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "평행사변형 ∠A = 110°, ∠B는?", "70°", { qsize: 30 }); } }
+    ]
+  });
+
+})();
+</script>
+</body>
+</html>

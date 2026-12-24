@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 개념 영상 · 기본 도형</title>
+<meta name="description" content="공부방 마스코트 또박이가 직선·반직선·선분, 맞꼭지각, 수직과 수선, 평행선의 동위각·엇각, 꼬인 위치를 짧은 영상으로 설명해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<script src="player.js"></script>
+<script src="voice/basic.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back;
+  var seg = T.seg, ang = T.ang, lab = T.lab, lerp = T.lerp;
+  function card(x, y, w, s, p, col) { return p > 0 ? g(T.rect(x, y, w, 56, { r: 18, fill: col || C.navy2 }) + txt(x + w / 2, y + 37, s, { size: 25, w: 900, anchor: "middle", fill: C.gold2 }), "translate(0 " + (1 - ease(p)) * 12 + ")", p) : ""; }
+  /* 한쪽(또는 양쪽)으로 뻗는 선: a→b 방향, ext 만큼 더 */
+  function ray(a, b, p, col, both) {
+    var u = [b[0] - a[0], b[1] - a[1]], L = Math.hypot(u[0], u[1]); u = [u[0] / L, u[1] / L];
+    var e2 = [b[0] + u[0] * 70, b[1] + u[1] * 70], e1 = both ? [a[0] - u[0] * 70, a[1] - u[1] * 70] : a;
+    var s = seg(e1, e2, p, { col: col, w: 5 });
+    if (p >= 1) { s += T.arrow(e2[0] - u[0] * 4, e2[1] - u[1] * 4, e2[0] + u[0] * 8, e2[1] + u[1] * 8, col, 5); if (both) s += T.arrow(e1[0] + u[0] * 4, e1[1] + u[1] * 4, e1[0] - u[0] * 8, e1[1] - u[1] * 8, col, 5); }
+    return s;
+  }
+
+  T.video({
+    id: "basic", grade: "중1", title: "기본 도형",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘기본 도형’!"],
+        say: ["안녕! 나는 연필 또박이야.", "오늘은 도형의 기초, 기본 도형을 알아볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "기본 도형"); } },
+
+      { name: "직선·반직선·선분", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[0] + 1.2, "swish"], [c[1] + .3, "swish"], [c[1] + 3, "wrong"], [c[2] + .3, "swish"]]; },
+        sub: ["직선 AB: 양쪽으로 끝없이", "반직선 AB: A에서 B 쪽으로 / 선분 AB: A부터 B까지"],
+        say: ["두 점 에이와 비를 지나는 직선은 딱 하나야. 양쪽으로 끝없이 뻗어.", "반직선 에이비는 에이에서 시작해서 비 쪽으로만 뻗어. 그래서 반직선 비에이와는 서로 다른 도형이야.", "선분 에이비는 에이부터 비까지만! 이 길이가 두 점 사이의 거리야."],
+        draw: function (t, S) {
+          var c = S.c, rows = [[200, "직선 AB", true, c[0]], [370, "반직선 AB", false, c[1]], [540, "선분 AB", null, c[2]]], s = "";
+          rows.forEach(function (r, i) {
+            var y = r[0], A = [170, y], B = [350, y], p = ease(prog(t, r[3] + .9, r[3] + 1.8)), sh = prog(t, r[3] + .1, r[3] + .6);
+            if (sh <= 0) return;
+            s += card(40, y - 92, 190, r[1], sh, i === 1 ? C.blue : i === 2 ? C.green : C.navy2);
+            s += r[2] === null ? seg(A, B, p, { col: C.green, w: 5 }) : ray(A, B, p, r[2] ? C.navy2 : C.blue, r[2]);
+            s += lab(A, "A", 0, 34, sh, { dot: true }) + lab(B, "B", 0, 34, sh, { dot: true });
+          });
+          var ba = prog(t, c[1] + 2.6, c[1] + 3.1);
+          if (ba > 0) s += g(T.rect(250, 280, 220, 54, { r: 16, fill: "#fbecea", stroke: C.red, sw: 2.5 }) + txt(360, 315, "반직선 BA는 ←", { size: 22, w: 900, anchor: "middle", fill: C.red }), "", ba);
+          var dist = prog(t, c[2] + 2.2, c[2] + 2.7);
+          if (dist > 0) s += g(T.curve(170, 580, 350, 580, -40, C.gold, 1) + txt(260, 648, "두 점 사이의 거리", { size: 22, w: 900, anchor: "middle", fill: C.gold }), "", dist);
+          return s + T.mascot(470, 712, .42, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "맞꼭지각", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[0] + 2, "pop"], [c[1] + .4, "pop"], [c[1] + 1.4, "ding"], [c[2] + .5, "pop"]]; },
+        sub: ["두 직선이 만나면 마주 보는 각 = 맞꼭지각", "맞꼭지각의 크기는 같아요"],
+        say: ["두 직선이 한 점에서 만나면 각이 네 개 생겨. 서로 마주 보는 두 각을 맞꼭지각이라고 해.", "맞꼭지각의 크기는 항상 같아. 한 각이 칠십 도면, 마주 보는 각도 칠십 도!", "옆에 붙은 두 각은 합쳐서 일직선이 되니까, 백팔십 빼기 칠십, 백십 도야."],
+        draw: function (t, S) {
+          var c = S.c, O = [270, 380], k = 200, a1 = 35 * Math.PI / 180, a2 = -35 * Math.PI / 180;
+          var P1 = [O[0] + k * Math.cos(a1), O[1] - k * Math.sin(a1)], P2 = [O[0] - k * Math.cos(a1), O[1] + k * Math.sin(a1)];
+          var Q1 = [O[0] + k * Math.cos(a2), O[1] - k * Math.sin(a2)], Q2 = [O[0] - k * Math.cos(a2), O[1] + k * Math.sin(a2)];
+          var p = ease(prog(t, c[0] + .3, c[0] + 1.2));
+          var s = seg(lerp(O, P2, p), lerp(O, P1, p), 1, { w: 5 }) + seg(lerp(O, Q2, p), lerp(O, Q1, p), 1, { w: 5 });
+          s += ang(O, P1, Q1, prog(t, c[0] + 2, c[0] + 2.6), { r: 50, col: C.red, fill: C.pink, label: t > c[1] ? "70°" : "", lr: 84, size: 26 });
+          s += ang(O, P2, Q2, prog(t, c[0] + 2.2, c[0] + 2.8), { r: 50, col: C.red, fill: C.pink, label: t > c[1] + 1.4 ? "70°" : "", lr: 84, size: 26 });
+          s += ang(O, P1, Q2, prog(t, c[2] + .5, c[2] + 1.1), { r: 40, col: C.blue, label: t > c[2] + 2.6 ? "110°" : "", lr: 78, size: 26 });
+          s += g(T.rect(110, 600, 320, 58, { r: 18, fill: C.navy2 }) + txt(270, 638, "맞꼭지각의 크기는 같다", { size: 26, w: 900, anchor: "middle", fill: C.gold2 }), "", prog(t, c[1] + 1.4, c[1] + 1.9));
+          s += g(txt(270, 700, "180° − 70° = 110°", { size: 28, w: 900, anchor: "middle", fill: C.blue }), "", prog(t, c[2] + 2.6, c[2] + 3.1));
+          return s + T.mascot(470, 712, .42, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "수직과 수선", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[1] + .4, "swish"], [c[1] + 1.4, "pop"], [c[1] + 2.2, "pop"], [c[2] + .5, "ding"]]; },
+        sub: ["직각으로 만나면 수직 (PH ⊥ l)", "점 H = 수선의 발, PH = 점과 직선 사이의 거리"],
+        say: ["두 직선이 직각으로 만나면, 두 직선은 서로 수직이라고 해.", "직선 엘 밖의 점 피에서 직선 엘에 수직인 선을 그었을 때, 만나는 점 에이치를 수선의 발이라고 해.", "선분 피에이치의 길이가 점 피와 직선 엘 사이의 거리야. 피에서 엘까지 가는 가장 짧은 길이지!"],
+        draw: function (t, S) {
+          var c = S.c, L1 = [60, 470], L2 = [480, 470], P = [250, 210], H = [250, 470];
+          var s = seg(L1, L2, ease(prog(t, c[0] + .3, c[0] + 1)), { w: 5 }) + lab(L2, "l", 10, -26, prog(t, c[0] + .8, c[0] + 1.2), { italic: true });
+          s += lab(P, "P", 0, -30, prog(t, c[1] + .1, c[1] + .5), { dot: true });
+          s += seg(P, H, ease(prog(t, c[1] + .4, c[1] + 1.4)), { col: C.red, w: 5 });
+          s += T.right(H, P, L2, prog(t, c[1] + 1.4, c[1] + 1.8), { s: 22 });
+          s += lab(H, "H", -22, 30, prog(t, c[1] + 2.2, c[1] + 2.6), { dot: true, col: C.red });
+          /* 비스듬한 길 (더 김) */
+          var q = prog(t, c[2] + 1.6, c[2] + 2.2);
+          s += seg(P, [390, 470], q, { col: C.muted, w: 3, dash: "8 7" }) + seg(P, [120, 470], q, { col: C.muted, w: 3, dash: "8 7" });
+          s += T.side(P, H, "거리", prog(t, c[2] + .5, c[2] + 1), { col: C.red, off: 40, away: [400, 300] });
+          s += g(T.rect(100, 560, 340, 58, { r: 18, fill: C.navy2 }) + txt(270, 598, "PH가 가장 짧아요", { size: 26, w: 900, anchor: "middle", fill: C.gold2 }), "", prog(t, c[2] + 2.6, c[2] + 3.1));
+          return s + T.mascot(470, 712, .42, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "평행선", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[0] + 2.2, "pop"], [c[0] + 3, "pop"], [c[1] + .5, "pop"], [c[1] + 1.3, "pop"], [c[2] + .5, "ding"]]; },
+        sub: ["l // m 이면 동위각의 크기가 같아요", "엇각의 크기도 같아요 (거꾸로도 성립)"],
+        say: ["두 직선 엘과 엠이 서로 평행할 때, 다른 한 직선과 만나면 같은 위치에 있는 각을 동위각이라고 해. 동위각의 크기는 같아.", "엇갈린 위치에 있는 각을 엇각이라고 하는데, 엇각의 크기도 같아.", "거꾸로, 동위각이나 엇각의 크기가 같으면 두 직선은 평행해!"],
+        draw: function (t, S) {
+          var c = S.c, y1 = 250, y2 = 440, p0 = ease(prog(t, c[0] + .3, c[0] + 1.1));
+          var A = [70, y1], B = [480, y1], Cc = [70, y2], D = [480, y2], k = Math.tan(Math.PI / 3);
+          var I1 = [190, y1], I2 = [190 + (y2 - y1) / k, y2], top = [I1[0] - 50, I1[1] - 50 * k], bot = [I2[0] + 60, I2[1] + 60 * k];
+          var s = seg(A, B, p0, { w: 5 }) + seg(Cc, D, p0, { w: 5 }) + seg(top, bot, ease(prog(t, c[0] + .9, c[0] + 1.7)), { w: 4, col: C.muted });
+          s += T.par([300, y1], [420, y1], 1, prog(t, c[0] + 1, c[0] + 1.4)) + T.par([300, y2], [420, y2], 1, prog(t, c[0] + 1, c[0] + 1.4));
+          s += lab(B, "l", 18, 0, p0, { italic: true }) + lab(D, "m", 20, 0, p0, { italic: true });
+          /* 동위각 (빨강): 두 직선의 오른쪽 아래 */
+          var op1 = t < c[1] ? 1 : Math.max(.3, 1 - prog(t, c[1], c[1] + .4));
+          s += ang(I1, B, I2, prog(t, c[0] + 2.2, c[0] + 2.8), { r: 40, col: C.red, fill: C.pink, label: "60°", lr: 70 });
+          s += g(ang(I2, D, bot, prog(t, c[0] + 3, c[0] + 3.6), { r: 40, col: C.red, fill: C.pink, label: "60°", lr: 70 }), "", op1);
+          /* 엇각 (파랑): 위 직선의 오른쪽 아래 ↔ 아래 직선의 왼쪽 위 */
+          s += ang(I2, Cc, I1, prog(t, c[1] + .5, c[1] + 1.1), { r: 40, col: C.blue, fill: C.sky, label: "60°", lr: 70 });
+          s += g(ang(I1, B, I2, 1, { r: 40, col: C.blue, w: 5 }), "", prog(t, c[1] + 1.2, c[1] + 1.6));
+          s += g(T.rect(40, 610, 220, 54, { r: 16, fill: C.red }) + txt(150, 646, "동위각: 같다", { size: 24, w: 900, anchor: "middle", fill: "#fff" }), "", prog(t, c[0] + 3.6, c[0] + 4));
+          s += g(T.rect(40, 676, 220, 54, { r: 16, fill: C.blue }) + txt(150, 712, "엇각: 같다", { size: 24, w: 900, anchor: "middle", fill: "#fff" }), "", prog(t, c[1] + 2, c[1] + 2.4));
+          return s + T.mascot(470, 712, .42, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "꼬인 위치", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[1] + .3, "pop"], [c[1] + 1.4, "pop"], [c[2] + .4, "ding"]]; },
+        sub: ["공간에서 두 직선: 만난다 / 평행하다 / 꼬인 위치", "꼬인 위치: 만나지도 않고 평행하지도 않아요"],
+        say: ["공간에서 두 직선은 한 점에서 만나거나, 평행하거나, 꼬인 위치에 있어.", "직육면체에서 모서리 에이비와 모서리 씨지를 봐. 두 모서리는 아무리 늘여도 만나지 않고, 평행하지도 않아.", "이렇게 만나지도 않고 평행하지도 않은 두 직선을 꼬인 위치에 있다고 해. 꼬인 위치는 공간에서만 생겨!"],
+        draw: function (t, S) {
+          var c = S.c, ox = 120, oy = 520, w = 230, h = 170, dx = 110, dy = -90;
+          var E = [ox, oy], F = [ox + w, oy], G = [ox + w + dx, oy + dy], Hh = [ox + dx, oy + dy];
+          var A = [ox, oy - h], B = [ox + w, oy - h], Cc = [ox + w + dx, oy - h + dy], D = [ox + dx, oy - h + dy];
+          var p = ease(prog(t, c[0] + .3, c[0] + 1.3)), s = "";
+          [[A, B], [B, Cc], [Cc, D], [D, A], [A, E], [B, F], [Cc, G], [E, F], [F, G]].forEach(function (e) { s += seg(e[0], e[1], p, { w: 4 }); });
+          [[E, Hh], [Hh, G], [D, Hh]].forEach(function (e) { s += seg(e[0], e[1], p, { w: 3, dash: "8 7", col: C.muted }); });
+          [[A, "A", -18, -18], [B, "B", 0, -28], [Cc, "C", 20, -16], [D, "D", -4, -26], [E, "E", -20, 18], [F, "F", 4, 28], [G, "G", 22, 10], [Hh, "H", -24, 6]].forEach(function (q) { s += lab(q[0], q[1], q[2], q[3], p, { size: 22 }); });
+          var pa = prog(t, c[1] + .3, c[1] + .9), pb = prog(t, c[1] + 1.4, c[1] + 2);
+          s += seg(A, B, pa, { col: C.red, w: 8 }) + seg(Cc, G, pb, { col: C.blue, w: 8 });
+          s += g(T.rect(90, 590, 360, 58, { r: 18, fill: C.navy2 }) + txt(270, 628, "AB와 CG는 꼬인 위치", { size: 26, w: 900, anchor: "middle", fill: C.gold2 }), "", prog(t, c[2] + .4, c[2] + .9));
+          return s + T.mascot(470, 712, .42, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["반직선 AB와 반직선 BA는 같다 (×)", "시작점과 방향이 달라서 다른 반직선 (○)"],
+        say: ["기본 도형에서 많이 하는 실수!", "반직선 에이비와 반직선 비에이를 같다고 하면 틀려.", "반직선은 어디서 시작해서 어느 쪽으로 뻗는지가 중요해. 직선 에이비와 직선 비에이는 같고, 선분 에이비와 선분 비에이도 같아. 하지만 반직선은 달라!"],
+        draw: function (t, S) { return T.oops(t, S, ["반직선 AB = 반직선 BA"], ["반직선 AB ≠ 반직선 BA", "(시작점과 방향이 달라요)"], { size: 30, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["맞꼭지각은 같고, 평행선의 동위각·엇각도 같아요", "PH = 점과 직선 사이의 거리"],
+        say: ["핵심을 정리해 볼게.", "반직선은 시작점과 방향이 중요해. 반직선 에이비와 비에이는 달라.", "맞꼭지각의 크기는 같고, 평행선에서 동위각과 엇각의 크기도 같아.", "수선의 발까지의 거리가 점과 직선 사이의 거리! 꼬인 위치는 공간에서만 생겨."],
+        draw: function (t, S) { return T.summary(t, S, "기본 도형 정리", [["반직선 AB ≠ 반직선 BA", "(직선·선분은 같아요)"], ["맞꼭지각은 같다", "평행선: 동위각·엇각이 같다"], ["점과 직선 사이의 거리 = PH", "꼬인 위치: 공간에서만"]]); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "두 직선이 만나서 생긴 한 각이 65°일 때, 옆에 붙은 각은? 정답은 115°!",
+        sub: function (t, S) { return t < S.c[1] ? ["두 직선이 만나서 생긴 한 각이 65°일 때,", "옆에 붙은 각의 크기는?"] : ["정답은 115°!", "180° − 65° = 115°"]; },
+        say: ["문제! 두 직선이 만나서 생긴 한 각이 육십오 도일 때, 옆에 붙은 각의 크기는 몇 도일까?", { text: "정답은 백십오 도! 백팔십 빼기 육십오야.", gap: 3.4 }, "숙제에서 확인해 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "한 각이 65°, 옆에 붙은 각은?", "115°", { qsize: 30, asize: 60 }); } }
+    ]
+  });
+
+})();
+</script>
+</body>
+</html>

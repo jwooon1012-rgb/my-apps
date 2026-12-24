@@ -9,7 +9,7 @@
 
 ## 폴더
 - `classnote/` 수업 노트, `worksheet/` 보충 문제지(실전·도전 문제 틀은 `worksheet/problems-pro.js`, 교재 문제를 베끼지 않고 같은 유형으로 새로 만듦), `concept/` 또박이 개념 영상.
-- 문제지 단원 29개 (이름 → 영상 id). 도형 10단원 말고는 모두 개념 영상이 있음.
+- 문제지 단원 29개 (이름 → 영상 id). 모두 개념 영상이 있음(도형 단원은 영상 id = 문제지 id).
   - 처음 7개: 정수의 계산 → integer(문제지 id: int), 일차방정식 → lineq, 일차부등식 → ineq,
     연립방정식 → system(문제지 id: sys), 일차함수의 기울기 → slope, 인수분해 → factor, 이차방정식 → quad.
   - 새 7개(`worksheet/problems-more.js`): 문자와 식 → expr, 정비례와 반비례 → prop, 유리수와 순환소수 → decimal,
@@ -18,7 +18,7 @@
     일차부등식의 활용 → ineqw, 일차함수의 활용 → slopew, 이차방정식의 활용 → quadw. 영상은 원래 단원 것(lineq, system, ineq, slope, quad)을 씀.
     문장제는 기본에서도 풀이 칸이 넓은 모양(한 장에 10문제).
   - 도형 4개(중1, `worksheet/geo-g1.js`, 그림은 `worksheet/geo.js`가 SVG로 그림): 기본 도형 → basic, 작도와 합동 → cong, 평면도형의 성질 → plane, 입체도형의 성질 → solid.
-    문장제처럼 풀이 칸이 넓은 모양(한 장에 10문제). 개념 영상은 아직 없어서 QR이 안 찍힘(index.html VIDEO에 넣으면 찍힘).
+    문장제처럼 풀이 칸이 넓은 모양(한 장에 10문제). 유형 풀이 영상은 없어서 정답 장에도 개념 영상 QR.
     그림의 각 표시(`class="ga"`)·점 이름·변 글자에 수학 좌표(`data-p`)와 글자 종류(`data-k`)가 들어 있어, 검산기(`exam-check/gfig.js`)가 그림을 직접 재서 답을 확인함. 그림을 고치면 이 표시도 맞춰야 함.
   - 도형 4개(중2, `worksheet/geo-g2.js`, 중1 도형과 같은 틀): 삼각형의 성질 → tri, 사각형의 성질 → para, 도형의 닮음 → sim, 피타고라스 정리 → pyth.
     그림을 실제 비율대로 그려서(길이 글자 = 그린 길이 × 한 배율), 검산기(`exam-check/gm.js`)가 그림 속 길이·넓이를 직접 잼. 제곱근은 중3이라 피타고라스 답은 자연수·분수만.
@@ -48,7 +48,7 @@
   - 모의고사: `{"class":"중2A","type":"모의고사","range":"중2 연립방정식, 중2 일차함수","who":"","mc":18,"sr":5}` (mc·sr은 비우면 18·5, 범위 앞의 "중2 "는 있어도 없어도 됨, 학년이 섞이면 실패) → 문제지+답안지 PDF와 `_정답해설` PDF(선생님용) 두 개.
   - count는 10/16/20, level 0(기본)=계산 연습, 1(실전)=교재 B단계 유형, 2(도전)=C단계 응용. "기본"/"실전"/"도전" 글자도 됨. 문제 1장 + 정답·풀이 1장이 나옴. 결과는 출력폴더의 `summary.json`.
 - **개념 영상**: `concept/tools/README.md` 참고 (MeloTTS 목소리 → 배경음악·효과음 → mp4).
-  - 개념 영상 18편 + 유형 풀이 7편. 모의고사 전용 단원 영상 4편: 소인수분해 prime(최대공약수·최소공배수 포함), 정수와 유리수 intq, 좌표평면과 그래프 coord, 식의 계산 calc.
+  - 개념 영상 28편(도형 10편 포함, 그림 도우미 `T.seg`·`T.ang`·`T.circ`·`T.side` 등) + 유형 풀이 7편. 모의고사 전용 단원 영상 4편: 소인수분해 prime(최대공약수·최소공배수 포함), 정수와 유리수 intq, 좌표평면과 그래프 coord, 식의 계산 calc.
     모의고사 범위 → 복습 영상은 make-pdf.js EXAM_TOPICS의 `videos`(예: coord → coord, prop / calc → expo, calc), 요약(summary.json)의 `videos`로 나옴.
     MeloTTS 모델이 ~/.cache/huggingface 에 있으면 `HF_HUB_OFFLINE=1` 로 돌아감(huggingface.co 접속이 막혀 있어도 됨). 영상을 만드는 중에 페이지를 고치면 실패하니 다 고친 뒤 build.js 돌리기.
     목소리 검사: `concept/tools/voice-check.py`(받아쓰기 두 개로 대본과 비교, 사용법은 README). 새 영상·대사를 고치면 꼭 돌리기.
