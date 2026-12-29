@@ -15,17 +15,27 @@ window.TB = (function () {
     { id: "lineq", grade: "중1", title: "일차방정식" },
     { id: "coord", grade: "중1", title: "좌표평면과 그래프" },
     { id: "prop", grade: "중1", title: "정비례와 반비례" },
+    { id: "basic", grade: "중1", title: "기본 도형" },
+    { id: "cong", grade: "중1", title: "작도와 합동" },
+    { id: "plane", grade: "중1", title: "평면도형의 성질" },
+    { id: "solid", grade: "중1", title: "입체도형의 성질" },
     { id: "decimal", grade: "중2", title: "유리수와 순환소수" },
     { id: "expo", grade: "중2", title: "지수법칙" },
     { id: "calc", grade: "중2", title: "식의 계산" },
     { id: "ineq", grade: "중2", title: "일차부등식" },
     { id: "system", grade: "중2", title: "연립방정식" },
     { id: "slope", grade: "중2", title: "일차함수의 기울기" },
+    { id: "tri", grade: "중2", title: "삼각형의 성질" },
+    { id: "para", grade: "중2", title: "사각형의 성질" },
+    { id: "sim", grade: "중2", title: "도형의 닮음" },
+    { id: "pyth", grade: "중2", title: "피타고라스 정리" },
     { id: "sqrt", grade: "중3", title: "제곱근" },
     { id: "mult", grade: "중3", title: "곱셈 공식" },
     { id: "factor", grade: "중3", title: "인수분해" },
     { id: "quad", grade: "중3", title: "이차방정식" },
     { id: "parab", grade: "중3", title: "이차함수의 그래프" },
+    { id: "trig", grade: "중3", title: "삼각비" },
+    { id: "circ", grade: "중3", title: "원의 성질" },
     /* 유형 풀이 영상 (실전 문제지의 대표 유형) */
     { id: "integer-sol", grade: "중1", title: "어떤 수를 잘못 계산했을 때", kind: "sol", of: "integer" },
     { id: "lineq-sol", grade: "중1", title: "거리·속력·시간 활용", kind: "sol", of: "lineq" },
@@ -302,6 +312,90 @@ window.TB = (function () {
     return p > 0 && d ? '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + (w || 5) + '" stroke-linecap="round" stroke-linejoin="round"/>' : "";
   }
 
+
+  /* ================= 도형 도우미 (점은 [x, y]) ================= */
+  function f1(v) { return (+v).toFixed(1); }
+  /* 선분 a→b 를 p 만큼 그려요. o: { col, w, dash, op } */
+  function segG(a, b, p, o) {
+    o = o || {}; if (p <= 0) return ""; p = clamp(p, 0, 1);
+    return '<line x1="' + f1(a[0]) + '" y1="' + f1(a[1]) + '" x2="' + f1(a[0] + (b[0] - a[0]) * p) + '" y2="' + f1(a[1] + (b[1] - a[1]) * p) + '" stroke="' + (o.col || C.navy2) + '" stroke-width="' + (o.w || 4) + '" stroke-linecap="round"' +
+      (o.dash ? ' stroke-dasharray="' + o.dash + '"' : "") + (o.op != null ? ' opacity="' + (+o.op).toFixed(3) + '"' : "") + "/>";
+  }
+  /* 다각형 둘레를 p 만큼 그리고 안을 칠해요. o: { col, w, fill, fop, open } */
+  function polyG(pts, p, o) {
+    o = o || {}; if (p <= 0) return "";
+    var L = 0, d = "";
+    pts.forEach(function (q, i) { d += (i ? " L" : "M") + f1(q[0]) + " " + f1(q[1]); if (i) L += Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1]); });
+    if (!o.open) { d += " Z"; L += Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]); }
+    var fill = o.fill ? '<path d="' + d + '" fill="' + o.fill + '" opacity="' + ((o.fop != null ? o.fop : 1) * clamp((p - .6) / .4, 0, 1)).toFixed(3) + '"/>' : "";
+    return fill + '<path d="' + d + '" fill="none" stroke="' + (o.col || C.navy2) + '" stroke-width="' + (o.w || 4) + '" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="' + f1(L + 2) + '" stroke-dashoffset="' + f1((L + 2) * (1 - clamp(p, 0, 1))) + '"/>';
+  }
+  /* 원(중심 c, 반지름 r)을 p 만큼. o: { col, w, fill, dash, start(도) } */
+  function circG(c, r, p, o) {
+    o = o || {}; if (p <= 0) return "";
+    var L = 2 * Math.PI * r;
+    return (o.fill ? '<circle cx="' + f1(c[0]) + '" cy="' + f1(c[1]) + '" r="' + f1(r) + '" fill="' + o.fill + '" opacity="' + clamp((p - .6) / .4, 0, 1).toFixed(3) + '"/>' : "") +
+      '<circle cx="' + f1(c[0]) + '" cy="' + f1(c[1]) + '" r="' + f1(r) + '" fill="none" stroke="' + (o.col || C.navy2) + '" stroke-width="' + (o.w || 4) + '"' +
+      (o.dash ? ' stroke-dasharray="' + o.dash + '"' : ' stroke-dasharray="' + f1(L + 2) + '" stroke-dashoffset="' + f1((L + 2) * (1 - clamp(p, 0, 1))) + '"') +
+      ' transform="rotate(' + (o.start != null ? o.start : -90) + " " + f1(c[0]) + " " + f1(c[1]) + ')"/>';
+  }
+  /* 원 위의 점: 중심 c, 반지름 r, 각 deg (수학 방향: 0° 오른쪽, 90° 위) */
+  function onC(c, r, deg) { var a = deg * Math.PI / 180; return [c[0] + r * Math.cos(a), c[1] - r * Math.sin(a)]; }
+  /* 각 표시: 꼭짓점 v, 두 점 a·b 쪽 (작은 쪽 각). o: { r, col, fill, label, lr(글자 거리), size, w } */
+  function angG(v, a, b, p, o) {
+    o = o || {}; if (p <= 0) return "";
+    var r = o.r || 34, t1 = Math.atan2(a[1] - v[1], a[0] - v[0]), t2 = Math.atan2(b[1] - v[1], b[0] - v[0]);
+    var d = t2 - t1; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+    var te = t1 + d * clamp(p, 0, 1), x1 = v[0] + r * Math.cos(t1), y1 = v[1] + r * Math.sin(t1), x2 = v[0] + r * Math.cos(te), y2 = v[1] + r * Math.sin(te);
+    var sw = d > 0 ? 1 : 0, col = o.col || C.red;
+    var arcD = "M" + f1(x1) + " " + f1(y1) + " A" + r + " " + r + " 0 0 " + sw + " " + f1(x2) + " " + f1(y2);
+    var s = (o.fill ? '<path d="M' + f1(v[0]) + " " + f1(v[1]) + " L" + arcD.slice(1) + ' Z" fill="' + o.fill + '" opacity=".55"/>' : "") +
+      '<path d="' + arcD + '" fill="none" stroke="' + col + '" stroke-width="' + (o.w || 3.5) + '" stroke-linecap="round"/>';
+    if (o.label && p >= 1) {
+      var tm = t1 + d / 2, lr = o.lr || r + 22, sz = o.size || 24;
+      s += txt(f1(v[0] + lr * Math.cos(tm)), f1(v[1] + lr * Math.sin(tm) + sz * .36), o.label, { size: sz, w: 900, anchor: "middle", fill: o.tcol || col, italic: o.italic });
+    }
+    return s;
+  }
+  /* 직각 표시 */
+  function rightG(v, a, b, op, o) {
+    o = o || {}; if (op <= 0) return "";
+    var s = o.s || 18, ua = norm2(a, v), ub = norm2(b, v);
+    var p1 = [v[0] + ua[0] * s, v[1] + ua[1] * s], p2 = [p1[0] + ub[0] * s, p1[1] + ub[1] * s], p3 = [v[0] + ub[0] * s, v[1] + ub[1] * s];
+    return '<path d="M' + f1(p1[0]) + " " + f1(p1[1]) + " L" + f1(p2[0]) + " " + f1(p2[1]) + " L" + f1(p3[0]) + " " + f1(p3[1]) + '" fill="none" stroke="' + (o.col || C.navy2) + '" stroke-width="3" opacity="' + (+op).toFixed(3) + '"/>';
+  }
+  function norm2(a, v) { var dx = a[0] - v[0], dy = a[1] - v[1], L = Math.hypot(dx, dy) || 1; return [dx / L, dy / L]; }
+  /* 같은 길이 표시 (선분 가운데 짧은 줄 n개) */
+  function ticksG(a, b, n, op, o) {
+    o = o || {}; if (op <= 0) return "";
+    var u = norm2(b, a), nx = -u[1], ny = u[0], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, s = "", h = o.h || 10;
+    for (var i = 0; i < n; i++) { var k = (i - (n - 1) / 2) * 8, cx = mx + u[0] * k, cy = my + u[1] * k; s += '<line x1="' + f1(cx - nx * h) + '" y1="' + f1(cy - ny * h) + '" x2="' + f1(cx + nx * h) + '" y2="' + f1(cy + ny * h) + '" stroke="' + (o.col || C.red) + '" stroke-width="3.5" stroke-linecap="round"/>'; }
+    return g(s, "", op);
+  }
+  /* 평행 표시 (선분 가운데 > 모양 n개) */
+  function parG(a, b, n, op, o) {
+    o = o || {}; if (op <= 0) return "";
+    var u = norm2(b, a), nx = -u[1], ny = u[0], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, s = "";
+    for (var i = 0; i < n; i++) { var k = (i - (n - 1) / 2) * 10, cx = mx + u[0] * k, cy = my + u[1] * k;
+      s += '<path d="M' + f1(cx - u[0] * 8 + nx * 8) + " " + f1(cy - u[1] * 8 + ny * 8) + " L" + f1(cx) + " " + f1(cy) + " L" + f1(cx - u[0] * 8 - nx * 8) + " " + f1(cy - u[1] * 8 - ny * 8) + '" fill="none" stroke="' + (o.col || C.blue) + '" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'; }
+    return g(s, "", op);
+  }
+  /* 점 이름 (점 v 에서 dx, dy 만큼). o: { size, col, dot } */
+  function labG(v, s, dx, dy, op, o) {
+    o = o || {}; if (op <= 0) return "";
+    return g((o.dot ? '<circle cx="' + f1(v[0]) + '" cy="' + f1(v[1]) + '" r="' + (o.dot === true ? 5.5 : o.dot) + '" fill="' + (o.col || C.navy2) + '"/>' : "") +
+      txt(f1(v[0] + dx), f1(v[1] + dy + (o.size || 26) * .36), s, { size: o.size || 26, w: o.w || 800, anchor: "middle", fill: o.col || C.navy2, italic: o.italic }), "", op);
+  }
+  /* 선분 옆 글자 (선분 a-b 가운데에서 바깥쪽으로 off 만큼; 바깥 = away 점의 반대쪽) */
+  function sideG(a, b, s, op, o) {
+    o = o || {}; if (op <= 0) return "";
+    var u = norm2(b, a), nx = -u[1], ny = u[0], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, off = o.off || 26;
+    if (o.away && ((o.away[0] - mx) * nx + (o.away[1] - my) * ny) > 0) { nx = -nx; ny = -ny; }
+    return g(txt(f1(mx + nx * off), f1(my + ny * off + (o.size || 24) * .36), s, { size: o.size || 24, w: 900, anchor: "middle", fill: o.col || C.blue }), "", op);
+  }
+  /* 두 점 사이를 t 비율로 */
+  function lerpP(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
+
   /* ================= 영상 ================= */
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function plain(s) { return String(s).replace(/<[^>]+>/g, ""); }
@@ -490,5 +584,6 @@ window.TB = (function () {
 
   return { C: C, clamp: clamp, prog: prog, ease: ease, back: back, txt: txt, g: g, pop: pop, rect: rect, arrow: arrow, curve: curve, plane: plane, lineOn: lineOn,
     dot: dot, frac: frac, numline: numline, check: check, mascot: mascot, quiz: quiz, intro: intro, introSfx: introSfx, quizSfx: quizSfx, steps: steps, down: down, video: video, LIST: LIST,
-    m: m, hl: hl, ring: ring, bubble: bubble, problem: problem, summary: summary, oops: oops, oopsSfx: oopsSfx, summarySfx: summarySfx, brace: brace, sqrt: sqrtS, fnOn: fnOn };
+    m: m, hl: hl, ring: ring, bubble: bubble, problem: problem, summary: summary, oops: oops, oopsSfx: oopsSfx, summarySfx: summarySfx, brace: brace, sqrt: sqrtS, fnOn: fnOn,
+    seg: segG, poly: polyG, circ: circG, onC: onC, ang: angG, right: rightG, ticks: ticksG, par: parG, lab: labG, side: sideG, lerp: lerpP };
 })();

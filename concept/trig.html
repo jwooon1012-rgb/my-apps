@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 개념 영상 · 삼각비</title>
+<meta name="description" content="공부방 마스코트 또박이가 사인·코사인·탄젠트의 뜻, 특수각의 삼각비, 사분원과 삼각비, 높이 구하기와 삼각형의 넓이를 짧은 영상으로 설명해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+<body>
+<script src="player.js"></script>
+<script src="voice/trig.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  var seg = T.seg, ang = T.ang, lab = T.lab, poly = T.poly, lerp = T.lerp;
+  function box(x, y, w, h, s, p, o) { o = o || {}; return p > 0 ? g(T.rect(x, y, w, h, { r: 20, fill: o.fill || C.navy2 }) + txt(x + w / 2, y + h / 2 + (o.size || 26) * .36, m(s), { size: o.size || 26, w: 900, anchor: "middle", fill: o.col || C.gold2 }), "translate(0 " + (1 - ease(p)) * 12 + ")", p) : ""; }
+  /* "sin A = " 다음에 분수 */
+  function fr(x, y, head, top, bot, p, col, size) {
+    if (p <= 0) return ""; size = size || 28;
+    var w = head.length * size * .52;
+    return g(txt(x, y + 10, head, { size: size, w: 900, fill: col || C.navy2 }) + T.frac(x + w + 30, y, top, bot, size * .85, col || C.navy2), "translate(" + (1 - ease(p)) * 20 + " 0)", p);
+  }
+
+  T.video({
+    id: "trig", grade: "중3", title: "삼각비",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘삼각비’!"],
+        say: ["안녕! 나는 연필 또박이야.", "오늘은 직각삼각형의 변의 길이의 비, 삼각비를 알아볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "삼각비"); } },
+
+      { name: "삼각비의 뜻", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[0] + 2, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "pop"], [c[3] + .3, "pop"], [c[4] + .3, "ding"]]; },
+        sub: ["sin A = 높이/빗변,  cos A = 밑변/빗변", "tan A = 높이/밑변  (∠C = 90°, 기준각 A)"],
+        say: ["각 씨가 직각인 직각삼각형에서, 각 에이를 기준으로 생각해. 빗변은 에이비, 각 에이의 맞은편 변 비씨를 높이, 에이씨를 밑변이라고 하자.", "사인 에이는 높이를 빗변으로 나눈 값이야.", "코사인 에이는 밑변을 빗변으로 나눈 값이야.", "탄젠트 에이는 높이를 밑변으로 나눈 값이야.", "세 변이 삼, 사, 오이면, 사인 에이는 오분의 삼, 코사인 에이는 오분의 사, 탄젠트 에이는 사분의 삼이야!"],
+        draw: function (t, S) {
+          var c = S.c, u = 44, A = [60, 380], Cc = [60 + 4 * u, 380], B = [60 + 4 * u, 380 - 3 * u], s = "";
+          s += poly([A, Cc, B], ease(prog(t, c[0] + .3, c[0] + 1.1)), { w: 4.5, fill: C.sky });
+          s += lab(A, "A", -20, 14, prog(t, c[0] + .8, c[0] + 1.2)) + lab(Cc, "C", 18, 18, prog(t, c[0] + .8, c[0] + 1.2)) + lab(B, "B", 16, -14, prog(t, c[0] + .8, c[0] + 1.2));
+          s += T.right(Cc, A, B, prog(t, c[0] + .8, c[0] + 1.2), { s: 16 });
+          s += ang(A, Cc, B, prog(t, c[0] + 1.2, c[0] + 1.7), { r: 34, col: C.red, fill: C.pink });
+          var hl = prog(t, c[0] + 2, c[0] + 2.5), nn = t > c[4] + .3;
+          s += g(seg(A, B, 1, { col: C.red, w: 7 }) + seg(B, Cc, 1, { col: C.blue, w: 7 }) + seg(A, Cc, 1, { col: C.green, w: 7 }), "", hl * .85);
+          s += g(T.side(A, B, nn ? "빗변 5" : "빗변", 1, { away: Cc, col: C.red, size: 20 }) + T.side(B, Cc, nn ? "높이 3" : "높이", 1, { away: A, col: C.blue, size: 20, off: 34 }) + T.side(A, Cc, nn ? "밑변 4" : "밑변", 1, { away: B, col: C.green, size: 20 }), "", hl);
+          var show = function (k) { return t > c[4] + 1 ? k : null; };
+          s += fr(60, 470, "sin A =", show("3") || "높이", show("5") || "빗변", prog(t, c[1] + .3, c[1] + .8), C.blue);
+          s += fr(60, 560, "cos A =", show("4") || "밑변", show("5") || "빗변", prog(t, c[2] + .3, c[2] + .8), C.green);
+          s += fr(60, 650, "tan A =", show("3") || "높이", show("4") || "밑변", prog(t, c[3] + .3, c[3] + .8), C.orange);
+          return s + T.mascot(470, 712, .42, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "특수각의 삼각비", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[1] + .3, "swish"], [c[2] + .3, "pop"], [c[2] + 1.2, "ding"]]; },
+        sub: ["30°·60°: 세 변의 비 1 : √3 : 2,  45°: 1 : 1 : √2", "sin 30° = ½, cos 60° = ½, tan 45° = 1"],
+        say: ["삼십 도, 육십 도인 직각삼각형은 세 변의 비가 일 대 루트 삼 대 이야.", "사십오 도인 직각이등변삼각형은 일 대 일 대 루트 이야.", "그래서 사인 삼십 도는 이분의 일이고, 코사인 사십오 도는 이분의 루트 이, 탄젠트 육십 도는 루트 삼이야. 이 표는 꼭 외워 두자!"],
+        draw: function (t, S) {
+          var c = S.c, s = "";
+          /* 30-60-90 */
+          var p1 = ease(prog(t, c[0] + .3, c[0] + 1)), A = [50, 330], Cc = [50 + 150, 330], B = [50 + 150, 330 - 150 / Math.sqrt(3)];
+          s += poly([A, Cc, B], p1, { w: 4, fill: C.sky }) + g(T.right(Cc, A, B, 1, { s: 12 }) + ang(A, Cc, B, 1, { r: 30, col: C.red, label: "30°", lr: 54, size: 18 }) + ang(B, A, Cc, 1, { r: 18, col: C.blue }) +
+            T.side(A, B, "2", 1, { away: Cc, col: C.red }) + T.side(B, Cc, "1", 1, { away: A, col: C.blue }) + T.side(A, Cc, "√3", 1, { away: B, col: C.green }), "", prog(t, c[0] + 1, c[0] + 1.5));
+          var p2 = ease(prog(t, c[1] + .3, c[1] + 1)), D = [300, 330], F = [300 + 110, 330], E = [300 + 110, 220];
+          s += poly([D, F, E], p2, { w: 4, fill: "#e6f3ec" }) + g(T.right(F, D, E, 1, { s: 12 }) + ang(D, F, E, 1, { r: 30, col: C.red, label: "45°", lr: 54, size: 18 }) +
+            T.side(D, E, "√2", 1, { away: F, col: C.red }) + T.side(E, F, "1", 1, { away: D, col: C.blue }) + T.side(D, F, "1", 1, { away: E, col: C.green }), "", prog(t, c[1] + 1, c[1] + 1.5));
+          /* 표 */
+          var tp = prog(t, c[2] + .3, c[2] + .8);
+          if (tp > 0) {
+            var x0 = 40, y0 = 400, cw = [100, 120, 120, 120], rh = 56, rows = [["", "30°", "45°", "60°"], ["sin", "1/2", "√2/2", "√3/2"], ["cos", "√3/2", "√2/2", "1/2"], ["tan", "√3/3", "1", "√3"]];
+            var q = '<rect x="' + x0 + '" y="' + y0 + '" width="460" height="' + rh * 4 + '" rx="16" fill="#fff" stroke="' + C.gold + '" stroke-width="2.5"/>';
+            q += '<rect x="' + x0 + '" y="' + y0 + '" width="460" height="' + rh + '" rx="16" fill="' + C.navy2 + '"/>';
+            rows.forEach(function (r, i) {
+              var x = x0;
+              r.forEach(function (v, j) {
+                var col = i === 0 ? C.gold2 : j === 0 ? C.red : C.navy2;
+                if (i === 1 && j === 1 || i === 2 && j === 2 || i === 3 && j === 3) col = C.blue;
+                q += txt(x + cw[j] / 2, y0 + i * rh + 37, v, { size: 24, w: 900, anchor: "middle", fill: col });
+                x += cw[j];
+              });
+              if (i > 1) q += '<line x1="' + x0 + '" y1="' + (y0 + i * rh) + '" x2="' + (x0 + 460) + '" y2="' + (y0 + i * rh) + '" stroke="' + C.grid + '" stroke-width="2"/>';
+            });
+            s += g(q, "", tp);
+          }
+          return s + T.mascot(480, 740, .34, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "사분원과 삼각비", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[1] + .3, "pop"], [c[1] + 1.6, "pop"], [c[2] + .3, "swish"]]; },
+        sub: ["반지름이 1인 사분원: sin x = AB, cos x = OB", "x가 커지면 sin은 커지고, cos는 작아져요"],
+        say: ["반지름이 일인 사분원에서 생각해 보자. 빗변 오에이가 일이니까, 나누지 않아도 길이가 바로 삼각비가 돼.", "사인 엑스는 선분 에이비의 길이, 코사인 엑스는 선분 오비의 길이와 같아.", "각 엑스가 영 도에서 구십 도로 커지면, 사인은 영에서 일로 커지고, 코사인은 일에서 영으로 작아져."],
+        draw: function (t, S) {
+          var c = S.c, O = [90, 500], R = 300, s = "";
+          var p0 = prog(t, c[0] + .3, c[0] + 1);
+          s += g(seg([O[0], O[1]], [O[0] + R + 30, O[1]], 1, { w: 3, col: C.axis }) + seg(O, [O[0], O[1] - R - 30], 1, { w: 3, col: C.axis }) +
+            '<path d="M' + (O[0] + R) + " " + O[1] + " A" + R + " " + R + " 0 0 0 " + O[0] + " " + (O[1] - R) + '" fill="none" stroke="' + C.navy2 + '" stroke-width="3"/>' + lab(O, "O", -18, 18, 1) + lab([O[0] + R, O[1]], "1", 0, 26, 1, { col: C.muted }), "", p0);
+          var deg = t < c[2] + .3 ? 40 : 40 + 45 * Math.sin((t - c[2] - .3) * 1.1) , a = deg * Math.PI / 180;
+          deg = Math.max(5, Math.min(85, deg)); a = deg * Math.PI / 180;
+          var A = [O[0] + R * Math.cos(a), O[1] - R * Math.sin(a)], B = [A[0], O[1]];
+          var p1 = prog(t, c[0] + 1, c[0] + 1.5);
+          s += g(seg(O, A, 1, { w: 4 }) + ang(O, [O[0] + 100, O[1]], A, 1, { r: 44, col: C.red, label: "x", lr: 66, italic: true }) + lab(A, "A", 14, -16, 1), "", p1);
+          var ps = prog(t, c[1] + .3, c[1] + .8), pc = prog(t, c[1] + 1.6, c[1] + 2.1);
+          s += g(seg(A, B, 1, { col: C.blue, w: 7 }) + T.right(B, A, O, 1, { s: 14 }) + lab(B, "B", 0, 26, 1), "", ps) + g(seg(O, B, 1, { col: C.green, w: 7 }), "", pc);
+          s += g(txt(320, 170, "sin x = AB", { size: 28, w: 900, fill: C.blue }) + txt(320, 170, "", {}), "", ps);
+          s += g(txt(320, 214, "cos x = OB", { size: 28, w: 900, fill: C.green }), "", pc);
+          var pv = prog(t, c[2] + .3, c[2] + .8);
+          s += g(txt(320, 262, "x = " + Math.round(deg) + "°", { size: 24, w: 800, fill: C.muted }), "", pv);
+          s += box(40, 580, 420, 60, "sin ↑ 0 → 1,  cos ↓ 1 → 0", prog(t, c[2] + 1.6, c[2] + 2.1), { size: 25 });
+          return s + T.mascot(475, 735, .36, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "높이 구하기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[0] + 2, "pop"], [c[1] + .4, "pop"], [c[1] + 2.4, "ding"]]; },
+        sub: ["높이 = (거리) × tan(올려본각)", "10 × tan 35° = 10 × 0.7 = 7 (m)"],
+        say: ["나무에서 십 미터 떨어진 곳에서 나무 꼭대기를 올려본각이 삼십오 도야. 나무의 높이는 얼마일까?", "높이는 밑변에 탄젠트를 곱해서 구해. 탄젠트 삼십오 도를 영 점 칠로 계산하면, 십 곱하기 영 점 칠, 칠 미터야!"],
+        draw: function (t, S) {
+          var c = S.c, Cc = [80, 480], Bt = [400, 480], A = [400, 480 - 320 * .7], s = "";
+          var p0 = prog(t, c[0] + .3, c[0] + .9);
+          s += g(seg([40, 480], [500, 480], 1, { w: 3, col: C.axis }) + '<rect x="388" y="' + A[1] + '" width="24" height="' + (480 - A[1]) + '" rx="8" fill="#8b5a2b"/>' + '<circle cx="400" cy="' + (A[1] + 10) + '" r="56" fill="#5b9a6a" opacity=".9"/>' + '<circle cx="372" cy="' + (A[1] + 40) + '" r="36" fill="#4d8a5c"/>' + '<circle cx="430" cy="' + (A[1] + 36) + '" r="38" fill="#4d8a5c"/>', "", p0);
+          var p1 = ease(prog(t, c[0] + 1, c[0] + 1.8));
+          s += seg(Cc, A, p1, { col: C.red, w: 3.5, dash: "10 7" }) + seg(A, Bt, p1, { col: C.blue, w: 3, dash: "8 6" });
+          s += ang(Cc, Bt, A, prog(t, c[0] + 2, c[0] + 2.5), { r: 52, col: C.red, fill: C.pink, label: "35°", lr: 82 });
+          s += T.side(Cc, Bt, "10 m", prog(t, c[0] + 2, c[0] + 2.5), { away: A, col: C.navy2 }) + lab(Cc, "C", -6, 26, prog(t, c[0] + 2, c[0] + 2.5));
+          s += g(txt(440, (A[1] + 480) / 2, "?", { size: 34, w: 900, fill: C.blue }), "", prog(t, c[0] + 2.4, c[0] + 2.8) * (t < c[1] + 2.4 ? 1 : 0));
+          s += g(txt(426, (A[1] + 480) / 2, "7 m", { size: 28, w: 900, fill: C.blue }), "", prog(t, c[1] + 2.4, c[1] + 2.9));
+          s += box(40, 560, 420, 60, "10 × tan 35° = 10 × 0.7 = 7", prog(t, c[1] + .4, c[1] + .9), { size: 25 });
+          return s + T.mascot(475, 735, .36, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "삼각형의 넓이", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[0] + 2.2, "pop"], [c[1] + .4, "pop"], [c[1] + 2.6, "ding"]]; },
+        sub: ["두 변 a, b와 끼인각 C: 넓이 = ½ab sin C", "6, 8, 30° → ½ × 6 × 8 × ½ = 12"],
+        say: ["두 변의 길이와 그 끼인각의 크기를 알면, 삼각형의 넓이를 구할 수 있어. 높이는 한 변에 사인을 곱한 값이거든.", "그래서 넓이는 이분의 일 곱하기 두 변의 곱 곱하기 사인 씨! 두 변이 육과 팔이고 끼인각이 삼십 도면, 넓이는 십이가 돼."],
+        draw: function (t, S) {
+          var c = S.c, k = 40, Cc = [80, 450], B = [80 + 8 * k, 450], A = [80 + 6 * k * Math.cos(Math.PI / 6), 450 - 6 * k * Math.sin(Math.PI / 6)], H = [A[0], 450], s = "";
+          s += poly([A, Cc, B], ease(prog(t, c[0] + .3, c[0] + 1.1)), { w: 4.5, fill: C.sky });
+          var lb = prog(t, c[0] + .9, c[0] + 1.3);
+          s += lab(A, "A", 0, -26, lb) + lab(Cc, "C", -20, 16, lb) + lab(B, "B", 20, 16, lb) + T.side(Cc, A, "6", lb, { away: B }) + T.side(Cc, B, "8", lb, { away: A });
+          s += ang(Cc, B, A, lb, { r: 44, col: C.red, fill: C.pink, label: "30°", lr: 70, size: 22 });
+          var hp = prog(t, c[0] + 2.2, c[0] + 2.8);
+          s += seg(A, H, hp, { col: C.green, w: 3.5, dash: "8 6" }) + T.right(H, A, B, hp, { s: 14, col: C.green }) + g(txt(A[0] + 10, (A[1] + 450) / 2 + 8, "6 sin 30°", { size: 20, w: 900, fill: C.green }), "", hp);
+          s += box(40, 520, 420, 64, "S = ½ab sin C", prog(t, c[1] + .4, c[1] + .9), { size: 32 });
+          s += g(txt(250, 640, "½ × 6 × 8 × ½ = 12", { size: 30, w: 900, anchor: "middle", fill: C.red }), "", prog(t, c[1] + 2.6, c[1] + 3.1));
+          return s + T.mascot(475, 735, .36, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["앞의 삼각형에서 sin B = 3/5 (×)", "B의 맞은편 변은 AC: sin B = 4/5 (○)"],
+        say: ["삼각비에서 많이 하는 실수!", "앞의 삼각형에서 사인 비를 오분의 삼이라고 하면 틀려. 사인 에이와 헷갈린 거야.", "기준각이 바뀌면 높이와 밑변도 바뀌어. 각 비의 맞은편 변은 에이씨니까, 사인 비는 오분의 사!"],
+        draw: function (t, S) { return T.oops(t, S, ["sin B = BC/AB = 3/5"], ["sin B = AC/AB = 4/5", "(B의 맞은편 변: AC)"], { size: 30, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["sin = 높이/빗변, cos = 밑변/빗변, tan = 높이/밑변", "특수각 표, 넓이 = ½ab sin C"],
+        say: ["핵심을 정리해 볼게.", "사인은 높이 나누기 빗변이고, 코사인은 밑변 나누기 빗변, 탄젠트는 높이 나누기 밑변이야. 기준각부터 먼저 정해!", "삼십 도, 사십오 도, 육십 도의 삼각비는 표로 외워 두자.", "높이는 밑변 곱하기 탄젠트, 넓이는 이분의 일 에이비 사인 씨야!"],
+        draw: function (t, S) { return T.summary(t, S, "삼각비 정리", [["sin = 높이/빗변, cos = 밑변/빗변", "tan = 높이/밑변 (기준각 먼저!)"], ["sin 30° = ½, cos 45° = √2/2", "tan 60° = √3"], ["높이 = 밑변 × tan", "넓이 = ½ab sin C"]], { size: 23 }); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "sin 30° + cos 60°의 값은? 정답은 1!",
+        sub: function (t, S) { return t < S.c[1] ? ["sin 30° + cos 60°의 값은?", "3초 안에 생각해 봐!"] : ["정답은 1!", "½ + ½ = 1"]; },
+        say: ["문제! 사인 삼십 도 더하기 코사인 육십 도의 값은 얼마일까?", { text: "정답은 일이야! 이분의 일 두 개를 더하면 일이 돼.", gap: 3.4 }, "숙제에서 확인해 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "sin 30° + cos 60° = ?", "1", { qsize: 34 }); } }
+    ]
+  });
+
+})();
+</script>
+</body>
+</html>

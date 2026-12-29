@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 개념 영상 · 입체도형의 성질</title>
+<meta name="description" content="공부방 마스코트 또박이가 다면체와 정다면체, 회전체, 기둥·뿔·구의 겉넓이와 부피를 짧은 영상으로 설명해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+<body>
+<script src="player.js"></script>
+<script src="voice/solid.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  var seg = T.seg, lab = T.lab, poly = T.poly;
+  function box(x, y, w, h, s, p, o) { o = o || {}; return p > 0 ? g(T.rect(x, y, w, h, { r: 20, fill: o.fill || C.navy2 }) + txt(x + w / 2, y + h / 2 + (o.size || 26) * .36, m(s), { size: o.size || 26, w: 900, anchor: "middle", fill: o.col || C.gold2 }), "translate(0 " + (1 - ease(p)) * 12 + ")", p) : ""; }
+  function ell(cx, cy, rx, ry, o) { o = o || {}; return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="' + (o.fill || "none") + '" stroke="' + (o.col || C.navy2) + '" stroke-width="' + (o.w || 4) + '"' + (o.dash ? ' stroke-dasharray="' + o.dash + '"' : "") + "/>"; }
+  /* 아래 반쪽만 실선, 위 반쪽은 점선인 타원 (밑면) */
+  function base(cx, cy, rx, ry, col) {
+    return '<path d="M' + (cx - rx) + " " + cy + " A" + rx + " " + ry + " 0 0 0 " + (cx + rx) + " " + cy + '" fill="none" stroke="' + (col || C.navy2) + '" stroke-width="4"/>' +
+      '<path d="M' + (cx - rx) + " " + cy + " A" + rx + " " + ry + " 0 0 1 " + (cx + rx) + " " + cy + '" fill="none" stroke="' + C.muted + '" stroke-width="3" stroke-dasharray="7 6"/>';
+  }
+  function cyl(cx, top, h, rx, ry, p, o) {
+    o = o || {}; if (p <= 0) return "";
+    return g('<rect x="' + (cx - rx) + '" y="' + top + '" width="' + 2 * rx + '" height="' + h + '" fill="' + (o.fill || C.sky) + '"/>' + ell(cx, top + h, rx, ry, { fill: o.fill || C.sky, col: "none" }) + base(cx, top + h, rx, ry) +
+      seg([cx - rx, top], [cx - rx, top + h], 1, { w: 4 }) + seg([cx + rx, top], [cx + rx, top + h], 1, { w: 4 }) + ell(cx, top, rx, ry, { fill: o.top || "#fff" }), "", p);
+  }
+  function cone(cx, top, h, rx, ry, p, o) {
+    o = o || {}; if (p <= 0) return "";
+    var b = top + h;
+    return g('<path d="M' + cx + " " + top + " L" + (cx + rx) + " " + b + " A" + rx + " " + ry + " 0 0 1 " + (cx - rx) + " " + b + ' Z" fill="' + (o.fill || "#f8ead0") + '"/>' + base(cx, b, rx, ry) +
+      seg([cx, top], [cx - rx, b], 1, { w: 4 }) + seg([cx, top], [cx + rx, b], 1, { w: 4 }), "", p);
+  }
+
+  T.video({
+    id: "solid", grade: "중1", title: "입체도형의 성질",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘입체도형의 성질’!"],
+        say: ["안녕! 나는 연필 또박이야.", "오늘은 다면체와 회전체, 그리고 겉넓이와 부피를 알아볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "입체도형의 성질"); } },
+
+      { name: "다면체", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[1] + .3, "pop"], [c[2] + .3, "pop"], [c[3] + .3, "ding"]]; },
+        sub: ["다각형인 면으로만 둘러싸인 입체도형: 다면체", "n각기둥 면 (n + 2)개, n각뿔 면 (n + 1)개"],
+        say: ["다각형인 면으로만 둘러싸인 입체도형을 다면체라고 해. 면의 개수에 따라 사면체, 오면체라고 불러.", "삼각기둥은 면이 다섯 개, 모서리가 아홉 개, 꼭짓점이 여섯 개.", "사각뿔은 면이 다섯 개, 모서리가 여덟 개, 꼭짓점이 다섯 개야. 둘 다 오면체지!", "엔각기둥의 면은 엔 개보다 두 개 많고, 엔각뿔의 면은 엔 개보다 한 개 많아."],
+        draw: function (t, S) {
+          var c = S.c, s = "", p = ease(prog(t, c[0] + .3, c[0] + 1.3));
+          /* 삼각기둥 */
+          var a = [60, 330], b = [200, 330], cc = [150, 290], h = 150;
+          var A2 = [a[0], a[1] - h], B2 = [b[0], b[1] - h], C2 = [cc[0], cc[1] - h];
+          s += poly([A2, B2, C2], p, { w: 4, fill: C.sky }) + poly([A2, a, b, B2], p, { w: 4, fill: C.sky, fop: .6 }) + seg(B2, b, p, { w: 4 }) + seg(C2, cc, p, { w: 3, dash: "7 6", col: C.muted }) + seg(a, cc, p, { w: 3, dash: "7 6", col: C.muted }) + seg(cc, b, p, { w: 3, dash: "7 6", col: C.muted });
+          /* 사각뿔 */
+          var q1 = [300, 340], q2 = [430, 340], q3 = [480, 300], q4 = [350, 300], V = [390, 170];
+          s += poly([V, q1, q2], p, { w: 4, fill: "#f8ead0" }) + poly([V, q2, q3], p, { w: 4, fill: "#f3dfbd" }) + seg(q4, q1, p, { w: 3, dash: "7 6", col: C.muted }) + seg(q4, q3, p, { w: 3, dash: "7 6", col: C.muted }) + seg(V, q4, p, { w: 3, dash: "7 6", col: C.muted });
+          s += g(txt(130, 390, "삼각기둥", { size: 24, w: 900, anchor: "middle", fill: C.navy2 }) + txt(390, 390, "사각뿔", { size: 24, w: 900, anchor: "middle", fill: C.navy2 }), "", p);
+          function row(y, k, v1, v2, at) { var q = prog(t, at, at + .5); return q > 0 ? g(txt(130, y, v1, { size: 26, w: 900, anchor: "middle", fill: C.blue }) + txt(270, y, k, { size: 22, w: 800, anchor: "middle", fill: C.muted }) + txt(390, y, v2, { size: 26, w: 900, anchor: "middle", fill: C.orange }), "", q) : ""; }
+          s += row(450, "면", "5", "", c[1] + .3) + row(495, "모서리", "9", "", c[1] + 1.6) + row(540, "꼭짓점", "6", "", c[1] + 2.9);
+          s += row(450, "", "", "5", c[2] + .3) + row(495, "", "", "8", c[2] + 1.6) + row(540, "", "", "5", c[2] + 2.9);
+          s += box(40, 580, 440, 60, "n각기둥 면 (n + 2), n각뿔 면 (n + 1)", prog(t, c[3] + .3, c[3] + .8), { size: 23 });
+          return s + T.mascot(480, 740, .36, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "정다면체", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[1] + 1, "pop"], [c[1] + 1.7, "pop"], [c[1] + 2.4, "pop"], [c[1] + 3.1, "pop"], [c[2] + .4, "ding"]]; },
+        sub: ["면이 모두 합동인 정다각형, 꼭짓점마다 면의 수가 같아요", "정다면체는 다섯 가지뿐!"],
+        say: ["모든 면이 서로 합동인 정다각형이고, 각 꼭짓점에 모인 면의 개수가 같은 다면체를 정다면체라고 해.", "정다면체는 정사면체, 정육면체, 정팔면체, 정십이면체, 정이십면체, 이렇게 다섯 가지뿐이야.", "면의 모양은 정삼각형, 정사각형, 정오각형 세 가지만 나와!"],
+        draw: function (t, S) {
+          var c = S.c, s = box(40, 120, 460, 64, "정다면체는 5가지뿐", prog(t, c[0] + .3, c[0] + .8), { size: 28 });
+          var rows = [["정사면체", 3, "3개"], ["정육면체", 4, "3개"], ["정팔면체", 3, "4개"], ["정십이면체", 5, "3개"], ["정이십면체", 3, "5개"]];
+          s += g(txt(300, 228, "면 모양", { size: 20, w: 800, anchor: "middle", fill: C.muted }) + txt(430, 228, "한 꼭짓점의 면", { size: 20, w: 800, anchor: "middle", fill: C.muted }), "", prog(t, c[1] + .1, c[1] + .5));
+          rows.forEach(function (r, i) {
+            var y = 250 + i * 84, p = prog(t, c[1] + .3 + i * .7, c[1] + .8 + i * .7);
+            if (p <= 0) return;
+            var ctr = [300, y + 38], pts = [];
+            for (var k = 0; k < r[1]; k++) pts.push(T.onC(ctr, 28, 90 + (r[1] === 4 ? 45 : 0) + 360 * k / r[1]));
+            var hl = t > c[2] + .4 ? 1 : 0;
+            s += g(T.rect(40, y, 460, 74, { r: 18, stroke: C.gold, sw: 2 }) + txt(64, y + 47, r[0], { size: 25, w: 900, fill: C.navy2 }) +
+              poly(pts, 1, { w: 3, fill: ["", "", "", "#fbecea", "#e4edf8", "#e6f3ec"][r[1]] || C.sky, col: hl ? [, , , C.red, C.blue, C.green][r[1]] : C.navy2 }) + txt(430, y + 47, r[2], { size: 24, w: 900, anchor: "middle", fill: C.blue }), "translate(" + (1 - ease(p)) * 30 + " 0)", p);
+          });
+          return s + T.mascot(495, 780, .3, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "회전체", sfx: function (S) { var c = S.c; return [[c[0] + .3, "whoosh"], [c[0] + 1.6, "whoosh"], [c[0] + 2.9, "whoosh"], [c[1] + .4, "swish"], [c[1] + 1.6, "ding"]]; },
+        sub: ["직사각형 → 원기둥, 직각삼각형 → 원뿔, 반원 → 구", "회전축에 수직인 평면으로 자른 단면은 항상 원"],
+        say: ["평면도형을 한 직선을 축으로 한 바퀴 돌리면 회전체가 생겨. 직사각형은 원기둥, 직각삼각형은 원뿔, 반원은 구가 돼.", "회전체를 회전축에 수직인 평면으로 자르면, 그 단면은 항상 원이야!"],
+        draw: function (t, S) {
+          var c = S.c, s = "", xs = [100, 270, 440];
+          xs.forEach(function (x, i) {
+            var at = c[0] + .3 + i * 1.3, p = prog(t, at, at + .5), q = ease(prog(t, at + .5, at + 1.3));
+            if (p <= 0) return;
+            s += seg([x, 160], [x, 470], 1, { col: C.red, w: 2.5, dash: "10 6", op: p });
+            /* 원래 도형 (오른쪽 반) */
+            var shape = i === 0 ? poly([[x, 220], [x + 60, 220], [x + 60, 410], [x, 410]], 1, { w: 3.5, fill: C.sky, col: C.blue }) :
+              i === 1 ? poly([[x, 220], [x + 60, 410], [x, 410]], 1, { w: 3.5, fill: "#f8ead0", col: C.orange }) :
+              '<path d="M' + x + " 230 A85 85 0 0 1 " + x + ' 400 Z" fill="#e6f3ec" stroke="' + C.green + '" stroke-width="3.5"/>';
+            s += g(shape, "", p * (1 - q * .7));
+            if (q > 0) {
+              if (i === 0) s += g(ell(x, 220, 60, 16, { fill: "#fff", col: C.blue }) + seg([x - 60, 220], [x - 60, 410], 1, { col: C.blue }) + seg([x + 60, 220], [x + 60, 410], 1, { col: C.blue }) + base(x, 410, 60, 16, C.blue), "", q);
+              if (i === 1) s += g(seg([x, 220], [x - 60, 410], 1, { col: C.orange }) + seg([x, 220], [x + 60, 410], 1, { col: C.orange }) + base(x, 410, 60, 16, C.orange), "", q);
+              if (i === 2) s += g(T.circ([x, 315], 85, 1, { col: C.green, w: 3.5 }) + base(x, 315, 85, 20, C.green), "", q);
+            }
+            s += g(txt(x, 520, ["원기둥", "원뿔", "구"][i], { size: 26, w: 900, anchor: "middle", fill: C.navy2 }), "", q);
+          });
+          var cut = prog(t, c[1] + .4, c[1] + 1.2);
+          if (cut > 0) s += g('<rect x="190" y="' + (330 - 40 * cut) + '" width="160" height="3" fill="' + C.red + '"/>' + ell(270, 330 - 40 * cut + 1, 36 + 0, 9, { fill: C.pink, col: C.red, w: 3 }), "", cut);
+          s += box(40, 570, 440, 60, "단면은 항상 원", prog(t, c[1] + 1.6, c[1] + 2.1), { size: 26 });
+          return s + T.mascot(480, 740, .36, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "겉넓이", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[1] + .3, "whoosh"], [c[2] + .3, "pop"], [c[2] + 3, "ding"]]; },
+        sub: ["기둥의 겉넓이 = 밑넓이 × 2 + 옆넓이", "원기둥의 옆면: 가로 2πr, 세로 h인 직사각형"],
+        say: ["기둥의 겉넓이는 밑면 두 개의 넓이와 옆면의 넓이를 더해서 구해.", "원기둥을 펼치면, 옆면은 가로가 밑면의 둘레인 이 파이 알, 세로가 높이인 직사각형이 돼.", "반지름이 삼, 높이가 오인 원기둥은 밑넓이 구 파이가 두 개, 옆넓이가 삼십 파이. 모두 사십팔 파이야!"],
+        draw: function (t, S) {
+          var c = S.c, s = "", unf = ease(prog(t, c[1] + .3, c[1] + 1.3));
+          s += cyl(120, 210, 170, 60, 18, prog(t, c[0] + .3, c[0] + .9) * (1 - unf * .6));
+          var p2 = prog(t, c[1] + .5, c[1] + 1.3);
+          if (p2 > 0) {
+            s += g(T.circ([340, 180], 40, 1, { fill: C.sky }) + '<rect x="240" y="225" width="200" height="130" fill="' + C.sky + '" stroke="' + C.navy2 + '" stroke-width="4"/>' + T.circ([340, 400], 40, 1, { fill: C.sky }), "", p2);
+            s += g(txt(340, 216, "", {}) + txt(340, 290, "", {}) + T.side([240, 225], [440, 225], "2πr", 1, { col: C.red, away: [340, 300], off: 0 }), "", 0);
+            s += g(txt(450, 296, "h", { size: 26, w: 900, fill: C.red, italic: true }) + txt(340, 296, "2πr", { size: 26, w: 900, anchor: "middle", fill: C.red }), "", prog(t, c[1] + 2, c[1] + 2.5));
+          }
+          s += g(T.rect(40, 470, 460, 150, { r: 20, stroke: C.gold, sw: 2.5 }) + txt(270, 512, "r = 3, h = 5", { size: 24, w: 800, anchor: "middle", fill: C.muted }) +
+            txt(270, 556, "9π × 2 + 6π × 5", { size: 30, w: 900, anchor: "middle", fill: C.navy2 }), "", prog(t, c[2] + .3, c[2] + .8));
+          s += g(txt(270, 600, "= 18π + 30π = 48π", { size: 30, w: 900, anchor: "middle", fill: C.red }), "", prog(t, c[2] + 3, c[2] + 3.5));
+          return s + T.mascot(480, 740, .36, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "부피", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[1] + 1.4, "pop"], [c[1] + 2.4, "pop"], [c[1] + 3.4, "pop"], [c[2] + .4, "ding"]]; },
+        sub: ["기둥 = 밑넓이 × 높이, 뿔 = ⅓ × 밑넓이 × 높이", "구: 부피 ⁴⁄₃πr³, 겉넓이 4πr²"],
+        say: ["기둥의 부피는 밑넓이 곱하기 높이야.", "밑면과 높이가 같은 뿔에 물을 담아 기둥에 부으면, 세 번 만에 가득 차. 그래서 뿔의 부피는 기둥의 삼분의 일이야.", "구의 부피는 삼분의 사 파이 알 세제곱, 겉넓이는 사 파이 알 제곱이야."],
+        draw: function (t, S) {
+          var c = S.c, s = "";
+          s += box(40, 120, 460, 60, "기둥의 부피 = 밑넓이 × 높이", prog(t, c[0] + .3, c[0] + .8), { size: 25 });
+          var lv = 0; [1.4, 2.4, 3.4].forEach(function (d) { lv += ease(prog(t, c[1] + d, c[1] + d + .6)) / 3; });
+          if (t > c[1]) {
+            s += cone(150, 230, 170, 55, 15, prog(t, c[1] + .3, c[1] + .8));
+            s += g('<rect x="305" y="' + (400 - 170 * lv) + '" width="110" height="' + (170 * lv) + '" fill="#9cc3ea" opacity=".75"/>', "", 1) + cyl(360, 230, 170, 55, 15, prog(t, c[1] + .3, c[1] + .8), { fill: "none", top: "none" });
+            s += g(txt(360, 460, Math.round(lv * 3) + " / 3", { size: 28, w: 900, anchor: "middle", fill: C.blue }), "", prog(t, c[1] + 1.4, c[1] + 1.8));
+            s += g(T.arrow(210, 300, 290, 300, C.gold, 4), "", prog(t, c[1] + 1.2, c[1] + 1.6));
+          }
+          s += box(40, 500, 460, 60, "뿔의 부피 = ⅓ × 밑넓이 × 높이", prog(t, c[1] + 4, c[1] + 4.5), { size: 25, fill: C.orange, col: "#fff" });
+          s += box(40, 576, 400, 60, "구: V = ⁴⁄₃πr³,  S = 4πr²", prog(t, c[2] + .4, c[2] + .9), { size: 25, fill: C.green, col: "#fff" });
+          return s + T.mascot(480, 740, .36, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["원뿔의 부피 = 밑넓이 × 높이 (×)", "뿔은 꼭 ⅓을 곱해요 (○)"],
+        say: ["부피에서 많이 하는 실수!", "원뿔의 부피를 밑넓이 곱하기 높이로 구하면 틀려.", "뿔의 부피는 같은 밑면과 높이의 기둥의 삼분의 일이야. 꼭 삼분의 일을 곱해!"],
+        draw: function (t, S) { return T.oops(t, S, ["원뿔의 부피", "= 밑넓이 × 높이"], ["원뿔의 부피", "= ⅓ × 밑넓이 × 높이"], { size: 30, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["정다면체 5가지, 회전체의 단면은 원", "뿔 = ⅓ 기둥, 구 V = ⁴⁄₃πr³, S = 4πr²"],
+        say: ["핵심을 정리해 볼게.", "정다면체는 다섯 가지뿐이고, 회전체를 회전축에 수직으로 자르면 단면은 원이야.", "겉넓이는 밑넓이 두 개와 옆넓이의 합. 뿔의 부피는 기둥의 삼분의 일이야!", "구의 부피는 삼분의 사 파이 알 세제곱, 겉넓이는 사 파이 알 제곱이야."],
+        draw: function (t, S) { return T.summary(t, S, "입체도형 정리", [["정다면체 5가지", "회전체 단면(축에 수직) = 원"], ["겉넓이 = 밑넓이 × 2 + 옆넓이", "뿔의 부피 = ⅓ × 기둥"], ["구: V = ⁴⁄₃πr³", "S = 4πr²"]]); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "반지름이 3인 구의 부피는? 정답은 36π!",
+        sub: function (t, S) { return t < S.c[1] ? ["반지름의 길이가 3 cm인 구의 부피는?", "3초 안에 생각해 봐!"] : ["정답은 36π cm³!", "⁴⁄₃ × π × 3³ = 36π"]; },
+        say: ["문제! 반지름의 길이가 삼 센티미터인 구의 부피는 얼마일까?", { text: "정답은 삼십육 파이 세제곱센티미터! 삼분의 사 곱하기 파이 곱하기 이십칠이야.", gap: 3.4 }, "숙제에서 확인해 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "반지름 3 cm인 구의 부피는?", "36π cm³", { qsize: 30, asize: 52 }); } }
+    ]
+  });
+
+})();
+</script>
+</body>
+</html>

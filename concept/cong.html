@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 개념 영상 · 작도와 합동</title>
+<meta name="description" content="공부방 마스코트 또박이가 작도, 삼각형의 세 변 조건, 삼각형이 하나로 정해지는 조건, 합동과 삼각형의 합동 조건을 짧은 영상으로 설명해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+<body>
+<script src="player.js"></script>
+<script src="voice/cong.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back;
+  var seg = T.seg, ang = T.ang, lab = T.lab, lerp = T.lerp, poly = T.poly, ticks = T.ticks;
+  function card(x, y, w, s, p, col, size) { return p > 0 ? g(T.rect(x, y, w, 52, { r: 16, fill: col || C.navy2 }) + txt(x + w / 2, y + 34, s, { size: size || 23, w: 900, anchor: "middle", fill: col ? "#fff" : C.gold2 }), "translate(0 " + (1 - ease(p)) * 12 + ")", p) : ""; }
+  /* 원의 일부(호): 중심 c, 반지름 r, 각 a1→a2 (도, 수학 방향) */
+  function arcD(c, r, a1, a2, p, col, w) {
+    if (p <= 0) return ""; var a2p = a1 + (a2 - a1) * Math.min(1, p), s = T.onC(c, r, a1), e = T.onC(c, r, a2p);
+    return '<path d="M' + s[0].toFixed(1) + " " + s[1].toFixed(1) + " A" + r + " " + r + " 0 " + (Math.abs(a2p - a1) > 180 ? 1 : 0) + " " + (a2p > a1 ? 0 : 1) + " " + e[0].toFixed(1) + " " + e[1].toFixed(1) + '" fill="none" stroke="' + (col || C.gold) + '" stroke-width="' + (w || 3) + '" stroke-dasharray="7 6"/>';
+  }
+  /* 작은 삼각형 한 쌍 (합동 조건 그림): 표시 종류 kind = "sss" | "sas" | "asa" */
+  function pair(x0, y0, kind, p) {
+    if (p <= 0) return "";
+    var s = "";
+    [0, 128].forEach(function (dx, i) {
+      var A = [x0 + dx + 40, y0], B = [x0 + dx, y0 + 78], Cc = [x0 + dx + 108, y0 + 78];
+      s += poly([A, B, Cc], 1, { w: 3.5, fill: i ? "#e6f3ec" : C.sky });
+      if (kind === "sss") s += ticks(A, B, 1, 1) + ticks(B, Cc, 2, 1) + ticks(Cc, A, 3, 1);
+      if (kind === "sas") s += ticks(A, B, 1, 1) + ticks(B, Cc, 2, 1) + ang(B, A, Cc, 1, { r: 20, col: C.red, fill: C.pink });
+      if (kind === "asa") s += ticks(B, Cc, 2, 1) + ang(B, A, Cc, 1, { r: 20, col: C.red, fill: C.pink }) + ang(Cc, A, B, 1, { r: 20, col: C.blue, fill: C.sky });
+    });
+    return g(s, "", p);
+  }
+
+  T.video({
+    id: "cong", grade: "중1", title: "작도와 합동",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘작도와 합동’!"],
+        say: ["안녕! 나는 연필 또박이야.", "오늘은 작도와 합동을 알아볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "작도와 합동"); } },
+
+      { name: "작도", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .5, "swish"], [c[2] + 2, "swish"], [c[2] + 3.2, "ding"]]; },
+        sub: ["작도: 눈금 없는 자와 컴퍼스만 써서 그리기", "컴퍼스로 길이를 재어 그대로 옮겨요"],
+        say: ["작도는 눈금 없는 자와 컴퍼스만 써서 도형을 그리는 거야.", "눈금 없는 자는 두 점을 잇거나 선을 늘일 때, 컴퍼스는 원을 그리거나 길이를 옮길 때 써.", "선분 에이비와 길이가 같은 선분을 그려 볼까? 컴퍼스로 에이비의 길이를 재서, 점 피에서 그대로 옮기면 돼!"],
+        draw: function (t, S) {
+          var c = S.c, s = "";
+          s += card(40, 130, 220, "눈금 없는 자", prog(t, c[0] + .3, c[0] + .8), C.navy2) + card(280, 130, 220, "컴퍼스", prog(t, c[0] + .5, c[0] + 1), C.navy2);
+          s += g(txt(150, 220, "선 긋기·늘이기", { size: 22, w: 700, anchor: "middle", fill: C.muted }) + txt(390, 220, "원·길이 옮기기", { size: 22, w: 700, anchor: "middle", fill: C.muted }), "", prog(t, c[1] + .3, c[1] + .8));
+          var A = [110, 330], B = [290, 330], P = [110, 520], Q = [290, 520], ln = prog(t, c[2] + .3, c[2] + .8);
+          s += seg(A, B, ln, { w: 5 }) + lab(A, "A", 0, 32, ln, { dot: true }) + lab(B, "B", 0, 32, ln, { dot: true });
+          /* 컴퍼스로 AB 재기 */
+          var m1 = prog(t, c[2] + .9, c[2] + 1.7);
+          s += arcD(A, 180, 20, -20, m1, C.gold, 3);
+          s += seg([100, 520], [470, 520], prog(t, c[2] + 1.5, c[2] + 2), { w: 4, col: C.muted }) + lab(P, "P", 0, 32, prog(t, c[2] + 1.6, c[2] + 2), { dot: true });
+          var m2 = prog(t, c[2] + 2, c[2] + 2.9);
+          s += arcD(P, 180, 25, -25, m2, C.gold, 3);
+          s += lab(Q, "Q", 0, 32, prog(t, c[2] + 2.9, c[2] + 3.2), { dot: true, col: C.red });
+          s += seg(P, Q, prog(t, c[2] + 3, c[2] + 3.5), { w: 6, col: C.red });
+          s += g(txt(200, 610, "AB = PQ", { size: 32, w: 900, anchor: "middle", fill: C.red }), "", prog(t, c[2] + 3.3, c[2] + 3.8));
+          return s + T.mascot(470, 712, .42, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "세 변의 조건", sfx: function (S) { var c = S.c; return [[c[0] + .4, "pop"], [c[1] + .4, "swish"], [c[1] + 2.2, "wrong"], [c[2] + .4, "swish"], [c[2] + 2.2, "correct"]]; },
+        sub: ["(가장 긴 변) < (나머지 두 변의 합)", "3 + 4 = 7 < 8 (×)   4 + 5 = 9 > 8 (○)"],
+        say: ["세 변의 길이로 삼각형을 만들려면, 가장 긴 변이 나머지 두 변의 길이의 합보다 짧아야 해.", "삼, 사, 팔은 삼 더하기 사가 칠이라서 팔보다 작아. 두 변이 만나지 못하니까 삼각형이 안 돼.", "사, 오, 팔은 사 더하기 오가 구라서 팔보다 커. 두 변이 만나서 삼각형이 돼!"],
+        draw: function (t, S) {
+          var c = S.c, u = 26, s = "";
+          s += g(T.rect(40, 120, 460, 64, { r: 20, fill: C.navy2 }) + txt(270, 162, "가장 긴 변 < 나머지 두 변의 합", { size: 26, w: 900, anchor: "middle", fill: C.gold2 }), "", prog(t, c[0] + .4, c[0] + .9));
+          function row(y, a, b, k, at, ok) {
+            var L = [166, y], R = [166 + 8 * u, y], r = "", p = prog(t, at, at + .5);
+            if (p <= 0) return "";
+            r += seg(L, R, 1, { w: 5 }) + txt(270, y + 38, "8", { size: 24, w: 900, anchor: "middle", fill: C.navy2 });
+            var q = ease(prog(t, at + .5, at + 1.6));
+            r += arcD(L, a * u, 0, 90, q, C.blue, 3) + arcD(R, b * u, 180, 90, q, C.green, 3);
+            var tl = T.onC(L, a * u, 90 * q), tr = T.onC(R, b * u, 180 - 90 * q);
+            if (ok) { var X = (a * a - b * b + 64) / 16, Y = Math.sqrt(Math.max(0, a * a - X * X)), top = [L[0] + X * u, y - Y * u], th = Math.atan2(Y, X) * 180 / Math.PI, th2 = Math.atan2(Y, 8 - X) * 180 / Math.PI;
+              tl = T.onC(L, a * u, th * q); tr = T.onC(R, b * u, 180 - th2 * q);
+              if (q >= 1) r += poly([L, top, R], 1, { w: 4, fill: "#e6f3ec", col: C.green }); }
+            r += seg(L, tl, 1, { col: C.blue, w: 5 }) + seg(R, tr, 1, { col: C.green, w: 5 });
+            if (ok && q >= 1) r += T.side(L, tl, String(a), 1, { col: C.blue, away: [270, y + 40], off: 24 }) + T.side(R, tr, String(b), 1, { col: C.green, away: [270, y + 40], off: 24 });
+            else r += txt(tl[0] - 22, tl[1] + 10, String(a), { size: 24, w: 900, anchor: "middle", fill: C.blue }) + txt(tr[0] + 22, tr[1] + 10, String(b), { size: 24, w: 900, anchor: "middle", fill: C.green });
+            var res = prog(t, at + 1.8, at + 2.3);
+            if (res > 0) r += g(T.rect(40, y - 120, 96, 48, { r: 16, fill: ok ? C.green : C.red }) + txt(88, y - 88, k, { size: 22, w: 900, anchor: "middle", fill: "#fff" }), "", res);
+            return g(r, "", p);
+          }
+          s += row(380, 3, 4, "7 < 8", c[1] + .4, false) + row(620, 4, 5, "9 > 8", c[2] + .4, true);
+          return s + T.mascot(470, 712, .42, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "하나로 정해지는 조건", sfx: function (S) { var c = S.c; return [[c[0] + .4, "pop"], [c[1] + .2, "pop"], [c[2] + .2, "pop"], [c[3] + .2, "pop"]]; },
+        sub: ["삼각형이 하나로 정해지는 조건", "세 변 / 두 변과 끼인각 / 한 변과 양 끝 각"],
+        say: ["삼각형을 딱 하나로 그릴 수 있으려면, 다음 세 가지 중 하나가 주어져야 해.", "첫째, 세 변의 길이.", "둘째, 두 변의 길이와 그 끼인각의 크기.", "셋째, 한 변의 길이와 그 양 끝 각의 크기야."],
+        draw: function (t, S) {
+          var c = S.c, s = g(T.rect(40, 120, 460, 64, { r: 20, fill: C.navy2 }) + txt(270, 162, "삼각형이 하나로 정해지는 조건", { size: 26, w: 900, anchor: "middle", fill: C.gold2 }), "", prog(t, c[0] + .4, c[0] + .9));
+          var rows = [["세 변의 길이", "sss"], ["두 변 + 끼인각", "sas"], ["한 변 + 양 끝 각", "asa"]];
+          rows.forEach(function (r, i) {
+            var y = 220 + i * 150, p = prog(t, c[i + 1] + .2, c[i + 1] + .7);
+            if (p <= 0) return;
+            var A = [330, y + 14], B = [270, y + 110], Cc = [420, y + 110], q = "";
+            q += T.rect(40, y, 460, 130, { r: 20, stroke: C.gold, sw: 2.5 }) + txt(64, y + 74, (i + 1) + ". " + r[0], { size: 25, w: 900, fill: C.navy2 });
+            q += poly([A, B, Cc], 1, { w: 3.5, fill: C.sky });
+            if (r[1] === "sss") q += ticks(A, B, 1, 1) + ticks(B, Cc, 2, 1) + ticks(Cc, A, 3, 1);
+            if (r[1] === "sas") q += ticks(A, B, 1, 1) + ticks(B, Cc, 2, 1) + ang(B, A, Cc, 1, { r: 24, col: C.red, fill: C.pink });
+            if (r[1] === "asa") q += ticks(B, Cc, 2, 1) + ang(B, A, Cc, 1, { r: 24, col: C.red, fill: C.pink }) + ang(Cc, A, B, 1, { r: 24, col: C.blue, fill: C.sky });
+            s += g(q, "translate(" + (1 - ease(p)) * 30 + " 0)", p);
+          });
+          return s + T.mascot(470, 760, .34, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "합동", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[0] + 1.6, "whoosh"], [c[0] + 2.8, "ding"], [c[1] + .3, "pop"], [c[2] + .3, "pop"]]; },
+        sub: ["완전히 포개어지는 두 도형: 합동 (△ABC ≡ △DEF)", "대응변의 길이, 대응각의 크기가 같아요"],
+        say: ["모양과 크기가 같아서 완전히 포개어지는 두 도형을 서로 합동이라고 해.", "삼각형 에이비씨와 삼각형 디이에프가 합동일 때, 이렇게 기호로 써. 꼭짓점은 대응하는 순서대로 써야 해.", "합동인 두 도형은 대응변의 길이가 같고, 대응각의 크기도 같아!"],
+        draw: function (t, S) {
+          var c = S.c, s = "", A = [140, 220], B = [60, 400], Cc = [230, 400];
+          var D = [390, 220], E = [310, 400], F = [480, 400];
+          s += poly([A, B, Cc], ease(prog(t, c[0] + .3, c[0] + 1.2)), { w: 4, fill: C.sky, col: C.blue });
+          s += lab(A, "A", 0, -26, prog(t, c[0] + .8, c[0] + 1.2)) + lab(B, "B", -20, 20, prog(t, c[0] + .8, c[0] + 1.2)) + lab(Cc, "C", 20, 20, prog(t, c[0] + .8, c[0] + 1.2));
+          /* 오른쪽으로 옮겨 포개기 */
+          var mv = ease(prog(t, c[0] + 1.6, c[0] + 2.6)), dx = 250 * mv;
+          if (mv > 0) s += poly([[A[0] + dx, A[1]], [B[0] + dx, B[1]], [Cc[0] + dx, Cc[1]]], 1, { w: 3, col: C.blue, fill: C.sky, fop: .5 });
+          s += poly([D, E, F], ease(prog(t, c[0] + 1, c[0] + 1.6)), { w: 4, col: C.green });
+          s += lab(D, "D", 0, -26, prog(t, c[0] + 1.2, c[0] + 1.6)) + lab(E, "E", -20, 20, prog(t, c[0] + 1.2, c[0] + 1.6)) + lab(F, "F", 20, 20, prog(t, c[0] + 1.2, c[0] + 1.6));
+          s += g(T.rect(110, 460, 320, 72, { r: 22, fill: C.navy2 }) + txt(270, 508, "△ABC ≡ △DEF", { size: 36, w: 900, anchor: "middle", fill: C.gold2 }), "", prog(t, c[1] + .3, c[1] + .8));
+          var k = prog(t, c[2] + .3, c[2] + .8);
+          s += ticks(A, B, 1, k) + ticks(D, E, 1, k) + ticks(B, Cc, 2, k) + ticks(E, F, 2, k);
+          s += ang(B, A, Cc, k, { r: 26, col: C.red, fill: C.pink }) + ang(E, D, F, k, { r: 26, col: C.red, fill: C.pink });
+          s += g(txt(270, 590, "AB = DE,  BC = EF,  ∠B = ∠E", { size: 26, w: 900, anchor: "middle", fill: C.red }), "", prog(t, c[2] + 1.2, c[2] + 1.7));
+          return s + T.mascot(470, 712, .42, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "합동 조건", sfx: function (S) { var c = S.c; return [[c[0] + .4, "pop"], [c[1] + .2, "pop"], [c[2] + .2, "pop"], [c[3] + .2, "pop"]]; },
+        sub: ["SSS: 세 변 / SAS: 두 변과 끼인각", "ASA: 한 변과 양 끝 각"],
+        say: ["두 삼각형이 합동인지 알아보는 조건도 세 가지야.", "세 변의 길이가 각각 같으면, 에스에스에스 합동.", "두 변의 길이와 그 끼인각의 크기가 각각 같으면, 에스에이에스 합동.", "한 변의 길이와 그 양 끝 각의 크기가 각각 같으면, 에이에스에이 합동이야!"],
+        draw: function (t, S) {
+          var c = S.c, s = g(T.rect(40, 120, 460, 64, { r: 20, fill: C.navy2 }) + txt(270, 162, "삼각형의 합동 조건", { size: 28, w: 900, anchor: "middle", fill: C.gold2 }), "", prog(t, c[0] + .4, c[0] + .9));
+          [["SSS", "세 변", "sss"], ["SAS", "두 변과 끼인각", "sas"], ["ASA", "한 변과 양 끝 각", "asa"]].forEach(function (r, i) {
+            var y = 214 + i * 160, p = prog(t, c[i + 1] + .2, c[i + 1] + .7);
+            if (p <= 0) return;
+            s += g(T.rect(40, y, 460, 140, { r: 20, stroke: C.gold, sw: 2.5 }) + txt(70, y + 52, r[0], { size: 32, w: 900, fill: C.red }) + txt(70, y + 92, r[1], { size: 20, w: 800, fill: C.navy2 }) + pair(232, y + 30, r[2], 1), "translate(" + (1 - ease(p)) * 30 + " 0)", p);
+          });
+          return s + T.mascot(470, 770, .32, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["두 변과 한 각이 같으면 합동 (×)", "그 각이 두 변의 끼인각이어야 SAS 합동 (○)"],
+        say: ["합동 조건에서 많이 하는 실수!", "두 변의 길이와 아무 각이나 하나가 같으면 합동이라고 하면 틀려.", "그 각이 반드시 두 변 사이에 끼인 각이어야 에스에이에스 합동이야!"],
+        draw: function (t, S) { return T.oops(t, S, ["두 변 + 아무 한 각", "→ 합동"], ["두 변 + 그 끼인각", "→ SAS 합동"], { size: 32, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["가장 긴 변 < 나머지 두 변의 합", "합동 조건: SSS, SAS, ASA"],
+        say: ["핵심을 정리해 볼게.", "작도는 눈금 없는 자와 컴퍼스로! 세 변으로 삼각형을 만들려면, 가장 긴 변이 나머지 두 변의 합보다 짧아야 해.", "합동이면 대응변의 길이와 대응각의 크기가 같아.", "삼각형의 합동 조건은 에스에스에스, 에스에이에스, 에이에스에이! 각은 끼인각, 양 끝 각인지 꼭 확인해."],
+        draw: function (t, S) { return T.summary(t, S, "작도와 합동 정리", [["가장 긴 변 <", "나머지 두 변의 합"], ["합동: 대응변의 길이,", "대응각의 크기가 같다"], ["합동 조건: SSS, SAS, ASA", "(끼인각, 양 끝 각!)"]]); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "세 변이 3 cm, 5 cm, 9 cm인 삼각형을 만들 수 있을까? 정답은 없다!",
+        sub: function (t, S) { return t < S.c[1] ? ["세 변의 길이가 3 cm, 5 cm, 9 cm인", "삼각형을 만들 수 있을까?"] : ["정답은 만들 수 없다!", "3 + 5 = 8 < 9"]; },
+        say: ["문제! 세 변의 길이가 삼, 오, 구 센티미터인 삼각형을 만들 수 있을까?", { text: "정답은 만들 수 없다! 삼 더하기 오는 팔이라서 구보다 작아.", gap: 3.4 }, "숙제에서 확인해 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "3 cm, 5 cm, 9 cm로 삼각형?", "없다", { qsize: 30, asize: 60 }); } }
+    ]
+  });
+
+})();
+</script>
+</body>
+</html>

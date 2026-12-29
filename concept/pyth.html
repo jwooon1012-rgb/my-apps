@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 개념 영상 · 피타고라스 정리</title>
+<meta name="description" content="공부방 마스코트 또박이가 피타고라스 정리와 그 설명, 변의 길이 구하기, 직각삼각형이 되는 조건, 직사각형의 대각선을 짧은 영상으로 설명해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+<body>
+<script src="player.js"></script>
+<script src="voice/pyth.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  var seg = T.seg, ang = T.ang, lab = T.lab, poly = T.poly, lerp = T.lerp;
+  function box(x, y, w, h, s, p, o) { o = o || {}; return p > 0 ? g(T.rect(x, y, w, h, { r: 20, fill: o.fill || C.navy2 }) + txt(x + w / 2, y + h / 2 + (o.size || 26) * .36, m(s), { size: o.size || 26, w: 900, anchor: "middle", fill: o.col || C.gold2 }), "translate(0 " + (1 - ease(p)) * 12 + ")", p) : ""; }
+  /* 변 P→Q 바깥쪽(점 in 의 반대쪽)에 정사각형 */
+  function sq(P, Q, inn) {
+    var u = [Q[0] - P[0], Q[1] - P[1]], n = [-u[1], u[0]];
+    var M = [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2];
+    if ((inn[0] - M[0]) * n[0] + (inn[1] - M[1]) * n[1] > 0) n = [-n[0], -n[1]];
+    return [P, Q, [Q[0] + n[0], Q[1] + n[1]], [P[0] + n[0], P[1] + n[1]]];
+  }
+  function ctr(P) { return [(P[0][0] + P[2][0]) / 2, (P[0][1] + P[2][1]) / 2]; }
+
+  T.video({
+    id: "pyth", grade: "중2", title: "피타고라스 정리",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘피타고라스 정리’!"],
+        say: ["안녕! 나는 연필 또박이야.", "오늘은 직각삼각형의 세 변 사이의 관계, 피타고라스 정리를 알아볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "피타고라스 정리"); } },
+
+      { name: "피타고라스 정리", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[1] + .3, "pop"], [c[1] + 1.1, "pop"], [c[1] + 1.9, "pop"], [c[2] + .4, "ding"]]; },
+        sub: ["직각삼각형에서 a² + b² = c² (c는 빗변)", "3² + 4² = 9 + 16 = 25 = 5²"],
+        say: ["직각삼각형에서 직각을 끼고 있는 두 변을 에이, 비, 빗변을 씨라고 하자.", "각 변 위에 정사각형을 그리면, 넓이가 각각 구와 십육과 이십오가 돼.", "작은 두 정사각형의 넓이를 더하면 큰 정사각형의 넓이와 같아. 에이 제곱 더하기 비 제곱은 씨 제곱! 이게 피타고라스 정리야."],
+        draw: function (t, S) {
+          var c = S.c, u = 40, Cc = [180, 450], A = [180, 450 - 3 * u], B = [180 + 4 * u, 450], s = "", G = [(A[0] + B[0] + Cc[0]) / 3, (A[1] + B[1] + Cc[1]) / 3];
+          var Sa = sq(Cc, A, B), Sb = sq(Cc, B, A), Sc = sq(A, B, Cc);
+          s += poly(Sa, prog(t, c[1] + .3, c[1] + .8), { w: 3, fill: C.sky, col: C.blue }) + poly(Sb, prog(t, c[1] + 1.1, c[1] + 1.6), { w: 3, fill: "#e6f3ec", col: C.green }) + poly(Sc, prog(t, c[1] + 1.9, c[1] + 2.4), { w: 3, fill: C.pink, col: C.red });
+          function lbl(Q, k, v, col, at) { var o = ctr(Q); return g(txt(o[0], o[1] - 8, k, { size: 22, w: 900, anchor: "middle", fill: col }) + txt(o[0], o[1] + 26, v, { size: 30, w: 900, anchor: "middle", fill: col }), "", prog(t, at, at + .4)); }
+          s += lbl(Sa, "a²", "9", C.blue, c[1] + .6) + lbl(Sb, "b²", "16", C.green, c[1] + 1.4) + lbl(Sc, "c²", "25", C.red, c[1] + 2.2);
+          s += poly([A, Cc, B], ease(prog(t, c[0] + .3, c[0] + 1)), { w: 4.5, fill: "#fff" }) + T.right(Cc, A, B, prog(t, c[0] + .8, c[0] + 1.2), { s: 16 });
+          var lb = prog(t, c[0] + 1.2, c[0] + 1.6);
+          s += g(txt(Cc[0] + 12, (A[1] + Cc[1]) / 2 + 8, "a", { size: 24, w: 900, fill: C.blue, italic: true }) + txt((Cc[0] + B[0]) / 2, Cc[1] - 10, "b", { size: 24, w: 900, fill: C.green, italic: true, anchor: "middle" }) + txt((A[0] + B[0]) / 2 - 4, (A[1] + B[1]) / 2 + 22, "c", { size: 24, w: 900, fill: C.red, italic: true }), "", lb);
+          s += box(40, 640, 380, 64, "a² + b² = c²", prog(t, c[2] + .4, c[2] + .9), { size: 36 });
+          return s + T.mascot(480, 740, .36, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "왜 그럴까", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[1] + .3, "whoosh"], [c[2] + .4, "ding"]]; },
+        sub: ["한 변이 a + b인 정사각형 두 개에서", "직각삼각형 4개를 빼면 c² = a² + b²"],
+        say: ["한 변이 에이 더하기 비인 정사각형 두 개를 준비해. 왼쪽에는 직각삼각형 네 개를 돌려 놓으면, 가운데에 넓이가 씨 제곱인 정사각형이 생겨.", "오른쪽에는 같은 삼각형 네 개를 모아 놓으면, 넓이가 에이 제곱, 비 제곱인 정사각형 두 개가 남아.", "두 큰 정사각형에서 똑같은 삼각형 네 개를 뺐으니까, 남은 넓이가 같아. 그래서 씨 제곱은 에이 제곱 더하기 비 제곱이야!"],
+        draw: function (t, S) {
+          var c = S.c, a = 70, b = 130, L = a + b, s = "";
+          function big(x, y, p) { return p > 0 ? g('<rect x="' + x + '" y="' + y + '" width="' + L + '" height="' + L + '" fill="#fff" stroke="' + C.navy2 + '" stroke-width="4"/>', "", p) : ""; }
+          var x1 = 40, y1 = 200, x2 = 300, y2 = 200, tri = "#f8ead0";
+          s += big(x1, y1, prog(t, c[0] + .3, c[0] + .7)) + big(x2, y2, prog(t, c[1] + .1, c[1] + .5));
+          /* 왼쪽: 네 삼각형을 돌려서 */
+          var P = [[x1 + a, y1], [x1 + L, y1 + a], [x1 + b, y1 + L], [x1, y1 + b]];
+          var corners = [[x1 + L, y1], [x1 + L, y1 + L], [x1, y1 + L], [x1, y1]];
+          var pl = prog(t, c[0] + .8, c[0] + 1.6);
+          for (var i = 0; i < 4; i++) s += poly([P[i], corners[i], P[(i + 1) % 4]], pl, { w: 2.5, fill: tri, col: C.orange });
+          s += g('<path d="M' + P.map(function (q) { return q.join(" "); }).join(" L") + 'Z" fill="' + C.pink + '" stroke="' + C.red + '" stroke-width="3"/>' + txt(x1 + L / 2, y1 + L / 2 + 12, "c²", { size: 34, w: 900, anchor: "middle", fill: C.red }), "", prog(t, c[0] + 2.2, c[0] + 2.8));
+          /* 오른쪽: a², b² 정사각형과 직사각형 두 개(삼각형 네 개) */
+          var pr = prog(t, c[1] + .3, c[1] + 1.1);
+          if (pr > 0) {
+            var r = '<rect x="' + x2 + '" y="' + y2 + '" width="' + a + '" height="' + a + '" fill="' + C.sky + '" stroke="' + C.blue + '" stroke-width="3"/>' + txt(x2 + a / 2, y2 + a / 2 + 10, "a²", { size: 26, w: 900, anchor: "middle", fill: C.blue }) +
+              '<rect x="' + (x2 + a) + '" y="' + (y2 + a) + '" width="' + b + '" height="' + b + '" fill="#e6f3ec" stroke="' + C.green + '" stroke-width="3"/>' + txt(x2 + a + b / 2, y2 + a + b / 2 + 12, "b²", { size: 32, w: 900, anchor: "middle", fill: C.green });
+            r += poly([[x2 + a, y2], [x2 + L, y2], [x2 + L, y2 + a]], 1, { w: 2.5, fill: tri, col: C.orange }) + poly([[x2 + a, y2], [x2 + a, y2 + a], [x2 + L, y2 + a]], 1, { w: 2.5, fill: tri, col: C.orange });
+            r += poly([[x2, y2 + a], [x2 + a, y2 + a], [x2 + a, y2 + L]], 1, { w: 2.5, fill: tri, col: C.orange }) + poly([[x2, y2 + a], [x2, y2 + L], [x2 + a, y2 + L]], 1, { w: 2.5, fill: tri, col: C.orange });
+            s += g(r, "", pr);
+          }
+          s += g(txt(x1 + L / 2, y1 - 20, "a + b", { size: 22, w: 900, anchor: "middle", fill: C.muted }) + txt(x2 + L / 2, y2 - 20, "a + b", { size: 22, w: 900, anchor: "middle", fill: C.muted }), "", prog(t, c[0] + .5, c[0] + .9));
+          s += box(70, 470, 400, 66, "c² = a² + b²", prog(t, c[2] + .4, c[2] + .9), { size: 36 });
+          return s + T.mascot(475, 720, .4, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "변의 길이 구하기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[0] + 2.4, "ding"], [c[1] + .3, "swish"], [c[1] + 2.6, "ding"]]; },
+        sub: ["빗변: x² = 6² + 8² = 100 → x = 10", "다른 한 변: x² = 13² − 5² = 144 → x = 12"],
+        say: ["직각을 낀 두 변이 육과 팔이면, 빗변 엑스는 엑스 제곱이 삼십육 더하기 육십사, 백이니까 엑스는 십!", "빗변이 십삼이고 한 변이 오이면, 다른 한 변은 빼서 구해. 백육십구 빼기 이십오, 백사십사니까 십이!"],
+        draw: function (t, S) {
+          var c = S.c, s = "", u = 16;
+          function rt(x, y, a, b, la, lb, lc, at, unk) {
+            var p = prog(t, at, at + .6); if (p <= 0) return "";
+            var Cc = [x, y], A = [x, y - a * u], B = [x + b * u, y];
+            return g(poly([A, Cc, B], 1, { w: 4, fill: C.sky }) + T.right(Cc, A, B, 1, { s: 14 }) + T.side(Cc, A, la, 1, { away: B, col: unk === "a" ? C.red : C.navy2 }) + T.side(Cc, B, lb, 1, { away: A, col: unk === "b" ? C.red : C.navy2 }) + T.side(A, B, lc, 1, { away: Cc, col: unk === "c" ? C.red : C.navy2 }), "", p);
+          }
+          s += rt(80, 300, 6, 8, "6", "8", "x", c[0] + .3, "c");
+          s += T.steps(t, [{ s: m("x^{2} = 6^{2} + 8^{2}"), at: c[0] + 1, y: 210, x: 380, size: 26 }, { s: m("= 100"), at: c[0] + 1.6, y: 250, x: 380, size: 26 }, { s: "x = 10", at: c[0] + 2.4, y: 296, x: 380, size: 30, fill: C.red }]);
+          s += rt(80, 590, 5, 12, "5", "x", "13", c[1] + .3, "b");
+          s += T.steps(t, [{ s: m("x^{2} = 13^{2} − 5^{2}"), at: c[1] + 1, y: 470, x: 390, size: 26 }, { s: m("= 144"), at: c[1] + 1.8, y: 510, x: 390, size: 26 }, { s: "x = 12", at: c[1] + 2.6, y: 556, x: 390, size: 30, fill: C.red }]);
+          return s + T.mascot(480, 740, .36, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "직각삼각형이 되는 조건", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[1] + 2, "correct"], [c[2] + .3, "swish"], [c[2] + 2, "wrong"]]; },
+        sub: ["가장 긴 변 c에 대해 c² = a² + b² 이면 직각삼각형", "5, 12, 13 (○)   4, 5, 6 (×)"],
+        say: ["거꾸로, 세 변 중 가장 긴 변의 제곱이 나머지 두 변의 제곱의 합과 같으면, 그 삼각형은 직각삼각형이야.", "오, 십이, 십삼은 이십오 더하기 백사십사가 백육십구로, 십삼의 제곱과 같아. 직각삼각형이야!", "사, 오, 육은 십육 더하기 이십오가 사십일인데, 육의 제곱은 삼십육이야. 같지 않으니까 직각삼각형이 아니야."],
+        draw: function (t, S) {
+          var c = S.c, s = box(40, 120, 460, 64, "(가장 긴 변)² = (나머지)² + (나머지)²", prog(t, c[0] + .3, c[0] + .8), { size: 23 });
+          function row(y, sides, l1, l2, ok, at) {
+            var p = prog(t, at, at + .5); if (p <= 0) return "";
+            var q = T.rect(40, y, 460, 150, { r: 20, stroke: ok ? C.green : C.red, sw: 3, fill: ok ? "#e6f3ec" : "#fbecea" }) + txt(70, y + 48, sides, { size: 28, w: 900, fill: C.navy2 });
+            q += g(txt(70, y + 92, m(l1), { size: 24, w: 800, fill: C.navy2 }) + txt(70, y + 130, m(l2), { size: 24, w: 900, fill: ok ? C.green : C.red }), "", prog(t, at + .8, at + 1.3));
+            var mk = prog(t, at + 1.7, at + 2.1);
+            q += mk > 0 ? T.pop('<circle cx="450" cy="' + (y + 75) + '" r="32" fill="' + (ok ? C.green : C.red) + '"/>' + (ok ? '<circle cx="450" cy="' + (y + 75) + '" r="16" fill="none" stroke="#fff" stroke-width="6"/>' : '<path d="M437 ' + (y + 62) + ' l26 26 M463 ' + (y + 62) + ' l-26 26" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'), 450, y + 75, back(mk)) : "";
+            return g(q, "", p);
+          }
+          s += row(220, "5, 12, 13", "5^{2} + 12^{2} = 169", "13^{2} = 169  같다!", true, c[1] + .3);
+          s += row(400, "4, 5, 6", "4^{2} + 5^{2} = 41", "6^{2} = 36  다르다!", false, c[2] + .3);
+          return s + T.mascot(480, 740, .36, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "직사각형의 대각선", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[0] + 1.6, "swish"], [c[1] + .4, "ding"]]; },
+        sub: ["직사각형: (대각선)² = (가로)² + (세로)²", "가로 6, 세로 8이면 대각선은 10"],
+        say: ["직사각형의 대각선을 그으면, 직각삼각형이 두 개 생겨. 대각선이 바로 빗변이야.", "가로가 육이고 세로가 팔인 직사각형의 대각선은, 삼십육 더하기 육십사가 백이니까 대각선은 십!"],
+        draw: function (t, S) {
+          var c = S.c, A = [90, 180], B = [90, 500], Cc = [330, 500], D = [330, 180], s = "";
+          s += poly([A, B, Cc, D], ease(prog(t, c[0] + .3, c[0] + 1.1)), { w: 4.5, fill: C.sky });
+          s += T.right(B, A, Cc, prog(t, c[0] + .9, c[0] + 1.3), { s: 18 });
+          s += seg(A, Cc, ease(prog(t, c[0] + 1.6, c[0] + 2.4)), { col: C.red, w: 5 });
+          s += g(poly([A, B, Cc], 1, { w: 0.01, fill: C.gold2, fop: .7 }), "", prog(t, c[0] + 2.6, c[0] + 3.1) * .8);
+          var lb = prog(t, c[1] + .3, c[1] + .7);
+          s += T.side(B, Cc, "6", lb, { away: A }) + T.side(A, B, "8", lb, { away: Cc }) + T.side(A, Cc, t > c[1] + 3.6 ? "10" : "x", lb, { away: B, col: C.red, size: 28 });
+          s += T.steps(t, [{ s: m("x^{2} = 6^{2} + 8^{2}"), at: c[1] + 1.2, y: 580, x: 210, size: 28 }, { s: "x = 10", at: c[1] + 3.6, y: 630, x: 210, size: 32, fill: C.red }]);
+          return s + T.mascot(470, 712, .42, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["빗변이 5일 때 x² = 3² + 5² (×)", "빗변은 가장 긴 변: x² = 5² − 3², x = 4 (○)"],
+        say: ["피타고라스 정리에서 많이 하는 실수!", "빗변이 오이고 다른 한 변이 삼일 때, 엑스 제곱을 삼 제곱 더하기 오 제곱으로 하면 틀려.", "직각의 맞은편, 가장 긴 변이 빗변이야. 빗변의 제곱에서 빼야 해. 엑스는 사!"],
+        draw: function (t, S) { return T.oops(t, S, ["빗변이 5일 때", "x² = 3² + 5²"], ["x² = 5² − 3² = 16", "x = 4"], { size: 32, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["직각삼각형: a² + b² = c² (c는 빗변)", "c² = a² + b² 이면 직각삼각형"],
+        say: ["핵심을 정리해 볼게.", "직각삼각형에서 두 변의 제곱의 합은 빗변의 제곱과 같아.", "빗변을 모를 때는 더하고, 다른 한 변을 모를 때는 빗변의 제곱에서 빼.", "가장 긴 변의 제곱이 나머지 두 변의 제곱의 합과 같으면 직각삼각형이야!"],
+        draw: function (t, S) { return T.summary(t, S, "피타고라스 정리", [["a² + b² = c²", "(c는 빗변, 가장 긴 변)"], ["빗변 → 더하기", "다른 변 → 빗변² 에서 빼기"], ["c² = a² + b² 이면", "직각삼각형"]]); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "직각을 낀 두 변이 5, 12인 직각삼각형의 빗변은? 정답은 13!",
+        sub: function (t, S) { return t < S.c[1] ? ["직각을 낀 두 변의 길이가 5, 12인", "직각삼각형의 빗변의 길이는?"] : ["정답은 13!", "5² + 12² = 169 = 13²"]; },
+        say: ["문제! 직각을 낀 두 변의 길이가 오와 십이인 직각삼각형의 빗변의 길이는 얼마일까?", { text: "정답은 십삼! 이십오 더하기 백사십사는 백육십구, 십삼의 제곱이야.", gap: 3.4 }, "숙제에서 확인해 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "두 변 5, 12, 빗변은?", "13", { qsize: 32 }); } }
+    ]
+  });
+
+})();
+</script>
+</body>
+</html>

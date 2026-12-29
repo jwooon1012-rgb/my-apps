@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>또박이 개념 영상</title>
-<meta name="description" content="공부방 마스코트 또박이가 중학 수학 개념을 2분 안팎의 영상으로 설명해요. 소인수분해부터 이차함수까지 개념 18편과 유형 풀이 7편.">
+<meta name="description" content="공부방 마스코트 또박이가 중학 수학 개념을 2분 안팎의 영상으로 설명해요. 소인수분해부터 원의 성질까지 개념 28편과 유형 풀이 7편.">
 <meta name="theme-color" content="#f4f2ec">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
@@ -27,7 +27,7 @@
   <a class="back" href="../">‹ 앱 목록</a>
   <p class="eyebrow">또박이 개념 영상</p>
   <h1>또박이 수학 영상</h1>
-  <p class="lead">연필 또박이가 목소리로 설명해 주는 중학 수학 영상이에요. 개념 영상 18편, 유형 풀이 7편. 보충 문제지의 QR코드를 휴대폰으로 찍으면 바로 열려요.</p>
+  <p class="lead">연필 또박이가 목소리로 설명해 주는 중학 수학 영상이에요. 개념 영상 28편, 유형 풀이 7편. 보충 문제지의 QR코드를 휴대폰으로 찍으면 바로 열려요.</p>
   <div id="list"></div>
 </div>
 <script src="player.js"></script>
@@ -43,17 +43,27 @@
     lineq: { dur: 96.6, note: "저울로 이해하는 방정식과 이항" },
     coord: { dur: 145.3, note: "가로 먼저 세로, 사분면 부호, 그래프 읽기" },
     prop: { dur: 129.6, note: "2배 → 2배는 정비례, ½배는 반비례" },
+    basic: { dur: 179.3, note: "직선·반직선·선분, 맞꼭지각, 평행선의 동위각·엇각" },
+    cong: { dur: 164.8, note: "삼각형이 되는 조건, 합동 조건 SSS·SAS·ASA" },
+    plane: { dur: 164.7, note: "대각선 개수, 내각·외각의 합, 부채꼴" },
+    solid: { dur: 178.2, note: "다면체·회전체, 겉넓이와 부피(뿔은 ⅓)" },
     decimal: { dur: 145.7, note: "순환마디와 점, 순환소수를 분수로" },
     expo: { dur: 132.8, note: "곱하면 더하고, 나누면 빼요" },
     calc: { dur: 157.7, note: "수끼리 문자끼리, 나눗셈은 역수 곱하기" },
     ineq: { dur: 96.6, note: "수직선 표시, 음수로 나누면 방향이 바뀌어요" },
     system: { dur: 94.4, note: "두 식을 더해서 하나 없애기, 대입" },
     slope: { dur: 95.7, note: "오른쪽으로 1칸 갈 때 위로 몇 칸?" },
+    tri: { dur: 150.2, note: "이등변삼각형, 직각삼각형의 합동, 외심과 내심" },
+    para: { dur: 169.6, note: "평행사변형이 되는 조건, 여러 가지 사각형" },
+    sim: { dur: 199.8, note: "닮음비와 넓이·부피의 비, 무게중심 2 : 1" },
+    pyth: { dur: 188.7, note: "a² + b² = c², 직각삼각형이 되는 조건" },
     sqrt: { dur: 115.2, note: "9의 제곱근은 ±3, √9 는 3" },
     mult: { dur: 131.3, note: "넓이 그림으로 보는 곱셈 공식" },
     factor: { dur: 123.8, note: "곱해서 ○, 더해서 △인 두 수 찾기" },
     quad: { dur: 121.7, note: "곱이 0이면 둘 중 하나는 0" },
     parab: { dur: 140.7, note: "포물선, 꼭짓점과 평행이동" },
+    trig: { dur: 190.5, note: "sin·cos·tan의 뜻, 특수각, 높이와 넓이" },
+    circ: { dur: 164.9, note: "현과 접선, 원주각 = 중심각의 절반" },
     "integer-sol": { dur: 103.4, note: "잘못한 식으로 어떤 수부터 찾기" },
     "lineq-sol": { dur: 124.3, note: "시간 = 거리 ÷ 속력, 단위 맞추기" },
     "ineq-sol": { dur: 132.4, note: "‘이하’는 ≤, 가장 큰 자연수 고르기" },
