@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 개념 영상 · 산점도와 상관관계</title>
+<meta name="description" content="공부방 마스코트 또박이가 산점도 그리기와 읽기, 양의 상관관계와 음의 상관관계, 상관관계가 없는 경우를 짧은 영상으로 설명해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+<body>
+<script src="player.js"></script>
+<script src="voice/corr.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  function box(x, y, w, h, s, p, o) { o = o || {}; return p > 0 ? g(T.rect(x, y, w, h, { r: 20, fill: o.fill || C.navy2 }) + txt(x + w / 2, y + h / 2 + (o.size || 26) * .36, m(s), { size: o.size || 26, w: 900, anchor: "middle", fill: o.col || C.gold2 }), "translate(0 " + (1 - ease(p)) * 12 + ")", p) : ""; }
+  function line(x1, y1, x2, y2, col, w, dash) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (col || C.navy2) + '" stroke-width="' + (w || 2) + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : "") + "/>"; }
+  /* 작은 산점도: 왼쪽 아래 (x, y), 크기 w, 점은 0~1 좌표 */
+  function mini(x, y, w, pts, col, p, lab) {
+    if (p <= 0) return "";
+    var s = T.rect(x - 8, y - w - 8, w + 16, w + 16, { r: 12, fill: "#fff", stroke: C.grid, sw: 2 }) + line(x, y, x + w, y, C.axis, 2.5) + line(x, y, x, y - w, C.axis, 2.5);
+    pts.forEach(function (q, i) { var pp = prog(p * pts.length, i, i + 1); if (pp > 0) s += '<circle cx="' + (x + q[0] * w) + '" cy="' + (y - q[1] * w) + '" r="5" fill="' + col + '" opacity="' + pp + '"/>'; });
+    if (lab) s += txt(x + w / 2, y + 38, lab, { size: 22, w: 900, anchor: "middle", fill: col });
+    return s;
+  }
+  /* 흩어진 점 만들기 (항상 같은 모양) */
+  function cloud(n, slope, spread, seed) {
+    var r = seed, out = [];
+    function rnd() { r = (r * 9301 + 49297) % 233280; return r / 233280; }
+    for (var i = 0; i < n; i++) {
+      var u = .08 + .84 * rnd(), base = slope > 0 ? u : slope < 0 ? 1 - u : .5, v = slope === 0 ? .1 + .8 * rnd() : base + (rnd() - .5) * spread;
+      out.push([u, Math.max(.05, Math.min(.95, v))]);
+    }
+    return out;
+  }
+  var POS = cloud(14, 1, .22, 7), NEG = cloud(14, -1, .22, 11), NONE = cloud(14, 0, 0, 5), STRONG = cloud(12, 1, .08, 3), WEAK = cloud(12, 1, .5, 13);
+  /* 1차·2차 점수 산점도 (큰 그림): 점수 50~100 */
+  var SC = [[60, 70], [70, 60], [70, 80], [80, 80], [80, 90], [90, 70], [90, 100], [100, 90], [60, 60], [100, 100]];
+  var OX = 110, OY = 600, U = 70;
+  function px(v) { return OX + (v - 50) / 10 * U; }
+  function py(v) { return OY - (v - 50) / 10 * U; }
+
+  T.video({
+    id: "corr", grade: "중3", title: "산점도와 상관관계",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘산점도와 상관관계’!"],
+        say: ["안녕! 나는 연필 또박이야.", "오늘은 두 변량 사이의 관계를 점으로 나타내는 산점도와 상관관계를 알아볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "산점도와 상관관계"); } },
+
+      { name: "산점도", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
+        sub: ["산점도: 두 변량의 순서쌍 (x, y)를 점으로 나타낸 그림", "점 하나 = 학생 한 명"],
+        say: ["학생 열 명의 일차 수학 점수를 엑스, 이차 수학 점수를 와이라고 할게.", "한 학생의 두 점수를 순서쌍으로 하여 좌표평면 위에 점을 찍어. 일차가 칠십점, 이차가 팔십점이면 이 자리에 점 하나!", "모든 학생을 점으로 찍은 그림을 산점도라고 해. 점 하나가 학생 한 명이야."],
+        draw: function (t, S) {
+          var c = S.c, s = "", pa = prog(t, c[0] + .3, c[0] + .9);
+          if (pa > 0) {
+            var a = "";
+            for (var v = 50; v <= 100; v += 10) a += line(px(v), py(50), px(v), py(100), C.grid, 1.5) + line(px(50), py(v), px(100), py(v), C.grid, 1.5) +
+              txt(px(v), OY + 30, String(v), { size: 18, w: 700, anchor: "middle", fill: C.muted }) + txt(OX - 12, py(v) + 6, String(v), { size: 18, w: 700, anchor: "end", fill: C.muted });
+            a += line(px(50), OY, px(100) + 10, OY, C.navy2, 3) + line(OX, OY, OX, py(100) - 10, C.navy2, 3);
+            a += txt(px(100), OY + 62, "1차 점수 (점)", { size: 20, w: 800, anchor: "end", fill: C.navy2 }) + txt(OX - 6, py(100) - 24, "2차 점수 (점)", { size: 20, w: 800, fill: C.navy2 });
+            s += g(a, "", pa);
+          }
+          var p1 = prog(t, c[1] + 2.4, c[1] + 3.4);
+          if (p1 > 0) s += line(px(70), OY, px(70), py(80), C.blue, 2.5, "6 5") + line(OX, py(80), px(70), py(80), C.blue, 2.5, "6 5") + T.pop('<circle cx="' + px(70) + '" cy="' + py(80) + '" r="10" fill="' + C.red + '"/>', px(70), py(80), back(p1)) + g(txt(px(70) + 16, py(80) - 14, "(70, 80)", { size: 22, w: 900, fill: C.red }), "", p1);
+          SC.forEach(function (q, i) { if (q[0] === 70 && q[1] === 80) return; var pp = prog(t, c[2] + .2 + i * .15, c[2] + .5 + i * .15); if (pp > 0) s += T.pop('<circle cx="' + px(q[0]) + '" cy="' + py(q[1]) + '" r="9" fill="' + C.navy + '"/>', px(q[0]), py(q[1]), back(pp)); });
+          return s + T.mascot(478, 770, .3, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "산점도 읽기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[1] + .3, "pop"], [c[2] + .3, "ding"]]; },
+        sub: ["두 점수가 같은 점들을 잇는 대각선을 그어요", "대각선 위쪽: 2차 점수가 더 높은 학생"],
+        say: ["산점도에서 일차보다 이차 점수가 더 높은 학생은 몇 명일까? 두 점수가 같은 점들을 이어 대각선을 그어 보자.", "대각선 위에 있는 학생은 두 점수가 같아. 대각선보다 위쪽에 있으면 이차 점수가 더 높아.", "대각선보다 위쪽에 있는 점을 세면 네 명이야!"],
+        draw: function (t, S) {
+          var c = S.c, a = "";
+          for (var v = 50; v <= 100; v += 10) a += line(px(v), py(50), px(v), py(100), C.grid, 1.5) + line(px(50), py(v), px(100), py(v), C.grid, 1.5) +
+            txt(px(v), OY + 30, String(v), { size: 18, w: 700, anchor: "middle", fill: C.muted }) + txt(OX - 12, py(v) + 6, String(v), { size: 18, w: 700, anchor: "end", fill: C.muted });
+          a += line(px(50), OY, px(100) + 10, OY, C.navy2, 3) + line(OX, OY, OX, py(100) - 10, C.navy2, 3);
+          a += txt(px(100), OY + 62, "1차 점수 (점)", { size: 20, w: 800, anchor: "end", fill: C.navy2 }) + txt(OX - 6, py(100) - 24, "2차 점수 (점)", { size: 20, w: 800, fill: C.navy2 });
+          var pl = ease(prog(t, c[0] + 4, c[0] + 5.2));
+          if (pl > 0) a += '<path d="M' + px(50) + " " + py(50) + " L" + px(100) + " " + py(100) + " L" + px(50) + " " + py(100) + 'Z" fill="' + C.gold2 + '" opacity="' + (.45 * prog(t, c[1] + 3, c[1] + 3.8)) + '"/>' + line(px(50), py(50), px(50) + (px(100) - px(50)) * pl, py(50) + (py(100) - py(50)) * pl, C.red, 3.5);
+          var k = 0;
+          SC.forEach(function (q) {
+            var up = q[1] > q[0], on = q[1] === q[0], hot = up && t > c[2] + .3;
+            if (hot) k++;
+            a += '<circle cx="' + px(q[0]) + '" cy="' + py(q[1]) + '" r="' + (hot ? 11 : 9) + '" fill="' + (hot ? C.red : on && t > c[1] + .3 ? C.orange : C.navy) + '"/>';
+            if (hot && prog(t, c[2] + .5 + k * .5, c[2] + .8 + k * .5) > 0) a += txt(px(q[0]) - 18, py(q[1]) - 12, String(k), { size: 20, w: 900, anchor: "middle", fill: C.red, op: prog(t, c[2] + .5 + k * .5, c[2] + .8 + k * .5) });
+          });
+          return a + T.mascot(478, 770, .3, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "상관관계", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "pop"]]; },
+        sub: ["x가 커질 때 y도 커지면 양, y가 작아지면 음의 상관관계", "어느 쪽도 아니면 상관관계가 없다"],
+        say: ["키와 몸무게처럼 엑스가 커질수록 와이도 대체로 커지는 관계를 양의 상관관계라고 해. 점들이 오른쪽 위로 향해.", "산의 높이와 기온처럼 엑스가 커질수록 와이가 대체로 작아지면 음의 상관관계야. 점들이 오른쪽 아래로 향해.", "키와 수학 점수처럼 점들이 고르게 흩어져 있으면 상관관계가 없다고 해."],
+        draw: function (t, S) {
+          var c = S.c, s = "";
+          s += mini(60, 330, 150, POS, C.blue, prog(t, c[0] + .5, c[0] + 2), "양의 상관관계") + g(txt(135, 156, "키 → 몸무게", { size: 20, w: 700, anchor: "middle", fill: C.muted }), "", prog(t, c[0] + .5, c[0] + 1));
+          s += mini(330, 330, 150, NEG, C.red, prog(t, c[1] + .5, c[1] + 2), "음의 상관관계") + g(txt(405, 156, "산 높이 → 기온", { size: 20, w: 700, anchor: "middle", fill: C.muted }), "", prog(t, c[1] + .5, c[1] + 1));
+          s += mini(195, 610, 150, NONE, C.green, prog(t, c[2] + .5, c[2] + 2), "상관관계가 없다") + g(txt(270, 436, "키 → 수학 점수", { size: 20, w: 700, anchor: "middle", fill: C.muted }), "", prog(t, c[2] + .5, c[2] + 1));
+          var pa = prog(t, c[0] + 3, c[0] + 3.6), pb = prog(t, c[1] + 3, c[1] + 3.6);
+          if (pa > 0) s += g(T.arrow(80, 310, 190, 200, C.blue, 4), "", pa * .8);
+          if (pb > 0) s += g(T.arrow(350, 200, 460, 310, C.red, 4), "", pb * .8);
+          return s + T.mascot(482, 790, .26, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "강한 상관, 약한 상관", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "ding"]]; },
+        sub: ["점들이 한 직선 가까이 모여 있을수록 강한 상관관계", "넓게 흩어져 있을수록 약한 상관관계"],
+        say: ["같은 양의 상관관계라도 점들이 한 직선 가까이에 모여 있으면 상관관계가 강하다고 해.", "점들이 넓게 흩어져 있으면 상관관계가 약하다고 해.", "직선에 가까울수록 강하다! 이것만 기억해."],
+        draw: function (t, S) {
+          var c = S.c, s = mini(60, 340, 170, STRONG, C.blue, prog(t, c[0] + .4, c[0] + 2), "강한 양의 상관") + mini(310, 340, 170, WEAK, C.blue, prog(t, c[1] + .4, c[1] + 2), "약한 양의 상관");
+          var pl = prog(t, c[0] + 2.5, c[0] + 3.2);
+          if (pl > 0) s += g(line(60 + .05 * 170, 340 - .05 * 170, 60 + .95 * 170, 340 - .95 * 170, C.red, 3, "8 6"), "", pl);
+          s += box(70, 440, 400, 64, "직선 가까이 → 강한 상관관계", prog(t, c[2] + .3, c[2] + .8), { size: 26 });
+          return s + T.mascot(470, 740, .38, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["점이 흩어져 있으면 음의 상관관계 (×)", "고르게 흩어져 있으면 상관관계가 없다 (○)"],
+        say: ["상관관계에서 많이 하는 실수!", "점들이 고르게 흩어져 있을 때 음의 상관관계라고 하면 틀려.", "음의 상관관계는 점들이 오른쪽 아래로 향할 때야. 고르게 흩어져 있으면 상관관계가 없다고 해!"],
+        draw: function (t, S) { return T.oops(t, S, ["고르게 흩어진 점", "→ 음의 상관관계"], ["고르게 흩어진 점", "→ 상관관계가 없다"], { size: 30, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["산점도: 두 변량을 순서쌍으로 한 점들의 그림", "오른쪽 위 → 양, 오른쪽 아래 → 음, 흩어짐 → 없음"],
+        say: ["핵심을 정리해 볼게.", "산점도는 두 변량을 순서쌍으로 하여 좌표평면 위에 점으로 나타낸 그림이야.", "점들이 오른쪽 위로 향하면 양의 상관관계, 오른쪽 아래로 향하면 음의 상관관계, 고르게 흩어져 있으면 상관관계가 없어.", "점들이 한 직선 가까이 모여 있을수록 상관관계가 강해!"],
+        draw: function (t, S) { return T.summary(t, S, "산점도와 상관관계", [["산점도: 순서쌍 (x, y)를", "점으로 나타낸 그림"], ["오른쪽 위 ↗ 양의 상관", "오른쪽 아래 ↘ 음의 상관"], ["직선 가까이일수록 강함", "흩어지면 상관관계 없음"]], { size: 24 }); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "여름철 기온과 아이스크림 판매량 사이의 상관관계는? 정답은 양의 상관관계!",
+        sub: function (t, S) { return t < S.c[1] ? ["여름철 기온과 아이스크림 판매량,", "어떤 상관관계일까?"] : ["정답은 양의 상관관계!", "기온이 높을수록 판매량도 많아져요"]; },
+        say: ["문제! 여름철 기온과 아이스크림 판매량 사이에는 어떤 상관관계가 있을까?", { text: "정답은 양의 상관관계! 기온이 높을수록 아이스크림 판매량도 대체로 많아지니까.", gap: 3.4 }, "숙제에서 확인해 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "기온과 아이스크림 판매량은?", "양의 상관관계", { qsize: 30, asize: 30 }); } }
+    ]
+  });
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 개념 영상 · 산포도와 상자그림</title>
+<meta name="description" content="공부방 마스코트 또박이가 편차, 분산과 표준편차, 사분위수와 상자그림을 짧은 영상으로 설명해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+<body>
+<script src="player.js"></script>
+<script src="voice/disp.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  function box(x, y, w, h, s, p, o) { o = o || {}; return p > 0 ? g(T.rect(x, y, w, h, { r: 20, fill: o.fill || C.navy2 }) + txt(x + w / 2, y + h / 2 + (o.size || 26) * .36, m(s), { size: o.size || 26, w: 900, anchor: "middle", fill: o.col || C.gold2 }), "translate(0 " + (1 - ease(p)) * 12 + ")", p) : ""; }
+  function line(x1, y1, x2, y2, col, w, dash) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (col || C.navy2) + '" stroke-width="' + (w || 2) + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : "") + "/>"; }
+  /* 표 한 줄: 머리 칸 + 값 칸들 */
+  function row(x, y, head, vals, cw, col, p, o) {
+    if (p <= 0) return ""; o = o || {};
+    var s = T.rect(x, y, 96, 52, { r: 10, fill: C.navy2 }) + txt(x + 48, y + 34, head, { size: o.hs || 20, w: 900, anchor: "middle", fill: C.gold2 });
+    vals.forEach(function (v, i) { var pp = Array.isArray(o.at) ? o.at[i] : 1; if (pp > 0) s += g(T.rect(x + 104 + i * cw, y, cw - 8, 52, { r: 10, fill: "#fff", stroke: col || C.navy, sw: 2 }) + txt(x + 104 + i * cw + (cw - 8) / 2, y + 35, String(v), { size: 24, w: 900, anchor: "middle", fill: col || C.navy2 }), "", pp); });
+    return g(s, "", p);
+  }
+
+  T.video({
+    id: "disp", grade: "중3", title: "산포도와 상자그림",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘산포도와 상자그림’!"],
+        say: ["안녕! 나는 연필 또박이야.", "오늘은 자료가 얼마나 흩어져 있는지 나타내는 산포도, 그리고 상자그림을 알아볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "산포도와 상자그림"); } },
+
+      { name: "산포도와 편차", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
+        sub: ["산포도: 변량이 흩어져 있는 정도를 하나의 수로 나타낸 값", "편차 = (변량) − (평균), 편차의 합은 항상 0"],
+        say: ["두 반의 평균이 같아도 점수가 고르게 모여 있는 반과 넓게 흩어진 반이 있어. 흩어진 정도를 나타내는 값을 산포도라고 해.", "각 변량에서 평균을 뺀 값을 편차라고 해. 자료 사와 육과 칠, 팔과 십의 평균은 칠이니까, 편차는 차례로 마이너스 삼, 마이너스 일과 영, 일과 삼이야.", "편차를 모두 더하면 항상 영이 돼. 그래서 편차의 평균으로는 흩어진 정도를 알 수 없어."],
+        draw: function (t, S) {
+          var c = S.c, s = "", pd = prog(t, c[0] + .3, c[0] + .9);
+          if (pd > 0) {
+            /* 평균이 같은 두 자료의 점 그림 */
+            var x = function (v) { return 70 + (v - 2) * 40; }, A = [6, 7, 7, 7, 8], B = [3, 5, 7, 9, 11], b = "";
+            [[A, 175, "가"], [B, 255, "나"]].forEach(function (r) {
+              b += line(60, r[1], 480, r[1], C.axis, 2) + txt(40, r[1] + 8, r[2], { size: 22, w: 900, anchor: "middle", fill: C.navy2 });
+              var seen = {}; r[0].forEach(function (v) { var k = seen[v] = (seen[v] || 0) + 1; b += '<circle cx="' + x(v) + '" cy="' + (r[1] - 12 - (k - 1) * 18) + '" r="8" fill="' + (r[2] === "가" ? C.blue : C.orange) + '"/>'; });
+            });
+            b += line(x(7), 120, x(7), 270, C.red, 2.5, "6 5") + txt(x(7), 112, "평균 7", { size: 20, w: 900, anchor: "middle", fill: C.red });
+            s += g(b, "", pd);
+          }
+          s += row(30, 320, "변량", [4, 6, 7, 8, 10], 76, C.navy2, prog(t, c[1] + 1.5, c[1] + 2));
+          s += row(30, 386, "편차", ["−3", "−1", "0", "1", "3"], 76, C.blue, prog(t, c[1] + 4.2, c[1] + 4.6), { at: [0, 1, 2, 3, 4].map(function (i) { return prog(t, c[1] + 5 + i * .5, c[1] + 5.4 + i * .5); }) });
+          s += T.steps(t, [{ s: "(−3) + (−1) + 0 + 1 + 3 = 0", at: c[2] + .5, y: 500, size: 30, fill: C.red }]);
+          return g(s, "translate(0 60)") + T.mascot(470, 735, .4, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "분산과 표준편차", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
+        sub: ["분산 = (편차)²의 평균", "표준편차 = √(분산)"],
+        say: ["그래서 편차를 제곱해서 평균을 구해. 이것을 분산이라고 해.", "편차의 제곱은 차례로 구와 일과 영, 일과 구야. 모두 더하면 이십이고, 이것을 변량의 개수 오로 나누면 분산은 사야.", "분산에 근호를 씌운 값, 루트 사는 이니까 표준편차는 이! 표준편차가 클수록 자료가 넓게 흩어져 있어."],
+        draw: function (t, S) {
+          var c = S.c, s = row(30, 130, "편차", ["−3", "−1", "0", "1", "3"], 76, C.blue, prog(t, c[0] + .3, c[0] + .8));
+          s += row(30, 196, "(편차)²", [9, 1, 0, 1, 9], 76, C.orange, prog(t, c[1] + .3, c[1] + .8), { hs: 18, at: [0, 1, 2, 3, 4].map(function (i) { return prog(t, c[1] + .6 + i * .4, c[1] + 1 + i * .4); }) });
+          s += T.steps(t, [{ s: m("분산 = (9 + 1 + 0 + 1 + 9) ÷ 5 = 4"), at: c[1] + 3.6, y: 320, size: 28 }]);
+          s += box(90, 370, 360, 72, "", prog(t, c[2] + .3, c[2] + .8));
+          var pq = prog(t, c[2] + .3, c[2] + .8);
+          if (pq > 0) s += g(txt(196, 418, "표준편차 =", { size: 28, w: 900, anchor: "middle", fill: C.gold2 }) + T.sqrt(274, 420, "4", { size: 32, fill: C.gold2 }) + txt(336, 418, "= 2", { size: 30, w: 900, fill: C.gold2 }), "", pq);
+          s += T.steps(t, [{ s: "표준편차가 클수록 → 넓게 흩어짐", at: c[2] + 5, y: 510, size: 26, fill: C.red }]);
+          return g(s, "translate(0 50)") + T.mascot(470, 735, .4, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "사분위수", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
+        sub: ["자료를 크기순으로 늘어놓고 네 부분으로 나누는 값", "제1사분위수, 제2사분위수(중앙값), 제3사분위수"],
+        say: ["자료를 크기순으로 늘어놓고 개수가 같도록 네 부분으로 나누는 세 값을 사분위수라고 해.", "자료 이, 사, 육과 팔, 십, 십이, 십사, 십팔에서 중앙값은 팔과 십의 평균인 구야. 이것이 제이사분위수.", "중앙값보다 작은 쪽 네 개의 중앙값은 오가 돼. 이것이 제일사분위수. 큰 쪽 네 개의 중앙값 십삼은 제삼사분위수가 돼."],
+        draw: function (t, S) {
+          var c = S.c, s = "", D = [2, 4, 6, 8, 10, 12, 14, 18], x0 = 60, dx = 60;
+          D.forEach(function (v, i) {
+            var pp = prog(t, c[0] + .5 + i * .15, c[0] + .9 + i * .15), lo = i < 4, hot = t > c[2] + .3 ? (lo ? (i === 1 || i === 2) : (i === 5 || i === 6)) : t > c[1] + 2 && (i === 3 || i === 4);
+            s += g(T.rect(x0 + i * dx - 25, 170, 50, 54, { r: 12, fill: hot ? C.gold2 : t > c[2] + .3 ? (lo ? C.sky : "#e6f3ec") : "#fff", stroke: C.navy, sw: 2.5 }) + txt(x0 + i * dx, 206, String(v), { size: 24, w: 900, anchor: "middle", fill: C.navy2 }), "", pp);
+          });
+          function mark(x, lab, val, col, p) { return p > 0 ? g(line(x, 150, x, 240, col, 3.5, "6 4") + txt(x, 280, lab, { size: 20, w: 900, anchor: "middle", fill: col }) + txt(x, 314, val, { size: 30, w: 900, anchor: "middle", fill: col }), "", p) : ""; }
+          s += mark(x0 + 3.5 * dx, "Q2 (중앙값)", "9", C.red, prog(t, c[1] + 3, c[1] + 3.5));
+          s += mark(x0 + 1.5 * dx, "Q1", "5", C.blue, prog(t, c[2] + 2.2, c[2] + 2.7));
+          s += mark(x0 + 5.5 * dx, "Q3", "13", C.green, prog(t, c[2] + 5.8, c[2] + 6.3));
+          return g(s, "translate(0 70)") + T.mascot(470, 735, .4, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "상자그림", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
+        sub: ["최솟값, Q1, 중앙값, Q3, 최댓값으로 그린 그림", "상자의 길이 = Q3 − Q1 (가운데 절반이 모인 범위)"],
+        say: ["가장 작은 값부터 가장 큰 값까지, 다섯 개의 수로 그린 그림을 상자그림이라고 해. 최솟값, 세 사분위수, 그리고 최댓값이야.", "제일사분위수부터 제삼사분위수까지 상자를 그리고, 중앙값 자리에 선을 그어. 그다음 상자 양쪽으로 최솟값과 최댓값까지 수염을 그려.", "상자 안에는 가운데 절반의 자료가 모여 있어. 상자가 길수록 가운데 자료가 넓게 흩어져 있다는 뜻이야."],
+        draw: function (t, S) {
+          var c = S.c, s = "", x = function (v) { return 60 + v * 23; }, y = 330, pa = prog(t, c[0] + .3, c[0] + .8);
+          if (pa > 0) {
+            var a = line(x(0), y + 70, x(20), y + 70, C.axis, 2.5);
+            for (var v = 0; v <= 20; v += 2) a += line(x(v), y + 64, x(v), y + 76, C.axis, 2) + txt(x(v), y + 102, String(v), { size: 18, w: 600, anchor: "middle", fill: C.muted });
+            s += g(a, "", pa);
+          }
+          var five = [[2, "최솟값"], [5, "Q1"], [9, "중앙값"], [13, "Q3"], [18, "최댓값"]];
+          five.forEach(function (f, i) { var pp = prog(t, c[0] + 4 + i * .7, c[0] + 4.4 + i * .7); s += g(txt(x(f[0]), y - 80 - (i % 2) * 34, f[1] + " " + f[0], { size: 20, w: 900, anchor: "middle", fill: C.navy2 }) + line(x(f[0]), y - 70 - (i % 2) * 34 + 6, x(f[0]), y - 40, C.grid, 2, "4 4"), "", pp); });
+          var pb = ease(prog(t, c[1] + .5, c[1] + 1.3));
+          if (pb > 0) s += '<rect x="' + x(5) + '" y="' + (y - 36) + '" width="' + (x(13) - x(5)) * pb + '" height="72" fill="' + C.sky + '" stroke="' + C.blue + '" stroke-width="3"/>';
+          s += g(line(x(9), y - 36, x(9), y + 36, C.red, 4), "", prog(t, c[1] + 2.5, c[1] + 2.9));
+          var pw = ease(prog(t, c[1] + 4.5, c[1] + 5.5));
+          if (pw > 0) s += line(x(5), y, x(5) - (x(5) - x(2)) * pw, y, C.navy2, 3) + line(x(13), y, x(13) + (x(18) - x(13)) * pw, y, C.navy2, 3) + (pw >= 1 ? line(x(2), y - 18, x(2), y + 18, C.navy2, 3) + line(x(18), y - 18, x(18), y + 18, C.navy2, 3) : "");
+          s += g(T.rect(x(5), y + 120, x(13) - x(5), 50, { r: 12, fill: C.gold2 }) + txt((x(5) + x(13)) / 2, y + 153, "가운데 50%", { size: 22, w: 900, anchor: "middle", fill: C.navy2 }), "", prog(t, c[2] + .3, c[2] + .8));
+          return s + T.mascot(470, 740, .38, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["분산을 편차의 합 ÷ 개수로 구하면 0 (×)", "편차를 제곱해서 평균을 구해요 (○)"],
+        say: ["분산에서 많이 하는 실수!", "편차를 그대로 더해서 개수로 나누면 항상 영이 나와서 틀려.", "편차를 먼저 제곱하고 그 평균을 구해야 분산이야. 표준편차는 거기에 근호를 씌우는 것도 잊지 마!"],
+        draw: function (t, S) { return T.oops(t, S, ["(편차의 합) ÷ 5", "= 0 ÷ 5 = 0"], ["(편차)²의 합 ÷ 5", "= 20 ÷ 5 = 4"], { size: 30, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["편차 = 변량 − 평균 (합은 0), 분산 = (편차)²의 평균", "표준편차 = √분산, 상자그림은 다섯 수로 그려요"],
+        say: ["핵심을 정리해 볼게.", "편차는 변량에서 평균을 뺀 값이고, 편차의 합은 항상 영이야.", "분산은 편차의 제곱의 평균, 표준편차는 분산에 근호를 씌운 값이야.", "상자그림은 최솟값과 최댓값, 그리고 세 사분위수로 그려!"],
+        draw: function (t, S) { return T.summary(t, S, "산포도와 상자그림", [["편차 = 변량 − 평균", "(편차의 합 = 0)"], ["분산 = (편차)^{2}의 평균", "표준편차 = √분산"], ["상자그림: 최솟값, Q1,", "중앙값, Q3, 최댓값"]], { size: 24 }); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "편차가 −3, 3, −1, 1일 때 분산은? 정답은 5!",
+        sub: function (t, S) { return t < S.c[1] ? ["편차가 −3, 3, −1, 1일 때", "분산은?"] : ["정답은 5!", "(9 + 9 + 1 + 1) ÷ 4 = 5"]; },
+        say: ["문제! 편차가 마이너스 삼과 삼, 마이너스 일과 일이면 분산은 얼마일까?", { text: "정답은 오가 돼! 편차의 제곱은 구와 구, 일과 일이니까 합 이십을 사로 나누면 분산은 오가 돼.", gap: 3.4 }, "숙제에서 확인해 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "편차 −3, 3, −1, 1 → 분산은?", "5", { qsize: 30 }); } }
+    ]
+  });
+
+})();
+</script>
+</body>
+</html>

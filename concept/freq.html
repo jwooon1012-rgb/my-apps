@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 개념 영상 · 자료의 정리와 해석</title>
+<meta name="description" content="공부방 마스코트 또박이가 줄기와 잎 그림, 도수분포표, 히스토그램과 도수분포다각형, 상대도수를 짧은 영상으로 설명해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+<body>
+<script src="player.js"></script>
+<script src="voice/freq.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  function box(x, y, w, h, s, p, o) { o = o || {}; return p > 0 ? g(T.rect(x, y, w, h, { r: 20, fill: o.fill || C.navy2 }) + txt(x + w / 2, y + h / 2 + (o.size || 26) * .36, m(s), { size: o.size || 26, w: 900, anchor: "middle", fill: o.col || C.gold2 }), "translate(0 " + (1 - ease(p)) * 12 + ")", p) : ""; }
+  function line(x1, y1, x2, y2, col, w, dash) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (col || C.navy2) + '" stroke-width="' + (w || 2) + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : "") + "/>"; }
+  /* 수학 점수 도수분포 (20명) */
+  var CL = [50, 60, 70, 80, 90], FQ = [2, 5, 8, 4, 1];
+  /* 히스토그램 좌표 */
+  var OX = 72, OY = 560, UX = 62, UY = 34;
+  function hx(v) { return OX + (v - 40) / 10 * UX; }
+  function hy(f) { return OY - f * UY; }
+  function axes(p) {
+    var s = line(OX, OY, OX + 7 * UX, OY, C.navy2, 3) + line(OX, OY, OX, OY - 9 * UY, C.navy2, 3);
+    for (var v = 40; v <= 110; v += 10) s += line(hx(v), OY, hx(v), OY + 7, C.navy2, 2) + txt(hx(v), OY + 32, String(v), { size: 18, w: 700, anchor: "middle", fill: C.muted });
+    for (var f = 2; f <= 8; f += 2) s += line(OX - 6, hy(f), OX, hy(f), C.navy2, 2) + line(OX, hy(f), OX + 7 * UX, hy(f), C.grid, 1.5, "4 4") + txt(OX - 12, hy(f) + 7, String(f), { size: 18, w: 700, anchor: "end", fill: C.muted });
+    s += txt(OX - 10, OY - 9 * UY - 14, "(명)", { size: 18, w: 600, fill: C.muted }) + txt(OX + 7 * UX, OY + 58, "(점)", { size: 18, w: 600, anchor: "end", fill: C.muted });
+    return g(s, "", p);
+  }
+
+  T.video({
+    id: "freq", grade: "중1", title: "자료의 정리와 해석",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘자료의 정리와 해석’!"],
+        say: ["안녕! 나는 연필 또박이야.", "오늘은 자료를 표와 그래프로 정리하는 방법, 줄기와 잎 그림부터 상대도수까지 알아볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "자료의 정리와 해석"); } },
+
+      { name: "줄기와 잎 그림", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
+        sub: ["줄기: 십의 자리 숫자, 잎: 일의 자리 숫자", "잎은 작은 수부터 차례로, 중복되는 수도 모두"],
+        say: ["윗몸 일으키기 기록이 이십삼, 삼십일과 이십오, 삼십사, 사십이, 삼십팔, 그리고 삼십사회야.", "십의 자리 숫자를 줄기로, 일의 자리 숫자를 잎으로 나누어 적으면 줄기와 잎 그림이 돼. 잎은 작은 수부터 차례로 써.", "삼십사처럼 같은 값이 두 번 나오면 잎에도 사를 두 번 다 써야 해!"],
+        draw: function (t, S) {
+          var c = S.c, s = "", data = [23, 31, 25, 34, 42, 38, 34];
+          data.forEach(function (v, i) { var pp = prog(t, c[0] + .3 + i * .2, c[0] + .7 + i * .2); if (pp > 0) s += g(T.rect(42 + i * 66, 140, 56, 46, { r: 12, stroke: C.navy, sw: 2.5 }) + txt(70 + i * 66, 172, String(v), { size: 24, w: 900, anchor: "middle", fill: C.navy2 }), "", pp); });
+          var pt = prog(t, c[1] + .3, c[1] + .8);
+          if (pt > 0) {
+            var x0 = 120, y0 = 250, rh = 64, tb = T.rect(x0, y0, 300, 64 + rh * 3, { r: 14, stroke: C.navy, sw: 3 }) + line(x0, y0 + 56, x0 + 300, y0 + 56, C.navy, 2.5) + line(x0 + 100, y0, x0 + 100, y0 + 64 + rh * 3, C.navy, 2.5);
+            tb += txt(x0 + 50, y0 + 38, "줄기", { size: 24, w: 900, anchor: "middle", fill: C.navy2 }) + txt(x0 + 200, y0 + 38, "잎", { size: 24, w: 900, anchor: "middle", fill: C.navy2 });
+            var rows = [[2, [3, 5]], [3, [1, 4, 4, 8]], [4, [2]]];
+            rows.forEach(function (r, i) {
+              var y = y0 + 56 + rh * i + 42, pr = prog(t, c[1] + 1.2 + i * .5, c[1] + 1.6 + i * .5);
+              tb += g(txt(x0 + 50, y, String(r[0]), { size: 30, w: 900, anchor: "middle", fill: C.blue }) + r[1].map(function (l, k) { return txt(x0 + 130 + k * 40, y, String(l), { size: 30, w: 900, anchor: "middle", fill: (i === 1 && (k === 1 || k === 2) && t > c[2]) ? C.red : C.navy2 }); }).join(""), "", pr);
+            });
+            tb += txt(x0 + 300, y0 + 64 + rh * 3 + 34, "(2|3은 23회)", { size: 20, w: 700, anchor: "end", fill: C.muted });
+            s += g(tb, "", pt);
+          }
+          s += T.ring(310, 409, 42, 26, prog(t, c[2] + .4, c[2] + 1.1));
+          return s + T.mascot(470, 740, .38, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "도수분포표", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
+        sub: ["계급: 변량을 나눈 구간, 계급의 크기: 구간의 너비", "도수: 각 계급에 속하는 변량의 개수"],
+        say: ["학생 스무 명의 수학 점수를 오십 이상 육십 미만, 육십 이상 칠십 미만처럼 구간으로 나누어 볼게. 이 구간을 계급이라고 해.", "구간의 너비, 여기서는 십점이 계급의 크기야. 각 계급에 속하는 학생 수를 도수라고 하고, 이렇게 정리한 표가 도수분포표야.", "도수를 모두 더하면 도수의 총합, 이십 명이 돼."],
+        draw: function (t, S) {
+          var c = S.c, s = "", x0 = 70, y0 = 150, w1 = 250, w2 = 150, rh = 52, pt = prog(t, c[0] + .3, c[0] + .8);
+          if (pt > 0) {
+            var tb = T.rect(x0, y0, w1 + w2, rh * 7, { r: 14, stroke: C.navy, sw: 3 }) + line(x0 + w1, y0, x0 + w1, y0 + rh * 7, C.navy, 2.5);
+            tb += txt(x0 + w1 / 2, y0 + 34, "점수 (점)", { size: 22, w: 900, anchor: "middle", fill: C.navy2 }) + txt(x0 + w1 + w2 / 2, y0 + 34, "학생 수 (명)", { size: 22, w: 900, anchor: "middle", fill: C.navy2 });
+            for (var i = 1; i < 7; i++) tb += line(x0, y0 + rh * i, x0 + w1 + w2, y0 + rh * i, C.navy, i === 1 || i === 6 ? 2.5 : 1.2);
+            CL.forEach(function (v, i) {
+              var y = y0 + rh * (i + 1) + 35, pr = prog(t, c[0] + 1 + i * .35, c[0] + 1.4 + i * .35);
+              tb += g(txt(x0 + w1 / 2, y, v + " 이상 ~ " + (v + 10) + " 미만", { size: 22, w: 700, anchor: "middle", fill: C.navy2 }), "", pr);
+              tb += g(txt(x0 + w1 + w2 / 2, y, String(FQ[i]), { size: 26, w: 900, anchor: "middle", fill: C.blue }), "", prog(t, c[1] + 3 + i * .3, c[1] + 3.4 + i * .3));
+            });
+            tb += txt(x0 + w1 / 2, y0 + rh * 6 + 35, "합계", { size: 22, w: 900, anchor: "middle", fill: C.navy2 }) + g(txt(x0 + w1 + w2 / 2, y0 + rh * 6 + 35, "20", { size: 26, w: 900, anchor: "middle", fill: C.red }), "", prog(t, c[2] + .4, c[2] + .9));
+            s += g(tb, "", pt);
+          }
+          s += g(T.rect(x0 + w1 + w2 + 10, y0 + rh + 4, 54, 50, { r: 12, fill: C.gold2 }) + txt(x0 + w1 + w2 + 37, y0 + rh + 37, "10", { size: 22, w: 900, anchor: "middle", fill: C.navy2 }) + txt(x0 + w1 + w2 + 37, y0 + rh - 8, "크기", { size: 18, w: 700, anchor: "middle", fill: C.orange }), "", prog(t, c[1] + .4, c[1] + .9));
+          return s + T.mascot(470, 760, .34, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "히스토그램", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[1] + .3, "pop"], [c[2] + .3, "swish"]]; },
+        sub: ["히스토그램: 가로는 계급, 세로는 도수인 직사각형", "도수분포다각형: 직사각형 윗변의 중점을 차례로 이은 것"],
+        say: ["도수분포표를 그래프로 나타내 볼게. 가로에 계급, 세로에 도수를 잡아 직사각형을 그리면 히스토그램이야.", "직사각형의 가로는 모두 같으니까 넓이는 도수에 정비례해. 넓이의 합은 계급의 크기 십과 도수의 총합 이십을 곱한 이백이야.", "각 직사각형 윗변의 가운데 점을 이어 보자. 양 끝에는 도수가 영인 계급을 하나씩 더 두고 이으면 도수분포다각형이야!"],
+        draw: function (t, S) {
+          var c = S.c, s = axes(prog(t, c[0] + .2, c[0] + .7));
+          CL.forEach(function (v, i) {
+            var p = ease(prog(t, c[0] + .8 + i * .3, c[0] + 1.3 + i * .3)), h = FQ[i] * UY * p;
+            if (p > 0) s += '<rect x="' + hx(v) + '" y="' + (OY - h) + '" width="' + UX + '" height="' + h + '" fill="' + C.sky + '" stroke="' + C.blue + '" stroke-width="2.5"' + (t > c[2] ? ' opacity=".6"' : "") + "/>";
+          });
+          s += box(70, 140, 400, 56, "넓이의 합 = 10 × 20 = 200", prog(t, c[1] + .4, c[1] + .9), { size: 26 });
+          var pts = [[hx(45), OY]].concat(CL.map(function (v, i) { return [hx(v + 5), hy(FQ[i])]; })).concat([[hx(105), OY]]);
+          var pl = prog(t, c[2] + .4, c[2] + 2.6), n = pts.length - 1, k = pl * n, d = "M" + pts[0].join(" ");
+          for (var i = 1; i <= n; i++) { if (k <= i - 1) break; var f = Math.min(1, k - (i - 1)), a = pts[i - 1], b = pts[i]; d += " L" + (a[0] + (b[0] - a[0]) * f) + " " + (a[1] + (b[1] - a[1]) * f); }
+          if (pl > 0) { s += '<path d="' + d + '" fill="none" stroke="' + C.red + '" stroke-width="4" stroke-linejoin="round"/>'; pts.forEach(function (q, i) { if (k >= i - .01) s += '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="6" fill="' + C.red + '"/>'; }); }
+          return s + T.mascot(480, 760, .3, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "상대도수", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[1] + 2.4, "ding"], [c[2] + .3, "sparkle"]]; },
+        sub: ["상대도수 = (그 계급의 도수) ÷ (도수의 총합)", "상대도수의 총합은 항상 1"],
+        say: ["전체에서 각 계급이 차지하는 비율을 상대도수라고 해. 그 계급의 도수를 도수의 총합으로 나누면 돼.", "칠십 이상 팔십 미만인 계급의 도수는 여덟 명이니까, 팔 나누기 이십, 상대도수는 영 점 사야.", "상대도수를 모두 더하면 항상 일이 돼. 그래서 학생 수가 다른 두 반을 비교할 때 편리해!"],
+        draw: function (t, S) {
+          var c = S.c, s = box(40, 130, 460, 64, "상대도수 = (도수) ÷ (도수의 총합)", prog(t, c[0] + .3, c[0] + .8), { size: 25 });
+          var x0 = 60, y0 = 230, rh = 50, pt = prog(t, c[1] + .2, c[1] + .7);
+          if (pt > 0) {
+            var tb = T.rect(x0, y0, 420, rh * 7, { r: 14, stroke: C.navy, sw: 3 }) + line(x0 + 210, y0, x0 + 210, y0 + rh * 7, C.navy, 2) + line(x0 + 310, y0, x0 + 310, y0 + rh * 7, C.navy, 2);
+            for (var i = 1; i < 7; i++) tb += line(x0, y0 + rh * i, x0 + 420, y0 + rh * i, C.navy, i === 1 || i === 6 ? 2.5 : 1.2);
+            tb += txt(x0 + 105, y0 + 33, "점수 (점)", { size: 20, w: 900, anchor: "middle", fill: C.navy2 }) + txt(x0 + 260, y0 + 33, "도수", { size: 20, w: 900, anchor: "middle", fill: C.navy2 }) + txt(x0 + 365, y0 + 33, "상대도수", { size: 20, w: 900, anchor: "middle", fill: C.navy2 });
+            var RD = ["0.1", "0.25", "0.4", "0.2", "0.05"];
+            CL.forEach(function (v, i) {
+              var y = y0 + rh * (i + 1) + 33, hot = i === 2;
+              tb += txt(x0 + 105, y, v + " ~ " + (v + 10), { size: 21, w: 700, anchor: "middle", fill: C.navy2 }) + txt(x0 + 260, y, String(FQ[i]), { size: 22, w: 900, anchor: "middle", fill: C.navy2 });
+              tb += g(txt(x0 + 365, y, RD[i], { size: 22, w: 900, anchor: "middle", fill: hot ? C.red : C.blue }), "", hot ? prog(t, c[1] + 2.4, c[1] + 2.9) : prog(t, c[2] + .2 + i * .1, c[2] + .5 + i * .1));
+            });
+            tb += txt(x0 + 105, y0 + rh * 6 + 33, "합계", { size: 21, w: 900, anchor: "middle", fill: C.navy2 }) + txt(x0 + 260, y0 + rh * 6 + 33, "20", { size: 22, w: 900, anchor: "middle", fill: C.navy2 }) + g(txt(x0 + 365, y0 + rh * 6 + 33, "1", { size: 26, w: 900, anchor: "middle", fill: C.red }), "", prog(t, c[2] + 1.2, c[2] + 1.7));
+            s += g(tb, "", pt);
+          }
+          s += T.steps(t, [{ s: "8 ÷ 20 = 0.4", at: c[1] + 1.4, y: 640, x: 200, size: 32, fill: C.red }]);
+          return s + T.mascot(470, 750, .34, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["70점을 60 이상 70 미만에 넣으면 (×)", "70점은 70 이상 80 미만인 계급 (○)"],
+        say: ["이번에는 도수분포표에서 많이 하는 실수야!", "칠십점인 학생을 육십 이상 칠십 미만인 계급에 넣으면 틀려. 미만은 그 수를 포함하지 않아.", "칠십점은 칠십 이상 팔십 미만인 계급에 들어가!"],
+        draw: function (t, S) { return T.oops(t, S, ["70점 →", "60 이상 70 미만"], ["70점 →", "70 이상 80 미만"], { size: 30, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["줄기와 잎 그림, 도수분포표, 히스토그램, 도수분포다각형", "상대도수 = 도수 ÷ 도수의 총합 (총합 1)"],
+        say: ["핵심을 정리해 볼게.", "줄기와 잎 그림과 도수분포표로 자료를 정리해. 계급의 크기는 구간의 너비, 도수는 각 계급의 개수야.", "히스토그램의 넓이의 합은 계급의 크기와 도수의 총합의 곱이고, 도수분포다각형의 넓이와 같아.", "상대도수는 도수를 도수의 총합으로 나눈 값이고, 총합은 항상 일이 돼!"],
+        draw: function (t, S) { return T.summary(t, S, "자료의 정리와 해석", [["계급의 크기 = 구간의 너비", "도수 = 계급에 속하는 개수"], ["히스토그램 넓이의 합", "= 계급의 크기 × 도수의 총합"], ["상대도수 = 도수 ÷ 총합", "(상대도수의 총합 = 1)"]], { size: 23 }); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "도수의 총합이 20일 때, 도수가 5인 계급의 상대도수는? 정답은 0.25!",
+        sub: function (t, S) { return t < S.c[1] ? ["도수의 총합이 20일 때,", "도수가 5인 계급의 상대도수는?"] : ["정답은 0.25!", "5 ÷ 20 = 0.25"]; },
+        say: ["문제! 도수의 총합이 이십이고, 도수가 오인 계급의 상대도수는 얼마일까?", { text: "정답은 영 점 이오! 오 나누기 이십은 영 점 이오가 돼.", gap: 3.4 }, "숙제에서 확인해 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "총합 20, 도수 5 → 상대도수는?", "0.25", { qsize: 28 }); } }
+    ]
+  });
+
+})();
+</script>
+</body>
+</html>

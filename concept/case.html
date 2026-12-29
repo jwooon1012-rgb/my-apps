@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 개념 영상 · 경우의 수</title>
+<meta name="description" content="공부방 마스코트 또박이가 경우의 수, 합의 법칙과 곱의 법칙, 한 줄로 세우기와 대표 뽑기를 짧은 영상으로 설명해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+<body>
+<script src="player.js"></script>
+<script src="voice/case.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  function box(x, y, w, h, s, p, o) { o = o || {}; return p > 0 ? g(T.rect(x, y, w, h, { r: 20, fill: o.fill || C.navy2 }) + txt(x + w / 2, y + h / 2 + (o.size || 26) * .36, m(s), { size: o.size || 26, w: 900, anchor: "middle", fill: o.col || C.gold2 }), "translate(0 " + (1 - ease(p)) * 12 + ")", p) : ""; }
+  function line(x1, y1, x2, y2, col, w, p) {
+    p = p == null ? 1 : p; if (p <= 0) return "";
+    return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + (x1 + (x2 - x1) * p) + '" y2="' + (y1 + (y2 - y1) * p) + '" stroke="' + (col || C.navy2) + '" stroke-width="' + (w || 3) + '" stroke-linecap="round"/>';
+  }
+  /* 동그란 이름표 */
+  function chip(x, y, s, col, p, r) { r = r || 26; return p > 0 ? T.pop('<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + (col || C.sky) + '" stroke="' + C.navy + '" stroke-width="2.5"/>' + txt(x, y + r * .36, s, { size: r * .95, w: 900, anchor: "middle", fill: C.navy2 }), x, y, back(Math.min(p, 1))) : ""; }
+  /* 주사위 눈 */
+  function die(x, y, n, p, on) {
+    if (p <= 0) return "";
+    var P = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
+    var s = T.rect(x - 28, y - 28, 56, 56, { r: 12, fill: on ? C.gold2 : "#fff", stroke: on ? C.gold : C.navy, sw: 3 });
+    P[n].forEach(function (q) { s += '<circle cx="' + (x + q[0] * 14) + '" cy="' + (y + q[1] * 14) + '" r="5.5" fill="' + (n === 1 ? C.red : C.navy2) + '"/>'; });
+    return T.pop(s, x, y, back(Math.min(p, 1)));
+  }
+
+  T.video({
+    id: "case", grade: "중2", title: "경우의 수",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 나는 연필 또박이야.", "오늘은 ‘경우의 수’!"],
+        say: ["안녕! 나는 연필 또박이야.", "오늘은 어떤 일이 일어나는 가짓수를 세는 경우의 수, 그리고 합의 법칙과 곱의 법칙을 알아볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "경우의 수"); } },
+
+      { name: "사건과 경우의 수", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
+        sub: ["사건: 같은 조건에서 반복할 수 있는 실험의 결과", "경우의 수: 어떤 사건이 일어나는 가짓수"],
+        say: ["주사위 한 개를 던지는 것처럼 같은 조건에서 여러 번 반복할 수 있는 실험에서 나오는 결과를 사건이라고 해.", "주사위를 던져 짝수의 눈이 나오는 사건은 이, 사, 그리고 육의 눈이 나올 때야.", "그래서 짝수의 눈이 나오는 경우의 수는 세 가지! 빠짐없이, 중복 없이 세는 게 중요해."],
+        draw: function (t, S) {
+          var c = S.c, s = txt(270, 160, "주사위 한 개를 던질 때", { size: 28, w: 900, anchor: "middle", fill: C.navy2, op: prog(t, c[0] + .3, c[0] + .8) });
+          [1, 2, 3, 4, 5, 6].forEach(function (n, i) { s += die(95 + i * 70, 250, n, prog(t, c[0] + .8 + i * .2, c[0] + 1.2 + i * .2), t > c[1] + 1 && n % 2 === 0); });
+          s += box(110, 330, 320, 60, "짝수의 눈: 2, 4, 6", prog(t, c[1] + 1.2, c[1] + 1.7), { size: 28 });
+          s += T.steps(t, [{ s: "경우의 수 = 3", at: c[2] + .3, y: 470, size: 44, fill: C.red, w: 900 }]);
+          return s + T.mascot(470, 730, .42, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "합의 법칙", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
+        sub: ["두 사건이 동시에 일어나지 않을 때", "경우의 수는 더해요: a + b"],
+        say: ["학교에 가는 버스가 세 가지, 지하철이 두 가지 있어. 버스나 지하철 중 하나로 가는 경우의 수는 얼마일까?", "버스를 타면서 동시에 지하철을 탈 수는 없지? 두 사건이 동시에 일어나지 않을 때는 경우의 수를 더해.", "삼 더하기 이, 다섯 가지야. 문제에 ‘또는’이 나오면 합의 법칙을 떠올려!"],
+        draw: function (t, S) {
+          var c = S.c, s = "";
+          s += txt(117, 170, "버스", { size: 28, w: 900, anchor: "middle", fill: C.blue, op: prog(t, c[0] + .3, c[0] + .7) }) + txt(422, 170, "지하철", { size: 28, w: 900, anchor: "middle", fill: C.green, op: prog(t, c[0] + .6, c[0] + 1) });
+          ["1", "2", "3"].forEach(function (k, i) { s += chip(55 + i * 62, 230, k + "번", C.sky, prog(t, c[0] + .6 + i * .2, c[0] + 1 + i * .2), 27); });
+          ["A", "B"].forEach(function (k, i) { s += chip(390 + i * 64, 230, k + "선", "#e6f3ec", prog(t, c[0] + 1.4 + i * .2, c[0] + 1.8 + i * .2), 27); });
+          s += g(txt(290, 240, "또는", { size: 26, w: 900, anchor: "middle", fill: C.red }), "", prog(t, c[1] + .3, c[1] + .8));
+          s += box(40, 320, 460, 70, "동시에 일어나지 않으면 → 더하기", prog(t, c[1] + 2.5, c[1] + 3), { size: 26 });
+          s += T.steps(t, [{ s: "3 + 2 = 5 (가지)", at: c[2] + .3, y: 470, size: 42, fill: C.red, w: 900 }]);
+          return s + T.mascot(470, 730, .42, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "곱의 법칙", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
+        sub: ["두 사건이 동시에 (잇달아) 일어날 때", "경우의 수는 곱해요: a × b"],
+        say: ["이번엔 티셔츠 세 벌과 바지 두 벌로 옷을 입어 볼게. 티셔츠와 바지를 함께 입는 경우의 수는?", "티셔츠 하나마다 바지를 두 가지씩 고를 수 있어. 이렇게 가지처럼 그려 보면 잘 보여.", "그래서 삼 곱하기 이는 여섯, 모두 여섯 가지야. 두 사건이 동시에 일어나면 경우의 수를 곱해!"],
+        draw: function (t, S) {
+          var c = S.c, s = "", TS = [["빨강", "#f6e3e1"], ["노랑", C.gold2], ["파랑", C.sky]], k = 0;
+          TS.forEach(function (ts, i) {
+            var y = 190 + i * 130, pt = prog(t, c[0] + .5 + i * .25, c[0] + 1 + i * .25);
+            s += g(T.rect(50, y - 30, 120, 60, { r: 14, fill: ts[1], stroke: C.navy, sw: 2.5 }) + txt(110, y + 9, ts[0], { size: 24, w: 900, anchor: "middle", fill: C.navy2 }), "", pt);
+            ["청바지", "반바지"].forEach(function (b, j) {
+              var yy = y - 32 + j * 64, pb = prog(t, c[1] + .5 + k * .35, c[1] + .9 + k * .35); k++;
+              s += line(172, y, 258, yy, C.gold, 3, pb) + g(T.rect(262, yy - 24, 112, 48, { r: 12, stroke: C.navy, sw: 2 }) + txt(318, yy + 8, b, { size: 21, w: 800, anchor: "middle", fill: C.navy2 }) + txt(396, yy + 8, String(k), { size: 22, w: 900, anchor: "middle", fill: C.red }), "", pb);
+            });
+          });
+          s += T.steps(t, [{ s: "3 × 2 = 6 (가지)", at: c[2] + .5, y: 590, size: 42, fill: C.red, w: 900 }]);
+          return s + T.mascot(475, 740, .36, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "한 줄로 세우기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
+        sub: ["n명을 한 줄로 세우기: n × (n − 1) × … × 1", "n명 중 대표 2명 뽑기: n × (n − 1) ÷ 2"],
+        say: ["가, 나, 다, 라 네 명을 한 줄로 세워 볼게. 첫째 자리에는 네 명 중 아무나, 둘째 자리에는 남은 세 명, 셋째는 두 명, 넷째는 한 명이 설 수 있어.", "그래서 사 곱하기 삼 곱하기 이 곱하기 일은 스물네 가지야.", "네 명 중 대표 두 명을 뽑을 때는 순서가 없으니까 가 나와 나 가는 같은 경우야. 사 곱하기 삼을 이로 나눈 여섯 가지!"],
+        draw: function (t, S) {
+          var c = S.c, s = "", nm = ["가", "나", "다", "라"], cnt = ["4", "3", "2", "1"];
+          nm.forEach(function (n, i) {
+            var x = 105 + i * 110, pp = prog(t, c[0] + .3, c[0] + .8);
+            s += g(T.rect(x - 38, 150, 76, 80, { r: 16, fill: "#fff", stroke: C.navy, sw: 2.5, dash: "6 5" }) + txt(x, 260, (i + 1) + "번째", { size: 18, w: 700, anchor: "middle", fill: C.muted }), "", pp);
+            var pc = prog(t, c[0] + 1.6 + i * 1.6, c[0] + 2.1 + i * 1.6);
+            s += g(txt(x, 204, cnt[i], { size: 40, w: 900, anchor: "middle", fill: C.blue }), "", pc);
+            if (i < 3) s += g(txt(x + 55, 204, "×", { size: 30, w: 900, anchor: "middle", fill: C.muted }), "", pc);
+          });
+          s += T.steps(t, [{ s: "4 × 3 × 2 × 1 = 24 (가지)", at: c[1] + .3, y: 320, size: 34, fill: C.red, w: 900 }]);
+          var pd = prog(t, c[2] + .3, c[2] + .8);
+          if (pd > 0) {
+            s += g(T.rect(40, 370, 460, 230, { r: 22, fill: C.cream, stroke: C.gold, sw: 2.5 }) + txt(270, 412, "대표 2명 (순서 없음)", { size: 24, w: 900, anchor: "middle", fill: C.orange }), "", pd);
+            s += chip(150, 470, "가", C.sky, prog(t, c[2] + 1, c[2] + 1.4), 24) + chip(205, 470, "나", C.sky, prog(t, c[2] + 1.1, c[2] + 1.5), 24) + g(txt(270, 480, "=", { size: 34, w: 900, anchor: "middle", fill: C.navy2 }), "", prog(t, c[2] + 2.2, c[2] + 2.6)) +
+              chip(335, 470, "나", C.sky, prog(t, c[2] + 2.3, c[2] + 2.7), 24) + chip(390, 470, "가", C.sky, prog(t, c[2] + 2.4, c[2] + 2.8), 24);
+            s += T.steps(t, [{ s: "4 × 3 ÷ 2 = 6 (가지)", at: c[2] + 4.5, y: 560, size: 32, fill: C.red, w: 900 }]);
+          }
+          return s + T.mascot(475, 745, .36, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["티셔츠 3벌, 바지 2벌을 입는 경우: 3 + 2 = 5 (×)", "함께 입으니까 곱의 법칙: 3 × 2 = 6 (○)"],
+        say: ["경우의 수에서 많이 하는 실수!", "티셔츠 세 벌과 바지 두 벌을 함께 입는데 삼 더하기 이를 하면 틀려.", "티셔츠와 바지는 동시에 고르니까 곱의 법칙! 삼 곱하기 이는 여섯이니까 여섯 가지야."],
+        draw: function (t, S) { return T.oops(t, S, ["티셔츠 3, 바지 2 함께", "3 + 2 = 5"], ["동시에 → 곱의 법칙", "3 × 2 = 6"], { size: 30, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["동시에 일어나지 않으면 더하고, 동시에 일어나면 곱해요", "한 줄로 세우기 n × (n − 1) × …, 대표 뽑기는 순서 없음"],
+        say: ["핵심을 정리해 볼게.", "두 사건이 동시에 일어나지 않을 때는 경우의 수를 더하는 합의 법칙.", "두 사건이 동시에 일어날 때는 경우의 수를 곱하는 곱의 법칙.", "한 줄로 세우기는 남은 사람 수를 차례로 곱하고, 대표를 뽑을 때는 순서가 없으니 같은 경우로 나눠!"],
+        draw: function (t, S) { return T.summary(t, S, "경우의 수", [["합의 법칙 (또는)", "동시에 X → a + b"], ["곱의 법칙 (그리고)", "동시에 O → a × b"], ["한 줄로: 4 × 3 × 2 × 1", "대표 2명: 4 × 3 ÷ 2"]], { size: 24 }); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "서로 다른 동전 1개와 주사위 1개를 던질 때 일어나는 모든 경우의 수는? 정답은 12가지!",
+        sub: function (t, S) { return t < S.c[1] ? ["동전 1개와 주사위 1개를 함께 던질 때", "일어나는 모든 경우의 수는?"] : ["정답은 12가지!", "2 × 6 = 12 (곱의 법칙)"]; },
+        say: ["문제! 동전 한 개와 주사위 한 개를 함께 던질 때 일어나는 모든 경우의 수는 몇 가지일까?", { text: "정답은 열두 가지! 동전은 두 가지, 주사위는 여섯 가지이고 동시에 일어나니까 곱해.", gap: 3.4 }, "숙제에서 확인해 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "동전 1개 + 주사위 1개, 경우의 수는?", "12", { qsize: 27 }); } }
+    ]
+  });
+
+})();
+</script>
+</body>
+</html>
