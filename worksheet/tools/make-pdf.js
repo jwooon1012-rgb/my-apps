@@ -47,20 +47,20 @@ const UNITS = [
   { id: "cong", video: "cong", names: ["작도와 합동", "삼각형의 작도", "삼각형의 합동", "합동", "작도", "cong"] },
   { id: "plane", video: "plane", names: ["평면도형의 성질", "평면도형", "다각형", "원과 부채꼴", "부채꼴", "plane"] },
   { id: "solid", video: "solid", names: ["입체도형의 성질", "입체도형", "다면체", "회전체", "입체도형의 겉넓이와 부피", "solid"] },
-  { id: "rep", video: null, names: ["대푯값", "평균", "중앙값", "최빈값", "평균, 중앙값, 최빈값", "rep"] },
-  { id: "freq", video: null, names: ["자료의 정리와 해석", "자료의 정리", "도수분포표", "히스토그램", "줄기와 잎 그림", "상대도수", "도수분포다각형", "freq"] },
+  { id: "rep", video: "rep", names: ["대푯값", "평균", "중앙값", "최빈값", "평균, 중앙값, 최빈값", "rep"] },
+  { id: "freq", video: "freq", names: ["자료의 정리와 해석", "자료의 정리", "도수분포표", "히스토그램", "줄기와 잎 그림", "상대도수", "도수분포다각형", "freq"] },
   { id: "tri", video: "tri", names: ["삼각형의 성질", "이등변삼각형", "삼각형의 외심과 내심", "외심과 내심", "삼각형의 외심", "삼각형의 내심", "직각삼각형의 합동", "tri"] },
   { id: "para", video: "para", names: ["사각형의 성질", "평행사변형", "평행사변형의 성질", "여러 가지 사각형", "사각형", "para"] },
   { id: "sim", video: "sim", names: ["도형의 닮음", "닮음", "닮은 도형", "평행선과 선분의 길이의 비", "삼각형의 무게중심", "무게중심", "sim"] },
   { id: "pyth", video: "pyth", names: ["피타고라스 정리", "피타고라스의 정리", "피타고라스", "pyth"] },
-  { id: "case", video: null, names: ["경우의 수", "case"] },
-  { id: "prob", video: null, names: ["확률", "prob"] },
+  { id: "case", video: "case", names: ["경우의 수", "case"] },
+  { id: "prob", video: "prob", names: ["확률", "prob"] },
   // 중3 도형
   { id: "trig", video: "trig", names: ["삼각비", "삼각비의 뜻", "삼각비의 값", "삼각비의 활용", "trig"] },
   { id: "circ", video: "circ", names: ["원의 성질", "원과 직선", "원주각", "원주각의 성질", "원의 현", "원의 접선", "circ"] },
   // 중3 통계
-  { id: "disp", video: null, names: ["산포도와 상자그림", "산포도", "분산과 표준편차", "분산", "표준편차", "상자그림", "사분위수", "disp"] },
-  { id: "corr", video: null, names: ["산점도와 상관관계", "산점도", "상관관계", "corr"] }
+  { id: "disp", video: "disp", names: ["산포도와 상자그림", "산포도", "분산과 표준편차", "분산", "표준편차", "상자그림", "사분위수", "disp"] },
+  { id: "corr", video: "corr", names: ["산점도와 상관관계", "산점도", "상관관계", "corr"] }
 ];
 // 교과서 순서 (문제지 화면과 같아요)
 const ORDER = ["int", "expr", "lineq", "lineqw", "prop", "basic", "cong", "plane", "solid", "rep", "freq", "decimal", "expo", "ineq", "ineqw", "sys", "sysw", "slope", "slopew", "tri", "para", "sim", "pyth", "case", "prob", "sqrt", "mult", "factor", "quad", "quadw", "parab", "trig", "circ", "disp", "corr"];
@@ -80,8 +80,8 @@ const EXAM_TOPICS = [
   { g: 1, id: "cong", videos: ["cong"], name: "작도와 합동", names: ["작도와 합동", "삼각형의 작도", "삼각형의 합동", "합동", "작도", "cong"] },
   { g: 1, id: "plane", videos: ["plane"], name: "평면도형의 성질", names: ["평면도형의 성질", "평면도형", "다각형", "원과 부채꼴", "부채꼴", "plane"] },
   { g: 1, id: "solid", videos: ["solid"], name: "입체도형의 성질", names: ["입체도형의 성질", "입체도형", "다면체", "회전체", "입체도형의 겉넓이와 부피", "solid"] },
-  { g: 1, id: "rep", videos: [], name: "대푯값", names: ["대푯값", "평균", "중앙값", "최빈값", "평균, 중앙값, 최빈값", "rep"] },
-  { g: 1, id: "freq", videos: [], name: "자료의 정리와 해석", names: ["자료의 정리와 해석", "자료의 정리", "도수분포표", "히스토그램", "줄기와 잎 그림", "상대도수", "도수분포다각형", "freq"] },
+  { g: 1, id: "rep", videos: ["rep"], name: "대푯값", names: ["대푯값", "평균", "중앙값", "최빈값", "평균, 중앙값, 최빈값", "rep"] },
+  { g: 1, id: "freq", videos: ["freq"], name: "자료의 정리와 해석", names: ["자료의 정리와 해석", "자료의 정리", "도수분포표", "히스토그램", "줄기와 잎 그림", "상대도수", "도수분포다각형", "freq"] },
   // 중2
   { g: 2, id: "dec", videos: ["decimal"], name: "유리수와 순환소수", names: ["유리수와 순환소수", "순환소수", "유한소수", "유리수", "decimal", "dec"] },
   { g: 2, id: "calc", videos: ["expo", "calc"], name: "식의 계산", names: ["식의 계산", "지수법칙", "단항식의 계산", "다항식의 계산", "단항식", "calc", "expo"] },
@@ -93,8 +93,8 @@ const EXAM_TOPICS = [
   { g: 2, id: "para", videos: ["para"], name: "사각형의 성질", names: ["사각형의 성질", "평행사변형", "평행사변형의 성질", "여러 가지 사각형", "사각형", "para"] },
   { g: 2, id: "sim", videos: ["sim"], name: "도형의 닮음", names: ["도형의 닮음", "닮음", "닮은 도형", "평행선과 선분의 길이의 비", "삼각형의 무게중심", "무게중심", "sim"] },
   { g: 2, id: "pyth", videos: ["pyth"], name: "피타고라스 정리", names: ["피타고라스 정리", "피타고라스의 정리", "피타고라스", "pyth"] },
-  { g: 2, id: "case", videos: [], name: "경우의 수", names: ["경우의 수", "case"] },
-  { g: 2, id: "prob", videos: [], name: "확률", names: ["확률", "prob"] },
+  { g: 2, id: "case", videos: ["case"], name: "경우의 수", names: ["경우의 수", "case"] },
+  { g: 2, id: "prob", videos: ["prob"], name: "확률", names: ["확률", "prob"] },
   // 중3
   { g: 3, id: "sqrt", videos: ["sqrt"], name: "제곱근과 실수", names: ["제곱근과 실수", "제곱근", "제곱근과 근호의 계산", "근호의 계산", "근호를 포함한 식의 계산", "실수", "무리수", "sqrt"] },
   { g: 3, id: "mult", videos: ["mult"], name: "다항식의 곱셈", names: ["다항식의 곱셈", "곱셈 공식", "곱셈공식", "mult"] },
@@ -103,8 +103,8 @@ const EXAM_TOPICS = [
   { g: 3, id: "parab", videos: ["parab"], name: "이차함수", names: ["이차함수", "이차함수의 그래프", "이차함수와 그래프", "포물선", "parab"] },
   { g: 3, id: "trig", videos: ["trig"], name: "삼각비", names: ["삼각비", "삼각비의 뜻", "삼각비의 값", "삼각비의 활용", "trig"] },
   { g: 3, id: "circ", videos: ["circ"], name: "원의 성질", names: ["원의 성질", "원과 직선", "원주각", "원주각의 성질", "원의 현", "원의 접선", "circ"] },
-  { g: 3, id: "disp", videos: [], name: "산포도와 상자그림", names: ["산포도와 상자그림", "산포도", "분산과 표준편차", "분산", "표준편차", "상자그림", "사분위수", "disp"] },
-  { g: 3, id: "corr", videos: [], name: "산점도와 상관관계", names: ["산점도와 상관관계", "산점도", "상관관계", "corr"] }
+  { g: 3, id: "disp", videos: ["disp"], name: "산포도와 상자그림", names: ["산포도와 상자그림", "산포도", "분산과 표준편차", "분산", "표준편차", "상자그림", "사분위수", "disp"] },
+  { g: 3, id: "corr", videos: ["corr"], name: "산점도와 상관관계", names: ["산점도와 상관관계", "산점도", "상관관계", "corr"] }
 ];
 // "중3 인수분해", "(중1) 일차방정식"처럼 앞에 학년을 붙여 적어도 받아요
 function findExamTopic(u) { const v = norm(u).replace(/^[(\[]?중?[123](학년)?[)\]]?[-:.]?/, ""); return EXAM_TOPICS.find(x => x.names.some(n => norm(n) === v)); }
