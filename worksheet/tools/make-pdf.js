@@ -2,7 +2,7 @@
 // usage: node make-pdf.js jobs.json outdir
 //   jobs.json: [{ "class": "중2A", "unit": "연립방정식", "count": 10, "level": "실전", "who": "" }, ...]
 //   level: 0 또는 "기본" (계산 연습), 1 또는 "실전" (교재 B단계 유형), 2 또는 "도전" (C단계 응용)
-//   unit 은 단원 이름(예: 연립방정식, 정수의 계산) 또는 id(int, expr, lineq, prop, decimal, expo, ineq, sys, slope, sqrt, mult, factor, quad, parab, trig, circ,
+//   unit 은 단원 이름(예: 연립방정식, 정수의 계산) 또는 id(int, expr, lineq, prop, decimal, expo, ineq, sys, slope, sqrt, mult, factor, quad, parab, trig, circ, rep, freq,
 //   문장제: lineqw, sysw, ineqw, slopew, quadw / 일차방정식의 활용 등)
 //   여러 단원을 한 장에 섞으려면 쉼표로 (최대 3개): "unit": "중1 정수의 계산, 중1 문자와 식" → 문제 수를 나눠 단원 순서대로
 // 결과: outdir/<반>_<단원>.pdf (문제 + 정답·풀이지), outdir/summary.json
@@ -47,6 +47,8 @@ const UNITS = [
   { id: "cong", video: "cong", names: ["작도와 합동", "삼각형의 작도", "삼각형의 합동", "합동", "작도", "cong"] },
   { id: "plane", video: "plane", names: ["평면도형의 성질", "평면도형", "다각형", "원과 부채꼴", "부채꼴", "plane"] },
   { id: "solid", video: "solid", names: ["입체도형의 성질", "입체도형", "다면체", "회전체", "입체도형의 겉넓이와 부피", "solid"] },
+  { id: "rep", video: null, names: ["대푯값", "평균", "중앙값", "최빈값", "평균, 중앙값, 최빈값", "rep"] },
+  { id: "freq", video: null, names: ["자료의 정리와 해석", "자료의 정리", "도수분포표", "히스토그램", "줄기와 잎 그림", "상대도수", "도수분포다각형", "freq"] },
   { id: "tri", video: "tri", names: ["삼각형의 성질", "이등변삼각형", "삼각형의 외심과 내심", "외심과 내심", "삼각형의 외심", "삼각형의 내심", "직각삼각형의 합동", "tri"] },
   { id: "para", video: "para", names: ["사각형의 성질", "평행사변형", "평행사변형의 성질", "여러 가지 사각형", "사각형", "para"] },
   { id: "sim", video: "sim", names: ["도형의 닮음", "닮음", "닮은 도형", "평행선과 선분의 길이의 비", "삼각형의 무게중심", "무게중심", "sim"] },
@@ -56,7 +58,7 @@ const UNITS = [
   { id: "circ", video: "circ", names: ["원의 성질", "원과 직선", "원주각", "원주각의 성질", "원의 현", "원의 접선", "circ"] }
 ];
 // 교과서 순서 (문제지 화면과 같아요)
-const ORDER = ["int", "expr", "lineq", "lineqw", "prop", "basic", "cong", "plane", "solid", "decimal", "expo", "ineq", "ineqw", "sys", "sysw", "slope", "slopew", "tri", "para", "sim", "pyth", "sqrt", "mult", "factor", "quad", "quadw", "parab", "trig", "circ"];
+const ORDER = ["int", "expr", "lineq", "lineqw", "prop", "basic", "cong", "plane", "solid", "rep", "freq", "decimal", "expo", "ineq", "ineqw", "sys", "sysw", "slope", "slopew", "tri", "para", "sim", "pyth", "sqrt", "mult", "factor", "quad", "quadw", "parab", "trig", "circ"];
 const norm = s => String(s || "").replace(/\s+/g, "").toLowerCase();
 function findUnit(u) { return UNITS.find(x => x.names.some(n => norm(n) === norm(u))) || UNITS.find(x => x.names.some(n => norm(u).includes(norm(n)) && norm(n).length > 1)); }
 const EXAM = "file://" + path.resolve(__dirname, "..", "exam.html");
@@ -73,6 +75,8 @@ const EXAM_TOPICS = [
   { g: 1, id: "cong", videos: ["cong"], name: "작도와 합동", names: ["작도와 합동", "삼각형의 작도", "삼각형의 합동", "합동", "작도", "cong"] },
   { g: 1, id: "plane", videos: ["plane"], name: "평면도형의 성질", names: ["평면도형의 성질", "평면도형", "다각형", "원과 부채꼴", "부채꼴", "plane"] },
   { g: 1, id: "solid", videos: ["solid"], name: "입체도형의 성질", names: ["입체도형의 성질", "입체도형", "다면체", "회전체", "입체도형의 겉넓이와 부피", "solid"] },
+  { g: 1, id: "rep", videos: [], name: "대푯값", names: ["대푯값", "평균", "중앙값", "최빈값", "평균, 중앙값, 최빈값", "rep"] },
+  { g: 1, id: "freq", videos: [], name: "자료의 정리와 해석", names: ["자료의 정리와 해석", "자료의 정리", "도수분포표", "히스토그램", "줄기와 잎 그림", "상대도수", "도수분포다각형", "freq"] },
   // 중2
   { g: 2, id: "dec", videos: ["decimal"], name: "유리수와 순환소수", names: ["유리수와 순환소수", "순환소수", "유한소수", "유리수", "decimal", "dec"] },
   { g: 2, id: "calc", videos: ["expo", "calc"], name: "식의 계산", names: ["식의 계산", "지수법칙", "단항식의 계산", "다항식의 계산", "단항식", "calc", "expo"] },
