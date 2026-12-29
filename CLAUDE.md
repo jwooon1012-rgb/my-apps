@@ -9,7 +9,7 @@
 
 ## 폴더
 - `classnote/` 수업 노트, `worksheet/` 보충 문제지(실전·도전 문제 틀은 `worksheet/problems-pro.js`, 교재 문제를 베끼지 않고 같은 유형으로 새로 만듦), `concept/` 또박이 개념 영상.
-- 문제지 단원 29개 (이름 → 영상 id). 모두 개념 영상이 있음(도형 단원은 영상 id = 문제지 id).
+- 문제지 단원 31개 (이름 → 영상 id). 통계 단원 말고는 모두 개념 영상이 있음(도형 단원은 영상 id = 문제지 id).
   - 처음 7개: 정수의 계산 → integer(문제지 id: int), 일차방정식 → lineq, 일차부등식 → ineq,
     연립방정식 → system(문제지 id: sys), 일차함수의 기울기 → slope, 인수분해 → factor, 이차방정식 → quad.
   - 새 7개(`worksheet/problems-more.js`): 문자와 식 → expr, 정비례와 반비례 → prop, 유리수와 순환소수 → decimal,
@@ -25,6 +25,8 @@
   - 도형 2개(중3, `worksheet/geo-g3.js`, 같은 틀): 삼각비 → trig, 원의 성질 → circ. 답에 근호(√)가 나와서 근호 계산 도우미(R, rStr …)가 들어 있고,
     근호는 `√<span class="rt">3</span>`(문제지 index.html에도 .rt 줄 CSS), 삼각비의 표는 `<table class="ttbl">`. 원은 원 위의 점·접선·지름을 정확히 그려 검산기가 조건과 ∠x를 직접 잼.
     검산기 `exam-check/gm3.js`는 길이를 소수로 재서(√ 답) 비교하고, 글의 조건(OM = ON, 접선, 호의 비 등)이 그림과 맞는지도 확인함.
+  - 통계 2개(중1, `worksheet/stat-g1.js`, 도형처럼 풀이 칸이 넓은 모양): 대푯값 → rep, 자료의 정리와 해석 → freq. 개념 영상은 아직 없어서 QR이 안 찍힘.
+    자료는 `<span class="sdat">`, 표는 `ttbl fdt`(도수분포표)·`ttbl slf`(줄기와 잎), 그래프는 실제 도수대로 그린 SVG(`class="sg"`, 막대 `hb`, 눈금 `yt`·`xt`)라 검산기(`exam-check/sth.js`)가 표 칸과 막대 높이를 직접 읽음. 2022 개정 교육과정 순서.
   - 단원 섞기: 단원을 2~3개 고르면 문제 수를 고르게 나눠 단원 순서대로 한 장에 냄(주소 `unit=int,expr`, 화면의 '함께 낼 단원'). 단원이 바뀌는 문제에 단원 이름, 머리글에 단원마다 작은 QR. 단원 하나짜리 문제지는 예전과 똑같이 나옴.
 - 유형 풀이 영상: 처음 7개 단원만 `<영상 id>-sol` (예: system-sol). 문제지 문제 장에는 개념 영상 QR,
   정답 장에는 유형 풀이 QR(풀이 영상이 없는 새 7개 단원은 개념 영상 QR, 문장제 중 lineqw·ineqw·quadw는 lineq-sol·ineq-sol·quad-sol, sysw·slopew는 개념 영상)이 찍힘.
@@ -34,12 +36,13 @@
     - 중2 `exam-g2a.js`(유리수와 순환소수 dec, 식의 계산 calc), `exam-g2b.js`(일차부등식 ineq, 연립방정식 sys, 일차함수 func)
     - 중3 `exam-g3a.js`(제곱근과 실수 sqrt, 다항식의 곱셈 mult), `exam-g3b.js`(인수분해 factor, 이차방정식 quad, 이차함수 parab)
     - 중1 도형 `exam-g1c.js`(기본 도형 basic, 작도와 합동 cong, 평면도형의 성질 plane, 입체도형의 성질 solid)
+    - 중1 통계 `exam-g1d.js`(대푯값 rep, 자료의 정리와 해석 freq — 줄기와 잎 그림·도수분포표·히스토그램·도수분포다각형·상대도수)
     - 중2 도형 `exam-g2c.js`(삼각형의 성질 tri, 사각형의 성질 para, 도형의 닮음 sim, 피타고라스 정리 pyth)
     - 중3 도형 `exam-g3c.js`(삼각비 trig, 원의 성질 circ). 근호 답 보기는 값이 작은 것부터(exam-g3a.js와 같은 방식).
-    - 통계 단원(중1·중2·중3)은 아직 없음.
+    - 중2 확률·중3 통계 단원은 아직 없음.
   - 오답 보기는 학생들이 실제로 하는 실수에서 만들고, 수 보기는 작은 수부터 차례로. 정답 번호는 시험지마다 고르게(각 3~4번).
   - 주소 예: `exam.html#range=sys,func&seed=1234` (같은 seed면 같은 시험지, 학년은 범위로 정해짐).
-  - 정답 재검산: `sh worksheet/tools/exam-check/run.sh 1000` (문제 글만 읽고 답을 따로 계산해 비교, 618유형 = 중1 200 + 중2 238 + 중3 180, 다항식 전개 도우미 `pol.js`). 문제 유형을 고치거나 새로 만들면 검산기도 함께 고치고 꼭 돌리기.
+  - 정답 재검산: `sh worksheet/tools/exam-check/run.sh 1000` (문제 글만 읽고 답을 따로 계산해 비교, 658유형 = 중1 240 + 중2 238 + 중3 180, 다항식 전개 도우미 `pol.js`). 문제 유형을 고치거나 새로 만들면 검산기도 함께 고치고 꼭 돌리기.
 - 새 문제 유형을 고친 뒤에는 생성 문제를 많이 뽑아 NaN·"1x"·"+ −"·조사 오류 등을 검사하고, 샘플을 직접 읽어 확인하기.
 
 ## 자주 하는 일
