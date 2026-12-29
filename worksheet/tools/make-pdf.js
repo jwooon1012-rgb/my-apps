@@ -2,7 +2,7 @@
 // usage: node make-pdf.js jobs.json outdir
 //   jobs.json: [{ "class": "중2A", "unit": "연립방정식", "count": 10, "level": "실전", "who": "" }, ...]
 //   level: 0 또는 "기본" (계산 연습), 1 또는 "실전" (교재 B단계 유형), 2 또는 "도전" (C단계 응용)
-//   unit 은 단원 이름(예: 연립방정식, 정수의 계산) 또는 id(int, expr, lineq, prop, decimal, expo, ineq, sys, slope, sqrt, mult, factor, quad, parab, trig, circ, rep, freq, case, prob,
+//   unit 은 단원 이름(예: 연립방정식, 정수의 계산) 또는 id(int, expr, lineq, prop, decimal, expo, ineq, sys, slope, sqrt, mult, factor, quad, parab, trig, circ, rep, freq, case, prob, disp, corr,
 //   문장제: lineqw, sysw, ineqw, slopew, quadw / 일차방정식의 활용 등)
 //   여러 단원을 한 장에 섞으려면 쉼표로 (최대 3개): "unit": "중1 정수의 계산, 중1 문자와 식" → 문제 수를 나눠 단원 순서대로
 // 결과: outdir/<반>_<단원>.pdf (문제 + 정답·풀이지), outdir/summary.json
@@ -57,10 +57,13 @@ const UNITS = [
   { id: "prob", video: null, names: ["확률", "prob"] },
   // 중3 도형
   { id: "trig", video: "trig", names: ["삼각비", "삼각비의 뜻", "삼각비의 값", "삼각비의 활용", "trig"] },
-  { id: "circ", video: "circ", names: ["원의 성질", "원과 직선", "원주각", "원주각의 성질", "원의 현", "원의 접선", "circ"] }
+  { id: "circ", video: "circ", names: ["원의 성질", "원과 직선", "원주각", "원주각의 성질", "원의 현", "원의 접선", "circ"] },
+  // 중3 통계
+  { id: "disp", video: null, names: ["산포도와 상자그림", "산포도", "분산과 표준편차", "분산", "표준편차", "상자그림", "사분위수", "disp"] },
+  { id: "corr", video: null, names: ["산점도와 상관관계", "산점도", "상관관계", "corr"] }
 ];
 // 교과서 순서 (문제지 화면과 같아요)
-const ORDER = ["int", "expr", "lineq", "lineqw", "prop", "basic", "cong", "plane", "solid", "rep", "freq", "decimal", "expo", "ineq", "ineqw", "sys", "sysw", "slope", "slopew", "tri", "para", "sim", "pyth", "case", "prob", "sqrt", "mult", "factor", "quad", "quadw", "parab", "trig", "circ"];
+const ORDER = ["int", "expr", "lineq", "lineqw", "prop", "basic", "cong", "plane", "solid", "rep", "freq", "decimal", "expo", "ineq", "ineqw", "sys", "sysw", "slope", "slopew", "tri", "para", "sim", "pyth", "case", "prob", "sqrt", "mult", "factor", "quad", "quadw", "parab", "trig", "circ", "disp", "corr"];
 const norm = s => String(s || "").replace(/\s+/g, "").toLowerCase();
 function findUnit(u) { return UNITS.find(x => x.names.some(n => norm(n) === norm(u))) || UNITS.find(x => x.names.some(n => norm(u).includes(norm(n)) && norm(n).length > 1)); }
 const EXAM = "file://" + path.resolve(__dirname, "..", "exam.html");
@@ -99,7 +102,9 @@ const EXAM_TOPICS = [
   { g: 3, id: "quad", videos: ["quad"], name: "이차방정식", names: ["이차방정식", "이차방정식의 활용", "이차방정식 풀기", "quad", "quadw"] },
   { g: 3, id: "parab", videos: ["parab"], name: "이차함수", names: ["이차함수", "이차함수의 그래프", "이차함수와 그래프", "포물선", "parab"] },
   { g: 3, id: "trig", videos: ["trig"], name: "삼각비", names: ["삼각비", "삼각비의 뜻", "삼각비의 값", "삼각비의 활용", "trig"] },
-  { g: 3, id: "circ", videos: ["circ"], name: "원의 성질", names: ["원의 성질", "원과 직선", "원주각", "원주각의 성질", "원의 현", "원의 접선", "circ"] }
+  { g: 3, id: "circ", videos: ["circ"], name: "원의 성질", names: ["원의 성질", "원과 직선", "원주각", "원주각의 성질", "원의 현", "원의 접선", "circ"] },
+  { g: 3, id: "disp", videos: [], name: "산포도와 상자그림", names: ["산포도와 상자그림", "산포도", "분산과 표준편차", "분산", "표준편차", "상자그림", "사분위수", "disp"] },
+  { g: 3, id: "corr", videos: [], name: "산점도와 상관관계", names: ["산점도와 상관관계", "산점도", "상관관계", "corr"] }
 ];
 // "중3 인수분해", "(중1) 일차방정식"처럼 앞에 학년을 붙여 적어도 받아요
 function findExamTopic(u) { const v = norm(u).replace(/^[(\[]?중?[123](학년)?[)\]]?[-:.]?/, ""); return EXAM_TOPICS.find(x => x.names.some(n => norm(n) === v)); }
