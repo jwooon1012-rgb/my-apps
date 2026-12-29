@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>또박이 개념 영상</title>
-<meta name="description" content="공부방 마스코트 또박이가 중학 수학 개념을 2분 안팎의 영상으로 설명해요. 소인수분해부터 산점도와 상관관계까지 개념 34편과 유형 풀이 7편.">
+<meta name="description" content="공부방 마스코트 또박이가 중학 수학 개념을 2분 안팎의 영상으로 설명해요. 소인수분해부터 산점도와 상관관계까지 개념 34편과 유형 풀이 13편.">
 <meta name="theme-color" content="#f4f2ec">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
@@ -27,7 +27,7 @@
   <a class="back" href="../">‹ 앱 목록</a>
   <p class="eyebrow">또박이 개념 영상</p>
   <h1>또박이 수학 영상</h1>
-  <p class="lead">연필 또박이가 목소리로 설명해 주는 중학 수학 영상이에요. 개념 영상 34편, 유형 풀이 7편. 보충 문제지의 QR코드를 휴대폰으로 찍으면 바로 열려요.</p>
+  <p class="lead">연필 또박이가 목소리로 설명해 주는 중학 수학 영상이에요. 개념 영상 34편, 유형 풀이 13편. 보충 문제지의 QR코드를 휴대폰으로 찍으면 바로 열려요.</p>
   <div id="list"></div>
 </div>
 <script src="player.js"></script>
@@ -76,7 +76,13 @@
     "system-sol": { dur: 112.6, note: "a, b 없는 두 식부터 풀기" },
     "slope-sol": { dur: 120.0, note: "x절편·y절편으로 삼각형 넓이" },
     "factor-sol": { dur: 114.3, note: "절반의 제곱이 상수항" },
-    "quad-sol": { dur: 133.4, note: "길은 가장자리로 밀기, 답 확인" }
+    "quad-sol": { dur: 133.4, note: "길은 가장자리로 밀기, 답 확인" },
+    "rep-sol": { dur: 131.2, note: "총합 = 평균 × 개수로 x, 크기순으로 중앙값" },
+    "freq-sol": { dur: 123.0, note: "도수 ÷ 상대도수로 총합, 총합 × 상대도수로 도수" },
+    "case-sol": { dur: 127.0, note: "0은 십의 자리에 못 와요, 자리별로 곱하기" },
+    "prob-sol": { dur: 115.5, note: "6 × 6 표에서 세고 36으로 나누기" },
+    "disp-sol": { dur: 113.7, note: "편차의 합 0으로 x, 분산에 근호 씌우기" },
+    "corr-sol": { dur: 131.5, note: "합이 기준인 직선 긋기, 직선 위의 점도 세기" }
   };
   function fmt(s) { s = Math.round(s); return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60); }
   function card(u) {

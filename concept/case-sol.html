@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 유형 풀이 · 숫자 카드로 두 자리 수</title>
+<meta name="description" content="공부방 마스코트 또박이가 0이 들어 있는 숫자 카드로 두 자리 자연수를 만드는 경우의 수를 풀어요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+<body>
+<script src="player.js"></script>
+<script src="voice/case-sol.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  function box(x, y, w, h, s, p, o) { o = o || {}; return p > 0 ? g(T.rect(x, y, w, h, { r: 20, fill: o.fill || C.navy2 }) + txt(x + w / 2, y + h / 2 + (o.size || 26) * .36, m(s), { size: o.size || 26, w: 900, anchor: "middle", fill: o.col || C.gold2 }), "translate(0 " + (1 - ease(p)) * 12 + ")", p) : ""; }
+  /* 숫자 카드 */
+  function card(x, y, n, p, o) {
+    o = o || {}; if (p <= 0) return "";
+    return T.pop(T.rect(x - 30, y - 42, 60, 80, { r: 12, fill: o.off ? "#e9e4da" : o.on ? C.gold2 : "#fff", stroke: o.off ? "#b8b1a2" : o.on ? C.gold : C.navy, sw: 3 }) +
+      txt(x, y + 12, String(n), { size: 38, w: 900, anchor: "middle", fill: o.off ? "#9c9586" : C.navy2 }) + (o.x ? '<path d="M' + (x - 22) + " " + (y - 30) + " L" + (x + 22) + " " + (y + 26) + " M" + (x + 22) + " " + (y - 30) + " L" + (x - 22) + " " + (y + 26) + '" stroke="' + C.red + '" stroke-width="5" stroke-linecap="round"/>' : ""), x, y, back(Math.min(p, 1)));
+  }
+  function cards5(y, p, o) { var s = ""; [0, 1, 2, 3, 4].forEach(function (n, i) { s += card(110 + i * 80, y, n, Array.isArray(p) ? p[i] : p, o ? o(n) : null); }); return s; }
+  /* 자리 칸: 십의 자리, 일의 자리 */
+  function slots(y, a, b, p, o) {
+    if (p <= 0) return ""; o = o || {};
+    var s = "";
+    [[150, "십의 자리", a, o.ca], [390, "일의 자리", b, o.cb]].forEach(function (q) {
+      s += T.rect(q[0] - 90, y, 180, 120, { r: 18, fill: "#fff", stroke: C.navy, sw: 3, dash: "7 6" }) + txt(q[0], y - 14, q[1], { size: 22, w: 900, anchor: "middle", fill: C.muted });
+      if (q[2]) s += txt(q[0], y + 80, q[2], { size: 44, w: 900, anchor: "middle", fill: q[3] || C.blue });
+    });
+    return g(s, "", p);
+  }
+
+  T.video({
+    id: "case-sol", kind: "sol", of: "case", grade: "중2", title: "숫자 카드로 두 자리 수",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 오늘은 유형 풀이 시간이야.", "0이 있는 카드로 두 자리 수 만들기!"],
+        say: ["안녕! 오늘은 유형 풀이 시간이야.", "영이 들어 있는 숫자 카드로 두 자리 자연수를 만드는 문제를 풀어 볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "0이 있는 숫자 카드", "오늘의 유형"); } },
+
+      { name: "문제 읽기", sfx: function (S) { var c = S.c; return [[.1, "pop"], [c[1], "swish"], [c[2] + .3, "pop"]]; },
+        sub: ["0, 1, 2, 3, 4 카드 중 2장을 뽑아", "만들 수 있는 두 자리 자연수의 개수는?"],
+        say: ["문제를 같이 읽어 보자.", "영부터 사까지 숫자가 적힌 카드 다섯 장이 있어.", "이 중 두 장을 뽑아 두 자리 자연수를 만들 때, 만들 수 있는 수는 모두 몇 개일까?"],
+        draw: function (t, S) {
+          var c = S.c;
+          return T.problem(t, ["0, 1, 2, 3, 4가 적힌 카드 5장 중 2장을", "뽑아 만들 수 있는 두 자리 자연수의", "개수를 구하세요."], { size: 24 }) +
+            cards5(400, [0, 1, 2, 3, 4].map(function (i) { return prog(t, c[1] + .3 + i * .2, c[1] + .7 + i * .2); })) +
+            T.bubble(70, 500, 320, "몇 개 만들 수 있을까?", prog(t, c[2] + 3, c[2] + 3.5), { tail: .85 }) +
+            T.mascot(450, 700, .52, t, { talk: S.talk(t), think: t > c[2], tilt: -6 });
+        } },
+
+      { name: "핵심 생각", sfx: function (S) { var c = S.c; return [[c[0] + .3, "wrong"], [c[1] + .3, "pop"], [c[2] + .3, "ding"]]; },
+        sub: ["십의 자리에 0이 오면 두 자리 수가 아니에요", "자리마다 올 수 있는 카드를 따로 세요"],
+        say: ["여기서 조심할 점! 영이 십의 자리에 오면 영삼처럼 되어서 두 자리 수가 아니야.", "그래서 십의 자리부터, 자리마다 올 수 있는 카드가 몇 장인지 따로 세야 해.", "십의 자리와 일의 자리는 함께 정해지니까 곱의 법칙을 써!"],
+        draw: function (t, S) {
+          var c = S.c, s = "";
+          var pz = prog(t, c[0] + .5, c[0] + 1);
+          if (pz > 0) s += g(T.rect(130, 140, 280, 120, { r: 20, fill: "#fbecea", stroke: C.red, sw: 3 }) + txt(220, 222, "0", { size: 60, w: 900, anchor: "middle", fill: C.red }) + txt(300, 222, "3", { size: 60, w: 900, anchor: "middle", fill: C.navy2 }) +
+            txt(270, 296, "03 = 3 → 한 자리 수!", { size: 26, w: 900, anchor: "middle", fill: C.red }), "", pz);
+          s += slots(380, "", "", prog(t, c[1] + .3, c[1] + .8));
+          s += box(70, 540, 400, 64, "함께 정해지니까 → 곱의 법칙", prog(t, c[2] + .3, c[2] + .8), { size: 26 });
+          return s + T.mascot(470, 740, .4, t, { talk: S.talk(t), think: t < c[1], tilt: -6 });
+        } },
+
+      { name: "자리별로 세기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "pop"], [c[2] + .3, "ding"]]; },
+        sub: ["십의 자리: 0을 뺀 4가지", "일의 자리: 십의 자리 카드를 뺀 4가지 (0 포함)"],
+        say: ["십의 자리에는 영을 뺀 나머지 네 장, 네 가지가 올 수 있어.", "일의 자리에는 십의 자리에 쓴 카드만 빼면 돼. 이번에는 영도 쓸 수 있으니까 역시 네 가지야.", "예를 들어 십의 자리가 일이면 십, 십이, 십삼, 십사. 이렇게 네 개씩 만들어져!"],
+        draw: function (t, S) {
+          var c = S.c, s = "", a = t > c[0] + 1 ? "4가지" : "", b = t > c[1] + 1.5 ? "4가지" : "";
+          s += cards5(200, 1, function (n) { return t < c[1] ? { off: n === 0 && t > c[0] + .5, x: n === 0 && t > c[0] + .5 } : { on: n === 1 && t > c[2], off: n === 1 && t > c[1] && t < c[2] }; });
+          s += slots(320, a, b, 1);
+          var ex = ["10", "12", "13", "14"];
+          ex.forEach(function (v, i) { var pp = prog(t, c[2] + 2 + i * .5, c[2] + 2.4 + i * .5); if (pp > 0) s += T.pop(T.rect(70 + i * 105, 500, 90, 60, { r: 14, fill: C.sky, stroke: C.blue, sw: 2.5 }) + txt(115 + i * 105, 541, v, { size: 30, w: 900, anchor: "middle", fill: C.navy2 }), 115 + i * 105, 530, back(pp)); });
+          return s + T.mascot(470, 740, .4, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "곱해서 답", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[0] + 2, "ding"]]; },
+        sub: ["4 × 4 = 16", "두 자리 자연수는 모두 16개"],
+        say: ["십의 자리 네 가지마다 일의 자리가 네 가지씩이니까, 사 곱하기 사는 십육이니까, 만들 수 있는 두 자리 자연수는 모두 열여섯 개야!"],
+        draw: function (t, S) {
+          var c = S.c;
+          return slots(160, "4", "4", 1, { ca: C.blue, cb: C.blue }) + g(txt(270, 240, "×", { size: 44, w: 900, anchor: "middle", fill: C.navy2 }), "", prog(t, c[0] + .3, c[0] + .7)) +
+            T.steps(t, [{ s: "4 × 4 = 16 (개)", at: c[0] + 2, y: 400, size: 46, fill: C.red, w: 900 }]) +
+            T.mascot(450, 690, .55, t, { talk: S.talk(t), cheer: t > c[0] + 3, tilt: -6 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["십의 자리에도 0을 넣어 5 × 4 = 20 (×)", "십의 자리에는 0이 올 수 없어요: 4 × 4 = 16 (○)"],
+        say: ["이 문제에서 많이 하는 실수가 있어.", "십의 자리에도 카드 다섯 장이 다 올 수 있다고 생각해서 오 곱하기 사, 이십 개라고 하면 틀려.", "십의 자리에는 영이 올 수 없으니까 네 가지부터 시작해야 해!"],
+        draw: function (t, S) { return T.oops(t, S, ["십의 자리 5가지?", "5 × 4 = 20"], ["십의 자리 4가지 (0 빼기)", "4 × 4 = 16"], { size: 30, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["0은 십의 자리에 올 수 없어요", "자리별 가짓수를 곱해요"],
+        say: ["핵심을 정리해 볼게.", "첫째, 영은 십의 자리에 올 수 없어.", "둘째, 일의 자리에는 영을 쓸 수 있고, 십의 자리에 쓴 카드만 빼.", "셋째, 자리별 가짓수를 곱하면 끝!"],
+        draw: function (t, S) { return T.summary(t, S, "이 유형 핵심 정리", ["0은 십의 자리 ✕", ["일의 자리: 0 가능,", "쓴 카드만 빼기"], "자리별 가짓수를 곱하기"]); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "0, 1, 2, 3 카드 4장 중 2장으로 만드는 두 자리 자연수의 개수는? 정답은 9개!",
+        sub: function (t, S) { return t < S.c[1] ? ["0, 1, 2, 3 카드 4장 중 2장으로 만드는", "두 자리 자연수의 개수는?"] : ["정답은 9개!", "십의 자리 3가지 × 일의 자리 3가지"]; },
+        say: ["문제! 영부터 삼까지 적힌 카드 네 장 중 두 장으로 만들 수 있는 두 자리 자연수는 몇 개일까?", { text: "정답은 아홉 개! 십의 자리는 영을 뺀 세 가지, 일의 자리도 세 가지니까 삼 곱하기 삼이야.", gap: 3.4 }, "문제지에서 같은 유형을 풀어 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "0, 1, 2, 3 카드로 두 자리 자연수 몇 개?", "9개", { qsize: 25 }); } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

@@ -25,15 +25,15 @@
   - 도형 2개(중3, `worksheet/geo-g3.js`, 같은 틀): 삼각비 → trig, 원의 성질 → circ. 답에 근호(√)가 나와서 근호 계산 도우미(R, rStr …)가 들어 있고,
     근호는 `√<span class="rt">3</span>`(문제지 index.html에도 .rt 줄 CSS), 삼각비의 표는 `<table class="ttbl">`. 원은 원 위의 점·접선·지름을 정확히 그려 검산기가 조건과 ∠x를 직접 잼.
     검산기 `exam-check/gm3.js`는 길이를 소수로 재서(√ 답) 비교하고, 글의 조건(OM = ON, 접선, 호의 비 등)이 그림과 맞는지도 확인함.
-  - 통계 2개(중1, `worksheet/stat-g1.js`, 도형처럼 풀이 칸이 넓은 모양): 대푯값 → rep, 자료의 정리와 해석 → freq. 유형 풀이 영상이 없어 정답 장에도 개념 영상 QR.
+  - 통계 2개(중1, `worksheet/stat-g1.js`, 도형처럼 풀이 칸이 넓은 모양): 대푯값 → rep, 자료의 정리와 해석 → freq. 정답 장에는 유형 풀이 영상(rep-sol, freq-sol) QR.
     자료는 `<span class="sdat">`, 표는 `ttbl fdt`(도수분포표)·`ttbl slf`(줄기와 잎), 그래프는 실제 도수대로 그린 SVG(`class="sg"`, 막대 `hb`, 눈금 `yt`·`xt`)라 검산기(`exam-check/sth.js`)가 표 칸과 막대 높이를 직접 읽음. 2022 개정 교육과정 순서.
-  - 확률 2개(중2, `worksheet/prob-g2.js`, 같은 넓은 모양): 경우의 수 → case, 확률 → prob. 정답 장에도 개념 영상 QR.
+  - 확률 2개(중2, `worksheet/prob-g2.js`, 같은 넓은 모양): 경우의 수 → case, 확률 → prob. 정답 장에는 유형 풀이 영상(case-sol, prob-sol) QR.
     답은 자연수·분수. 색칠하기 그림은 직사각형 칸(`rect data-n`)이라 검산기가 맞닿은 칸을 직접 찾음. 검산기 `exam-check/pb.js`는 공식을 쓰지 않고 모든 경우를 하나하나 늘어놓아 셈.
-  - 통계 2개(중3, `worksheet/stat-g3.js`, 같은 넓은 모양): 산포도와 상자그림 → disp, 산점도와 상관관계 → corr. 정답 장에도 개념 영상 QR.
+  - 통계 2개(중3, `worksheet/stat-g3.js`, 같은 넓은 모양): 산포도와 상자그림 → disp, 산점도와 상관관계 → corr. 정답 장에는 유형 풀이 영상(disp-sol, corr-sol) QR.
     편차·분산·표준편차(답에 √, geo-g3.js의 근호 도우미 R 사용)·사분위수(자료 수는 짝수만, 중앙값 기준 아래·위 절반의 중앙값)·상자그림, 산점도 읽기·상관관계.
     상자그림(`sg bp`: 상자 `bx`, 수염 `wk`, 중앙값 `md`)과 산점도(`sg sc`: 점 `sp`)는 눈금 글자(`xt`·`yt`)가 실제 위치에 있어 검산기(`exam-check/s3.js`)가 그림을 직접 읽음. 세로 눈금 글자는 `dominant-baseline="central"`로 선 높이에 맞춤(어긋나면 검산이 1점씩 틀림).
   - 단원 섞기: 단원을 2~3개 고르면 문제 수를 고르게 나눠 단원 순서대로 한 장에 냄(주소 `unit=int,expr`, 화면의 '함께 낼 단원'). 단원이 바뀌는 문제에 단원 이름, 머리글에 단원마다 작은 QR. 단원 하나짜리 문제지는 예전과 똑같이 나옴.
-- 유형 풀이 영상: 처음 7개 단원만 `<영상 id>-sol` (예: system-sol). 문제지 문제 장에는 개념 영상 QR,
+- 유형 풀이 영상 13편: 처음 7개 단원 + 통계·확률 6단원(rep, freq, case, prob, disp, corr)에 `<영상 id>-sol` (예: system-sol, prob-sol). 도형 단원은 아직 없음. 문제지 문제 장에는 개념 영상 QR,
   정답 장에는 유형 풀이 QR(풀이 영상이 없는 새 7개 단원은 개념 영상 QR, 문장제 중 lineqw·ineqw·quadw는 lineq-sol·ineq-sol·quad-sol, sysw·slopew는 개념 영상)이 찍힘.
 - **실전 모의고사**(`worksheet/exam.html`, 중1·중2·중3, 화면 위에서 학년 고름): 학교 시험처럼 기본 객관식 18문항(70점) + 서술형 5문항(30점), 45분(문항 수는 객관식 0~30, 서술형 0~10에서 고를 수 있고 배점·시간이 맞춰 바뀜, 주소에 `&mc=12&sr=3`), 2단 A4, OMR 답안지, 정답·해설(서술형 채점 기준 포함).
   - 문제 틀: `exam-core.js`(보기 만들기·배점·시험지 짜기) + 학년별 단원(범위는 한 학년 안에서만, 활용 포함):
@@ -57,7 +57,7 @@
   - 모의고사: `{"class":"중2A","type":"모의고사","range":"중2 연립방정식, 중2 일차함수","who":"","mc":18,"sr":5}` (mc·sr은 비우면 18·5, 범위 앞의 "중2 "는 있어도 없어도 됨, 학년이 섞이면 실패) → 문제지+답안지 PDF와 `_정답해설` PDF(선생님용) 두 개.
   - count는 10/16/20, level 0(기본)=계산 연습, 1(실전)=교재 B단계 유형, 2(도전)=C단계 응용. "기본"/"실전"/"도전" 글자도 됨. 문제 1장 + 정답·풀이 1장이 나옴. 결과는 출력폴더의 `summary.json`.
 - **개념 영상**: `concept/tools/README.md` 참고 (MeloTTS 목소리 → 배경음악·효과음 → mp4).
-  - 개념 영상 34편(도형 10편, 통계·확률 6편 포함, 그림 도우미 `T.seg`·`T.ang`·`T.circ`·`T.side` 등) + 유형 풀이 7편. 모의고사 전용 단원 영상 4편: 소인수분해 prime(최대공약수·최소공배수 포함), 정수와 유리수 intq, 좌표평면과 그래프 coord, 식의 계산 calc.
+  - 개념 영상 34편(도형 10편, 통계·확률 6편 포함, 그림 도우미 `T.seg`·`T.ang`·`T.circ`·`T.side` 등) + 유형 풀이 13편. 모의고사 전용 단원 영상 4편: 소인수분해 prime(최대공약수·최소공배수 포함), 정수와 유리수 intq, 좌표평면과 그래프 coord, 식의 계산 calc.
     모의고사 범위 → 복습 영상은 make-pdf.js EXAM_TOPICS의 `videos`(예: coord → coord, prop / calc → expo, calc / 통계·확률은 같은 id), 요약(summary.json)의 `videos`로 나옴.
     MeloTTS 모델이 ~/.cache/huggingface 에 있으면 `HF_HUB_OFFLINE=1` 로 돌아감(huggingface.co 접속이 막혀 있어도 됨). 영상을 만드는 중에 페이지를 고치면 실패하니 다 고친 뒤 build.js 돌리기.
     목소리 검사: `concept/tools/voice-check.py`(받아쓰기 두 개로 대본과 비교, 사용법은 README). 새 영상·대사를 고치면 꼭 돌리기.
