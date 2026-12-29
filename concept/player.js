@@ -49,7 +49,13 @@ window.TB = (function () {
     { id: "system-sol", grade: "중2", title: "해가 서로 같을 때 a, b 구하기", kind: "sol", of: "system" },
     { id: "slope-sol", grade: "중2", title: "그래프와 축으로 둘러싸인 넓이", kind: "sol", of: "slope" },
     { id: "factor-sol", grade: "중3", title: "완전제곱식이 되는 수", kind: "sol", of: "factor" },
-    { id: "quad-sol", grade: "중3", title: "길을 낸 땅의 넓이", kind: "sol", of: "quad" }
+    { id: "quad-sol", grade: "중3", title: "길을 낸 땅의 넓이", kind: "sol", of: "quad" },
+    { id: "rep-sol", grade: "중1", title: "평균으로 x 구하고 중앙값 찾기", kind: "sol", of: "rep" },
+    { id: "freq-sol", grade: "중1", title: "찢어진 상대도수의 분포표", kind: "sol", of: "freq" },
+    { id: "case-sol", grade: "중2", title: "숫자 카드로 두 자리 수", kind: "sol", of: "case" },
+    { id: "prob-sol", grade: "중2", title: "두 주사위 눈의 합의 확률", kind: "sol", of: "prob" },
+    { id: "disp-sol", grade: "중3", title: "편차로 표준편차 구하기", kind: "sol", of: "disp" },
+    { id: "corr-sol", grade: "중3", title: "산점도에서 두 점수의 합", kind: "sol", of: "corr" }
   ];
 
   /* ================= 그리기 도우미 ================= */

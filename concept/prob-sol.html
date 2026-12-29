@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 유형 풀이 · 두 주사위 눈의 합의 확률</title>
+<meta name="description" content="공부방 마스코트 또박이가 서로 다른 두 주사위를 던질 때 눈의 합이 정해진 수일 확률을 표로 풀어요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+<body>
+<script src="player.js"></script>
+<script src="voice/prob-sol.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  function box(x, y, w, h, s, p, o) { o = o || {}; return p > 0 ? g(T.rect(x, y, w, h, { r: 20, fill: o.fill || C.navy2 }) + txt(x + w / 2, y + h / 2 + (o.size || 26) * .36, m(s), { size: o.size || 26, w: 900, anchor: "middle", fill: o.col || C.gold2 }), "translate(0 " + (1 - ease(p)) * 12 + ")", p) : ""; }
+  /* 분수가 들어간 한 줄: parts = ["글자", [위, 아래], …] */
+  function fl(cx, y, parts, size, col, p) {
+    if (p != null && p <= 0) return "";
+    function tw(str) { var k = 0; String(str).split("").forEach(function (ch) { k += /[\u3131-\uD79D]/.test(ch) ? 1 : ch === " " ? .3 : .6; }); return k * size; }
+    var w = 0, ws = parts.map(function (q) { var v = Array.isArray(q) ? Math.max(tw(q[0]), tw(q[1])) + 20 : tw(q) + 8; w += v; return v; });
+    var x = cx - w / 2, s = "";
+    parts.forEach(function (q, i) { var mx = x + ws[i] / 2; s += Array.isArray(q) ? T.frac(mx, y - size * .32, q[0], q[1], size, col || C.navy2) : txt(mx, y, q, { size: size, w: 900, anchor: "middle", fill: col || C.navy2 }); x += ws[i]; });
+    return p == null ? s : g(s, "translate(0 " + (1 - ease(p)) * 14 + ")", p);
+  }
+  /* 6 × 6 표: 칸 (a, b)에 a + b. hit(a, b)가 참이면 칠해요. pc = 칸이 나타나는 정도 */
+  function grid(x0, y0, u, pc, hit, o) {
+    o = o || {}; var s = "";
+    s += txt(x0 - u / 2, y0 - 12, "A＼B", { size: 15, w: 800, anchor: "middle", fill: C.muted });
+    for (var k = 1; k <= 6; k++) s += txt(x0 + (k - .5) * u, y0 - 12, String(k), { size: 20, w: 900, anchor: "middle", fill: C.orange }) + txt(x0 - u / 2, y0 + (k - .5) * u + 7, String(k), { size: 20, w: 900, anchor: "middle", fill: C.blue });
+    for (var a = 1; a <= 6; a++) for (var b = 1; b <= 6; b++) {
+      var i = (a - 1) * 6 + (b - 1), pp = Math.min(1, Math.max(0, pc * 36 - i));
+      if (pp <= 0) continue;
+      var on = hit && hit(a, b);
+      s += g(T.rect(x0 + (b - 1) * u + 2, y0 + (a - 1) * u + 2, u - 4, u - 4, { r: 8, fill: on ? C.gold2 : "#fff", stroke: on ? C.gold : "#cfc6b4", sw: on ? 3 : 1.5 }) +
+        (o.sum ? txt(x0 + (b - .5) * u, y0 + (a - .5) * u + 8, String(a + b), { size: 22, w: on ? 900 : 600, anchor: "middle", fill: on ? C.red : C.muted }) : ""), "", pp);
+    }
+    return s;
+  }
+
+  T.video({
+    id: "prob-sol", kind: "sol", of: "prob", grade: "중2", title: "두 주사위 눈의 합의 확률",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 오늘은 유형 풀이 시간이야.", "두 주사위 눈의 합의 확률!"],
+        say: ["안녕! 오늘은 유형 풀이 시간이야.", "주사위 두 개를 던질 때 눈의 합에 대한 확률 문제를 표로 풀어 볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "두 주사위 눈의 합", "오늘의 유형"); } },
+
+      { name: "문제 읽기", sfx: function (S) { var c = S.c; return [[.1, "pop"], [c[1], "swish"], [c[2] + .3, "pop"]]; },
+        sub: ["서로 다른 두 주사위 A, B를 동시에 던질 때", "나오는 눈의 합이 5일 확률은?"],
+        say: ["문제를 같이 읽어 보자.", "서로 다른 두 주사위 에이와 비를 동시에 던질 때,", "나오는 눈의 수의 합이 오가 될 확률을 구하는 문제야."],
+        draw: function (t, S) {
+          var c = S.c;
+          return T.problem(t, ["서로 다른 두 주사위 A, B를 동시에 던질 때,", "나오는 눈의 수의 합이 5일 확률을", "구하세요."], { size: 23 }) +
+            g(T.rect(110, 360, 100, 100, { r: 20, fill: "#fff", stroke: C.blue, sw: 4 }) + txt(160, 425, "A", { size: 44, w: 900, anchor: "middle", fill: C.blue }) +
+              T.rect(330, 360, 100, 100, { r: 20, fill: "#fff", stroke: C.orange, sw: 4 }) + txt(380, 425, "B", { size: 44, w: 900, anchor: "middle", fill: C.orange }) +
+              txt(270, 425, "+", { size: 44, w: 900, anchor: "middle", fill: C.navy2 }), "", prog(t, c[1], c[1] + .6)) +
+            T.bubble(120, 500, 300, "합이 5가 되려면?", prog(t, c[2] + 2.5, c[2] + 3), { tail: .85 }) +
+            T.mascot(450, 710, .5, t, { talk: S.talk(t), think: t > c[2], tilt: -6 });
+        } },
+
+      { name: "모든 경우", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[1] + .3, "ding"]]; },
+        sub: ["A가 6가지, B가 6가지 → 6 × 6 = 36가지", "표로 그리면 빠짐없이 셀 수 있어요"],
+        say: ["먼저 모든 경우의 수! 에이도 여섯 가지, 비도 여섯 가지야. 동시에 던지니까 곱의 법칙으로 모두 서른여섯 가지가 돼.", "가로에 비, 세로에 에이를 두고 표를 그리면 서른여섯 칸을 빠짐없이 볼 수 있어."],
+        draw: function (t, S) {
+          var c = S.c;
+          return grid(120, 160, 60, prog(t, c[1] + .2, c[1] + 3), null) +
+            T.steps(t, [{ s: "6 × 6 = 36 (가지)", at: c[0] + 4, y: 580, size: 36, fill: C.red, w: 900 }]) +
+            T.mascot(470, 760, .36, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "합이 5인 경우", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "ding"]]; },
+        sub: ["칸마다 두 눈의 합을 쓰면 5는 한 줄로 모여요", "(1, 4), (2, 3), (3, 2), (4, 1) → 4가지"],
+        say: ["각 칸에 두 눈의 합을 적어 보자. 합이 오인 칸은 비스듬히 한 줄로 모여 있어.", "일과 사, 이와 삼, 삼과 이, 그리고 사와 일이 있어. 모두 네 가지야!"],
+        draw: function (t, S) {
+          var c = S.c;
+          return grid(120, 160, 60, 1, t > c[0] + 4 ? function (a, b) { return a + b === 5; } : null, { sum: t > c[0] + .5 }) +
+            T.steps(t, [{ s: "(1, 4)  (2, 3)  (3, 2)  (4, 1)", at: c[1] + .4, y: 560, size: 28, fill: C.navy2 }, { s: "→ 4가지", at: c[1] + 4, y: 610, size: 34, fill: C.red, w: 900 }]) +
+            T.mascot(478, 770, .32, t, { talk: S.talk(t), tilt: -6 });
+        } },
+
+      { name: "확률 구하기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[0] + 3, "ding"]]; },
+        sub: ["(확률) = 4 ÷ 36", "= 1/9"],
+        say: ["확률은 합이 오인 경우의 수를 모든 경우의 수로 나누면 돼. 삼십육분의 사, 약분하면 구분의 일이 돼!"],
+        draw: function (t, S) {
+          var c = S.c;
+          return fl(270, 290, ["(확률) = ", ["합이 5인 경우의 수", "모든 경우의 수"]], 26, C.navy2, prog(t, c[0] + .3, c[0] + .8)) +
+            fl(270, 470, [["4", "36"], " = ", ["1", "9"]], 50, C.red, prog(t, c[0] + 2.5, c[0] + 3.1)) +
+            T.mascot(450, 690, .55, t, { talk: S.talk(t), cheer: t > c[0] + 4, tilt: -6 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["(1, 4)와 (4, 1)을 같다고 보면 2/36 (×)", "서로 다른 주사위라 다른 경우: 4/36 = 1/9 (○)"],
+        say: ["이 문제에서 많이 하는 실수가 있어.", "에이가 일이고 비가 사인 경우와, 에이가 사이고 비가 일인 경우를 같은 것으로 세면 두 가지밖에 안 나와서 틀려.", "서로 다른 두 주사위니까 둘은 다른 경우야. 표로 그리면 이런 실수를 막을 수 있어!"],
+        draw: function (t, S) { return T.oops(t, S, ["(1, 4) = (4, 1)?", "확률 = 2/36"], ["(1, 4) ≠ (4, 1)", "확률 = 4/36 = 1/9"], { size: 31, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["모든 경우 6 × 6 = 36", "표에서 세고 → 36으로 나눠요"],
+        say: ["핵심을 정리해 볼게.", "첫째, 두 주사위의 모든 경우는 서른여섯 가지야.", "둘째, 가로 세로 표를 그려 원하는 칸을 빠짐없이 세.", "셋째, 그 개수를 서른여섯으로 나누고 약분하면 끝!"],
+        draw: function (t, S) { return T.summary(t, S, "이 유형 핵심 정리", ["모든 경우: 6 × 6 = 36", ["표를 그려", "원하는 칸 세기"], ["(칸의 수) ÷ 36", "→ 약분"]]); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "두 주사위를 던질 때 눈의 합이 7일 확률은? 정답은 1/6!",
+        sub: function (t, S) { return t < S.c[1] ? ["서로 다른 두 주사위를 던질 때", "눈의 합이 7일 확률은?"] : ["정답은 1/6!", "합이 7인 칸 6개 → 6/36 = 1/6"]; },
+        say: ["문제! 서로 다른 두 주사위를 던질 때 눈의 합이 칠이 될 확률은 얼마일까?", { text: "정답은 육분의 일이 돼! 합이 칠인 칸은 여섯 개라서 삼십육분의 육이고, 약분하면 육분의 일이 돼.", gap: 3.4 }, "문제지에서 같은 유형을 풀어 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "두 주사위 눈의 합이 7일 확률은?", "1 / 6", { qsize: 29, asize: 56 }); } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>
