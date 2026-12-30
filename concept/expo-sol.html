@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 유형 풀이 · 몇 자리의 자연수일까</title>
+<meta name="description" content="공부방 마스코트 또박이가 2와 5를 짝지어 거듭제곱으로 된 큰 수의 자리 수를 알아내요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+<body>
+<script src="player.js"></script>
+<script src="voice/expo-sol.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  var seg = T.seg, ang = T.ang, lab = T.lab, poly = T.poly, lerp = T.lerp, ticks = T.ticks, right = T.right, circ = T.circ, onC = T.onC, side = T.side;
+  function box(x, y, w, h, s, p, o) { o = o || {}; return p > 0 ? g(T.rect(x, y, w, h, { r: 20, fill: o.fill || C.navy2 }) + txt(x + w / 2, y + h / 2 + (o.size || 26) * .36, m(s), { size: o.size || 26, w: 900, anchor: "middle", fill: o.col || C.gold2 }), "translate(0 " + (1 - ease(p)) * 12 + ")", p) : ""; }
+  function mas(t, S, x, y, s, o) { o = o || {}; return T.mascot(x, y, s, t, { talk: S.talk(t), think: o.think, cheer: o.cheer, point: o.point, tilt: -6 }); }
+  function chip(x, y, s, col, p, op) {
+    if (p <= 0) return "";
+    return g(T.pop(T.rect(x - 24, y - 24, 48, 48, { r: 12, fill: col }) + txt(x, y + 10, s, { size: 28, w: 900, anchor: "middle", fill: "#fff" }), x, y, back(p)), "", op);
+  }
+  /* 2가 8개, 5가 6개. k: 0이면 두 줄, 1이면 짝지어 모임 */
+  function chips(t, at, k, hl) {
+    var s = "", y2 = 270, y5 = 370;
+    for (var i = 0; i < 8; i++) {
+      var x = 60 + i * 60;
+      s += chip(x, y2, "2", i < 6 ? C.blue : C.orange, prog(t, at + i * .08, at + .3 + i * .08));
+    }
+    for (var j = 0; j < 6; j++) {
+      var xx = 60 + j * 60, yy = y5 + (y2 + 56 - y5) * k;
+      s += chip(xx, yy, "5", C.green, prog(t, at + .6 + j * .08, at + .9 + j * .08));
+      if (hl > 0) s += g(T.rect(xx - 28, y2 - 29, 56, 114, { r: 16, fill: "none", stroke: C.red, sw: 3 }), "", hl);
+    }
+    return s;
+  }
+  function line(x, y, s, p, o) { o = o || {}; return p > 0 ? g(txt(x, y + (1 - ease(p)) * 14, s, { size: o.size || 34, w: 900, anchor: "middle", fill: o.col || C.navy2 }), "", p) : ""; }
+  function digits(y, t, at) {
+    var d = "4000000".split(""), s = "", n = 0;
+    d.forEach(function (v, i) {
+      var p = prog(t, at + i * .28, at + .28 + i * .28); if (p <= 0) return;
+      var x = 270 + (i - 3) * 66; n = i + 1;
+      s += T.pop(T.rect(x - 28, y - 40, 56, 72, { r: 14, fill: "#fff", stroke: i ? C.navy : C.red, sw: 3 }) + txt(x, y + 12, v, { size: 44, w: 900, anchor: "middle", fill: i ? C.navy2 : C.red }), x, y, back(p)) +
+        txt(x, y + 66, String(i + 1), { size: 20, w: 700, anchor: "middle", fill: C.muted, op: p });
+    });
+    return s;
+  }
+
+  T.video({
+    id: "expo-sol", kind: "sol", of: "expo", grade: "중2", title: "몇 자리의 자연수일까",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 오늘은 유형 풀이 시간이야.", "큰 거듭제곱의 자리 수!"],
+        say: ["안녕! 오늘은 유형 풀이 시간이야.", "거듭제곱으로 된 큰 수가 몇 자리 수인지 알아보는 문제를 풀어 볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "몇 자리의 자연수일까", "오늘의 유형"); } },
+
+      { name: "문제 읽기", sfx: function (S) { var c = S.c; return [[.1, "pop"], [c[1], "swish"], [c[2] + .3, "pop"]]; },
+        sub: ["2⁸ × 5⁶ 은", "몇 자리의 자연수일까?"],
+        say: ["문제를 같이 읽어 보자.", "이의 팔 제곱 곱하기 오의 육 제곱이 몇 자리의 자연수인지 구하는 문제야.", "직접 다 곱하면 오래 걸리겠지?"],
+        draw: function (t, S) {
+          var c = S.c;
+          return T.problem(t, ["2⁸ × 5⁶ 은 몇 자리의 자연수인지", "구하세요."], { size: 25 }) +
+            line(270, 420, "2⁸ × 5⁶", prog(t, c[1], c[1] + .6), { size: 76 }) + T.bubble(100, 500, 340, "다 곱해야 할까?", prog(t, c[2] + .4, c[2] + .9), { tail: .85 }) + mas(t, S, 440, 700, .55, { think: t > c[2] });
+        } },
+
+      { name: "10 만들기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .5, "swish"], [c[2] + .5, "ding"]]; },
+        sub: ["2 × 5 = 10", "짝이 6개, 2가 2개 남아요"],
+        say: ["비결은 이 곱하기 오가 십이라는 거야. 십을 곱하면 뒤에 영이 하나씩 붙지.", "이가 여덟 개, 오가 여섯 개 있어. 이와 오를 하나씩 짝지어 볼까?", "짝이 여섯 개 생기고, 이가 두 개 남아!"],
+        draw: function (t, S) {
+          var c = S.c, k = ease(prog(t, c[1] + 3, c[1] + 4.2)), h = prog(t, c[2] + .5, c[2] + 1.1);
+          return box(100, 150, 340, 66, "2 × 5 = 10", prog(t, c[0] + .5, c[0] + 1), { size: 32 }) + chips(t, c[1] + .2, k, h) +
+            line(210, 490, "짝 6개 → 10⁶", h, { size: 38, col: C.red }) + line(450, 340, "남은 2", prog(t, c[2] + 1.8, c[2] + 2.3), { size: 24, col: C.orange }) + mas(t, S, 440, 700, .55);
+        } },
+
+      { name: "식 정리", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
+        sub: ["2⁸ × 5⁶ = 2² × (2 × 5)⁶", "= 4 × 10⁶"],
+        say: ["식으로 써 볼게. 이의 팔 제곱은 이의 제곱 곱하기 이의 육 제곱이야.", "이의 육 제곱과 오의 육 제곱은, 지수가 같으니까 묶어서 십의 육 제곱이 돼.", "그래서 답은 사에, 십의 육 제곱을 곱한 거야."],
+        draw: function (t, S) {
+          var c = S.c;
+          return line(270, 210, "2⁸ × 5⁶", prog(t, c[0], c[0] + .5), { size: 52 }) + T.down(270, 262, t, c[0] + 2.4) +
+            line(270, 340, "= 2² × 2⁶ × 5⁶", prog(t, c[0] + 2.8, c[0] + 3.4), { size: 44 }) +
+            line(270, 430, "= 2² × (2 × 5)⁶", prog(t, c[1] + 2, c[1] + 2.6), { size: 44, col: C.blue }) +
+            line(270, 540, "= 4 × 10⁶", prog(t, c[2] + .6, c[2] + 1.2), { size: 58, col: C.red }) + mas(t, S, 440, 720, .5);
+        } },
+
+      { name: "자리 수 세기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .5, "ding"]]; },
+        sub: ["4 × 10⁶ = 4000000", "4 뒤에 0이 6개 → 7자리"],
+        say: ["십의 육 제곱은 영이 여섯 개 붙는다는 뜻이야.", "그러니까 사 뒤에 영을 여섯 개 써 보자.", "세어 보니 일곱 개의 자리가 있어. 답은 일곱 자리 수야."],
+        draw: function (t, S) {
+          var c = S.c;
+          return line(270, 230, "4 × 10⁶", prog(t, c[0], c[0] + .5), { size: 60 }) + digits(400, t, c[1] + .4) +
+            box(120, 560, 300, 90, "7자리", prog(t, c[2] + 1, c[2] + 1.6), { size: 52, fill: C.red, col: "#fff" }) + mas(t, S, 478, 750, .34, { cheer: t > c[2] + 1.6 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["10⁶ 이니까 6자리 (×)", "0이 6개 + 앞의 4 → 7자리 (○)"],
+        say: ["이 문제에서 많이 하는 실수가 있어.", "십의 육 제곱이니까 여섯 자리라고 하면 틀려.", "영이 여섯 개이고, 앞에 있는 사까지 세야 해. 답은 일곱 자리 수야!"],
+        draw: function (t, S) { return T.oops(t, S, ["4 × 10⁶", "→ 6자리"], ["4000000", "→ 7자리"], { size: 36, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["2와 5를 짝지어 10의 거듭제곱", "앞의 수의 자리 수 + 0의 개수"],
+        say: ["핵심을 정리해 볼게.", "첫째, 이와 오를 같은 개수만큼 짝지어 십을 만들어.", "둘째, 남은 수는 앞에 곱해 둬.", "마지막으로, 앞의 수의 자리 수에 영의 개수를 더해!"],
+        draw: function (t, S) { return T.summary(t, S, "이 유형 핵심 정리", ["2와 5를 짝지어 10 만들기", ["남은 수는 앞에 모아", "a × 10ⁿ 꼴로"], ["자리 수 =", "(a의 자리 수) + n"]]); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "2⁵ × 5⁴ 은 몇 자리 자연수? 정답은 5자리",
+        sub: function (t, S) { return t < S.c[1] ? ["2⁵ × 5⁴ 은", "몇 자리의 자연수일까?"] : ["정답은 5자리!", "2 × 10⁴ = 20000"]; },
+        say: ["문제! 이의 오 제곱 곱하기 오의 사 제곱은 몇 자리의 자연수일까?", { text: "정답은 다섯 자리! 이 곱하기 십의 사 제곱이라서 이만이야.", gap: 3.4 }, "문제지에서 같은 유형을 풀어 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "2⁵ × 5⁴ 은 몇 자리 자연수?", "5자리 수", { qsize: 32, asize: 48 }); } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>
