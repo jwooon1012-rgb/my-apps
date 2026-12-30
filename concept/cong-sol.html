@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 유형 풀이 · 삼각형이 되는 x의 값</title>
+<meta name="description" content="공부방 마스코트 또박이가 세 변의 길이로 삼각형이 만들어질 조건을 따져 자연수 x의 개수를 구해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+<body>
+<script src="player.js"></script>
+<script src="voice/cong-sol.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  var seg = T.seg, ang = T.ang, lab = T.lab, poly = T.poly, lerp = T.lerp, ticks = T.ticks, right = T.right, circ = T.circ, onC = T.onC, side = T.side;
+  function box(x, y, w, h, s, p, o) { o = o || {}; return p > 0 ? g(T.rect(x, y, w, h, { r: 20, fill: o.fill || C.navy2 }) + txt(x + w / 2, y + h / 2 + (o.size || 26) * .36, m(s), { size: o.size || 26, w: 900, anchor: "middle", fill: o.col || C.gold2 }), "translate(0 " + (1 - ease(p)) * 12 + ")", p) : ""; }
+  function mas(t, S, x, y, s, o) { o = o || {}; return T.mascot(x, y, s, t, { talk: S.talk(t), think: o.think, cheer: o.cheer, point: o.point, tilt: -6 }); }
+  /* 밑변 x, 왼쪽 7, 오른쪽 4인 삼각형 (1 cm = 36 px), 밑변 가운데를 화면 가운데에 */
+  function tri(x, cy, p) {
+    if (p <= 0) return "";
+    var u = 36, px = (x * x + 33) / (2 * x), py = Math.sqrt(Math.max(0, 49 - px * px)), x0 = 270 - x * u / 2;
+    var A = [x0, cy], B = [x0 + x * u, cy], Cc = [x0 + px * u, cy - py * u];
+    var s = seg(A, B, 1, { col: C.red, w: 6 }) + seg(A, Cc, 1, { col: C.blue, w: 6 }) + seg(Cc, B, 1, { col: C.green, w: 6 });
+    s += txt(270, cy + 34, "x = " + (Math.round(x * 10) / 10) + " cm", { size: 24, w: 900, anchor: "middle", fill: C.red });
+    s += txt((A[0] + Cc[0]) / 2 - 32, (A[1] + Cc[1]) / 2 - 12, "7 cm", { size: 22, w: 900, anchor: "middle", fill: C.blue });
+    s += txt((B[0] + Cc[0]) / 2 + 36, (B[1] + Cc[1]) / 2 - 12, "4 cm", { size: 22, w: 900, anchor: "middle", fill: C.green });
+    return g(s, "", p);
+  }
+  function chips(y, t, at, vals, off) {
+    return vals.map(function (v, i) {
+      var p = prog(t, at + i * .18, at + .3 + i * .18); if (p <= 0) return "";
+      var x = 270 + (i - (vals.length - 1) / 2) * 60, no = off && off.indexOf(v) >= 0;
+      return T.pop(T.rect(x - 26, y - 30, 52, 52, { r: 12, fill: no ? "#fbecea" : "#fff", stroke: no ? C.red : C.navy, sw: 2.5 }) + txt(x, y + 6, String(v), { size: 26, w: 900, anchor: "middle", fill: no ? C.red : C.navy2 }), x, y, back(p));
+    }).join("");
+  }
+
+  T.video({
+    id: "cong-sol", kind: "sol", of: "cong", grade: "중1", title: "삼각형이 되는 x의 값",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 오늘은 유형 풀이 시간이야.", "삼각형이 만들어지는 x의 값!"],
+        say: ["안녕! 오늘은 유형 풀이 시간이야.", "세 변의 길이로 삼각형이 만들어질 조건을 묻는 문제를 풀어 볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "삼각형이 되는 조건", "오늘의 유형"); } },
+
+      { name: "문제 읽기", sfx: function (S) { var c = S.c; return [[.1, "pop"], [c[1], "swish"], [c[2] + .3, "pop"]]; },
+        sub: ["세 변이 4 cm, 7 cm, x cm인 삼각형", "자연수 x는 모두 몇 개?"],
+        say: ["문제를 같이 읽어 보자.", "세 변의 길이가 사 센티미터, 칠 센티미터, 엑스 센티미터인 삼각형이 있어.", "이때 엑스가 될 수 있는 자연수는 모두 몇 개인지 구하는 문제야."],
+        draw: function (t, S) {
+          var c = S.c;
+          return T.problem(t, ["세 변의 길이가 4 cm, 7 cm, x cm인", "삼각형이 있다. x의 값이 될 수 있는", "자연수의 개수를 구하세요."], { size: 23 }) +
+            tri(7, 540, prog(t, c[1], c[1] + .8)) + T.bubble(100, 640, 340, "x는 아무 값이나 될까?", prog(t, c[2] + 2, c[2] + 2.5), { tail: .85 }) + mas(t, S, 478, 770, .3, { think: t > c[2] });
+        } },
+
+      { name: "핵심 생각", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .5, "swish"], [c[2] + .5, "wrong"]]; },
+        sub: ["가장 긴 변 < 나머지 두 변의 길이의 합", "합과 같아지면 납작해져 삼각형이 아니에요"],
+        say: ["삼각형이 되려면, 가장 긴 변이 나머지 두 변의 길이의 합보다 짧아야 해.", "엑스를 점점 길게 늘여 볼까? 삼각형이 점점 납작해지지?", "엑스가 십일 센티가 되면 선분 하나로 겹쳐 버려. 삼각형이 아니야!"],
+        draw: function (t, S) {
+          var c = S.c, x = 7 + 4 * ease(prog(t, c[1] + .5, c[2] + 1.4));
+          return box(40, 150, 460, 66, "(가장 긴 변) < (나머지 두 변의 합)", prog(t, c[0] + .3, c[0] + .8), { size: 24 }) + tri(x, 520, 1) +
+            box(120, 590, 300, 60, "x = 11 → ✕", prog(t, c[2] + 1.6, c[2] + 2.1), { size: 30, fill: C.red, col: "#fff" }) + mas(t, S, 478, 770, .3);
+        } },
+
+      { name: "x의 범위", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
+        sub: ["x < 4 + 7 → x < 11", "7 < 4 + x → x > 3"],
+        say: ["먼저 엑스가 가장 긴 변이라면, 엑스는 사와 칠의 합인 십일보다 작아야 해.", "반대로 칠이 가장 긴 변이라면, 칠이 사 더하기 엑스보다 작아야 하니까 엑스는 삼보다 커.", "두 조건을 합치면, 엑스는 삼보다 크고 십일보다 작아!"],
+        draw: function (t, S) {
+          var c = S.c, x = 7 - 4 * ease(prog(t, c[1] + .3, c[1] + 2.5)) + 0;
+          return T.steps(t, [{ s: "x < 4 + 7 = 11", at: c[0] + 1.5, y: 190, size: 36 }, { s: "7 < 4 + x → x > 3", at: c[1] + 2, y: 260, size: 36 }]) +
+            tri(x, 540, 1) + box(110, 610, 320, 66, "3 < x < 11", prog(t, c[2] + 1, c[2] + 1.5), { size: 36 }) + mas(t, S, 478, 770, .3);
+        } },
+
+      { name: "개수 세기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "ding"]]; },
+        sub: ["3 < x < 11인 자연수: 4, 5, 6, 7, 8, 9, 10", "모두 7개"],
+        say: ["삼보다 크고 십일보다 작은 자연수는 사부터 십까지야.", "세어 보면 모두 일곱 개! 그래서 답은 일곱 개야."],
+        draw: function (t, S) {
+          var c = S.c;
+          return box(110, 190, 320, 66, "3 < x < 11", prog(t, c[0], c[0] + .4), { size: 36 }) + chips(360, t, c[0] + 1.5, [4, 5, 6, 7, 8, 9, 10]) +
+            T.steps(t, [{ s: "모두 7개", at: c[1] + .8, y: 500, size: 50, fill: C.red, w: 900, italic: false }]) + mas(t, S, 450, 690, .55, { cheer: t > c[1] + 1.5 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["3과 11까지 넣어 9개 (×)", "3 < x < 11 → 7개 (○)"],
+        say: ["이 문제에서 많이 하는 실수가 있어.", "삼과 십일까지 넣어서 아홉 개라고 하면 틀려. 그때는 삼각형이 납작해지니까.", "삼과 십일은 들어가지 않아! 그래서 일곱 개야."],
+        draw: function (t, S) { return T.oops(t, S, ["3 ≤ x ≤ 11", "9개"], ["3 < x < 11", "7개"], { size: 32, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["가장 긴 변 < 나머지 두 변의 합", "끝 값은 빼고 세기"],
+        say: ["핵심을 정리해 볼게.", "첫째, 가장 긴 변은 나머지 두 변의 합보다 짧아야 해.", "둘째, 엑스가 가장 긴 변일 때와 아닐 때를 모두 따져.", "마지막으로, 양쪽 끝의 수는 빼고 세야 해!"],
+        draw: function (t, S) { return T.summary(t, S, "이 유형 핵심 정리", [["가장 긴 변", "< 나머지 두 변의 합"], ["x가 가장 긴 변일 때,", "아닐 때 모두 따지기"], "끝 값은 빼고 세기"]); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "세 변이 3 cm, 5 cm, x cm인 삼각형에서 자연수 x의 개수는? 정답은 5개!",
+        sub: function (t, S) { return t < S.c[1] ? ["세 변이 3 cm, 5 cm, x cm인 삼각형에서", "자연수 x는 몇 개?"] : ["정답은 5개!", "2 < x < 8 → 3, 4, 5, 6, 7"]; },
+        say: ["문제! 세 변의 길이가 삼 센티, 오 센티, 엑스 센티인 삼각형에서 자연수 엑스는 몇 개일까?", { text: "정답은 다섯 개! 엑스는 이보다 크고 팔보다 작으니까, 삼부터 칠까지야.", gap: 3.4 }, "문제지에서 같은 유형을 풀어 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "3, 5, x → 자연수 x는 몇 개?", "5개", { qsize: 29 }); } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

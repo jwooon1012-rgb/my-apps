@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 유형 풀이 · 종이접기와 피타고라스</title>
+<meta name="description" content="공부방 마스코트 또박이가 직사각형 종이를 접었을 때 피타고라스 정리로 선분의 길이를 구해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+<body>
+<script src="player.js"></script>
+<script src="voice/pyth-sol.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  var seg = T.seg, ang = T.ang, lab = T.lab, poly = T.poly, lerp = T.lerp, ticks = T.ticks, right = T.right, circ = T.circ, onC = T.onC, side = T.side;
+  function box(x, y, w, h, s, p, o) { o = o || {}; return p > 0 ? g(T.rect(x, y, w, h, { r: 20, fill: o.fill || C.navy2 }) + txt(x + w / 2, y + h / 2 + (o.size || 26) * .36, m(s), { size: o.size || 26, w: 900, anchor: "middle", fill: o.col || C.gold2 }), "translate(0 " + (1 - ease(p)) * 12 + ")", p) : ""; }
+  function mas(t, S, x, y, s, o) { o = o || {}; return T.mascot(x, y, s, t, { talk: S.talk(t), think: o.think, cheer: o.cheer, point: o.point, tilt: -6 }); }
+  /* A 왼쪽 위, B 왼쪽 아래, C 오른쪽 아래, D 오른쪽 위. AB = 8, AD = 10, 1 = 34px */
+  var U = 34, A = [90, 370], B = [90, 370 + 8 * U], Cc = [90 + 10 * U, 370 + 8 * U], Dp = [90 + 10 * U, 370], E = [90 + 6 * U, 370 + 8 * U], F = [90 + 10 * U, 370 + 5 * U];
+  function refl(P, k) { var dx = F[0] - A[0], dy = F[1] - A[1], tt = ((P[0] - A[0]) * dx + (P[1] - A[1]) * dy) / (dx * dx + dy * dy), Q = [A[0] + dx * tt, A[1] + dy * tt]; return [P[0] - 2 * k * (P[0] - Q[0]), P[1] - 2 * k * (P[1] - Q[1])]; }
+  function fig(p, k, o) {
+    if (p <= 0) return ""; o = o || {};
+    var D2 = refl(Dp, k), s = poly([A, B, Cc, F, Dp], p, { w: 4.5, fill: "#fff" });
+    if (k > 0) s += seg(A, Dp, p, { col: C.muted, w: 2.5, dash: "8 6" }) + seg(Dp, F, p, { col: C.muted, w: 2.5, dash: "8 6" });
+    if (p >= 1) s += seg(F, Cc, 1, { w: 4.5 }) + poly([A, D2, F], 1, { w: 4, fill: C.sky, col: C.navy2 });
+    if (p >= 1) s += lab(A, "A", -18, -14, 1) + lab(B, "B", -18, 16, 1) + lab(Cc, "C", 18, 16, 1) + lab(Dp, "D", 18, -14, 1) + (k >= 1 ? lab(E, "E", 0, 28, 1) : "") + lab(F, "F", 20, 0, 1);
+    if (o.dim > 0) s += g(txt(A[0] - 36, (A[1] + B[1]) / 2 + 8, "8", { size: 28, w: 900, anchor: "middle", fill: C.blue }) + txt((A[0] + Dp[0]) / 2, A[1] - 18, "10", { size: 28, w: 900, anchor: "middle", fill: C.blue }), "", o.dim);
+    return s;
+  }
+  function t2(x, y, s, col, p, sz) { return p > 0 ? g(txt(x, y, s, { size: sz || 26, w: 900, anchor: "middle", fill: col }), "", p) : ""; }
+  function labels(o) {
+    var s = "";
+    if (o.af > 0) s += t2((A[0] + E[0]) / 2 - 24, (A[1] + E[1]) / 2 + 28, "10", C.red, o.af);
+    if (o.be > 0) s += t2((B[0] + E[0]) / 2, B[1] + 34, o.beT, C.red, o.be);
+    if (o.ec > 0) s += t2((E[0] + Cc[0]) / 2, B[1] + 34, o.ecT, C.green, o.ec);
+    if (o.cf > 0) s += t2(Cc[0] + 30, (Cc[1] + F[1]) / 2 + 8, "x", C.green, o.cf, 28);
+    if (o.ef > 0) s += t2((E[0] + F[0]) / 2 - 36, (E[1] + F[1]) / 2 - 4, "8 − x", C.orange, o.ef, 24);
+    return s;
+  }
+
+  T.video({
+    id: "pyth-sol", kind: "sol", of: "pyth", grade: "중2", title: "종이접기와 피타고라스",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 오늘은 유형 풀이 시간이야.", "직사각형 종이를 접는 문제!"],
+        say: ["안녕! 오늘은 유형 풀이 시간이야.", "직사각형 종이를 접었을 때 생기는 선분의 길이를 구해 볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "종이접기와 피타고라스", "오늘의 유형"); } },
+
+      { name: "문제 읽기", sfx: function (S) { var c = S.c; return [[.1, "pop"], [c[1], "swish"], [c[2] + .3, "swish"]]; },
+        sub: ["AB = 8, AD = 10인 직사각형 종이", "D가 BC 위의 점 E에 오도록 접었을 때, CF는?"],
+        say: ["문제를 같이 읽어 보자.", "가로 십 센티, 세로 팔 센티인 직사각형 종이가 있어.", "종이를 에이에프 선으로 접었더니, 꼭짓점 디가 변 비씨 위의 점 이에 닿았어. 이때 씨에프의 길이는?"],
+        draw: function (t, S) {
+          var c = S.c, k = ease(prog(t, c[2] + .5, c[2] + 2.5));
+          return T.problem(t, ["AB = 8 cm, AD = 10 cm인 직사각형을", "AF를 접는 선으로 접어 D가 BC 위의 점", "E에 오게 했다. CF의 길이를 구하세요."], { size: 23 }) +
+            g(fig(ease(prog(t, c[1], c[1] + 1)), k, { dim: prog(t, c[1] + 1.2, c[1] + 1.8) }), "translate(0 20)") + mas(t, S, 478, 780, .28, { think: t > c[2] });
+        } },
+
+      { name: "접은 길이 옮기기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[1] + .3, "pop"], [c[2] + .3, "ding"]]; },
+        sub: ["접은 선분의 길이는 그대로!", "AE = AD = 10, EF = DF = 8 − x"],
+        say: ["접은 도형은 모양과 크기가 그대로야. 그래서 에이이는 에이디와 같이 십 센티.", "씨에프를 엑스라고 하면, 디에프는 팔에서 엑스를 뺀 길이지.", "접은 선이니까 이에프도 디에프와 똑같이, 팔에서 엑스를 뺀 길이야!"],
+        draw: function (t, S) {
+          var c = S.c;
+          return box(80, 130, 380, 66, "접으면 길이는 그대로!", prog(t, c[0] + .3, c[0] + .8), { size: 28 }) +
+            fig(1, 1, { dim: 1 }) + seg(A, E, 1, { col: C.red, w: 6 }) + labels({ af: prog(t, c[0] + 3, c[0] + 3.6), cf: prog(t, c[1] + .5, c[1] + 1), ef: prog(t, c[2] + 2, c[2] + 2.6) }) +
+            seg(F, Cc, 1, { col: C.green, w: 6 }) + seg(E, F, 1, { col: C.orange, w: 6 }) + mas(t, S, 478, 780, .28);
+        } },
+
+      { name: "BE와 EC", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[1] + .3, "ding"]]; },
+        sub: ["△ABE: BE² = 10² − 8² = 36", "BE = 6, EC = 10 − 6 = 4"],
+        say: ["먼저 직각삼각형 에이비이를 봐. 빗변이 십, 한 변이 팔이니까, 비이의 제곱은 백 빼기 육십사, 삼십육이 돼.", "비이는 육 센티. 그러면 이씨는 십에서 육을 뺀 사 센티!"],
+        draw: function (t, S) {
+          var c = S.c;
+          return fig(1, 1, { dim: 1 }) + poly([A, B, E], 1, { w: 6, col: C.red }) + labels({ af: 1, be: prog(t, c[1], c[1] + .5), beT: "6", ec: prog(t, c[1] + 2, c[1] + 2.6), ecT: "4" }) +
+            T.steps(t, [{ s: "BE² = 10² − 8² = 36", at: c[0] + 5, y: 190, size: 34, italic: false, fill: C.red }, { s: "BE = 6,  EC = 4", at: c[1] + 2.5, y: 262, size: 36, italic: false, w: 900 }]) + mas(t, S, 478, 780, .28);
+        } },
+
+      { name: "x 구하기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
+        sub: ["△ECF: x² + 4² = (8 − x)²", "16x = 48 → x = 3"],
+        say: ["이제 직각삼각형 이씨에프에 피타고라스 정리를 써. 엑스의 제곱 더하기 십육은, 팔에서 엑스를 뺀 것의 제곱과 같아.", "오른쪽을 전개하면 육십사에서 십육 엑스를 빼고, 엑스의 제곱을 더한 게 돼. 양쪽의 엑스 제곱은 지워져.", "그러면 십육 엑스는 사십팔. 그래서 엑스는 삼 센티야!"],
+        draw: function (t, S) {
+          var c = S.c;
+          return fig(1, 1, { dim: 1 }) + poly([E, Cc, F], 1, { w: 6, col: C.green }) + labels({ be: 1, beT: "6", ec: 1, ecT: "4", cf: 1, ef: 1 }) +
+            T.steps(t, [{ s: "x² + 4² = (8 − x)²", at: c[0] + 4, y: 178, size: 34, italic: true }, { s: "x² + 16 = 64 − 16x + x²", at: c[1] + 3, y: 240, size: 30, italic: true },
+              { s: "16x = 48 → x = 3", at: c[2] + 1, y: 310, size: 40, italic: true, fill: C.red, w: 900 }]) + mas(t, S, 478, 780, .28, { cheer: t > c[2] + 3 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["EF를 8로 두면 (×)", "EF = DF = 8 − x (○)"],
+        say: ["이 문제에서 많이 하는 실수가 있어.", "접은 이에프의 길이를 세로 팔 센티 그대로라고 생각하면 틀려.", "이에프는 접기 전의 디에프와 같아. 그래서 팔에서 엑스를 뺀 길이야!"],
+        draw: function (t, S) { return T.oops(t, S, ["EF = 8", "x² + 4² = 8²"], ["EF = DF = 8 − x", "x² + 4² = (8 − x)²"], { size: 31, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["접은 길이는 그대로", "직각삼각형 두 개에 피타고라스"],
+        say: ["핵심을 정리해 볼게.", "첫째, 접은 도형의 길이는 그대로야.", "둘째, 빗변과 한 변을 아는 직각삼각형부터 풀어.", "셋째, 남은 길이를 엑스로 놓고 다시 피타고라스 정리를 써!"],
+        draw: function (t, S) { return T.summary(t, S, "이 유형 핵심 정리", ["접으면 길이는 그대로", ["아는 직각삼각형부터", "(BE 구하기)"], ["남은 길이를 x로 놓고", "피타고라스 정리"]]); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "AB = 3, AD = 5인 직사각형을 접었을 때 BE는? 정답은 4!",
+        sub: function (t, S) { return t < S.c[1] ? ["AB = 3, AD = 5인 종이를 똑같이 접으면", "BE의 길이는?"] : ["정답은 4!", "BE² = 5² − 3² = 16"]; },
+        say: ["문제! 세로 삼, 가로 오인 종이를 똑같이 접으면, 비이의 길이는 얼마일까?", { text: "정답은 사! 에이이가 오니까, 오의 제곱에서 삼의 제곱을 빼면 십육이 돼.", gap: 3.4 }, "문제지에서 같은 유형을 풀어 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "AB = 3, AD = 5이면 BE는?", "4", { qsize: 30 }); } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>
