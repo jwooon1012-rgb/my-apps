@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 유형 풀이 · 분수 꼴 일차식의 계산</title>
+<meta name="description" content="공부방 마스코트 또박이가 분모가 다른 일차식의 뺄셈을 통분과 괄호로 차근차근 풀어요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+<body>
+<script src="player.js"></script>
+<script src="voice/expr-sol.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  var seg = T.seg, ang = T.ang, lab = T.lab, poly = T.poly, lerp = T.lerp, ticks = T.ticks, right = T.right, circ = T.circ, onC = T.onC, side = T.side;
+  function box(x, y, w, h, s, p, o) { o = o || {}; return p > 0 ? g(T.rect(x, y, w, h, { r: 20, fill: o.fill || C.navy2 }) + txt(x + w / 2, y + h / 2 + (o.size || 26) * .36, m(s), { size: o.size || 26, w: 900, anchor: "middle", fill: o.col || C.gold2 }), "translate(0 " + (1 - ease(p)) * 12 + ")", p) : ""; }
+  function mas(t, S, x, y, s, o) { o = o || {}; return T.mascot(x, y, s, t, { talk: S.talk(t), think: o.think, cheer: o.cheer, point: o.point, tilt: -6 }); }
+  function fr(x, y, top, bot, size, col, w) {
+    col = col || C.navy2;
+    return txt(x, y - 16, top, { size: size, w: 800, anchor: "middle", fill: col }) + seg([x - w / 2, y], [x + w / 2, y], 1, { col: col, w: 3.5 }) +
+      txt(x, y + size + 8, bot, { size: size, w: 800, anchor: "middle", fill: col });
+  }
+  function op(x, y, s, size, col) { return txt(x, y + size * .34, s, { size: size, w: 900, anchor: "middle", fill: col || C.navy2 }); }
+  function main(y, p) { return p > 0 ? g(fr(150, y, "x + 3", "2", 44, C.navy2, 160) + op(272, y, "−", 46) + fr(394, y, "2x − 1", "3", 44, C.navy2, 170), "", p) : ""; }
+  function tag(x, y, s, col, p) { return p > 0 ? T.pop(T.rect(x - 36, y - 24, 72, 42, { r: 14, fill: col }) + txt(x, y + 6, s, { size: 24, w: 900, anchor: "middle", fill: "#fff" }), x, y, back(p)) : ""; }
+
+  T.video({
+    id: "expr-sol", kind: "sol", of: "expr", grade: "중1", title: "분수 꼴 일차식의 계산",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 오늘은 유형 풀이 시간이야.", "분모가 다른 일차식의 뺄셈!"],
+        say: ["안녕! 오늘은 유형 풀이 시간이야.", "분수 꼴로 된 일차식의 계산을 같이 해 볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "분수 꼴 일차식의 계산", "오늘의 유형"); } },
+
+      { name: "문제 읽기", sfx: function (S) { var c = S.c; return [[.1, "pop"], [c[1], "swish"], [c[2] + .3, "pop"]]; },
+        sub: ["분모가 2인 분수에서", "분모가 3인 분수를 빼는 식"],
+        say: ["문제를 같이 읽어 보자.", "분모가 이인 분수에서, 분모가 삼인 분수를 빼는 식이야.", "분자가 둘 다 일차식이라서, 조심해야 할 곳이 있어."],
+        draw: function (t, S) {
+          var c = S.c;
+          return T.problem(t, ["다음 식을 간단히 하세요."], { size: 26 }) + main(360, prog(t, c[1], c[1] + .6)) +
+            T.bubble(120, 500, 300, "분모가 서로 달라!", prog(t, c[2] + .6, c[2] + 1.1), { tail: .8 }) + mas(t, S, 440, 700, .55, { think: t > c[2] });
+        } },
+
+      { name: "핵심 생각", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
+        sub: ["2와 3의 최소공배수 6으로 통분", "분자 전체에는 괄호!"],
+        say: ["분수를 더하거나 뺄 때는 먼저 분모를 똑같이 만들어야 해.", "이와 삼의 최소공배수는 육이야. 그러니까 분모를 육으로 맞추자.", "그리고 분자 전체에 곱해야 하니까, 분자에 꼭 괄호를 씌워 줘!"],
+        draw: function (t, S) {
+          var c = S.c;
+          return box(60, 160, 420, 68, "분모를 6으로 똑같이!", prog(t, c[1] + .3, c[1] + .8), { size: 30 }) +
+            box(60, 248, 420, 68, "분자에는 괄호를 씌우기", prog(t, c[2] + .3, c[2] + .8), { size: 30, fill: C.gold2, col: C.navy2 }) + main(470, 1) + mas(t, S, 440, 720, .5);
+        } },
+
+      { name: "통분하기", sfx: function (S) { var c = S.c; return [[c[0] + .5, "pop"], [c[0] + 3, "pop"], [c[1] + .5, "swish"]]; },
+        sub: ["앞은 × 3, 뒤는 × 2", "분모가 같아지면 하나의 분수로!"],
+        say: ["앞의 분수는 위아래에 삼을 곱하고, 뒤의 분수는 위아래를 두 배 해 줘.", "이제 분모가 육으로 같으니까, 분수 하나로 쓸 수 있어."],
+        draw: function (t, S) {
+          var c = S.c, a = prog(t, c[0] + .5, c[0] + 1), b = prog(t, c[0] + 3, c[0] + 3.5), d = prog(t, c[1] + .8, c[1] + 1.4);
+          return main(190, 1) + tag(150, 300, "× 3", C.blue, a) + tag(394, 300, "× 2", C.green, b) +
+            (a > 0 ? g(op(40, 420, "=", 40) + fr(165, 420, "3(x + 3)", "6", 36, C.blue, 180), "", a) : "") +
+            (b > 0 ? g(op(284, 420, "−", 40) + fr(405, 420, "2(2x − 1)", "6", 36, C.green, 190), "", b) : "") +
+            (d > 0 ? g(op(40, 580, "=", 40) + fr(288, 580, "3(x + 3) − 2(2x − 1)", "6", 36, C.navy2, 420), "", d) : "") + mas(t, S, 478, 760, .3);
+        } },
+
+      { name: "괄호 풀기", sfx: function (S) { var c = S.c; return [[c[0] + .5, "pop"], [c[1] + .5, "swish"], [c[2] + 2, "ding"]]; },
+        sub: ["3(x + 3) = 3x + 9", "−2(2x − 1) = −4x + 2"],
+        say: ["이제 분자의 괄호를 풀자. 앞쪽은 삼 엑스 더하기 구가 돼.", "두 번째 식은 마이너스 이가 곱해져 있어. 그래서 마이너스 사 엑스가 나와.", "그리고 마이너스 이 곱하기 마이너스 일은, 플러스 이야."],
+        draw: function (t, S) {
+          var c = S.c, a = prog(t, c[0] + 1.6, c[0] + 2.1), b = prog(t, c[1] + 3.2, c[1] + 3.7), d = prog(t, c[2] + 2.2, c[2] + 2.7);
+          var y1 = 430, y2 = 560;
+          return fr(270, 210, "3(x + 3) − 2(2x − 1)", "6", 36, C.navy2, 420) +
+            (a > 0 ? g(txt(270, y1, "3(x + 3) = 3x + 9", { size: 38, w: 900, anchor: "middle", fill: C.blue }), "", a) : "") +
+            (b > 0 ? g(txt(96, y2, "−2(2x − 1) =", { size: 38, w: 900, fill: C.green }) + txt(330, y2, "−4x", { size: 38, w: 900, fill: C.green }), "", b) : "") +
+            (d > 0 ? g(txt(408, y2, "+2", { size: 38, w: 900, fill: C.red }), "", d) + T.ring(431, y2 - 13, 36, 30, prog(t, c[2] + 2.6, c[2] + 3.3), C.red) : "") + mas(t, S, 478, 760, .3);
+        } },
+
+      { name: "답 구하기", sfx: function (S) { var c = S.c; return [[c[0] + .5, "pop"], [c[1] + .5, "ding"]]; },
+        sub: ["3x + 9 − 4x + 2 = −x + 11", "분모 6은 그대로!"],
+        say: ["동류항끼리 모으면, 분자는 마이너스 엑스 더하기 십일이 돼.", "분모 육은 그대로 두는 거야. 이 분수가 답이야!"],
+        draw: function (t, S) {
+          var c = S.c, a = prog(t, c[0] + .5, c[0] + 1), b = prog(t, c[0] + 2.4, c[0] + 2.9), d = prog(t, c[1] + .5, c[1] + 1.1);
+          return (a > 0 ? g(fr(270, 230, "3x + 9 − 4x + 2", "6", 38, C.navy2, 360), "", a) : "") +
+            T.down(270, 340, t, c[0] + 2) +
+            (b > 0 ? g(op(96, 440, "=", 48, C.red) + fr(286, 440, "−x + 11", "6", 56, C.red, 250), "", b) : "") +
+            (d > 0 ? box(110, 570, 320, 62, "분모는 없애지 않아요", d, { size: 27 }) : "") + mas(t, S, 440, 720, .5, { cheer: t > c[1] });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["−2(2x − 1) = −4x − 2 (×)", "−2(2x − 1) = −4x + 2 (○)"],
+        say: ["이 문제에서 많이 하는 실수가 있어.", "괄호를 풀 때, 두 번째 부호까지 바꿔야 해. 안 바꾸면 틀려.", "마이너스는 괄호 안의 모든 항에 곱해져. 그래서 플러스 이가 돼!"],
+        draw: function (t, S) { return T.oops(t, S, ["−2(2x − 1)", "= −4x − 2"], ["−2(2x − 1)", "= −4x + 2"], { size: 36, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["통분 → 괄호 → 동류항 정리", "분모는 끝까지 남아요"],
+        say: ["핵심을 정리해 볼게.", "첫 번째, 분모의 최소공배수로 통분해.", "두 번째, 분자에는 꼭 괄호를 씌워.", "마지막으로, 괄호 앞이 마이너스면 모든 항의 부호를 바꿔!"],
+        draw: function (t, S) { return T.summary(t, S, "이 유형 핵심 정리", [["분모의 최소공배수로", "통분하기"], "분자에는 꼭 괄호 씌우기", ["괄호 앞이 −면", "모든 항의 부호 바꾸기"]]); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "(x + 1)/2 − (x − 1)/3 을 간단히 하면? 정답은 (x + 5)/6",
+        sub: function (t, S) { return t < S.c[1] ? ["(x + 1)/2 − (x − 1)/3", "간단히 하면?"] : ["정답은 (x + 5)/6", "3x + 3 − 2x + 2 = x + 5"]; },
+        say: ["문제! 이분의 엑스 더하기 일에서, 삼분의 엑스 마이너스 일이라는 분수를 빼면?", { text: "정답은 분모가 육이고, 분자가 엑스 더하기 오인 분수야!", gap: 3.4 }, "문제지에서 같은 유형을 풀어 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "(x + 1)/2 − (x − 1)/3 = ?", "(x + 5)/6", { qsize: 32, asize: 46 }); } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>
