@@ -20,12 +20,12 @@
   function box(x, y, w, h, s, p, o) { o = o || {}; return p > 0 ? g(T.rect(x, y, w, h, { r: 20, fill: o.fill || C.navy2 }) + txt(x + w / 2, y + h / 2 + (o.size || 26) * .36, m(s), { size: o.size || 26, w: 900, anchor: "middle", fill: o.col || C.gold2 }), "translate(0 " + (1 - ease(p)) * 12 + ")", p) : ""; }
   function mas(t, S, x, y, s, o) { o = o || {}; return T.mascot(x, y, s, t, { talk: S.talk(t), think: o.think, cheer: o.cheer, point: o.point, tilt: -6 }); }
   /* 밑변 x, 왼쪽 7, 오른쪽 4인 삼각형 (1 cm = 36 px), 밑변 가운데를 화면 가운데에 */
-  function tri(x, cy, p) {
+  function tri(x, cy, p, lb) {
     if (p <= 0) return "";
     var u = 36, px = (x * x + 33) / (2 * x), py = Math.sqrt(Math.max(0, 49 - px * px)), x0 = 270 - x * u / 2;
     var A = [x0, cy], B = [x0 + x * u, cy], Cc = [x0 + px * u, cy - py * u];
     var s = seg(A, B, 1, { col: C.red, w: 6 }) + seg(A, Cc, 1, { col: C.blue, w: 6 }) + seg(Cc, B, 1, { col: C.green, w: 6 });
-    s += txt(270, cy + 34, "x = " + (Math.round(x * 10) / 10) + " cm", { size: 24, w: 900, anchor: "middle", fill: C.red });
+    s += txt(270, cy + 34, lb || "x = " + (Math.round(x * 10) / 10) + " cm", { size: 24, w: 900, anchor: "middle", fill: C.red });
     s += txt((A[0] + Cc[0]) / 2 - 32, (A[1] + Cc[1]) / 2 - 12, "7 cm", { size: 22, w: 900, anchor: "middle", fill: C.blue });
     s += txt((B[0] + Cc[0]) / 2 + 36, (B[1] + Cc[1]) / 2 - 12, "4 cm", { size: 22, w: 900, anchor: "middle", fill: C.green });
     return g(s, "", p);
@@ -51,7 +51,7 @@
         draw: function (t, S) {
           var c = S.c;
           return T.problem(t, ["세 변의 길이가 4 cm, 7 cm, x cm인", "삼각형이 있다. x의 값이 될 수 있는", "자연수의 개수를 구하세요."], { size: 23 }) +
-            tri(7, 540, prog(t, c[1], c[1] + .8)) + T.bubble(100, 640, 340, "x는 아무 값이나 될까?", prog(t, c[2] + 2, c[2] + 2.5), { tail: .85 }) + mas(t, S, 478, 770, .3, { think: t > c[2] });
+            tri(7, 540, prog(t, c[1], c[1] + .8), "x cm") + T.bubble(100, 640, 340, "x는 아무 값이나 될까?", prog(t, c[2] + 2, c[2] + 2.5), { tail: .85 }) + mas(t, S, 478, 770, .3, { think: t > c[2] });
         } },
 
       { name: "핵심 생각", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .5, "swish"], [c[2] + .5, "wrong"]]; },
@@ -59,7 +59,7 @@
         say: ["삼각형이 되려면, 가장 긴 변이 나머지 두 변의 길이의 합보다 짧아야 해.", "엑스를 점점 길게 늘여 볼까? 삼각형이 점점 납작해지지?", "엑스가 십일 센티가 되면 선분 하나로 겹쳐 버려. 삼각형이 아니야!"],
         draw: function (t, S) {
           var c = S.c, x = 7 + 4 * ease(prog(t, c[1] + .5, c[2] + 1.4));
-          return box(40, 150, 460, 66, "(가장 긴 변) < (나머지 두 변의 합)", prog(t, c[0] + .3, c[0] + .8), { size: 24 }) + tri(x, 520, 1) +
+          return box(40, 150, 460, 66, "(가장 긴 변) < (나머지 두 변의 합)", prog(t, c[0] + .3, c[0] + .8), { size: 24 }) + tri(x, 520, 1, t < c[1] + .5 ? "x cm" : "") +
             box(120, 590, 300, 60, "x = 11 → ✕", prog(t, c[2] + 1.6, c[2] + 2.1), { size: 30, fill: C.red, col: "#fff" }) + mas(t, S, 478, 770, .3);
         } },
 
@@ -69,7 +69,7 @@
         draw: function (t, S) {
           var c = S.c, x = 7 - 4 * ease(prog(t, c[1] + .3, c[1] + 2.5)) + 0;
           return T.steps(t, [{ s: "x < 4 + 7 = 11", at: c[0] + 1.5, y: 190, size: 36 }, { s: "7 < 4 + x → x > 3", at: c[1] + 2, y: 260, size: 36 }]) +
-            tri(x, 540, 1) + box(110, 610, 320, 66, "3 < x < 11", prog(t, c[2] + 1, c[2] + 1.5), { size: 36 }) + mas(t, S, 478, 770, .3);
+            tri(x, 540, 1, t < c[1] + .3 ? "x cm" : "") + box(110, 610, 320, 66, "3 < x < 11", prog(t, c[2] + 1, c[2] + 1.5), { size: 36 }) + mas(t, S, 478, 770, .3);
         } },
 
       { name: "개수 세기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "ding"]]; },
