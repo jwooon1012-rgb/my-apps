@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 유형 풀이 · 직각삼각형 속의 닮음</title>
+<meta name="description" content="공부방 마스코트 또박이가 직각삼각형에 수선을 그었을 때 닮음으로 수선의 길이를 구해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+<body>
+<script src="player.js"></script>
+<script src="voice/sim-sol.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  var seg = T.seg, ang = T.ang, lab = T.lab, poly = T.poly, lerp = T.lerp, ticks = T.ticks, right = T.right, circ = T.circ, onC = T.onC, side = T.side;
+  function box(x, y, w, h, s, p, o) { o = o || {}; return p > 0 ? g(T.rect(x, y, w, h, { r: 20, fill: o.fill || C.navy2 }) + txt(x + w / 2, y + h / 2 + (o.size || 26) * .36, m(s), { size: o.size || 26, w: 900, anchor: "middle", fill: o.col || C.gold2 }), "translate(0 " + (1 - ease(p)) * 12 + ")", p) : ""; }
+  function mas(t, S, x, y, s, o) { o = o || {}; return T.mascot(x, y, s, t, { talk: S.talk(t), think: o.think, cheer: o.cheer, point: o.point, tilt: -6 }); }
+  var B = [60, 600], U = 32, Cc = [B[0] + 13 * U, 600], H = [B[0] + 4 * U, 600], A = [H[0], 600 - 6 * U];
+  function fig(p, o) {
+    if (p <= 0) return ""; o = o || {};
+    var s = "";
+    if (o.f1 > 0) s += g(poly([A, B, H], 1, { w: 0.1, fill: C.sky }), "", o.f1);
+    if (o.f2 > 0) s += g(poly([A, H, Cc], 1, { w: 0.1, fill: "#cfe8da" }), "", o.f2);
+    s += poly([A, B, Cc], p, { w: 4.5 });
+    s += seg(A, H, p, { w: 4 });
+    if (p >= 1) s += right(A, B, Cc, 1, { s: 18 }) + right(H, A, Cc, 1, { s: 16 }) + lab(A, "A", 0, -26, 1) + lab(B, "B", -18, 16, 1) + lab(Cc, "C", 18, 16, 1) + lab(H, "H", -2, 28, 1);
+    if (o.dim > 0) s += g(txt((B[0] + H[0]) / 2, 650, "4 cm", { size: 24, w: 900, anchor: "middle", fill: C.blue }) + txt((H[0] + Cc[0]) / 2, 650, "9 cm", { size: 24, w: 900, anchor: "middle", fill: C.blue }), "", o.dim);
+    if (o.q) s += txt(A[0] + 30, 600 - 3 * U + 8, o.q, { size: 26, w: 900, anchor: "middle", fill: C.red, italic: o.q === "x" });
+    if (o.ab > 0) s += ang(B, A, Cc, o.ab, { r: 34, col: C.red, fill: C.pink, label: "●", lr: 52, size: 14 }) + ang(A, H, Cc, o.ab, { r: 40, col: C.red, fill: C.pink, label: "●", lr: 58, size: 14 });
+    return g(s, "", 1);
+  }
+
+  T.video({
+    id: "sim-sol", kind: "sol", of: "sim", grade: "중2", title: "직각삼각형 속의 닮음",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 오늘은 유형 풀이 시간이야.", "직각삼각형에 수선을 그으면!"],
+        say: ["안녕! 오늘은 유형 풀이 시간이야.", "직각삼각형의 꼭짓점에서 빗변에 수선을 내렸을 때, 수선의 길이를 구해 볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "직각삼각형 속의 닮음", "오늘의 유형"); } },
+
+      { name: "문제 읽기", sfx: function (S) { var c = S.c; return [[.1, "pop"], [c[1], "swish"], [c[2] + .3, "pop"]]; },
+        sub: ["∠A = 90°, AH ⊥ BC, BH = 4, HC = 9", "AH의 길이는?"],
+        say: ["문제를 같이 읽어 보자.", "각 에이가 직각인 삼각형에서, 점 에이에서 빗변에 수선 에이에이치를 내렸어.", "비에이치는 사 센티, 에이치씨는 구 센티일 때, 에이에이치의 길이를 구해 보자."],
+        draw: function (t, S) {
+          var c = S.c;
+          return T.problem(t, ["∠A = 90°인 직각삼각형 ABC에서", "AH ⊥ BC, BH = 4 cm, HC = 9 cm일 때,", "AH의 길이를 구하세요."], { size: 23 }) +
+            fig(ease(prog(t, c[1], c[1] + 1.3)), { dim: prog(t, c[2], c[2] + .6), q: t > c[2] + .8 ? "x" : "" }) + mas(t, S, 478, 775, .3, { think: t > c[2] });
+        } },
+
+      { name: "닮은 삼각형", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
+        sub: ["∠B = 90° − ∠C = ∠HAC", "△HBA ∽ △HAC (AA 닮음)"],
+        say: ["수선을 내리면 작은 직각삼각형이 두 개 생기지.", "각 비는 구십 도에서 각 씨를 뺀 것이고, 각 에이치에이씨도 똑같아. 그래서 두 각이 같아.", "직각과 각 하나가 같으니까, 두 삼각형은 에이에이 닮음이야!"],
+        draw: function (t, S) {
+          var c = S.c;
+          return fig(1, { dim: 1, f1: prog(t, c[0] + .3, c[0] + 1), f2: prog(t, c[0] + 1, c[0] + 1.6), ab: prog(t, c[1] + 2, c[1] + 2.8), q: "x" }) +
+            T.steps(t, [{ s: "∠B = ∠HAC", at: c[1] + 3, y: 190, size: 36, italic: false, fill: C.red }, { s: "△HBA ∽ △HAC", at: c[2] + 2, y: 262, size: 40, italic: false, w: 900 }]) + mas(t, S, 478, 775, .3);
+        } },
+
+      { name: "비례식", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
+        sub: ["BH : AH = AH : CH", "AH² = BH × CH"],
+        say: ["닮은 삼각형은 대응하는 변의 길이의 비가 같아.", "작은 삼각형의 비에이치와 에이에이치의 비는, 큰 삼각형의 에이에이치와 씨에이치의 비와 같아.", "내항의 곱은 외항의 곱이니까, 에이에이치의 제곱은 비에이치 곱하기 씨에이치!"],
+        draw: function (t, S) {
+          var c = S.c;
+          return fig(1, { dim: 1, f1: 1, f2: 1, q: "x" }) + T.steps(t, [{ s: "4 : x = x : 9", at: c[1] + 2, y: 190, size: 44 }, { s: "x² = 4 × 9 = 36", at: c[2] + 2.5, y: 262, size: 40, fill: C.red }]) + mas(t, S, 478, 775, .3);
+        } },
+
+      { name: "답 구하기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "ding"]]; },
+        sub: ["x² = 36, x > 0", "AH = 6 cm"],
+        say: ["제곱해서 삼십육이 되는 양수를 찾으면 돼.", "그래서 에이에이치의 길이는 육 센티미터야!"],
+        draw: function (t, S) {
+          var c = S.c;
+          return fig(1, { dim: 1, q: t > c[1] + .8 ? "6" : "x" }) + T.steps(t, [{ s: "x² = 36", at: c[0] + .5, y: 200, size: 44 }, { s: "AH = 6 cm", at: c[1] + .8, y: 272, size: 46, fill: C.red, w: 900, italic: false }]) + mas(t, S, 478, 775, .3, { cheer: t > c[1] + 1.5 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["AH = BC ÷ 2 = 6.5 (×)", "AH² = BH × CH → AH = 6 (○)"],
+        say: ["이 문제에서 많이 하는 실수가 있어.", "빗변의 절반이 에이에이치라고 생각해서 육 점 오라고 하면 틀려. 절반은 빗변의 중점까지의 거리야.", "에이에이치는 수선이니까, 닮음으로 구해서 육 센티야!"],
+        draw: function (t, S) { return T.oops(t, S, ["AH = BC ÷ 2", "AH = 6.5"], ["AH² = BH × CH = 36", "AH = 6"], { size: 31, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["수선을 내리면 닮은 삼각형 3개", "AH² = BH × CH"],
+        say: ["핵심을 정리해 볼게.", "첫째, 직각삼각형에 수선을 내리면 닮은 삼각형들이 생겨.", "둘째, 두 작은 삼각형의 비례식을 세워.", "셋째, 수선의 제곱은 빗변이 나뉜 두 선분의 곱이야!"],
+        draw: function (t, S) { return T.summary(t, S, "이 유형 핵심 정리", [["직각삼각형 + 수선", "→ 닮은 삼각형"], "△HBA ∽ △HAC 비례식", "AH² = BH × CH"]); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "BH = 2, HC = 8이면 AH는? 정답은 4!",
+        sub: function (t, S) { return t < S.c[1] ? ["BH = 2, HC = 8이면", "AH의 길이는?"] : ["정답은 4!", "AH² = 2 × 8 = 16"]; },
+        say: ["문제! 같은 모양에서 비에이치가 이, 에이치씨가 팔이면 에이에이치는 얼마일까?", { text: "정답은 사! 이 곱하기 팔은 십육이고, 제곱해서 십육이 되는 양수는 사야.", gap: 3.4 }, "문제지에서 같은 유형을 풀어 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "BH = 2, HC = 8이면 AH는?", "4", { qsize: 30 }); } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

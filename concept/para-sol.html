@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 유형 풀이 · 평행사변형과 각의 이등분선</title>
+<meta name="description" content="공부방 마스코트 또박이가 평행사변형의 각의 이등분선으로 생기는 이등변삼각형에서 길이를 구해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+<body>
+<script src="player.js"></script>
+<script src="voice/para-sol.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  var seg = T.seg, ang = T.ang, lab = T.lab, poly = T.poly, lerp = T.lerp, ticks = T.ticks, right = T.right, circ = T.circ, onC = T.onC, side = T.side;
+  function box(x, y, w, h, s, p, o) { o = o || {}; return p > 0 ? g(T.rect(x, y, w, h, { r: 20, fill: o.fill || C.navy2 }) + txt(x + w / 2, y + h / 2 + (o.size || 26) * .36, m(s), { size: o.size || 26, w: 900, anchor: "middle", fill: o.col || C.gold2 }), "translate(0 " + (1 - ease(p)) * 12 + ")", p) : ""; }
+  function mas(t, S, x, y, s, o) { o = o || {}; return T.mascot(x, y, s, t, { talk: S.talk(t), think: o.think, cheer: o.cheer, point: o.point, tilt: -6 }); }
+  var B = [50, 600], U = 46, A = [B[0] + 5 * U * Math.cos(70 * Math.PI / 180), B[1] - 5 * U * Math.sin(70 * Math.PI / 180)];
+  var Dp = [A[0] + 8 * U, A[1]], Cc = [B[0] + 8 * U, B[1]], E = [B[0] + 5 * U, B[1]];
+  function fig(p, o) {
+    if (p <= 0) return ""; o = o || {};
+    var s = poly([A, B, Cc, Dp], p, { w: 4.5, fill: C.sky });
+    if (p >= 1) s += lab(A, "A", -6, -24, 1) + lab(B, "B", -18, 18, 1) + lab(Cc, "C", 16, 18, 1) + lab(Dp, "D", 6, -24, 1);
+    if (o.ae > 0) s += seg(A, E, o.ae, { col: C.navy2, w: 4 }) + (o.ae >= 1 ? lab(E, "E", 0, 28, 1) : "");
+    if (o.half > 0) s += ang(A, B, E, o.half, { r: 40, col: C.red, fill: C.pink, label: "●", lr: 56, size: 14 }) + ang(A, E, Dp, o.half, { r: 46, col: C.red, fill: C.pink, label: "●", lr: 64, size: 14 });
+    if (o.dim > 0) s += g(txt((A[0] + B[0]) / 2 - 48, (A[1] + B[1]) / 2 + 8, "5 cm", { size: 24, w: 900, anchor: "middle", fill: C.blue }) + txt((A[0] + Dp[0]) / 2, A[1] - 18, "8 cm", { size: 24, w: 900, anchor: "middle", fill: C.blue }), "", o.dim);
+    return g(s, "", 1);
+  }
+  function eang(p) { return p > 0 ? ang(E, A, B, p, { r: 40, col: C.red, fill: C.pink, label: "●", lr: 58, size: 14 }) : ""; }
+  function lbl(x, y, s, col, p) { return p > 0 ? g(txt(x, y, s, { size: 26, w: 900, anchor: "middle", fill: col }), "", p) : ""; }
+
+  T.video({
+    id: "para-sol", kind: "sol", of: "para", grade: "중2", title: "평행사변형과 각의 이등분선",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 오늘은 유형 풀이 시간이야.", "평행사변형 속의 각의 이등분선!"],
+        say: ["안녕! 오늘은 유형 풀이 시간이야.", "평행사변형에서 각의 이등분선을 그었을 때, 선분의 길이를 구해 볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "평행사변형과 각의 이등분선", "오늘의 유형"); } },
+
+      { name: "문제 읽기", sfx: function (S) { var c = S.c; return [[.1, "pop"], [c[1], "swish"], [c[2] + .3, "pop"]]; },
+        sub: ["AB = 5 cm, AD = 8 cm인 평행사변형", "∠A의 이등분선이 BC와 만나는 점 E → EC는?"],
+        say: ["문제를 같이 읽어 보자.", "평행사변형 에이비씨디에서 에이비는 오 센티, 에이디는 팔 센티야.", "꼭짓점 에이의 각을 똑같이 나눈 선이 변 비씨와 점 이에서 만나. 이씨의 길이를 구해 보자."],
+        draw: function (t, S) {
+          var c = S.c;
+          return T.problem(t, ["평행사변형 ABCD에서 AE는 ∠A의", "이등분선이다. AB = 5 cm, AD = 8 cm일 때,", "EC의 길이를 구하세요."], { size: 22 }) +
+            fig(ease(prog(t, c[1], c[1] + 1.2)), { dim: prog(t, c[1] + 1.4, c[1] + 2), ae: ease(prog(t, c[2], c[2] + 1)), half: prog(t, c[2] + 1.2, c[2] + 1.8) }) + mas(t, S, 478, 775, .3, { think: t > c[2] });
+        } },
+
+      { name: "엇각 찾기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
+        sub: ["AD ∥ BC → ∠DAE = ∠AEB (엇각)", "∠BAE = ∠AEB"],
+        say: ["평행사변형의 마주 보는 변은 평행해. 에이디와 비씨가 평행하니까,", "점 에이에 생긴 각과 점 이에 생긴 각이, 엇각으로 서로 같아.", "에이이는 각 에이의 이등분선이니까, 결국 각 비에이이와 각 에이이비가 같아!"],
+        draw: function (t, S) {
+          var c = S.c;
+          return fig(1, { dim: 1, ae: 1, half: 1 }) + eang(prog(t, c[1] + .8, c[1] + 1.6)) +
+            T.steps(t, [{ s: "∠DAE = ∠AEB  (엇각)", at: c[1] + 2, y: 200, size: 32, italic: false }, { s: "∠BAE = ∠AEB", at: c[2] + 3, y: 268, size: 34, italic: false, fill: C.red, w: 900 }]) + mas(t, S, 478, 775, .3);
+        } },
+
+      { name: "이등변삼각형", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[1] + .3, "ding"]]; },
+        sub: ["△ABE는 이등변삼각형", "BE = AB = 5 cm"],
+        say: ["두 각이 같으니까, 삼각형 에이비이는 이등변삼각형이야.", "그래서 비이의 길이는 에이비와 같은 오 센티!"],
+        draw: function (t, S) {
+          var c = S.c, p = prog(t, c[1] + .8, c[1] + 1.4);
+          return fig(1, { dim: 1, ae: 1, half: 1 }) + eang(1) + poly([A, B, E], 1, { w: 6, col: C.red }) + ticks(A, B, 2, 1) + ticks(B, E, 2, p) + lbl((B[0] + E[0]) / 2, B[1] + 56, "5 cm", C.red, p) +
+            box(70, 150, 400, 66, "BE = AB = 5 cm", p, { size: 30 }) + mas(t, S, 478, 775, .3);
+        } },
+
+      { name: "EC 구하기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "ding"]]; },
+        sub: ["BC = AD = 8 cm", "EC = 8 − 5 = 3 cm"],
+        say: ["평행사변형의 마주 보는 변은 길이도 같으니까, 비씨는 에이디와 같은 팔 센티야.", "이씨는 팔에서 오를 뺀 삼 센티!"],
+        draw: function (t, S) {
+          var c = S.c;
+          return fig(1, { dim: 1, ae: 1, half: 1 }) + seg(B, E, 1, { col: C.red, w: 6 }) + seg(E, Cc, 1, { col: C.green, w: 6 }) +
+            lbl((B[0] + E[0]) / 2, B[1] + 56, "5 cm", C.red, 1) + lbl((E[0] + Cc[0]) / 2, B[1] + 56, "?", C.green, 1 - prog(t, c[1] + 1.4, c[1] + 1.6)) + lbl((E[0] + Cc[0]) / 2, B[1] + 56, "3 cm", C.green, prog(t, c[1] + 1.6, c[1] + 2)) +
+            T.steps(t, [{ s: "BC = AD = 8 cm", at: c[0] + 3, y: 200, size: 34, italic: false }, { s: "EC = 8 − 5 = 3 (cm)", at: c[1] + 1.2, y: 270, size: 38, italic: false, fill: C.red, w: 900 }]) + mas(t, S, 478, 775, .3, { cheer: t > c[1] + 2.5 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["E를 BC의 중점이라 보면 EC = 4 (×)", "BE = AB = 5 → EC = 3 (○)"],
+        say: ["이 문제에서 많이 하는 실수가 있어.", "이씨가 비씨의 절반이라고 생각해서 사 센티라고 하면 틀려. 이는 중점이 아니야.", "각의 이등분선은 이등변삼각형을 만들어. 비이는 오, 그래서 이씨는 삼 센티야!"],
+        draw: function (t, S) { return T.oops(t, S, ["E는 BC의 중점?", "EC = 8 ÷ 2 = 4"], ["BE = AB = 5", "EC = 8 − 5 = 3"], { size: 31, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["평행선의 엇각 → 이등변삼각형", "BE = AB, EC = BC − BE"],
+        say: ["핵심을 정리해 볼게.", "첫째, 평행사변형에서는 마주 보는 변이 평행해서 엇각이 같아.", "둘째, 각의 이등분선이 있으면 이등변삼각형이 생겨.", "셋째, 같은 길이를 옮겨서 남은 길이를 구해!"],
+        draw: function (t, S) { return T.summary(t, S, "이 유형 핵심 정리", [["평행 → 엇각이 같다", "(마주 보는 변)"], ["각의 이등분선 →", "이등변삼각형"], ["같은 길이를 옮겨서", "남은 길이 구하기"]]); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "AB = 6 cm, AD = 10 cm이면 EC는? 정답은 4 cm!",
+        sub: function (t, S) { return t < S.c[1] ? ["AB = 6 cm, AD = 10 cm인 평행사변형에서", "EC의 길이는?"] : ["정답은 4 cm!", "BE = 6 → EC = 10 − 6 = 4"]; },
+        say: ["문제! 같은 모양에서 에이비가 육 센티, 에이디가 십 센티이면 이씨는 몇 센티일까?", { text: "정답은 사 센티! 비이가 육 센티니까, 십에서 육을 빼면 돼.", gap: 3.4 }, "문제지에서 같은 유형을 풀어 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "AB = 6, AD = 10이면 EC는?", "4 cm", { qsize: 30 }); } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

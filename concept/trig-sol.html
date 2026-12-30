@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 유형 풀이 · 올려본각으로 높이 구하기</title>
+<meta name="description" content="공부방 마스코트 또박이가 두 지점에서 잰 올려본각으로 나무의 높이를 삼각비로 구해요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+<body>
+<script src="player.js"></script>
+<script src="voice/trig-sol.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  var seg = T.seg, ang = T.ang, lab = T.lab, poly = T.poly, lerp = T.lerp, ticks = T.ticks, right = T.right, circ = T.circ, onC = T.onC, side = T.side;
+  function box(x, y, w, h, s, p, o) { o = o || {}; return p > 0 ? g(T.rect(x, y, w, h, { r: 20, fill: o.fill || C.navy2 }) + txt(x + w / 2, y + h / 2 + (o.size || 26) * .36, m(s), { size: o.size || 26, w: 900, anchor: "middle", fill: o.col || C.gold2 }), "translate(0 " + (1 - ease(p)) * 12 + ")", p) : ""; }
+  function mas(t, S, x, y, s, o) { o = o || {}; return T.mascot(x, y, s, t, { talk: S.talk(t), think: o.think, cheer: o.cheer, point: o.point, tilt: -6 }); }
+  var U = 13.6, A = [50, 640], B = [50 + 20 * U, 640], H = [50 + 30 * U, 640], P = [H[0], 640 - 17.32 * U];
+  function fig(p, o) {
+    if (p <= 0) return ""; o = o || {};
+    var s = seg([30, 640], [510, 640], 1, { col: C.muted, w: 3 });
+    s += seg(A, P, p, { w: 4 }) + seg(B, P, p, { w: 4 }) + seg(H, P, p, { col: C.green, w: 8 });
+    if (p >= 1) s += right(H, P, B, 1, { s: 16 }) + lab(A, "A", -4, 28, 1) + lab(B, "B", 0, 28, 1) + lab(H, "H", 6, 28, 1) + lab(P, "P", 8, -22, 1);
+    if (o.a > 0) s += ang(A, B, P, o.a, { r: 62, col: C.blue, fill: C.sky, label: "30°", lr: 96, size: 22 }) + ang(B, H, P, o.a, { r: 40, col: C.red, fill: C.pink, label: "60°", lr: 66, size: 22 });
+    if (o.d > 0) s += g(txt((A[0] + B[0]) / 2, 690, "20 m", { size: 26, w: 900, anchor: "middle", fill: C.blue }), "", o.d);
+    if (o.h) s += txt(H[0] + 34, (H[1] + P[1]) / 2 + 8, o.h, { size: o.hs || 28, w: 900, anchor: "middle", fill: C.green, italic: o.h === "h" });
+    return g(s, "", 1);
+  }
+  function apb(p) { return p > 0 ? ang(P, A, B, p, { r: 46, col: C.orange, fill: "#fbe4cc", label: "30°", lr: 74, size: 22 }) : ""; }
+  function rt(x, y, col, p, sz) { return p > 0 ? g(txt(x, y, "BP = 20", { size: sz || 24, w: 900, anchor: "middle", fill: col }), "", p) : ""; }
+
+  T.video({
+    id: "trig-sol", kind: "sol", of: "trig", grade: "중3", title: "올려본각으로 높이 구하기",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 오늘은 유형 풀이 시간이야.", "올려본각으로 높이 구하기!"],
+        say: ["안녕! 오늘은 유형 풀이 시간이야.", "두 지점에서 올려본각을 재서 나무의 높이를 구하는 문제를 풀어 볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "올려본각과 높이", "오늘의 유형"); } },
+
+      { name: "문제 읽기", sfx: function (S) { var c = S.c; return [[.1, "pop"], [c[1], "swish"], [c[2] + .3, "pop"]]; },
+        sub: ["A에서 30°, 20 m 가까이 간 B에서 60°", "나무의 높이 PH는?"],
+        say: ["문제를 같이 읽어 보자.", "에이 지점에서 나무 꼭대기를 올려본각이 삼십 도였어. 나무 쪽으로 이십 미터 걸어간 비 지점에서는 육십 도야.", "눈높이는 생각하지 않고, 나무의 높이를 구해 보자."],
+        draw: function (t, S) {
+          var c = S.c;
+          return T.problem(t, ["A 지점에서 나무 꼭대기를 올려본각이 30°,", "20 m 걸어간 B 지점에서는 60°이다.", "나무의 높이를 구하세요."], { size: 23 }) +
+            fig(ease(prog(t, c[1], c[1] + 1.4)), { a: prog(t, c[1] + 2.5, c[1] + 3.3), d: prog(t, c[1] + 4, c[1] + 4.6), h: t > c[2] ? "h" : "" }) + mas(t, S, 478, 778, .28, { think: t > c[2] });
+        } },
+
+      { name: "각 하나 더", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
+        sub: ["∠APB = 60° − 30° = 30°", "△ABP는 이등변삼각형 → BP = 20 m"],
+        say: ["먼저 각 에이피비를 구해 봐. 각 피비에이치 육십 도는 삼각형 에이비피의 외각이야.", "그래서 각 에이피비는, 육십 도에서 삼십 도를 빼면 삼십 도!", "각이 두 개나 삼십 도이니 삼각형 에이비피는 이등변삼각형이고, 비피는 에이비와 같은 이십 미터야."],
+        draw: function (t, S) {
+          var c = S.c, p = prog(t, c[2] + 3, c[2] + 3.6);
+          return fig(1, { a: 1, d: 1, h: "h" }) + apb(prog(t, c[1] + .3, c[1] + 1.1)) + poly([A, B, P], ease(prog(t, c[2], c[2] + 1.2)), { w: 5, col: C.orange }) +
+            ticks(A, B, 2, p, { col: C.orange }) + ticks(B, P, 2, p, { col: C.orange }) + rt(B[0] - 6, 556, C.orange, p, 23) +
+            T.steps(t, [{ s: "∠APB = 60° − 30° = 30°", at: c[1] + 1.5, y: 190, size: 34, italic: false }, { s: "BP = AB = 20 m", at: c[2] + 4, y: 262, size: 38, italic: false, fill: C.orange, w: 900 }]) + mas(t, S, 478, 778, .28);
+        } },
+
+      { name: "삼각비 쓰기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "swish"], [c[1] + .3, "pop"]]; },
+        sub: ["직각삼각형 PBH에서", "PH = BP × sin 60°"],
+        say: ["이제 직각삼각형 피비에이치를 보자. 빗변 비피가 이십이고, 각 비가 육십 도야.", "높이 피에이치는 빗변에 사인 육십 도를 곱하면 돼!"],
+        draw: function (t, S) {
+          var c = S.c;
+          return fig(1, { a: 1, h: "h" }) + poly([B, H, P], 1, { w: 6, col: C.red }) + rt(B[0] - 6, 556, C.orange, 1, 23) +
+            box(70, 150, 400, 68, "PH = BP × sin 60°", prog(t, c[1] + .5, c[1] + 1), { size: 30 }) + mas(t, S, 478, 778, .28);
+        } },
+
+      { name: "답 구하기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "ding"]]; },
+        sub: ["PH = 20 × √3/2", "= 10√3 (m)"],
+        say: ["사인 육십 도는 이분의 루트 삼이지. 이십에 이분의 루트 삼을 곱하면,", "나무의 높이는, 십, 루트 삼 미터야!"],
+        draw: function (t, S) {
+          var c = S.c, p1 = prog(t, c[0] + 2.5, c[0] + 3.1), p2 = prog(t, c[1] + .8, c[1] + 1.4), s = "";
+          if (p1 > 0) s += g(txt(150, 222, "PH = 20 ×", { size: 34, w: 900, anchor: "middle", fill: C.navy2 }) + T.sqrt(262, 204, "3", { size: 30 }) + seg([262, 214], [322, 214], 1, { w: 3.5 }) + txt(292, 248, "2", { size: 30, w: 900, anchor: "middle", fill: C.navy2 }), "", p1);
+          if (p2 > 0) s += g(txt(190, 330, "PH = 10", { size: 46, w: 900, anchor: "middle", fill: C.red }) + T.sqrt(280, 330, "3", { size: 46, fill: C.red }) + txt(392, 330, "(m)", { size: 36, w: 900, anchor: "middle", fill: C.red }), "", p2);
+          return s + fig(1, { a: 1, h: t > c[1] + 1.4 ? "10√3" : "h", hs: 24 }) + mas(t, S, 478, 778, .28, { cheer: t > c[1] + 2 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["h = 20 × tan 60° (×)", "20 m는 BH가 아니라 AB → 10√3 (○)"],
+        say: ["이 문제에서 많이 하는 실수가 있어.", "걸어간 이십 미터를 나무까지의 거리라고 생각해서 이십에 탄젠트 육십 도를 곱하면 틀려.", "이십 미터는 에이에서 비까지의 거리야. 이등변삼각형을 먼저 찾아야 해!"],
+        draw: function (t, S) { return T.oops(t, S, ["BH = 20 이라 생각", "h = 20 tan 60° = 20√3"], ["BP = AB = 20", "h = 20 sin 60° = 10√3"], { size: 29, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["각의 차로 이등변삼각형 찾기", "직각삼각형에서 삼각비"],
+        say: ["핵심을 정리해 볼게.", "첫째, 두 올려본각의 차이를 구해.", "둘째, 각이 같으면 이등변삼각형이라 길이를 옮길 수 있어.", "셋째, 직각삼각형에서 삼각비를 쓰면 높이가 나와!"],
+        draw: function (t, S) { return T.summary(t, S, "이 유형 핵심 정리", [["두 올려본각의 차", "= ∠APB"], ["이등변삼각형으로", "BP = AB"], ["직각삼각형에서", "삼각비로 높이 구하기"]]); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "AB = 10 m이면 나무의 높이는? 정답은 5√3 m!",
+        sub: function (t, S) { return t < S.c[1] ? ["같은 상황에서 걸어간 거리가 10 m이면", "나무의 높이는?"] : ["정답은 5√3 m!", "10 × sin 60° = 5√3"]; },
+        say: ["문제! 같은 상황에서 걸어간 거리가 십 미터이면, 나무의 높이는 몇 미터일까?", { text: "정답은 오 루트 삼 미터! 십에 사인 육십 도를 곱하면 돼.", gap: 3.4 }, "문제지에서 같은 유형을 풀어 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "걸어간 거리 10 m → 높이는?", "5√3 m", { qsize: 30, asize: 40 }); } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

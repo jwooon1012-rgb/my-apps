@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>또박이 유형 풀이 · 평행선 사이의 꺾인 각</title>
+<meta name="description" content="공부방 마스코트 또박이가 평행선을 하나 더 그어 꺾인 각의 크기를 구하는 유형을 풀어요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="player.css">
+<body>
+<script src="player.js"></script>
+<script src="voice/basic-sol.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = TB, C = T.C, txt = T.txt, g = T.g, prog = T.prog, ease = T.ease, back = T.back, m = T.m;
+  var seg = T.seg, ang = T.ang, lab = T.lab, poly = T.poly, lerp = T.lerp, ticks = T.ticks, right = T.right, circ = T.circ, onC = T.onC, side = T.side;
+  function box(x, y, w, h, s, p, o) { o = o || {}; return p > 0 ? g(T.rect(x, y, w, h, { r: 20, fill: o.fill || C.navy2 }) + txt(x + w / 2, y + h / 2 + (o.size || 26) * .36, m(s), { size: o.size || 26, w: 900, anchor: "middle", fill: o.col || C.gold2 }), "translate(0 " + (1 - ease(p)) * 12 + ")", p) : ""; }
+  function mas(t, S, x, y, s, o) { o = o || {}; return T.mascot(x, y, s, t, { talk: S.talk(t), think: o.think, cheer: o.cheer, point: o.point, tilt: -6 }); }
+  var P = [150, 340], Q = [340, 499.4], R = [164.1, 600];
+  function lines(t, pl, pq) {
+    var s = seg([60, 340], [480, 340], pl, { w: 4 }) + seg([60, 600], [480, 600], pl, { w: 4 });
+    if (pl >= 1) s += txt(496, 348, "l", { size: 28, w: 700, anchor: "middle", fill: C.navy2, italic: true }) + txt(496, 608, "m", { size: 28, w: 700, anchor: "middle", fill: C.navy2, italic: true });
+    s += seg(P, Q, pq, { w: 4.5 }) + seg(Q, R, pq, { w: 4.5 });
+    return s;
+  }
+  function given(a, b, p, x) {
+    var s = ang(P, [480, 340], Q, p, { r: 40, col: C.blue, fill: C.sky, label: a, lr: 70 }) + ang(R, [480, 600], Q, p, { r: 46, col: C.green, fill: "#cfe8da", label: b, lr: 80 });
+    if (x) s += ang(Q, P, R, p, { r: 30, col: C.red, fill: C.pink }) + (p >= 1 ? txt(Q[0] - 52, Q[1] - 7, x, { size: 26, w: 900, anchor: "middle", fill: C.red, italic: true }) : "");
+    return s;
+  }
+  function nline(p) { return p > 0 ? seg([60, Q[1]], [480, Q[1]], p, { col: C.red, w: 3, dash: "9 7" }) + (p >= 1 ? txt(496, Q[1] + 8, "n", { size: 28, w: 700, anchor: "middle", fill: C.red, italic: true }) : "") : ""; }
+
+  T.video({
+    id: "basic-sol", kind: "sol", of: "basic", grade: "중1", title: "평행선 사이의 꺾인 각",
+    scenes: [
+      { name: "인사", sfx: T.introSfx, sub: ["안녕! 오늘은 유형 풀이 시간이야.", "평행선 사이의 꺾인 각 구하기!"],
+        say: ["안녕! 오늘은 유형 풀이 시간이야.", "평행한 두 직선 사이에서 꺾인 각의 크기를 구하는 문제를 풀어 볼게!"],
+        draw: function (t, S) { return T.intro(t, S, "꺾인 각 구하기", "오늘의 유형"); } },
+
+      { name: "문제 읽기", sfx: function (S) { var c = S.c; return [[.1, "pop"], [c[1], "swish"], [c[2] + .3, "pop"]]; },
+        sub: ["두 직선 l, m이 평행할 때", "꺾인 각 ∠x의 크기는?"],
+        say: ["문제를 같이 읽어 보자.", "직선 엘과 직선 엠이 서로 평행해. 위쪽 직선과 이루는 각이 사십 도, 아래쪽 직선과 이루는 각이 삼십 도야.", "가운데 꺾인 점에 있는 각 엑스의 크기를 구해 보자."],
+        draw: function (t, S) {
+          var c = S.c;
+          return T.problem(t, ["그림에서 l ∥ m일 때,", "∠x의 크기를 구하세요."]) + lines(t, ease(prog(t, c[1], c[1] + .8)), ease(prog(t, c[1] + .8, c[1] + 1.8))) +
+            given("40°", "30°", prog(t, c[1] + 2, c[1] + 2.6), t > c[2] ? "x" : "") + mas(t, S, 470, 750, .4, { think: t > c[2] });
+        } },
+
+      { name: "핵심 생각", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "ding"]]; },
+        sub: ["꺾인 점이 있으면?", "꺾인 점을 지나는 평행선을 그어요"],
+        say: ["꺾인 각 문제는 한 번에 안 보이지?", "이럴 때는 꺾인 점을 지나고, 직선 엘에 평행한 직선을 하나 그어.", "이 직선을 엔이라고 하면, 엘과 엔과 엠이 모두 평행해져!"],
+        draw: function (t, S) {
+          var c = S.c;
+          return box(70, 150, 400, 70, "꺾인 점을 지나는 평행선!", prog(t, c[0] + .3, c[0] + .8), { size: 27 }) + lines(t, 1, 1) + given("40°", "30°", 1, "x") +
+            nline(ease(prog(t, c[1] + 2, c[1] + 3))) + box(130, 660, 280, 58, "l ∥ n ∥ m", prog(t, c[2] + 1.5, c[2] + 2), { size: 28, fill: C.gold2, col: C.navy2 }) + mas(t, S, 478, 770, .34, { point: t > c[1] });
+        } },
+
+      { name: "엇각으로 나누기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "swish"], [c[2] + .3, "swish"]]; },
+        sub: ["평행선에서 엇각의 크기는 같아요", "∠x = (위쪽 40°) + (아래쪽 30°)"],
+        say: ["평행선에서는 엇각의 크기가 같았지?", "위쪽을 보면, 사십 도의 엇각이 꺾인 점의 윗부분에 그대로 옮겨 와.", "아래쪽도 마찬가지로, 삼십 도의 엇각이 아랫부분에 옮겨 와."],
+        draw: function (t, S) {
+          var c = S.c, L = [60, Q[1]];
+          var s = lines(t, 1, 1) + nline(1) + given("40°", "30°", 1, "");
+          s += ang(Q, L, P, ease(prog(t, c[1] + 1.2, c[1] + 2.2)), { r: 62, col: C.blue, fill: C.sky, label: "40°", lr: 92 });
+          s += ang(Q, L, R, ease(prog(t, c[2] + .8, c[2] + 1.8)), { r: 54, col: C.green, fill: "#cfe8da", label: "30°", lr: 86 });
+          return box(70, 150, 400, 70, "엇각의 크기는 같다", prog(t, c[0] + .3, c[0] + .8), { size: 28 }) + s + mas(t, S, 478, 770, .34);
+        } },
+
+      { name: "답 구하기", sfx: function (S) { var c = S.c; return [[c[0] + .3, "pop"], [c[1] + .3, "ding"]]; },
+        sub: ["∠x = 40° + 30°", "∠x = 70°"],
+        say: ["가운데 꺾인 곳의 각은, 윗부분과 아랫부분을 합친 것과 같아.", "사십 도 더하기 삼십 도. 그래서 각 엑스는 칠십 도야!"],
+        draw: function (t, S) {
+          var c = S.c, L = [60, Q[1]];
+          var s = g(lines(t, 1, 1) + nline(1) + given("40°", "30°", 1, "") + ang(Q, L, P, 1, { r: 62, col: C.blue, fill: C.sky, label: "40°", lr: 92 }) + ang(Q, L, R, 1, { r: 54, col: C.green, fill: "#cfe8da", label: "30°", lr: 86 }), "translate(0 -40)");
+          return s + T.steps(t, [{ s: "∠x = 40° + 30°", at: c[0] + 1.5, y: 650, size: 38 }, { s: "∠x = 70°", at: c[1] + 2, y: 722, size: 48, fill: C.red, w: 900 }]) + mas(t, S, 484, 760, .34, { cheer: t > c[1] + 3 });
+        } },
+
+      { name: "자주 하는 실수", sfx: T.oopsSfx, sub: ["∠x = 180° − (40° + 30°) = 110° (×)", "∠x = 40° + 30° = 70° (○)"],
+        say: ["이 문제에서 많이 하는 실수가 있어.", "백팔십 도에서 두 각의 합을 빼서 백십 도라고 하면 틀려. 꺾인 점의 각은 삼각형의 내각이 아니야.", "평행선을 그으면 두 각이 그대로 옮겨 오니까, 더해서 칠십 도야!"],
+        draw: function (t, S) { return T.oops(t, S, ["∠x = 180° − (40° + 30°)", "∠x = 110°"], ["∠x = 40° + 30°", "∠x = 70°"], { size: 28, italic: false }); } },
+
+      { name: "핵심 정리", sfx: T.summarySfx, sub: ["꺾인 점을 지나는 평행선 긋기", "엇각을 옮겨서 더하기"],
+        say: ["핵심을 정리해 볼게.", "첫째, 꺾인 점을 지나고 두 직선에 평행한 직선을 그어.", "둘째, 평행선에서 엇각은 크기가 같아.", "셋째, 옮겨 온 두 각을 더해!"],
+        draw: function (t, S) { return T.summary(t, S, "이 유형 핵심 정리", [["꺾인 점을 지나는", "평행선 긋기"], ["평행선에서", "엇각의 크기는 같다"], "옮겨 온 두 각을 더하기"]); } },
+
+      { name: "퀴즈", sfx: T.quizSfx, script: "위쪽 각 35°, 아래쪽 각 45°일 때 꺾인 각은? 정답은 80°!",
+        sub: function (t, S) { return t < S.c[1] ? ["평행선 사이에서 위쪽 각이 35°,", "아래쪽 각이 45°이면 꺾인 각은?"] : ["정답은 80°!", "35° + 45° = 80°"]; },
+        say: ["문제! 평행선 사이에서 위쪽 각이 삼십오 도, 아래쪽 각이 사십오 도이면, 꺾인 각은 몇 도일까?", { text: "정답은 팔십 도! 삼십오 도와 사십오 도를 더하면 돼.", gap: 3.4 }, "문제지에서 같은 유형을 풀어 보자!"],
+        draw: function (t, S) { return T.quiz(t, S, "35°와 45°일 때 꺾인 각은?", "80°", { qsize: 29 }); } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>
